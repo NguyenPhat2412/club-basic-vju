@@ -1,8 +1,10 @@
 package com.vju.club.dto.record;
 
+import static com.vju.club.common.ClubConstants.*;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.vju.club.common.ClubConstants;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Size;
 
@@ -15,13 +17,13 @@ import java.util.Locale;
 import java.util.Set;
 
 public record ClubOverviewConfig(
-        @Size(max = 32) String preset,
-        @Size(max = 500) String slogan,
-        @Size(max = 300) String campusLocation,
-        @Size(max = 300) String operatingSchedule,
+        @Size(max = MAX_PRESET_LENGTH) String preset,
+        @Size(max = MAX_SLOGAN_LENGTH) String slogan,
+        @Size(max = MAX_CAMPUS_LOCATION_LENGTH) String campusLocation,
+        @Size(max = MAX_OPERATING_SCHEDULE_LENGTH) String operatingSchedule,
         @Size(max = 10) List<@Size(max = 40) String> enabledBlocks,
-        @Size(max = 10) List<@Valid CustomMetric> customMetrics,
-        @Size(max = 10) List<@Valid HighlightItem> highlights
+        @Size(max = MAX_CUSTOM_METRICS) List<@Valid CustomMetric> customMetrics,
+        @Size(max = MAX_HIGHLIGHTS) List<@Valid HighlightItem> highlights
 ) implements Serializable {
 
     private static final ObjectMapper JSON = new ObjectMapper()
@@ -40,16 +42,16 @@ public record ClubOverviewConfig(
     );
 
     public record CustomMetric(
-            @Size(max = 160) String label,
-            @Size(max = 80) String value,
-            @Size(max = 300) String sub
+            @Size(max = MAX_METRIC_LABEL_LENGTH) String label,
+            @Size(max = MAX_METRIC_VALUE_LENGTH) String value,
+            @Size(max = MAX_METRIC_SUB_LENGTH) String sub
     ) implements Serializable {
     }
 
     public record HighlightItem(
-            @Size(max = 240) String title,
-            @Size(max = 100) String tag,
-            @Size(max = 800) String description
+            @Size(max = MAX_HIGHLIGHT_TITLE_LENGTH) String title,
+            @Size(max = MAX_HIGHLIGHT_TAG_LENGTH) String tag,
+            @Size(max = MAX_HIGHLIGHT_DESC_LENGTH) String description
     ) implements Serializable {
     }
 
@@ -89,12 +91,12 @@ public record ClubOverviewConfig(
         if (raw.customMetrics() != null) {
             for (CustomMetric item : raw.customMetrics()) {
                 if (item == null) continue;
-                String label = trimMax(item.label(), 80);
-                String value = trimMax(item.value(), 40);
-                String sub = trimMax(item.sub(), 140);
+                String label = trimSingleLine(item.label(), MAX_METRIC_LABEL_LENGTH);
+                String value = trimSingleLine(item.value(), MAX_METRIC_VALUE_LENGTH);
+                String sub = trimSingleLine(item.sub(), MAX_METRIC_SUB_LENGTH);
                 if (label != null && value != null) {
                     metrics.add(new CustomMetric(label, value, sub));
-                    if (metrics.size() >= 4) break;
+                    if (metrics.size() >= MAX_CUSTOM_METRICS) break;
                 }
             }
         }
@@ -103,21 +105,21 @@ public record ClubOverviewConfig(
         if (raw.highlights() != null) {
             for (HighlightItem item : raw.highlights()) {
                 if (item == null) continue;
-                String title = trimMax(item.title(), 120);
-                String tag = trimMax(item.tag(), 50);
-                String description = trimMax(item.description(), 360);
+                String title = trimSingleLine(item.title(), MAX_HIGHLIGHT_TITLE_LENGTH);
+                String tag = trimSingleLine(item.tag(), MAX_HIGHLIGHT_TAG_LENGTH);
+                String description = trimMultiline(item.description(), MAX_HIGHLIGHT_DESC_LENGTH);
                 if (title != null) {
                     highlights.add(new HighlightItem(title, tag, description));
-                    if (highlights.size() >= 4) break;
+                    if (highlights.size() >= MAX_HIGHLIGHTS) break;
                 }
             }
         }
 
         return new ClubOverviewConfig(
                 normPreset,
-                trimMax(raw.slogan(), 240),
-                trimMax(raw.campusLocation(), 200),
-                trimMax(raw.operatingSchedule(), 200),
+                trimSingleLine(raw.slogan(), MAX_SLOGAN_LENGTH),
+                trimSingleLine(raw.campusLocation(), MAX_CAMPUS_LOCATION_LENGTH),
+                trimSingleLine(raw.operatingSchedule(), MAX_OPERATING_SCHEDULE_LENGTH),
                 blocks,
                 List.copyOf(metrics),
                 List.copyOf(highlights)
@@ -196,10 +198,19 @@ public record ClubOverviewConfig(
         }
     }
 
+    private static String trimSingleLine(String input, int maxLen) {
+        String cleaned = ClubConstants.sanitizeSingleLine(input);
+        if (cleaned == null) return null;
+        return cleaned.length() <= maxLen ? cleaned : cleaned.substring(0, maxLen).trim();
+    }
+
+    private static String trimMultiline(String input, int maxLen) {
+        String cleaned = ClubConstants.sanitizeMultiline(input);
+        if (cleaned == null) return null;
+        return cleaned.length() <= maxLen ? cleaned : cleaned.substring(0, maxLen).trim();
+    }
+
     private static String trimMax(String input, int maxLen) {
-        if (input == null) return null;
-        String trimmed = input.trim();
-        if (trimmed.isEmpty()) return null;
-        return trimmed.length() <= maxLen ? trimmed : trimmed.substring(0, maxLen).trim();
+        return trimSingleLine(input, maxLen);
     }
 }

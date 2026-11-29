@@ -1,6 +1,7 @@
 package com.vju.club.service.impl;
 
 import com.vju.club.common.CertificateConstants;
+import com.vju.club.common.ClubConstants;
 import com.vju.club.common.OffsetLimitRequest;
 import com.vju.club.dto.request.CreateClubPostRequest;
 import com.vju.club.dto.request.UpdateClubPostRequest;
@@ -87,8 +88,8 @@ public class ClubPageServiceImpl implements ClubPageService {
     public ClubPostResponse createPost(Actor actor, UUID clubId, CreateClubPostRequest request) {
         requirePostManagePermission(actor, clubId);
         Club club = requireClub(clubId);
-        String content = request.content() == null ? "" : request.content().trim();
-        if (content.isEmpty()) {
+        String content = ClubConstants.sanitizeMultiline(request.content());
+        if (content == null) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Post content is required");
         }
         String imageUrl = sanitizeImageUrl(request.imageUrl());
@@ -97,7 +98,7 @@ public class ClubPageServiceImpl implements ClubPageService {
         post.setId(UUID.randomUUID());
         post.setClubId(club.getId());
         post.setAuthorId(actor.id());
-        post.setTitle(blankToNull(request.title()));
+        post.setTitle(ClubConstants.sanitizeSingleLine(request.title()));
         post.setContent(content);
         post.setImageUrl(imageUrl);
         post.setPinned(Boolean.TRUE.equals(request.pinned()));
@@ -124,11 +125,11 @@ public class ClubPageServiceImpl implements ClubPageService {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "CLUB_POST_NOT_FOUND", "Club post not found"));
 
         if (request.title() != null) {
-            post.setTitle(blankToNull(request.title()));
+            post.setTitle(ClubConstants.sanitizeSingleLine(request.title()));
         }
         if (request.content() != null) {
-            String trimmed = request.content().trim();
-            if (trimmed.isEmpty()) {
+            String trimmed = ClubConstants.sanitizeMultiline(request.content());
+            if (trimmed == null) {
                 throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Post content cannot be blank");
             }
             post.setContent(trimmed);

@@ -340,4 +340,6 @@ export const PHRASES_JA_SPRINT4: Record<string, string> = {
   'Cấu hình link Support': 'サポートリンク設定',
   'Bạn không có quyền xem danh sách báo lỗi & hỗ trợ':
     '不具合報告・サポート一覧を閲覧する権限がありません',
+  'Hiển thị ở cột Giới thiệu và thẻ khám phá CLB (tối đa 300 ký tự).':
+    '紹介欄およびクラブ一覧カードに表示されます（最大300文字）。',
 };

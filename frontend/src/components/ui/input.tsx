@@ -120,6 +120,37 @@ export function OptionalMark({ className }: { className?: string }) {
   );
 }
 
+export function CharacterCounter({
+  value,
+  max,
+  className,
+}: {
+  value: string;
+  max: number;
+  className?: string;
+}) {
+  const count = value.length;
+  const remaining = Math.max(0, max - count);
+  const ratio = max > 0 ? count / max : 0;
+  const toneClass =
+    count >= max
+      ? "font-bold text-destructive"
+      : ratio >= 0.85
+        ? "font-semibold text-primary"
+        : "font-normal text-muted-foreground";
+
+  return (
+    <span
+      data-ui="char-counter"
+      aria-live="polite"
+      title={`Còn lại ${remaining} ký tự`}
+      className={cn("shrink-0 text-[11px] tabular-nums leading-4", toneClass, className)}
+    >
+      {count}/{max}
+    </span>
+  );
+}
+
 export function FormField({
   label,
   required,
@@ -127,6 +158,7 @@ export function FormField({
   hideIndicator,
   hint,
   error,
+  counter,
   children,
 }: {
   label: string;
@@ -135,6 +167,7 @@ export function FormField({
   hideIndicator?: boolean;
   hint?: string;
   error?: string;
+  counter?: { value: string; max: number };
   children: ReactNode;
 }) {
   const cleanLabel = sanitizeFormLabel(label);
@@ -146,16 +179,19 @@ export function FormField({
 
   return (
     <label className="flex min-w-0 flex-col justify-start gap-1.5 self-start text-xs font-semibold text-foreground">
-      <span className="flex min-h-4 min-w-0 items-baseline gap-x-1 leading-4">
-        <span className="truncate">{cleanLabel}</span>
-        {indicator === "required" && (
-          <span className="shrink-0 font-bold text-destructive" aria-hidden="true">
-            *
-          </span>
-        )}
-        {indicator === "optional" && (
-          <span className="shrink-0 text-[11px] font-normal normal-case tracking-normal text-muted-foreground">(Tuỳ chọn)</span>
-        )}
+      <span className="flex min-h-4 min-w-0 items-baseline justify-between gap-x-2 leading-4">
+        <span className="flex min-w-0 items-baseline gap-x-1">
+          <span className="truncate">{cleanLabel}</span>
+          {indicator === "required" && (
+            <span className="shrink-0 font-bold text-destructive" aria-hidden="true">
+              *
+            </span>
+          )}
+          {indicator === "optional" && (
+            <span className="shrink-0 text-[11px] font-normal normal-case tracking-normal text-muted-foreground">(Tuỳ chọn)</span>
+          )}
+        </span>
+        {counter && <CharacterCounter value={counter.value} max={counter.max} />}
       </span>
       {children}
       {error ? (

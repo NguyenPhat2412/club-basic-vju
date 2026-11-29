@@ -2,6 +2,45 @@ import type { Club, ClubInput } from '@/types/club/club.types';
 import { getPresentationLocale } from '@/i18n/config';
 import { translateUiText } from '@/i18n/translator';
 
+/**
+ * Unified club text limits matched 1:1 with backend ClubConstants.java.
+ * Keeps club cards, intro bios, and overview showcase concise (Facebook Page style).
+ */
+export const CLUB_FIELD_LIMITS = {
+  code: 24,
+  name: 100,
+  activityField: 60,
+  description: 300,
+  contactEmail: 320,
+  url: 500,
+  slogan: 140,
+  campusLocation: 100,
+  operatingSchedule: 120,
+  maxCustomMetrics: 4,
+  metricLabel: 40,
+  metricValue: 20,
+  metricSub: 80,
+  maxHighlights: 4,
+  highlightTitle: 80,
+  highlightTag: 30,
+  highlightDescription: 220,
+  postTitle: 120,
+  postContent: 2000,
+} as const;
+
+export function getCharacterCounterMeta(value: string, max: number): {
+  count: number;
+  max: number;
+  remaining: number;
+  tone: 'neutral' | 'warning' | 'danger';
+} {
+  const count = value.length;
+  const remaining = Math.max(0, max - count);
+  const ratio = max > 0 ? count / max : 0;
+  const tone = count >= max ? 'danger' : ratio >= 0.85 ? 'warning' : 'neutral';
+  return { count, max, remaining, tone };
+}
+
 export interface CreateClubFormValues {
   code: string;
   name: string;

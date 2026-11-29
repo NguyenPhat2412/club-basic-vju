@@ -436,12 +436,16 @@ public class ClubServiceImpl implements ClubService {
     }
 
     private void apply(Club club, ClubRequest request) {
-        club.setName(request.name().trim());
+        String cleanName = ClubConstants.sanitizeSingleLine(request.name());
+        if (cleanName == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_CLUB_NAME", "Club name cannot be blank");
+        }
+        club.setName(cleanName);
         club.setLogoUrl(request.logoUrl());
         club.setCoverUrl(request.coverUrl());
-        club.setDescription(request.description());
-        club.setActivityField(request.activityField());
-        club.setContactEmail(request.contactEmail());
+        club.setDescription(ClubConstants.sanitizeMultiline(request.description()));
+        club.setActivityField(ClubConstants.sanitizeSingleLine(request.activityField()));
+        club.setContactEmail(ClubConstants.sanitizeSingleLine(request.contactEmail()));
         club.setFacebookUrl(normalizeFacebookUrl(request.facebookUrl()));
         if (request.overviewConfig() != null) {
             club.setOverviewConfig(com.vju.club.dto.record.ClubOverviewConfig.toJson(request.overviewConfig()));
@@ -454,14 +458,15 @@ public class ClubServiceImpl implements ClubService {
             club.setCode(request.code().trim());
         }
         if (request.name() != null) {
-            if (request.name().isBlank()) throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_CLUB_NAME", "Club name cannot be blank");
-            club.setName(request.name().trim());
+            String cleanName = ClubConstants.sanitizeSingleLine(request.name());
+            if (cleanName == null) throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_CLUB_NAME", "Club name cannot be blank");
+            club.setName(cleanName);
         }
         if (request.logoUrl() != null) club.setLogoUrl(request.logoUrl());
         if (request.coverUrl() != null) club.setCoverUrl(request.coverUrl());
-        if (request.description() != null) club.setDescription(request.description());
-        if (request.activityField() != null) club.setActivityField(request.activityField());
-        if (request.contactEmail() != null) club.setContactEmail(request.contactEmail());
+        if (request.description() != null) club.setDescription(ClubConstants.sanitizeMultiline(request.description()));
+        if (request.activityField() != null) club.setActivityField(ClubConstants.sanitizeSingleLine(request.activityField()));
+        if (request.contactEmail() != null) club.setContactEmail(ClubConstants.sanitizeSingleLine(request.contactEmail()));
         if (request.facebookUrl() != null) club.setFacebookUrl(normalizeFacebookUrl(request.facebookUrl()));
         if (request.overviewConfig() != null) {
             club.setOverviewConfig(com.vju.club.dto.record.ClubOverviewConfig.toJson(request.overviewConfig()));

@@ -10,7 +10,8 @@ import { EmptyState, LoadingRows } from "@/components/shared/States";
 import { UserAvatar } from "@/components/user/UserAvatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input, Textarea } from "@/components/ui/input";
+import { CharacterCounter, Input, Textarea } from "@/components/ui/input";
+import { CLUB_FIELD_LIMITS } from "@/forms/club/club-form";
 import { cn } from "@/lib/utils";
 
 function formatPostDate(iso: string) {
@@ -107,29 +108,39 @@ export function ClubPostsPanel({
         </div>
 
         <div className="mt-3.5 space-y-3">
-          <Input
-            aria-label="Tiêu đề bài viết"
-            maxLength={160}
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Tiêu đề nổi bật (không bắt buộc)…"
-          />
+          <div className="space-y-1">
+            <Input
+              aria-label="Tiêu đề bài viết"
+              maxLength={CLUB_FIELD_LIMITS.postTitle}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Tiêu đề nổi bật (không bắt buộc)…"
+            />
+            <div className="flex justify-end">
+              <CharacterCounter value={title} max={CLUB_FIELD_LIMITS.postTitle} />
+            </div>
+          </div>
 
-          <Textarea
-            aria-label="Nội dung bài viết"
-            rows={4}
-            maxLength={4000}
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            placeholder="Chia sẻ tin tức, lịch sinh hoạt, hình ảnh sự kiện hoặc thông báo tuyển quân của câu lạc bộ…"
-            className="min-h-28 py-2.5"
-          />
+          <div className="space-y-1">
+            <Textarea
+              aria-label="Nội dung bài viết"
+              rows={4}
+              maxLength={CLUB_FIELD_LIMITS.postContent}
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              placeholder="Chia sẻ tin tức, lịch sinh hoạt, hình ảnh sự kiện hoặc thông báo tuyển quân của câu lạc bộ…"
+              className="min-h-28 py-2.5"
+            />
+            <div className="flex justify-end">
+              <CharacterCounter value={content} max={CLUB_FIELD_LIMITS.postContent} />
+            </div>
+          </div>
 
           <div className="relative">
             <ImageIcon size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <Input
               aria-label="Liên kết ảnh minh họa"
-              maxLength={500}
+              maxLength={CLUB_FIELD_LIMITS.url}
               value={imageUrl}
               onChange={(e) => setImageUrl(e.target.value)}
               placeholder="URL ảnh minh họa (/api/v1/public/... hoặc https://...)"

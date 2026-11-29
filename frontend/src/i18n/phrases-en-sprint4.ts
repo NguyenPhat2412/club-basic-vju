@@ -340,4 +340,6 @@ export const PHRASES_EN_SPRINT4: Record<string, string> = {
   'Cấu hình link Support': 'Configure Support Link',
   'Bạn không có quyền xem danh sách báo lỗi & hỗ trợ':
     'You do not have permission to view support tickets & bug reports',
+  'Hiển thị ở cột Giới thiệu và thẻ khám phá CLB (tối đa 300 ký tự).':
+    'Displayed in the About column and club discovery cards (max 300 characters).',
 };

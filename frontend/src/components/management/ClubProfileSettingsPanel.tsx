@@ -23,6 +23,7 @@ import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FormField, Input, Textarea } from "@/components/ui/input";
 import { ClubUsageQuotaCard } from "@/components/management/ClubUsageQuotaCard";
+import { CLUB_FIELD_LIMITS } from "@/forms/club/club-form";
 
 export function ClubProfileSettingsPanel({
   club,
@@ -292,28 +293,32 @@ export function ClubProfileSettingsPanel({
               <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Thông tin cơ bản</h4>
               <div className="grid gap-3 sm:grid-cols-3">
                 <div className="sm:col-span-2">
-                  <FormField label="Tên câu lạc bộ" required>
-                    <Input value={name} maxLength={200} onChange={(e) => setName(e.target.value)} placeholder="Nhập tên câu lạc bộ" />
+                  <FormField label="Tên câu lạc bộ" required counter={{ value: name, max: CLUB_FIELD_LIMITS.name }}>
+                    <Input value={name} maxLength={CLUB_FIELD_LIMITS.name} onChange={(e) => setName(e.target.value)} placeholder="Nhập tên câu lạc bộ" />
                   </FormField>
                 </div>
                 <FormField label="Mã CLB">
-                  <Input value={club.code} maxLength={50} disabled />
+                  <Input value={club.code} maxLength={CLUB_FIELD_LIMITS.code} disabled />
                 </FormField>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
-                <FormField label="Lĩnh vực hoạt động">
-                  <Input value={activityField} maxLength={200} onChange={(e) => setActivityField(e.target.value)} placeholder="Học thuật, Thể thao, Nghệ thuật…" />
+                <FormField label="Lĩnh vực hoạt động" counter={{ value: activityField, max: CLUB_FIELD_LIMITS.activityField }}>
+                  <Input value={activityField} maxLength={CLUB_FIELD_LIMITS.activityField} onChange={(e) => setActivityField(e.target.value)} placeholder="Học thuật, Thể thao, Nghệ thuật…" />
                 </FormField>
                 <FormField label="Email liên hệ">
-                  <Input type="email" value={contactEmail} maxLength={320} onChange={(e) => setContactEmail(e.target.value)} placeholder="clb@vju.ac.vn" />
+                  <Input type="email" value={contactEmail} maxLength={CLUB_FIELD_LIMITS.contactEmail} onChange={(e) => setContactEmail(e.target.value)} placeholder="clb@vju.ac.vn" />
                 </FormField>
               </div>
             </div>
 
             <div className="space-y-2.5 p-4 sm:p-5">
               <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Tiểu sử &amp; Giới thiệu ngắn</h4>
-              <FormField label="Mô tả câu lạc bộ">
-                <Textarea rows={3} className="min-h-20 py-2" value={description} maxLength={2000} onChange={(e) => setDescription(e.target.value)} placeholder="Giới thiệu ngắn gọn về sứ mệnh và hoạt động của CLB…" />
+              <FormField
+                label="Mô tả câu lạc bộ"
+                counter={{ value: description, max: CLUB_FIELD_LIMITS.description }}
+                hint="Hiển thị ở cột Giới thiệu và thẻ khám phá CLB (tối đa 300 ký tự)."
+              >
+                <Textarea rows={3} className="min-h-20 py-2" value={description} maxLength={CLUB_FIELD_LIMITS.description} onChange={(e) => setDescription(e.target.value)} placeholder="Giới thiệu ngắn gọn về sứ mệnh và hoạt động của CLB…" />
               </FormField>
             </div>
 

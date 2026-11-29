@@ -14,7 +14,7 @@ import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FormField, Input, Select, Textarea } from "@/components/ui/input";
 import { formatDateTime } from "@/lib/utils";
-import { EMPTY_CREATE_CLUB_FORM, CreateClubFormValues } from "@/forms/club/club-form";
+import { CLUB_FIELD_LIMITS, EMPTY_CREATE_CLUB_FORM, CreateClubFormValues } from "@/forms/club/club-form";
 import { ClubMemberAccessSection } from "@/components/management/ClubMemberAccessSection";
 
 export function AddClubMemberModal({
@@ -148,28 +148,28 @@ export function CreateClubModal({
       submitDisabled={!clubForm.code.trim() || !clubForm.name.trim()}
     >
       <div className="grid items-start gap-3 sm:grid-cols-2">
-        <FormField label="Mã câu lạc bộ" required>
+        <FormField label="Mã câu lạc bộ" required counter={{ value: clubForm.code, max: CLUB_FIELD_LIMITS.code }}>
           <Input
             value={clubForm.code}
-            maxLength={50}
+            maxLength={CLUB_FIELD_LIMITS.code}
             onChange={(e) => setClubForm((f) => ({ ...f, code: e.target.value.toUpperCase() }))}
             placeholder="VD: VJU-IT (in hoa, không dấu)"
           />
         </FormField>
-        <FormField label="Tên câu lạc bộ" required>
+        <FormField label="Tên câu lạc bộ" required counter={{ value: clubForm.name, max: CLUB_FIELD_LIMITS.name }}>
           <Input
             value={clubForm.name}
-            maxLength={200}
+            maxLength={CLUB_FIELD_LIMITS.name}
             onChange={(e) => setClubForm((f) => ({ ...f, name: e.target.value }))}
             placeholder="CLB Công nghệ thông tin"
           />
         </FormField>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label="Lĩnh vực hoạt động">
+        <FormField label="Lĩnh vực hoạt động" counter={{ value: clubForm.activityField, max: CLUB_FIELD_LIMITS.activityField }}>
           <Input
             value={clubForm.activityField}
-            maxLength={200}
+            maxLength={CLUB_FIELD_LIMITS.activityField}
             onChange={(e) => setClubForm((f) => ({ ...f, activityField: e.target.value }))}
             placeholder="Học thuật, Văn hóa, Thể thao…"
           />
@@ -178,7 +178,7 @@ export function CreateClubModal({
           <Input
             type="email"
             value={clubForm.contactEmail}
-            maxLength={320}
+            maxLength={CLUB_FIELD_LIMITS.contactEmail}
             onChange={(e) => setClubForm((f) => ({ ...f, contactEmail: e.target.value }))}
             placeholder="clb@vju.ac.vn"
           />
@@ -200,11 +200,12 @@ export function CreateClubModal({
         clubCode={clubForm.code}
         onPendingFileChange={setPendingCoverFile}
       />
-      <FormField label="Giới thiệu câu lạc bộ">
+      <FormField label="Giới thiệu câu lạc bộ" counter={{ value: clubForm.description, max: CLUB_FIELD_LIMITS.description }}>
         <Textarea
           value={clubForm.description}
-          maxLength={2000}
+          maxLength={CLUB_FIELD_LIMITS.description}
           onChange={(e) => setClubForm((f) => ({ ...f, description: e.target.value }))}
+          placeholder="Giới thiệu ngắn gọn sứ mệnh và hoạt động nổi bật của CLB…"
         />
       </FormField>
       {createClubMutation.error && <p className="text-xs text-destructive">{describeError(createClubMutation.error)}</p>}
