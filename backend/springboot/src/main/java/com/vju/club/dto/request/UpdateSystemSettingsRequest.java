@@ -77,7 +77,8 @@ public record UpdateSystemSettingsRequest(
         Boolean clearAnnouncementExpiresAt,
         @Size(max = 500) String supportChannelUrl,
         @Size(max = 120) String supportChannelLabel,
-        @Email @Size(max = 320) String supportContactEmail) {
+        @Email @Size(max = 320) String supportContactEmail,
+        @Min(3) @Max(30) Integer homeEventsMarqueeSecondsPerCard) {
 
     public UpdateSystemSettingsRequest(
             Integer maxPendingApplications,
@@ -165,7 +166,7 @@ public record UpdateSystemSettingsRequest(
                 telegramAlertOnServerError, telegramAlertOnBroadcast, telegramCooldownSeconds,
                 maintenanceMode, maintenanceMessage, announcementEnabled, announcementMessage,
                 announcementTone, announcementExpiresAt, clearAnnouncementExpiresAt,
-                null, null, null);
+                null, null, null, null);
     }
 
     public UpdateSystemSettingsRequest(

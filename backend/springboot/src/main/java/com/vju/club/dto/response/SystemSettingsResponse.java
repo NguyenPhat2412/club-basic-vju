@@ -74,6 +74,7 @@ public record SystemSettingsResponse(
         String supportChannelUrl,
         String supportChannelLabel,
         String supportContactEmail,
+        int homeEventsMarqueeSecondsPerCard,
         OffsetDateTime updatedAt,
         UUID updatedBy) {
 
@@ -164,6 +165,6 @@ public record SystemSettingsResponse(
                 telegramAlertOnSettingsChange, telegramAlertOnServerError, telegramAlertOnBroadcast,
                 telegramCooldownSeconds, telegramConfigured, maintenanceMode, maintenanceMessage,
                 announcementEnabled, announcementMessage, announcementTone, announcementExpiresAt,
-                null, null, null, updatedAt, updatedBy);
+                null, null, null, 9, updatedAt, updatedBy);
     }
 }

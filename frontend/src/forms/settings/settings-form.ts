@@ -26,6 +26,20 @@ export const SYSTEM_SETTINGS_GROUPS: SystemSettingsGroup[] = [
     ],
   },
   {
+    title: 'Trang chủ & Bảng tin sự kiện',
+    fields: [
+      {
+        kind: 'number',
+        key: 'homeEventsMarqueeSecondsPerCard',
+        label: 'Tốc độ trôi bảng tin sự kiện trang chủ',
+        hint: 'Số giây để trôi qua mỗi thẻ sự kiện trên trang chủ (số càng lớn trôi càng chậm; mặc định 9 giây/thẻ).',
+        unit: 'giây/thẻ',
+        min: 3,
+        max: 30,
+      },
+    ],
+  },
+  {
     title: 'Mã OTP & Khôi phục mật khẩu',
     fields: [
       { kind: 'number', key: 'otpExpiryMinutes', label: 'Thời gian hiệu lực mã OTP', hint: 'Số phút một mã xác thực OTP 6 chữ số có hiệu lực kể từ lúc phát hành.', unit: 'phút', min: 1, max: 60 },
@@ -161,6 +175,7 @@ export function defaultSystemSettingsInput(): SystemSettingsInput {
     supportChannelUrl: null,
     supportChannelLabel: null,
     supportContactEmail: null,
+    homeEventsMarqueeSecondsPerCard: 9,
   };
 }
 
@@ -329,5 +344,9 @@ export function toSystemSettingsPayload(draft: SystemSettingsInput): SystemSetti
     supportChannelUrl: normStr(draft.supportChannelUrl),
     supportChannelLabel: normStr(draft.supportChannelLabel),
     supportContactEmail: normStr(draft.supportContactEmail),
+    homeEventsMarqueeSecondsPerCard: Math.max(
+      3,
+      Math.min(30, Math.round(draft.homeEventsMarqueeSecondsPerCard || 9)),
+    ),
   };
 }

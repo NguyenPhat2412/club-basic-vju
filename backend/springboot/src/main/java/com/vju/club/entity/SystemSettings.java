@@ -209,4 +209,7 @@ public class SystemSettings extends TimestampedEntity {
 
     @Column(name = "support_contact_email", length = 320)
     private String supportContactEmail;
+
+    @Column(name = "home_events_marquee_seconds_per_card", nullable = false)
+    private int homeEventsMarqueeSecondsPerCard = 9;
 }

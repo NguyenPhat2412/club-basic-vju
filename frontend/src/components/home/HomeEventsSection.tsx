@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { CSSProperties, useMemo, useState } from "react";
 import { ArrowRight, Calendar, Eye, MapPin, Pause, Play, ShieldCheck, Sparkles } from "lucide-react";
+import { usePublicSystemStatus } from "@/components/layout/SystemGlobalBanner";
 import { useClubMediaCatalog } from "@/components/shared/ClubMedia";
 import { EVENT_TYPE_LABELS } from "@/forms/event/event-form";
 import { HOME_MESSAGES } from "@/i18n/home-messages";
@@ -69,6 +70,7 @@ export function HomeEventsSection({
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const { formatDate, formatDayMonth, formatTimeRange } = useHomeEventDateFormat();
   const mediaCatalog = useClubMediaCatalog(true);
+  const publicSystemStatus = usePublicSystemStatus();
 
   const clubById = useMemo(() => {
     const map = new Map<string, ClubItem>();
@@ -99,7 +101,12 @@ export function HomeEventsSection({
   }, [featuredEvents, filter, spotlightEventId]);
 
   const shouldMarquee = visibleEvents.length >= 2;
-  const marqueeDurationSec = Math.max(28, Math.round(visibleEvents.length * 4.5));
+  const rawSecondsPerCard = publicSystemStatus.data?.homeEventsMarqueeSecondsPerCard ?? 9;
+  const secondsPerCard = Math.max(3, Math.min(30, Math.round(rawSecondsPerCard)));
+  const marqueeDurationSec = Math.max(
+    secondsPerCard * 5,
+    Math.round(visibleEvents.length * secondsPerCard),
+  );
 
   const resolveCover = (ev: EventItem, idx: number): string | null => {
     const isDtn = isYouthUnionCode(ev.clubCode);

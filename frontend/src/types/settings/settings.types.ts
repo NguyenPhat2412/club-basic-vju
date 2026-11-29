@@ -70,6 +70,7 @@ export type SystemSettingsInput = {
   supportChannelUrl: string | null;
   supportChannelLabel: string | null;
   supportContactEmail: string | null;
+  homeEventsMarqueeSecondsPerCard: number;
 };
 
 export type SystemSettings = Omit<
@@ -106,6 +107,7 @@ export type PublicSystemStatus = {
   supportChannelUrl?: string | null;
   supportChannelLabel?: string | null;
   supportContactEmail?: string | null;
+  homeEventsMarqueeSecondsPerCard?: number;
 };
 
 export type InfraServiceStatus = {

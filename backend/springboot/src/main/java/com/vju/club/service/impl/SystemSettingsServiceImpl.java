@@ -84,7 +84,8 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
                 s.getAnnouncementExpiresAt(),
                 s.getSupportChannelUrl(),
                 s.getSupportChannelLabel(),
-                s.getSupportContactEmail());
+                s.getSupportContactEmail(),
+                s.getHomeEventsMarqueeSecondsPerCard());
     }
 
     @Override
@@ -242,6 +243,9 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
             settings.setSupportContactEmail(
                     normalizedSupportEmail == null ? null : normalizedSupportEmail.toLowerCase(Locale.ROOT));
         }
+        if (request.homeEventsMarqueeSecondsPerCard() != null) {
+            settings.setHomeEventsMarqueeSecondsPerCard(request.homeEventsMarqueeSecondsPerCard());
+        }
 
         SystemSettings saved = repository.saveAndFlush(settings);
         auditService.record(actor.id(), AuditAction.SYSTEM_SETTINGS_UPDATED, saved.getId(), null, before, values(saved));
@@ -334,6 +338,7 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
                 base.supportChannelUrl(),
                 base.supportChannelLabel(),
                 base.supportContactEmail(),
+                base.homeEventsMarqueeSecondsPerCard(),
                 base.updatedAt(),
                 base.updatedBy());
     }
@@ -465,6 +470,7 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
         values.put("supportChannelUrl", s.getSupportChannelUrl());
         values.put("supportChannelLabel", s.getSupportChannelLabel());
         values.put("supportContactEmail", s.getSupportContactEmail());
+        values.put("homeEventsMarqueeSecondsPerCard", s.getHomeEventsMarqueeSecondsPerCard());
         return values;
     }
 }

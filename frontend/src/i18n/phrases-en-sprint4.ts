@@ -342,4 +342,9 @@ export const PHRASES_EN_SPRINT4: Record<string, string> = {
     'You do not have permission to view support tickets & bug reports',
   'Hiển thị ở cột Giới thiệu và thẻ khám phá CLB (tối đa 300 ký tự).':
     'Displayed in the About column and club discovery cards (max 300 characters).',
+  'Trang chủ & Bảng tin sự kiện': 'Home Page & Event Stream',
+  'Tốc độ trôi bảng tin sự kiện trang chủ': 'Home Event Stream Scroll Speed',
+  'Số giây để trôi qua mỗi thẻ sự kiện trên trang chủ (số càng lớn trôi càng chậm; mặc định 9 giây/thẻ).':
+    'Seconds spent scrolling past each event card on the home page (higher = slower; default 9s/card).',
+  'giây/thẻ': 'sec/card',
 };

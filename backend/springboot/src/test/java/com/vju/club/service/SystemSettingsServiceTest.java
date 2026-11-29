@@ -168,6 +168,7 @@ class SystemSettingsServiceTest {
         values.put("supportChannelUrl", null);
         values.put("supportChannelLabel", null);
         values.put("supportContactEmail", null);
+        values.put("homeEventsMarqueeSecondsPerCard", 9);
         return values;
     }
 
@@ -236,5 +237,24 @@ class SystemSettingsServiceTest {
         assertThat(row.getFacebookAppSecret()).isNull();
         assertThat(row.getAiApiKey()).isNull();
         assertThat(row.getTelegramBotToken()).isNull();
+    }
+
+    @Test
+    void updatePersistsHomeEventsMarqueeSpeedAndExposesInPublicStatus() {
+        SystemSettings row = singleton(3, 7, 2);
+        when(repository.findSingleton()).thenReturn(Optional.of(row));
+        when(repository.saveAndFlush(any(SystemSettings.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        UpdateSystemSettingsRequest req = new UpdateSystemSettingsRequest(
+                3, 7, 2, 48, true, 120, 7, 10, 4000, 20, 20, 10, 5, 500, 20, 30, 20, 50, 200, 5, 2, true, 60,
+                5, 5, 60, 5, null, 587, null, null, false, null, "VJU ClubHub", true,
+                null, null, false, null, null, null, null, null, false, null, null, null, null,
+                false, null, false, null, null, true, 5, true, true, true, true, true, 180,
+                false, null, false, null, "info", null, false,
+                null, null, null, 14);
+
+        SystemSettingsResponse saved = service.update(actor, req);
+        assertThat(saved.homeEventsMarqueeSecondsPerCard()).isEqualTo(14);
+        assertThat(service.publicStatus().homeEventsMarqueeSecondsPerCard()).isEqualTo(14);
     }
 }

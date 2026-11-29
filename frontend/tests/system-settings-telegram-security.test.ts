@@ -83,6 +83,7 @@ function sampleSettings(): SystemSettings {
     supportChannelUrl: null,
     supportChannelLabel: null,
     supportContactEmail: null,
+    homeEventsMarqueeSecondsPerCard: 9,
   };
 }
 
@@ -101,6 +102,12 @@ test('system settings draft detects Telegram edits, token updates, and token cle
   const cleared = { ...draft, clearTelegramBotToken: true };
   assert.equal(hasSystemSettingsChanged(cleared, current), true);
   assert.equal(toSystemSettingsPayload(cleared).clearTelegramBotToken, true);
+
+  const slower = { ...draft, homeEventsMarqueeSecondsPerCard: 15 };
+  assert.equal(hasSystemSettingsChanged(slower, current), true);
+  assert.equal(toSystemSettingsPayload(slower).homeEventsMarqueeSecondsPerCard, 15);
+  assert.equal(toSystemSettingsPayload({ ...draft, homeEventsMarqueeSecondsPerCard: 99 }).homeEventsMarqueeSecondsPerCard, 30);
+  assert.equal(toSystemSettingsPayload({ ...draft, homeEventsMarqueeSecondsPerCard: 1 }).homeEventsMarqueeSecondsPerCard, 3);
 });
 
 test('Telegram settings and Security Monitor UI phrases translate completely to EN and JA', () => {
