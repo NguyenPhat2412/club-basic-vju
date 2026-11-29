@@ -67,6 +67,9 @@ export type SystemSettingsInput = {
   announcementTone: 'info' | 'warning' | 'danger';
   announcementExpiresAt: string | null;
   clearAnnouncementExpiresAt?: boolean;
+  supportChannelUrl: string | null;
+  supportChannelLabel: string | null;
+  supportContactEmail: string | null;
 };
 
 export type SystemSettings = Omit<
@@ -100,6 +103,9 @@ export type PublicSystemStatus = {
   announcementMessage: string | null;
   announcementTone: string;
   announcementExpiresAt: string | null;
+  supportChannelUrl?: string | null;
+  supportChannelLabel?: string | null;
+  supportContactEmail?: string | null;
 };
 
 export type InfraServiceStatus = {

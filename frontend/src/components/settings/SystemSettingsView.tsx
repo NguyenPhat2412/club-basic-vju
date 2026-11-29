@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BellRing,
   Globe2,
+  Headphones,
   Mail,
   Save,
   Server,
@@ -30,8 +31,9 @@ import { SystemIntegrationsCard } from "./SystemIntegrationsCard";
 import { SystemTelegramCard } from "./SystemTelegramCard";
 import { SystemSecurityMonitorPanel } from "./SystemSecurityMonitorPanel";
 import { SystemOpsHealthPanel } from "./SystemOpsHealthPanel";
+import { SystemSupportChannelCard } from "./SystemSupportChannelCard";
 
-type SettingsTabId = "general" | "smtp" | "integrations" | "telegram" | "security" | "ops";
+type SettingsTabId = "general" | "smtp" | "integrations" | "telegram" | "security" | "ops" | "support";
 
 interface SettingsNavItem {
   id: SettingsTabId;
@@ -150,6 +152,12 @@ function SettingsWorkspace({
       icon: <Server size={14} />,
       statusDot: current.maintenanceMode || current.announcementEnabled ? "active" : "idle",
     },
+    {
+      id: "support",
+      label: "Hỗ trợ",
+      icon: <Headphones size={14} />,
+      statusDot: current.supportChannelUrl || current.supportContactEmail ? "active" : "idle",
+    },
   ];
 
   const isConfigTab = activeTab !== "security";
@@ -267,6 +275,10 @@ function SettingsWorkspace({
 
       {activeTab === "ops" && (
         <SystemOpsHealthPanel draft={draft} canEdit={canEdit} onChange={setDraft} />
+      )}
+
+      {activeTab === "support" && (
+        <SystemSupportChannelCard draft={draft} canEdit={canEdit} onChange={setDraft} />
       )}
     </form>
   );

@@ -29,6 +29,8 @@ export const ACTION_LABELS: Record<string, string> = {
   SECURITY_RATE_LIMIT_BLOCKED: "Chặn vượt ngưỡng (429)",
   SECURITY_IP_BLOCKED: "Chặn địa chỉ IP",
   SECURITY_IP_UNBLOCKED: "Gỡ chặn địa chỉ IP",
+  SUPPORT_TICKET_CREATED: "Gửi phiếu hỗ trợ / báo lỗi",
+  SUPPORT_TICKET_UPDATED: "Cập nhật phiếu hỗ trợ",
   PASSWORD_RESET: "Đặt lại mật khẩu",
   ADDED: "Thêm mới",
   STATUS_CHANGED: "Đổi trạng thái",

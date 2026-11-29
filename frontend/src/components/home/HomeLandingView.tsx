@@ -17,6 +17,7 @@ import { HomeClubsEventsSections } from "./HomeClubsEventsSections";
 import { HomeEventPreviewDialog } from "./HomeEventPreviewDialog";
 import { HomeWorkspaceShowcase } from "./HomeWorkspaceShowcase";
 import { HomeOnboardingFooter } from "./HomeOnboardingFooter";
+import { SupportFloatingWidget } from "@/components/support/SupportFloatingWidget";
 
 export function HomeLandingView({ initialAuthMode }: { initialAuthMode?: AuthModalMode } = {}) {
   return (
@@ -212,6 +213,11 @@ function HomeLandingContent({ initialAuthMode }: { initialAuthMode?: AuthModalMo
           />
         )}
       </div>
+      <SupportFloatingWidget
+        authenticated={Boolean(session.user)}
+        placement="home"
+        onRequestLogin={() => openAuthModal("login")}
+      />
       <AuthModal open={effectiveModalOpen} initialMode={effectiveModalMode} onClose={closeAuthModal} />
     </main>
   );

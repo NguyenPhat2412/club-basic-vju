@@ -165,6 +165,9 @@ class SystemSettingsServiceTest {
         values.put("announcementMessage", null);
         values.put("announcementTone", "info");
         values.put("announcementExpiresAt", null);
+        values.put("supportChannelUrl", null);
+        values.put("supportChannelLabel", null);
+        values.put("supportContactEmail", null);
         return values;
     }
 

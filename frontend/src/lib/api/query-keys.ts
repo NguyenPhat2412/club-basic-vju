@@ -72,6 +72,8 @@ export const qk = {
   systemInfraHealth: key("system-infra-health"),
   systemSecurityOverview: key("system-security-overview"),
   systemSettings: key("system-settings"),
+  mySupportTickets: key("my-support-tickets"),
+  adminSupportTickets: key("admin-support-tickets"),
   systemStatistics: key("system-statistics"),
   trainingPointsReport: key("training-points-report"),
   userEffectivePermissions: key("user-effective-permissions"),

@@ -237,8 +237,8 @@ test("PB-87 restructured 5-group officer/admin sidebar and preserved student doc
   const personalGroup = officerGroups.find((g) => g.id === "grp-personal")!;
   assert.deepEqual(
     personalGroup.items.map((i) => i.href),
-    ["/profile", "/clubs", "/applications", "/schedule", "/notifications"],
-    "Club Officer Group 1 (Cá nhân) includes /clubs without duplicating inside Câu lạc bộ"
+    ["/profile", "/clubs", "/applications", "/schedule", "/notifications", "/support"],
+    "Club Officer Group 1 (Cá nhân) includes /clubs and /support without duplicating inside Câu lạc bộ"
   );
 
   const clubGroup = officerGroups.find((g) => g.id === "grp-club")!;

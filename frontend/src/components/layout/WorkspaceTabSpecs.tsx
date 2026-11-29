@@ -11,9 +11,11 @@ import {
   FileSpreadsheet,
   FileText,
   FolderArchive,
+  Headphones,
   History,
   Layers,
   LayoutDashboard,
+  LifeBuoy,
   Megaphone,
   MessageSquare,
   Settings,
@@ -64,6 +66,8 @@ export function iconForTab(href: string, tab?: string, tier?: string): ReactNode
   if (href === "/documents") return <FileText size={13.5} />;
   if (href === "/notifications?tab=campaigns" || tab === "campaigns") return <Megaphone size={13.5} />;
   if (href === "/notifications") return <Bell size={13.5} />;
+  if (href === "/support/admin") return <Headphones size={13.5} />;
+  if (href === "/support") return <LifeBuoy size={13.5} />;
   if (href === "/profile") return <UserCircle size={13.5} />;
   return <Compass size={13.5} />;
 }

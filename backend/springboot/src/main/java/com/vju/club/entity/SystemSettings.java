@@ -200,4 +200,13 @@ public class SystemSettings extends TimestampedEntity {
 
     @Column(name = "announcement_expires_at")
     private java.time.OffsetDateTime announcementExpiresAt;
+
+    @Column(name = "support_channel_url", length = 500)
+    private String supportChannelUrl;
+
+    @Column(name = "support_channel_label", length = 120)
+    private String supportChannelLabel;
+
+    @Column(name = "support_contact_email", length = 320)
+    private String supportContactEmail;
 }

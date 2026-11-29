@@ -224,6 +224,12 @@ public final class ApiPaths {
     public static final String SYSTEM_SETTINGS_BLOCKED_IP_BY_ID = "/system-settings/blocked-ips/{ipId}";
     public static final String AUDIT_LOGS = "/audit-logs";
 
+    // Support Channel & Bug Report Tickets
+    public static final String SUPPORT_TICKETS = "/support/tickets";
+    public static final String MY_SUPPORT_TICKETS = "/support/tickets/me";
+    public static final String ADMIN_SUPPORT_TICKETS = "/admin/support/tickets";
+    public static final String ADMIN_SUPPORT_TICKET_BY_ID = "/admin/support/tickets/{ticketId}";
+
     // Club Facebook Fanpage Integration
     public static final String CLUB_FACEBOOK = "/clubs/{clubId}/facebook";
     public static final String CLUB_FACEBOOK_CONNECT_TOKEN = "/clubs/{clubId}/facebook/connect-token";

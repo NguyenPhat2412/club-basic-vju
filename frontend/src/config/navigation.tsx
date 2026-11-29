@@ -42,6 +42,8 @@ const NAV_LABEL_FALLBACKS: Record<string, { en: string; ja: string }> = {
   "Không gian quản lý CLB": { en: "Club Management Workspace", ja: "クラブ管理ワークスペース" },
   "Phát thông báo": { en: "Broadcast Center", ja: "一斉通知配信" },
   "Tài liệu hệ thống": { en: "System Documents", ja: "システム文書" },
+  "Hỗ trợ & Báo lỗi": { en: "Support & Bug Report", ja: "サポート・不具合報告" },
+  "Quản lý Báo lỗi & Hỗ trợ": { en: "Support & Bug Reports", ja: "不具合報告・サポート管理" },
 };
 
 function translateNavLabel(text: string, locale: ReturnType<typeof getPresentationLocale>): string {
@@ -64,7 +66,8 @@ export function buildNavigationSections(params: {
   const canSystemDocuments = hasGlobal ? hasGlobal("document.view") : can("document.view");
 
   const canManageClub = CLUB_MANAGEMENT_KEYS.some(can);
-  const canSystemAdmin = canGlobalRoleView || hasAnyPerm(["user.view", "audit.view", "setting.view"]);
+  const canSystemAdmin =
+    canGlobalRoleView || hasAnyPerm(["user.view", "audit.view", "setting.view", "support.ticket.view"]);
   const canClubDocs = hasAnyPerm([
     "document.view",
     "document.upload",
@@ -200,6 +203,7 @@ export function buildNavigationSections(params: {
                   { href: "/notifications?tab=campaigns", label: "Phát thông báo", visible: canGlobalBroadcast },
                   { href: "/documents?tier=system", tier: "system", label: "Tài liệu hệ thống", visible: canSystemDocuments },
                   { href: "/audit-logs", label: "Nhật ký hệ thống", visible: can("audit.view") },
+                  { href: "/support/admin", label: "Quản lý Báo lỗi & Hỗ trợ", visible: can("support.ticket.view") },
                   { href: "/settings", label: "Cài đặt hệ thống", visible: can("setting.view") },
                 ],
               },
@@ -213,6 +217,7 @@ export function buildNavigationSections(params: {
                   { href: "/applications", label: "Đơn đăng ký của tôi", visible: authenticated },
                   { href: "/schedule", label: "Công việc & Lịch cá nhân", visible: authenticated },
                   { href: "/notifications", label: "Thông báo của tôi", visible: authenticated },
+                  { href: "/support", label: "Hỗ trợ & Báo lỗi", visible: authenticated },
                 ],
               },
             ],
@@ -265,6 +270,7 @@ export function buildNavigationSections(params: {
                 icon: <UserRound size={15} />,
                 items: [
                   { href: "/notifications", label: "Thông báo của tôi", visible: authenticated },
+                  { href: "/support", label: "Hỗ trợ & Báo lỗi", visible: authenticated },
                   { href: "/profile", label: "Hồ sơ cá nhân", visible: authenticated },
                 ],
               },
@@ -317,6 +323,9 @@ export function isNavItemActive(
   if (item.tier) {
     if (pathname !== "/documents") return false;
     return (currentTier === "system" ? "system" : "club") === item.tier;
+  }
+  if (item.href === "/support") {
+    return pathname === "/support";
   }
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }

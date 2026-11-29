@@ -15,6 +15,7 @@ export * from './chat/chat.types';
 export * from './notification/notification.types';
 export * from './statistics/statistics.types';
 export * from './settings/settings.types';
+export * from './support/support.types';
 export * from './audit/audit.types';
 
 import type {

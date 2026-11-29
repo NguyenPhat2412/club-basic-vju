@@ -23,6 +23,7 @@ export const MODULE_LABELS: Record<string, string> = {
   task: "Công việc & Tiến độ",
   chat: "Kênh trao đổi & AI",
   notification: "Thông báo",
+  support: "Hỗ trợ & Báo lỗi",
 };
 
 export const PERMISSION_META: Record<string, { label: string; description: string }> = {
@@ -40,6 +41,16 @@ export const PERMISSION_META: Record<string, { label: string; description: strin
 
   // Nhật ký
   "audit.view": { label: "Xem nhật ký hệ thống", description: "Tra cứu lịch sử thao tác và thay đổi dữ liệu trên toàn hệ thống" },
+
+  // Hỗ trợ & Báo lỗi
+  "support.ticket.view": {
+    label: "Xem danh sách báo lỗi & hỗ trợ",
+    description: "Xem toàn bộ phiếu hỗ trợ và báo cáo lỗi người dùng gửi lên hệ thống",
+  },
+  "support.ticket.manage": {
+    label: "Xử lý & phản hồi báo lỗi",
+    description: "Cập nhật trạng thái xử lý, mức độ ưu tiên và ghi chú phản hồi cho phiếu hỗ trợ",
+  },
 
   // Kênh chat & AI
   "chat.view": { label: "Xem kênh trao đổi nội bộ", description: "Truy cập các kênh thảo luận và đọc tin nhắn trong CLB / Ban" },

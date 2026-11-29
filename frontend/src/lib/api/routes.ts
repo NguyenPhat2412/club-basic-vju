@@ -118,6 +118,12 @@ export const API_ROUTES = {
     read: (channelId: string) => `/channels/${channelId}/read`,
     summaries: (channelId: string) => `/channels/${channelId}/summaries`,
   },
+  support: {
+    tickets: '/support/tickets',
+    myTickets: '/support/tickets/me',
+    adminTickets: '/admin/support/tickets',
+    adminTicketById: (ticketId: string) => `/admin/support/tickets/${ticketId}`,
+  },
   chatAttachments: {
     stream: (attachmentId: string) => `/chat-attachments/${attachmentId}/stream`,
   },

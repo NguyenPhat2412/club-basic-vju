@@ -80,6 +80,9 @@ function sampleSettings(): SystemSettings {
     announcementMessage: null,
     announcementTone: 'info',
     announcementExpiresAt: null,
+    supportChannelUrl: null,
+    supportChannelLabel: null,
+    supportContactEmail: null,
   };
 }
 

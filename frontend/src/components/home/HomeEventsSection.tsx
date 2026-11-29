@@ -262,7 +262,7 @@ export function HomeEventsSection({
       className="mx-auto max-w-[1380px] scroll-mt-20 px-5 py-8 sm:px-8 sm:py-10 lg:px-12"
     >
       <div className="flex flex-col justify-between gap-3.5 lg:flex-row lg:items-end">
-        <div>
+        <div className="min-w-0">
           <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary sm:text-[13px]">
             <span className="relative flex size-2">
               {!streamPaused && shouldMarquee && (
@@ -272,12 +272,12 @@ export function HomeEventsSection({
             </span>
             <span>{m.eventsSection.kicker}</span>
           </p>
-          <h2 className="mt-1 font-serif text-2xl font-semibold leading-[1.15] text-foreground sm:text-[34px]">
+          <h2 className="mt-1 font-serif text-2xl font-semibold leading-[1.15] text-foreground sm:text-[32px]">
             {formatLocalizedCopy(m.eventsSection.title, locale)}
           </h2>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 lg:shrink-0 lg:flex-nowrap">
           {(ctvEventsCount > 0 || dtnEventsCount > 0) && (
             <div className="inline-flex rounded-xl border border-border/70 bg-card p-1" data-ui="event-filter">
               <button
@@ -329,7 +329,7 @@ export function HomeEventsSection({
 
           <Link
             href="/events"
-            className="inline-flex items-center gap-1.5 px-2 py-1.5 text-sm font-semibold text-primary hover:underline"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-2 py-1.5 text-sm font-semibold text-primary hover:underline"
           >
             <span>{m.eventsSection.openPortal}</span>
             <ArrowRight size={15} />

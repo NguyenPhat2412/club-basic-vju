@@ -158,6 +158,9 @@ export function defaultSystemSettingsInput(): SystemSettingsInput {
     announcementTone: 'info',
     announcementExpiresAt: null,
     clearAnnouncementExpiresAt: false,
+    supportChannelUrl: null,
+    supportChannelLabel: null,
+    supportContactEmail: null,
   };
 }
 
@@ -213,6 +216,9 @@ export function createSystemSettingsDraft(settings?: SystemSettings | null): Sys
   draft.announcementTone = settings.announcementTone ?? 'info';
   draft.announcementExpiresAt = settings.announcementExpiresAt ?? null;
   draft.clearAnnouncementExpiresAt = false;
+  draft.supportChannelUrl = settings.supportChannelUrl ?? null;
+  draft.supportChannelLabel = settings.supportChannelLabel ?? null;
+  draft.supportContactEmail = settings.supportContactEmail ?? null;
   return draft;
 }
 
@@ -269,6 +275,9 @@ export function hasSystemSettingsChanged(draft: SystemSettingsInput, current?: S
   if (normStr(draft.announcementMessage) !== normStr(current.announcementMessage)) return true;
   if ((draft.announcementTone || 'info') !== (current.announcementTone || 'info')) return true;
   if (normStr(draft.announcementExpiresAt) !== normStr(current.announcementExpiresAt)) return true;
+  if (normStr(draft.supportChannelUrl) !== normStr(current.supportChannelUrl)) return true;
+  if (normStr(draft.supportChannelLabel) !== normStr(current.supportChannelLabel)) return true;
+  if (normStr(draft.supportContactEmail) !== normStr(current.supportContactEmail)) return true;
   return false;
 }
 
@@ -317,5 +326,8 @@ export function toSystemSettingsPayload(draft: SystemSettingsInput): SystemSetti
     announcementTone: draft.announcementTone || 'info',
     announcementExpiresAt: normStr(draft.announcementExpiresAt) || null,
     clearAnnouncementExpiresAt: !normStr(draft.announcementExpiresAt) ? true : undefined,
+    supportChannelUrl: normStr(draft.supportChannelUrl),
+    supportChannelLabel: normStr(draft.supportChannelLabel),
+    supportContactEmail: normStr(draft.supportContactEmail),
   };
 }

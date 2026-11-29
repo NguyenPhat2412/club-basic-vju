@@ -12,6 +12,7 @@ import { chatApi } from '@/api/chat/chat.api';
 import { notificationsApi } from '@/api/notification/notifications.api';
 import { statisticsApi } from '@/api/statistics/statistics.api';
 import { settingsApi } from '@/api/settings/settings.api';
+import { supportApi } from '@/api/support/support.api';
 import { auditApi } from '@/api/audit/audit.api';
 
 export * from './client';
@@ -34,5 +35,6 @@ export const apiModel = {
   ...notificationsApi,
   ...statisticsApi,
   ...settingsApi,
+  ...supportApi,
   ...auditApi,
 };

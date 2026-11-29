@@ -9,5 +9,19 @@ public record PublicSystemStatusResponse(
         boolean announcementEnabled,
         String announcementMessage,
         String announcementTone,
-        OffsetDateTime announcementExpiresAt) implements Serializable {
+        OffsetDateTime announcementExpiresAt,
+        String supportChannelUrl,
+        String supportChannelLabel,
+        String supportContactEmail) implements Serializable {
+
+    public PublicSystemStatusResponse(
+            boolean maintenanceMode,
+            String maintenanceMessage,
+            boolean announcementEnabled,
+            String announcementMessage,
+            String announcementTone,
+            OffsetDateTime announcementExpiresAt) {
+        this(maintenanceMode, maintenanceMessage, announcementEnabled, announcementMessage,
+                announcementTone, announcementExpiresAt, null, null, null);
+    }
 }

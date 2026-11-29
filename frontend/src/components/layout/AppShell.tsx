@@ -14,6 +14,7 @@ import { useOptionalSession } from "@/hooks/useOptionalSession";
 import { useI18n } from "@/providers/I18nContext";
 import { ChatDockProvider } from "@/providers/ChatDockProvider";
 import { FloatingChatDock } from "@/components/chat/FloatingChatDock";
+import { SupportFloatingWidget } from "@/components/support/SupportFloatingWidget";
 import { AuthModal, AuthModalMode } from "@/components/auth/AuthModal";
 import { SmartAuthPrompt } from "@/components/auth/SmartAuthPrompt";
 import { ChangePasswordModal } from "./ChangePasswordModal";
@@ -301,6 +302,11 @@ function AppShellInner({ children }: { children: ReactNode }) {
       </div>
 
       <FloatingChatDock enabled={realtimeReady} />
+      <SupportFloatingWidget
+        authenticated={Boolean(session.user)}
+        placement="workspace"
+        onRequestLogin={() => openAuthModal("login")}
+      />
       <ChangePasswordModal open={passwordOpen} onClose={() => setPasswordOpen(false)} />
       <SmartAuthPrompt
         authenticated={!!session.user}

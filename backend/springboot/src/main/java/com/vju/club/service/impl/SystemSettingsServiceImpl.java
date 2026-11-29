@@ -81,7 +81,10 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
                 activeAnnouncement,
                 activeAnnouncement ? s.getAnnouncementMessage() : null,
                 s.getAnnouncementTone() == null ? "info" : s.getAnnouncementTone(),
-                s.getAnnouncementExpiresAt());
+                s.getAnnouncementExpiresAt(),
+                s.getSupportChannelUrl(),
+                s.getSupportChannelLabel(),
+                s.getSupportContactEmail());
     }
 
     @Override
@@ -228,6 +231,17 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
         } else if (request.announcementExpiresAt() != null) {
             settings.setAnnouncementExpiresAt(request.announcementExpiresAt());
         }
+        if (request.supportChannelUrl() != null) {
+            settings.setSupportChannelUrl(sanitizeSupportUrl(request.supportChannelUrl()));
+        }
+        if (request.supportChannelLabel() != null) {
+            settings.setSupportChannelLabel(blankToNull(request.supportChannelLabel()));
+        }
+        if (request.supportContactEmail() != null) {
+            String normalizedSupportEmail = blankToNull(request.supportContactEmail());
+            settings.setSupportContactEmail(
+                    normalizedSupportEmail == null ? null : normalizedSupportEmail.toLowerCase(Locale.ROOT));
+        }
 
         SystemSettings saved = repository.saveAndFlush(settings);
         auditService.record(actor.id(), AuditAction.SYSTEM_SETTINGS_UPDATED, saved.getId(), null, before, values(saved));
@@ -317,6 +331,9 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
                 base.announcementMessage(),
                 base.announcementTone(),
                 base.announcementExpiresAt(),
+                base.supportChannelUrl(),
+                base.supportChannelLabel(),
+                base.supportContactEmail(),
                 base.updatedAt(),
                 base.updatedBy());
     }
@@ -356,6 +373,28 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
 
     private static String blankToNull(String value) {
         return value == null || value.isBlank() ? null : value.trim();
+    }
+
+    public static String sanitizeSupportUrl(String raw) {
+        String trimmed = blankToNull(raw);
+        if (trimmed == null) return null;
+        if (trimmed.length() > 500 || trimmed.chars().anyMatch(c -> c < 0x20 || c == 0x7F || Character.isWhitespace(c))) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_SUPPORT_URL",
+                    "Đường dẫn kênh hỗ trợ không được chứa khoảng trắng hoặc ký tự điều khiển");
+        }
+        String lower = trimmed.toLowerCase(Locale.ROOT);
+        boolean validScheme = lower.startsWith("https://")
+                || lower.startsWith("http://")
+                || lower.startsWith("mailto:");
+        if (!validScheme) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_SUPPORT_URL",
+                    "Đường dẫn kênh hỗ trợ phải bắt đầu bằng https://, http:// hoặc mailto:");
+        }
+        if ((lower.startsWith("https://") || lower.startsWith("http://")) && trimmed.indexOf('/', lower.indexOf("://") + 3) == lower.indexOf("://") + 3) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_SUPPORT_URL",
+                    "Đường dẫn kênh hỗ trợ không hợp lệ");
+        }
+        return trimmed;
     }
 
     private static Map<String, Object> values(SystemSettings s) {
@@ -423,6 +462,9 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
         values.put("announcementMessage", s.getAnnouncementMessage());
         values.put("announcementTone", s.getAnnouncementTone());
         values.put("announcementExpiresAt", s.getAnnouncementExpiresAt());
+        values.put("supportChannelUrl", s.getSupportChannelUrl());
+        values.put("supportChannelLabel", s.getSupportChannelLabel());
+        values.put("supportContactEmail", s.getSupportContactEmail());
         return values;
     }
 }
