@@ -3,24 +3,24 @@
 import { useMemo, useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { qk } from "@/lib/api/query-keys";
-import { AlertTriangle, CheckCircle2, ClipboardCheck, Eye, FilterX, Pencil, Plus, Search, X } from "lucide-react";
+import { AlertTriangle, ClipboardCheck, FilterX, Plus, Search, X } from "lucide-react";
 import { apiModel, Department, Membership, TaskItem } from "@/lib/api";
 import { useSession } from "@/hooks/useSession";
-import { DataTable } from "@/components/shared/DataTable";
 import { FilterPopover } from "@/components/shared/FilterPopover";
 import { Pagination } from "@/components/shared/Pagination";
 import { StatSummaryStrip } from "@/components/shared/StatCards";
 import { EmptyState, ErrorState, LoadingRows } from "@/components/shared/States";
-import { TableRowActions } from "@/components/shared/TableRowActions";
 import { describeError } from "@/components/shared/ListPage";
-import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FormField, Input, Select } from "@/components/ui/input";
-import { formatDay } from "@/lib/utils";
 import { buildTaskAssigneeCandidates, EMPTY_TASK_FORM, TaskFormValues, toLocalInput } from "@/forms/task/task-form";
 import { CreateTaskModal, EditTaskModal, NotifyTaskModal } from "@/components/task/TaskFormModals";
 import { TaskDetailDrawer } from "@/components/task/TaskDetailDrawer";
 import { TaskScopeFilter, TaskScopeFilterValue } from "@/components/task/TaskScopeFilter";
+import { TaskKanbanPanel, TaskViewToggle } from "@/components/task/TaskKanbanControls";
+import { TaskListTable } from "@/components/task/TaskListTable";
+import type { TaskViewMode } from "@/components/task/TaskKanbanControls";
+import { useTaskKanbanActions } from "@/components/task/useTaskKanbanActions";
 
 export function TasksTab({
   clubId,
@@ -45,6 +45,7 @@ export function TasksTab({
   const [priorityFilter, setPriorityFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [overdueOnly, setOverdueOnly] = useState(false);
+  const [viewMode, setViewMode] = useState<TaskViewMode>("table");
   const [offset, setOffset] = useState(0);
   const [limit, setLimit] = useState(20);
 
@@ -194,6 +195,16 @@ export function TasksTab({
     (session.canInDepartment("task.update", clubId, t.departmentId) ||
       session.canInDepartment("task.create", clubId, t.departmentId));
 
+  const { canVerifyTask, canMoveTask, moveTask } = useTaskKanbanActions({
+    clubId,
+    session,
+    selected,
+    setSelected,
+    refresh,
+    onNotice,
+    onError,
+  });
+
   const s = summary.data;
 
   const popoverCount = [scopeFilter !== "ALL" ? scopeFilter : "", deptFilter, assigneeFilter, priorityFilter, statusFilter, overdueOnly ? "1" : ""].filter(Boolean).length;
@@ -252,6 +263,8 @@ export function TasksTab({
           {hasActiveFilter && <Button size="sm" variant="outline" onClick={resetFilters} className="h-8"><FilterX size={13} /> Xoá lọc</Button>}
         </div>
 
+        <div className="flex w-full shrink-0 items-center justify-between gap-2 sm:w-auto sm:justify-end">
+          <TaskViewToggle value={viewMode} onChange={setViewMode} />
         {canCreate && (
           <Button
             size="sm"
@@ -267,6 +280,7 @@ export function TasksTab({
             <Plus size={14} /> Giao công việc
           </Button>
         )}
+        </div>
       </div>
 
       {s && (
@@ -295,56 +309,31 @@ export function TasksTab({
           actionLabel={hasActiveFilter ? "Xoá bộ lọc" : canCreate ? "Giao công việc đầu tiên" : undefined}
           onAction={hasActiveFilter ? resetFilters : canCreate ? () => setCreating(true) : undefined}
         />
+      ) : viewMode === "kanban" ? (
+        <TaskKanbanPanel
+          tasks={visibleRows}
+          isMoving={moveTask.isPending || verify.isPending}
+          canMoveTask={canMoveTask}
+          canVerifyTask={canVerifyTask}
+          onMoveTask={(task, status) => moveTask.mutate({ task, status })}
+          onOpenTask={setSelected}
+          onVerifyTask={(task) => verify.mutate(task.id)}
+          offset={offset}
+          limit={limit}
+          total={effectiveTotal}
+          onOffset={setOffset}
+          onLimit={setLimit}
+        />
       ) : (
         <>
-          <DataTable
-            ariaLabel="Danh sách công việc"
-            minWidth="min-w-[800px]"
-            rows={visibleRows}
-            rowKey={(t) => t.id}
-            onRowClick={setSelected}
-            columns={[
-              { key: "index", header: "STT", className: "w-10 text-center font-mono text-muted-foreground", render: (t) => <span>{offset + visibleRows.indexOf(t) + 1}</span> },
-              {
-                key: "title", header: "Công việc", className: "min-w-[220px] max-w-[310px]", sortValue: (t) => t.title,
-                render: (t) => (
-                  <div className="min-w-0">
-                    <p className="truncate font-bold text-foreground" title={t.title}>{t.title}</p>
-                    <p className="truncate text-[11px] text-muted-foreground">
-                      {t.departmentName || "Công việc chung toàn CLB"}{t.eventTitle ? ` · ${t.eventTitle}` : ""}{t.parentTaskTitle ? ` · Việc con: ${t.parentTaskTitle}` : ""}
-                    </p>
-                  </div>
-                ),
-              },
-              { key: "assignee", header: "Người thực hiện", className: "whitespace-nowrap", sortValue: (t) => t.assigneeFullName ?? "", render: (t) => <span className="font-semibold">{t.assigneeFullName || t.assigneeId.slice(0, 8)}</span> },
-              { key: "priority", header: "Ưu tiên", className: "whitespace-nowrap", sortValue: (t) => t.priority, render: (t) => <StatusBadge status={t.priority} /> },
-              { key: "progress", header: "Tiến độ", className: "whitespace-nowrap", sortValue: (t) => t.progressPercent, render: (t) => <span className="font-mono font-bold text-primary">{t.progressPercent}%</span> },
-              { key: "deadline", header: "Hạn chót", className: "whitespace-nowrap font-mono", sortValue: (t) => t.deadline ?? "", render: (t) => <span>{formatDay(t.deadline)}</span> },
-              {
-                key: "status", header: "Trạng thái", className: "whitespace-nowrap", sortValue: (t) => t.status,
-                render: (t) => <div className="flex flex-wrap items-center gap-1"><StatusBadge status={t.status} />{t.overdue && <StatusBadge status="OVERDUE" />}</div>,
-              },
-              {
-                key: "actions",
-                header: "Thao tác",
-                className: "text-right whitespace-nowrap",
-                render: (t) => {
-                  const canVerify =
-                    t.status === "DONE" &&
-                    t.assigneeId !== session.user?.id &&
-                    session.canInDepartment("task.verify", clubId, t.departmentId);
-                  return (
-                    <TableRowActions
-                      actions={[
-                        { icon: <Eye />, label: "Xem chi tiết", onClick: () => setSelected(t) },
-                        ...(canManageTask(t) ? [{ icon: <Pencil />, label: "Sửa / Giao lại", onClick: () => setEditingTask(t) }] : []),
-                        ...(canVerify ? [{ icon: <CheckCircle2 />, label: "Nghiệm thu", onClick: () => verify.mutate(t.id) }] : []),
-                      ]}
-                    />
-                  );
-                },
-              },
-            ]}
+          <TaskListTable
+            tasks={visibleRows}
+            offset={offset}
+            onOpenTask={setSelected}
+            canManageTask={canManageTask}
+            canVerifyTask={canVerifyTask}
+            onEditTask={setEditingTask}
+            onVerifyTask={(task) => verify.mutate(task.id)}
           />
           <Pagination offset={offset} limit={limit} total={effectiveTotal} onOffset={setOffset} onLimit={setLimit} />
         </>

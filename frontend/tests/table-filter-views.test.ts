@@ -33,9 +33,15 @@ test("all Group-1 operational/management views render sortable DataTables and ob
     const content = fs.readFileSync(abs, "utf8");
     const lineCount = content.split("\n").length;
     assert.ok(lineCount < 400, `${rel} must stay < 400 lines (got ${lineCount})`);
-    assert.ok(content.includes("<DataTable"), `${rel} must render <DataTable`);
+    const tableModule = rel === "components/task/TasksTab.tsx"
+      ? "components/task/TaskListTable.tsx"
+      : rel;
+    const tableContent = fs.readFileSync(path.join(SRC_ROOT, tableModule), "utf8");
+    const tableReference = rel === "components/task/TasksTab.tsx" ? "<TaskListTable" : "<DataTable";
+    assert.ok(content.includes(tableReference), `${rel} must render its task table component`);
+    assert.ok(tableContent.includes("<DataTable"), `${tableModule} must render <DataTable`);
     if (rel !== "components/document/DocumentTable.tsx") {
-      assert.ok(content.includes("sortValue:"), `${rel} must provide sortable columns via sortValue`);
+      assert.ok(tableContent.includes("sortValue:"), `${tableModule} must provide sortable columns via sortValue`);
     }
   }
 });
