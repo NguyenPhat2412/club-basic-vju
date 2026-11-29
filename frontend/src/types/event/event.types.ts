@@ -156,7 +156,7 @@ export type MyEventParticipation = {
 
 export type CalendarItem = {
   id: string;
-  itemType: 'EVENT' | 'TASK';
+  itemType: 'EVENT' | 'TASK_DEADLINE';
   clubId: string;
   clubName: string;
   departmentId?: string;

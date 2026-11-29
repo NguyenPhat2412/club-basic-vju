@@ -3,8 +3,8 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { qk } from "@/lib/api/query-keys";
-import { AlertTriangle, Calendar, ClipboardCheck, Eye, FilterX, MapPin, Search, Send, X } from "lucide-react";
-import { apiModel, ApplicationSummary, MyEventParticipation, TaskItem } from "@/lib/api";
+import { AlertTriangle, ClipboardCheck, Eye, FilterX, Search, Send, X } from "lucide-react";
+import { apiModel, TaskItem } from "@/lib/api";
 import { SegmentedTabs } from "@/components/shared/BreadcrumbToolbar";
 import { DataTable } from "@/components/shared/DataTable";
 import { DetailList, EntityDrawer, Section } from "@/components/shared/Overlays";
@@ -12,38 +12,18 @@ import { Pagination } from "@/components/shared/Pagination";
 import { EmptyState, ErrorState, LoadingRows, Notice } from "@/components/shared/States";
 import { TableRowActions } from "@/components/shared/TableRowActions";
 import { describeError, ListPage } from "@/components/shared/ListPage";
-import { Badge, StatusBadge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FormField, Input, Select, Textarea } from "@/components/ui/input";
 import { formatDateTime, formatDay } from "@/lib/utils";
-
-type PersonalCalendarKind = "EVENT" | "TASK_DEADLINE" | "INTERVIEW";
-type PersonalCalendarRow = { id: string; itemType: PersonalCalendarKind; clubName: string; title: string; location?: string; startTime: string; status: string };
-
-const CAL_BADGE: Record<PersonalCalendarKind, { tone: "primary" | "pending" | "success"; label: string }> = {
-  EVENT: { tone: "primary", label: "Sự kiện đã đăng ký" },
-  TASK_DEADLINE: { tone: "pending", label: "Hạn công việc" },
-  INTERVIEW: { tone: "success", label: "Lịch phỏng vấn" },
-};
-
-function buildPersonalCalendar(regs: MyEventParticipation[], tasks: TaskItem[], apps: ApplicationSummary[]): PersonalCalendarRow[] {
-  const rows: PersonalCalendarRow[] = [
-    ...regs.filter((ev) => Boolean(ev.startTime) && ev.registrationStatus === "REGISTERED" && ev.eventStatus !== "CANCELLED").map((ev) => ({
-      id: ev.eventId, itemType: "EVENT" as const, clubName: ev.clubName, title: ev.eventTitle,
-      location: ev.location, startTime: ev.startTime, status: ev.eventStatus,
-    })),
-    ...tasks.filter((t) => Boolean(t.deadline) && t.status !== "CANCELLED").map((t) => ({
-      id: t.id, itemType: "TASK_DEADLINE" as const, clubName: t.clubName ?? "", title: t.title,
-      location: t.departmentName || t.eventTitle, startTime: t.deadline!, status: t.status,
-    })),
-    ...apps.filter((a) => Boolean(a.interviewAt) && a.status !== "REJECTED" && a.status !== "CANCELLED").map((a) => ({
-      id: a.id, itemType: "INTERVIEW" as const, clubName: a.clubName,
-      title: `Phỏng vấn ứng tuyển${a.preferredDepartmentName ? ` · ${a.preferredDepartmentName}` : ""}`,
-      location: a.interviewLocation, startTime: a.interviewAt!, status: a.status,
-    })),
-  ];
-  return rows.sort((a, b) => (a.startTime ?? "").localeCompare(b.startTime ?? ""));
-}
+import { ScheduleWeekCalendar } from "@/components/schedule/ScheduleWeekCalendar";
+import {
+  buildPersonalCalendar,
+  getCalendarWeekRange,
+  PersonalCalendarKind,
+  shiftCalendarWeek,
+  toCalendarQueryRange,
+} from "@/utils/schedule-calendar";
 
 export function ScheduleView() {
   const queryClient = useQueryClient();
@@ -55,6 +35,7 @@ export function ScheduleView() {
   const [overdueOnly, setOverdueOnly] = useState(false);
   const [offset, setOffset] = useState(0);
   const [limit, setLimit] = useState(20);
+  const [weekAnchor, setWeekAnchor] = useState(() => new Date());
   const [selectedTask, setSelectedTask] = useState<TaskItem | null>(null);
   const [progressStatus, setProgressStatus] = useState("IN_PROGRESS");
   const [progressPercent, setProgressPercent] = useState(50);
@@ -62,18 +43,16 @@ export function ScheduleView() {
   const [reportLink, setReportLink] = useState("");
   const [notice, setNotice] = useState("");
 
+  const weekRange = useMemo(() => getCalendarWeekRange(weekAnchor), [weekAnchor]);
+  const calendarQueryRange = useMemo(() => toCalendarQueryRange(weekRange), [weekRange]);
+
   const myTasks = useQuery({
     queryKey: qk.myTasks(statusFilter, overdueOnly, offset, limit),
     queryFn: () => apiModel.myTasks({ status: statusFilter || undefined, overdue: overdueOnly ? true : undefined, offset, limit }),
   });
-  const myRegs = useQuery({
-    queryKey: qk.myEventRegistrations("schedule"),
-    queryFn: () => apiModel.myEventRegistrations({ status: "REGISTERED", limit: 100 }),
-    enabled: tab === "calendar",
-  });
-  const myCalTasks = useQuery({
-    queryKey: qk.myTasks("schedule-calendar"),
-    queryFn: () => apiModel.myTasks({ limit: 100 }),
+  const myCalendar = useQuery({
+    queryKey: qk.myCalendar(calendarQueryRange.from, calendarQueryRange.to),
+    queryFn: () => apiModel.myCalendar(calendarQueryRange.from, calendarQueryRange.to),
     enabled: tab === "calendar",
   });
   const myApps = useQuery({
@@ -97,8 +76,8 @@ export function ScheduleView() {
   }, [myTasks.data?.items, search, priorityFilter]);
 
   const personalCalendar = useMemo(
-    () => buildPersonalCalendar(myRegs.data?.items ?? [], myCalTasks.data?.items ?? [], myApps.data?.items ?? []),
-    [myApps.data?.items, myCalTasks.data?.items, myRegs.data?.items],
+    () => buildPersonalCalendar(myCalendar.data ?? [], myApps.data?.items ?? [], weekRange),
+    [myApps.data?.items, myCalendar.data, weekRange],
   );
 
   const filteredCalendar = useMemo(() => {
@@ -281,26 +260,17 @@ export function ScheduleView() {
             {myTasks.data && <Pagination offset={offset} limit={limit} total={myTasks.data.total} onOffset={setOffset} onLimit={setLimit} />}
           </>
         )
-      ) : myRegs.isPending || myCalTasks.isPending || myApps.isPending ? (
+      ) : myCalendar.isPending || myApps.isPending ? (
         <LoadingRows />
-      ) : myRegs.isError || myCalTasks.isError || myApps.isError ? (
-        <ErrorState message={describeError(myRegs.error ?? myCalTasks.error ?? myApps.error)} onRetry={() => { myRegs.refetch(); myCalTasks.refetch(); myApps.refetch(); }} />
-      ) : !filteredCalendar.length ? (
-        <EmptyState icon={<Calendar />} title={hasFilters ? "Không có mục lịch khớp bộ lọc" : "Chưa có sự kiện đã đăng ký, hạn công việc hoặc lịch phỏng vấn sắp tới"} actionLabel={hasFilters ? "Xoá bộ lọc" : undefined} onAction={hasFilters ? clearFilters : undefined} />
+      ) : myCalendar.isError || myApps.isError ? (
+        <ErrorState message={describeError(myCalendar.error ?? myApps.error)} onRetry={() => { myCalendar.refetch(); myApps.refetch(); }} />
       ) : (
-        <DataTable
-          ariaLabel="Lịch tổng hợp cá nhân"
-          minWidth="min-w-[720px]"
-          rows={filteredCalendar}
-          rowKey={(item) => `${item.itemType}-${item.id}`}
-          columns={[
-            { key: "time", header: "Thời gian", sortValue: (c) => c.startTime, render: (c) => <span className="font-mono font-bold text-primary">{formatDateTime(c.startTime)}</span> },
-            { key: "type", header: "Loại", sortValue: (c) => c.itemType, render: (c) => <Badge tone={CAL_BADGE[c.itemType].tone} dot={false}>{CAL_BADGE[c.itemType].label}</Badge> },
-            { key: "club", header: "Câu lạc bộ", sortValue: (c) => c.clubName, render: (c) => <span className="font-semibold">{c.clubName}</span> },
-            { key: "title", header: "Nội dung", sortValue: (c) => c.title, render: (c) => <span className="font-bold text-foreground">{c.title}</span> },
-            { key: "location", header: "Địa điểm", render: (c) => <span className="text-muted-foreground">{c.location ? <span className="inline-flex items-center gap-1"><MapPin size={12} /> {c.location}</span> : "—"}</span> },
-            { key: "status", header: "Trạng thái", sortValue: (c) => c.status, render: (c) => <StatusBadge status={c.status} /> },
-          ]}
+        <ScheduleWeekCalendar
+          items={filteredCalendar}
+          weekStart={weekRange.start}
+          onPreviousWeek={() => setWeekAnchor((current) => shiftCalendarWeek(current, -1))}
+          onNextWeek={() => setWeekAnchor((current) => shiftCalendarWeek(current, 1))}
+          onCurrentWeek={() => setWeekAnchor(new Date())}
         />
       )}
 
