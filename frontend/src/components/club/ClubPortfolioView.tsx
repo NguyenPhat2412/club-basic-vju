@@ -190,17 +190,17 @@ export function ClubPortfolioView({ clubId }: { clubId: string }) {
           </div>
         </ClubCoverBanner>
 
-        <div className="flex flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <div className="flex min-w-0 items-center gap-4">
+        <div className="space-y-4 px-5 py-4 sm:px-6">
+          <div className="flex min-w-0 items-start gap-4">
             <ClubAvatar
               name={club.name}
               code={club.code}
               logoUrl={club.logoUrl}
               fallbackUrl={media?.logo}
               size="lg"
-              className="relative z-10 -mt-10 border-4 border-card shadow-sm sm:-mt-12"
+              className="relative z-10 -mt-10 shrink-0 border-4 border-card shadow-sm sm:-mt-12"
             />
-            <div className="min-w-0 space-y-1">
+            <div className="min-w-0 flex-1 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <code className="rounded-md bg-primary/10 px-2 py-0.5 font-mono text-xs font-extrabold text-primary">
                   {club.code}
@@ -221,36 +221,45 @@ export function ClubPortfolioView({ clubId }: { clubId: string }) {
                   </Badge>
                 )}
               </div>
-              <h1 className="text-lg font-extrabold tracking-tight text-foreground sm:text-2xl">{club.name}</h1>
+              <h1 className="text-lg font-extrabold leading-snug tracking-tight text-foreground sm:text-2xl">
+                {club.name}
+              </h1>
               {overviewCfg.slogan && (
-                <p className="text-xs font-medium text-muted-foreground sm:text-sm">“{overviewCfg.slogan}”</p>
+                <p className="text-xs font-medium leading-relaxed text-muted-foreground sm:text-sm">
+                  “{overviewCfg.slogan}”
+                </p>
               )}
             </div>
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <div
+            data-ui="club-portfolio-actions"
+            className="flex flex-wrap items-center justify-between gap-2.5 border-t border-border/60 pt-3.5"
+          >
             <ClubFollowButton clubId={club.id} isAuthenticated={Boolean(session.user)} />
-            {membership ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {membership ? (
+                <Link
+                  href="/memberships"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-secondary px-3.5 text-xs font-bold text-secondary-foreground transition-colors hover:bg-muted"
+                >
+                  <CheckCircle2 size={14} /> Xem tư cách thành viên
+                </Link>
+              ) : pendingApp ? (
+                <Link
+                  href={`/applications?applicationId=${pendingApp.id}`}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-primary/30 bg-accent px-3.5 text-xs font-bold text-accent-foreground"
+                >
+                  <Clock3 size={14} /> Theo dõi đơn chờ duyệt
+                </Link>
+              ) : null}
               <Link
-                href="/memberships"
-                className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border bg-secondary px-4 text-xs font-bold text-secondary-foreground hover:bg-muted"
+                href={`/clubs/${club.id}/apply`}
+                className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-4 text-xs font-extrabold text-primary-foreground shadow-sm transition-opacity hover:opacity-95"
               >
-                <CheckCircle2 size={14} /> Xem tư cách thành viên
+                <Send size={14} /> {applyCta}
               </Link>
-            ) : pendingApp ? (
-              <Link
-                href={`/applications?applicationId=${pendingApp.id}`}
-                className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-primary/30 bg-accent px-4 text-xs font-bold text-accent-foreground"
-              >
-                <Clock3 size={14} /> Theo dõi đơn chờ duyệt
-              </Link>
-            ) : null}
-            <Link
-              href={`/clubs/${club.id}/apply`}
-              className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-5 text-xs font-extrabold text-primary-foreground shadow-sm transition-opacity hover:opacity-95"
-            >
-              <Send size={14} /> {applyCta}
-            </Link>
+            </div>
           </div>
         </div>
       </section>

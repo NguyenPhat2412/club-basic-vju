@@ -6,6 +6,7 @@ import type {
 } from '@/types';
 import { getCachedAutoTranslation } from './auto-translate';
 import { createChatDynamicPatterns, type PatternRule } from './chat-patterns';
+import { createDashboardDynamicPatterns } from './dashboard-patterns';
 import { defaultLocale, normalizeLocale } from './config';
 import { CORE_MESSAGES } from './messages-core';
 import { PHRASES_EN_CORE } from './phrases-en';
@@ -82,6 +83,7 @@ export function translateKey(
 }
 
 const DYNAMIC_PATTERNS: PatternRule[] = [
+  ...createDashboardDynamicPatterns((text, loc) => translateUiText(text, loc)),
   ...createChatDynamicPatterns((text, loc) => translateUiText(text, loc)),
   {
     pattern: /^Tất cả\s*\((\d+)\)$/i,

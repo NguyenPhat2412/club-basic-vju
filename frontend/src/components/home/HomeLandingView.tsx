@@ -6,14 +6,16 @@ import { qk } from "@/lib/api/query-keys";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useOptionalSession } from "@/hooks/useOptionalSession";
 import { apiModel } from "@/lib/api";
+import { isYouthUnionCode } from "@/lib/club/youth-union";
 import { useI18n } from "@/providers/I18nContext";
 import { AuthModal, AuthModalMode } from "@/components/auth/AuthModal";
 import { SmartAuthPrompt } from "@/components/auth/SmartAuthPrompt";
 import { SystemGlobalBanner } from "@/components/layout/SystemGlobalBanner";
+import { EventItem } from "@/types";
 import { HomeHeaderHero } from "./HomeHeaderHero";
 import { HomeClubsEventsSections } from "./HomeClubsEventsSections";
+import { HomeEventPreviewDialog } from "./HomeEventPreviewDialog";
 import { HomeWorkspaceShowcase } from "./HomeWorkspaceShowcase";
-import { HomeCampusLifeSection } from "./HomeCampusLifeSection";
 import { HomeOnboardingFooter } from "./HomeOnboardingFooter";
 
 export function HomeLandingView({ initialAuthMode }: { initialAuthMode?: AuthModalMode } = {}) {
@@ -53,10 +55,25 @@ function HomeLandingContent({ initialAuthMode }: { initialAuthMode?: AuthModalMo
   const [authModalMode, setAuthModalMode] = useState<AuthModalMode>("login");
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [previewEventState, setPreviewEventState] = useState<{
+    event: EventItem;
+    isSpotlight: boolean;
+  } | null>(null);
 
   const allClubs = useMemo(() => clubsQuery.data?.items ?? [], [clubsQuery.data?.items]);
   const categories = categoriesQuery.data ?? [];
   const featuredEvents = useMemo(() => eventsQuery.data?.items ?? [], [eventsQuery.data?.items]);
+
+  const spotlightEvent = useMemo<EventItem | null>(() => {
+    if (!featuredEvents.length) return null;
+    return (
+      featuredEvents.find((ev) => isYouthUnionCode(ev.clubCode) && ev.allowCtv) ??
+      featuredEvents.find((ev) => isYouthUnionCode(ev.clubCode)) ??
+      featuredEvents.find((ev) => ev.allowCtv) ??
+      featuredEvents[0] ??
+      null
+    );
+  }, [featuredEvents]);
 
   const featuredClubs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -95,8 +112,13 @@ function HomeLandingContent({ initialAuthMode }: { initialAuthMode?: AuthModalMo
     }
   }, [authParam, router, session.settled, session.user]);
 
+  const closeEventPreview = () => {
+    setPreviewEventState(null);
+  };
+
   const openAuthModal = (mode: AuthModalMode) => {
     setMenuOpen(false);
+    setPreviewEventState(null);
     setAuthModalMode(mode);
     setAuthModalOpen(true);
   };
@@ -118,6 +140,10 @@ function HomeLandingContent({ initialAuthMode }: { initialAuthMode?: AuthModalMo
     router.replace("/home");
   };
 
+  const previewEventClub = previewEventState
+    ? allClubs.find((c) => c.id === previewEventState.event.clubId) ?? null
+    : null;
+
   return (
     <main id="top" className="min-h-svh overflow-x-clip bg-background text-foreground">
       <SystemGlobalBanner
@@ -130,6 +156,12 @@ function HomeLandingContent({ initialAuthMode }: { initialAuthMode?: AuthModalMo
           totalClubs={clubsQuery.data?.total}
           totalEvents={eventsQuery.data?.total}
           ctvEventsCount={ctvEventsCount}
+          spotlightEvent={spotlightEvent}
+          onOpenSpotlightEvent={
+            spotlightEvent
+              ? () => setPreviewEventState({ event: spotlightEvent, isSpotlight: true })
+              : undefined
+          }
           menuOpen={menuOpen}
           setMenuOpen={setMenuOpen}
           openAuthModal={openAuthModal}
@@ -148,7 +180,11 @@ function HomeLandingContent({ initialAuthMode }: { initialAuthMode?: AuthModalMo
           clubsPending={clubsQuery.isPending}
           clubsError={clubsQuery.isError ? clubsQuery.error : null}
           featuredEvents={featuredEvents}
+          spotlightEventId={spotlightEvent?.id}
           eventsPending={eventsQuery.isPending}
+          onPreviewEvent={(event, isSpotlight = false) =>
+            setPreviewEventState({ event, isSpotlight })
+          }
         />
 
         <HomeWorkspaceShowcase
@@ -158,16 +194,23 @@ function HomeLandingContent({ initialAuthMode }: { initialAuthMode?: AuthModalMo
           openAuthModal={openAuthModal}
         />
 
-        <HomeCampusLifeSection />
-
         <HomeOnboardingFooter user={session.user} openAuthModal={openAuthModal} />
 
         <SmartAuthPrompt
           authenticated={!!session.user}
           settled={session.settled}
-          modalOpen={effectiveModalOpen}
+          modalOpen={effectiveModalOpen || previewEventState !== null}
           onOpenAuth={openAuthModal}
         />
+
+        {previewEventState && !effectiveModalOpen && (
+          <HomeEventPreviewDialog
+            event={previewEventState.event}
+            club={previewEventClub}
+            isSpotlight={previewEventState.isSpotlight}
+            onClose={closeEventPreview}
+          />
+        )}
       </div>
       <AuthModal open={effectiveModalOpen} initialMode={effectiveModalMode} onClose={closeAuthModal} />
     </main>

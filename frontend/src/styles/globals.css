@@ -191,6 +191,37 @@
   .tg-bg-plain {
     background-color: color-mix(in oklab, var(--muted) 18%, var(--background));
   }
+  .scroll-wheel-dot {
+    animation: scroll-wheel 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+  .event-marquee-viewport {
+    overflow: hidden;
+    mask-image: linear-gradient(to right, transparent 0%, black 2.5%, black 97.5%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 2.5%, black 97.5%, transparent 100%);
+  }
+  .event-marquee-track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+    animation: event-marquee var(--marquee-duration, 48s) linear infinite;
+  }
+  .event-marquee-viewport:hover .event-marquee-track,
+  .event-marquee-viewport:focus-within .event-marquee-track,
+  .event-marquee-track[data-paused="true"] {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes scroll-wheel {
+  0% { opacity: 0; transform: translateY(0); }
+  25% { opacity: 1; }
+  75% { opacity: 1; transform: translateY(7px); }
+  100% { opacity: 0; transform: translateY(9px); }
+}
+
+@keyframes event-marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
 }
 
 /* toast enters from the right edge and slides left into place */
@@ -245,4 +276,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .event-marquee-viewport {
+    overflow-x: auto;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+  .event-marquee-track {
+    animation: none !important;
+  }
 }

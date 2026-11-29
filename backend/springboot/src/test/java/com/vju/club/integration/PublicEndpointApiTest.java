@@ -24,14 +24,18 @@ class PublicEndpointApiTest extends ApiIntegrationTest {
                 "GET /api/v1/auth/csrf", "POST /api/v1/auth/google", "GET /api/v1/auth/google/config",
                 "GET /api/v1/api-catalog", "GET /api-docs/phase1.yaml",
                 "GET /api/v1/public/clubs", "GET /api/v1/public/clubs/categories", "GET /api/v1/public/clubs/{clubId}",
-                "GET /api/v1/public/clubs/{clubId}/logo", "GET /api/v1/public/clubs/{clubId}/cover", "GET /api/v1/public/events",
+                "GET /api/v1/public/clubs/{clubId}/logo", "GET /api/v1/public/clubs/{clubId}/cover",
+                "GET /api/v1/public/clubs/{clubId}/posts", "GET /api/v1/public/clubs/{clubId}/follow-status",
+                "GET /api/v1/public/events",
                 "GET /api/v1/public/events/{eventId}/booths",
                 "GET /api/v1/public/events/covers/{fileName}",
                 "GET /api/v1/public/certificates/verify/{certificateCode}",
+                "GET /api/v1/public/certificates/proof/{token}",
                 "GET /api/v1/public/certificates/templates/{fileName}",
                 "GET /api/v1/public/clubs/{clubId}/facebook-posts",
                 "GET /api/v1/integrations/facebook/oauth/callback",
                 "GET /api/v1/public/avatars/{fileName}",
+                "GET /api/v1/public/system-status",
                 "GET /api/v1/public/i18n/translations", "POST /api/v1/public/i18n/translate-batch");
     }
 

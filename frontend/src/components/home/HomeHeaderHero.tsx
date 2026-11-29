@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import { AuthModalMode } from "@/components/auth/AuthModal";
 import { HOME_MESSAGES } from "@/i18n/home-messages";
 import { useI18n } from "@/providers/I18nContext";
-import { SessionUser } from "@/types";
+import { EventItem, SessionUser } from "@/types";
+import { DbText } from "./DbText";
 import { HomeSiteHeader } from "./HomeSiteHeader";
 
 const SLIDE_INTERVAL_MS = 6500;
@@ -15,23 +16,62 @@ const STREAMLINED_HERO = {
   vi: {
     titlePrefix: "Tìm nơi ",
     titleHighlight: "bạn thuộc về.",
-    subtitle: "Khám phá 12+ câu lạc bộ và Đoàn Thanh niên VJU, ứng tuyển trực tuyến theo ban chuyên môn và theo dõi lịch hoạt động cá nhân.",
-    applyCta: "Ứng tuyển CLB",
+    subtitle:
+      "Khám phá 12+ câu lạc bộ và Đoàn Thanh niên VJU, đăng ký sự kiện nổi bật và ứng tuyển trực tuyến theo ban chuyên môn.",
+    applyCta: "Khám phá sự kiện",
+    clubsCta: "Tìm câu lạc bộ",
     scheduleCta: "Công việc & Lịch cá nhân",
+    scrollMore: "Tìm hiểu thêm",
+    scrollAria: "Cuộn xuống khám phá sự kiện và câu lạc bộ",
+    spotlightLabel: "Sự kiện tâm điểm",
+    spotlightAction: "Xem nhanh",
+    statClubsLabel: "CLB & Đoàn Thanh niên",
+    statEventsLabel: "Sự kiện đang mở",
+    statCtvTag: (n: number) => `${n} tuyển CTV`,
+    statDeptsVal: "2 NV",
+    statDeptsLabel: "Nguyện vọng ban trực tuyến",
+    statOpsVal: "100%",
+    statOpsLabel: "Vận hành số tập trung",
   },
   en: {
     titlePrefix: "Find where ",
     titleHighlight: "you belong.",
-    subtitle: "Explore 12+ VJU student clubs and Youth Union units, apply online by department, and track your personal schedule.",
-    applyCta: "Apply to a Club",
+    subtitle:
+      "Explore 12+ VJU student clubs and Youth Union units, register for featured events, and apply online by department.",
+    applyCta: "Explore Events",
+    clubsCta: "Browse Clubs",
     scheduleCta: "Tasks & Personal Schedule",
+    scrollMore: "Explore more",
+    scrollAria: "Scroll down to explore events and clubs",
+    spotlightLabel: "Featured Event",
+    spotlightAction: "Quick view",
+    statClubsLabel: "Clubs & Youth Union",
+    statEventsLabel: "Open Events",
+    statCtvTag: (n: number) => `${n} CTV open`,
+    statDeptsVal: "2 Picks",
+    statDeptsLabel: "Online Dept. Choices",
+    statOpsVal: "100%",
+    statOpsLabel: "Digital Operations",
   },
   ja: {
     titlePrefix: "自分の居場所を",
     titleHighlight: "見つけよう。",
-    subtitle: "VJUの12以上の学生クラブ・青年団を探索し、希望部署へオンライン応募して個人スケジュールを一元管理できます。",
-    applyCta: "クラブに応募する",
+    subtitle:
+      "VJUの12以上の学生クラブ・青年団を探索し、注目イベントへの参加登録や希望部署へのオンライン応募ができます。",
+    applyCta: "イベントを見る",
+    clubsCta: "クラブを探す",
     scheduleCta: "タスク・個人スケジュール",
+    scrollMore: "詳しく見る",
+    scrollAria: "下にスクロールしてイベントとクラブを見る",
+    spotlightLabel: "注目イベント",
+    spotlightAction: "クイック表示",
+    statClubsLabel: "クラブ・青年団",
+    statEventsLabel: "開催中イベント",
+    statCtvTag: (n: number) => `CTV募集 ${n}件`,
+    statDeptsVal: "第2志望",
+    statDeptsLabel: "オンライン部署応募",
+    statOpsVal: "100%",
+    statOpsLabel: "デジタル一元運営",
   },
 } as const;
 
@@ -40,6 +80,8 @@ interface HomeHeaderHeroProps {
   totalClubs?: number;
   totalEvents?: number;
   ctvEventsCount?: number;
+  spotlightEvent?: EventItem | null;
+  onOpenSpotlightEvent?: () => void;
   menuOpen: boolean;
   setMenuOpen: React.Dispatch<React.SetStateAction<boolean>>;
   openAuthModal: (mode: AuthModalMode) => void;
@@ -51,6 +93,8 @@ export function HomeHeaderHero({
   totalClubs,
   totalEvents,
   ctvEventsCount = 0,
+  spotlightEvent,
+  onOpenSpotlightEvent,
   menuOpen,
   setMenuOpen,
   openAuthModal,
@@ -73,9 +117,14 @@ export function HomeHeaderHero({
 
   const currentSlide = slides[activeSlide] ?? slides[0];
 
+  const scrollToShowcase = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    document.getElementById("su-kien-ctv")?.scrollIntoView({ behavior: "smooth" });
+  };
+
   return (
     <>
-      <div className="bg-primary px-4 py-2 text-center text-[13px] font-medium text-primary-foreground">
+      <div className="bg-primary px-4 py-1.5 text-center text-[12.5px] font-medium text-primary-foreground">
         <span>{m.topBar.university}</span>
         <span className="hidden sm:inline">
           {" · "}
@@ -91,7 +140,7 @@ export function HomeHeaderHero({
         signOut={signOut}
       />
 
-      <section className="relative isolate min-h-[420px] overflow-hidden bg-slate-950 sm:min-h-[470px] lg:min-h-[520px]">
+      <section className="relative isolate min-h-[400px] overflow-hidden bg-slate-950 sm:min-h-[430px] lg:min-h-[460px]">
         {slides.map((slide, i) => (
           <div
             key={slide.src}
@@ -102,14 +151,34 @@ export function HomeHeaderHero({
             style={{ backgroundImage: `url('${slide.src}')`, backgroundPosition: slide.position }}
           />
         ))}
-        <div className="absolute inset-0 -z-10 bg-slate-950/65" />
+        <div className="absolute inset-0 -z-10 bg-slate-950/64" />
 
-        <div className="mx-auto flex min-h-[420px] max-w-[1380px] flex-col justify-between px-5 pb-6 pt-10 sm:min-h-[470px] sm:px-8 sm:pb-7 sm:pt-12 lg:min-h-[520px] lg:px-12 lg:pb-8 lg:pt-14">
-          <div className="my-auto max-w-[660px]">
+        <div className="mx-auto flex min-h-[400px] max-w-[1380px] flex-col justify-between px-5 pb-4 pt-6 sm:min-h-[430px] sm:px-8 sm:pb-5 sm:pt-7 lg:min-h-[460px] lg:px-12 lg:pb-5 lg:pt-8">
+          <div className="my-auto max-w-[680px]">
+            {spotlightEvent && onOpenSpotlightEvent && (
+              <button
+                type="button"
+                onClick={onOpenSpotlightEvent}
+                data-ui="hero-spotlight-pill"
+                className="mb-4 inline-flex max-w-full items-center gap-2 rounded-full border border-white/25 bg-slate-950/55 py-1.5 pl-2.5 pr-3.5 text-left text-xs text-white backdrop-blur-xs transition-colors hover:border-primary-on-dark/60 hover:bg-slate-950/75"
+              >
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[10.5px] font-bold text-primary-foreground">
+                  <Sparkles size={10} /> {heroCopy.spotlightLabel}
+                </span>
+                <span className="min-w-0 truncate font-semibold text-white/95">
+                  <DbText value={spotlightEvent.title} />
+                </span>
+                <span className="hidden shrink-0 items-center gap-0.5 text-[11px] font-semibold text-primary-on-dark sm:inline-flex">
+                  {heroCopy.spotlightAction}
+                  <ArrowRight size={12} />
+                </span>
+              </button>
+            )}
+
             <p className="text-sm font-semibold text-primary-on-dark sm:text-[15px]">
               {currentSlide.kicker}
             </p>
-            <h1 className="mt-2.5 font-serif text-[32px] font-semibold leading-[1.12] tracking-[-0.02em] text-white sm:text-[46px] lg:text-[54px]">
+            <h1 className="mt-2 font-serif text-[32px] font-semibold leading-[1.12] tracking-[-0.02em] text-white sm:text-[46px] lg:text-[54px]">
               {heroCopy.titlePrefix}
               <span className="italic text-primary-on-dark">{heroCopy.titleHighlight}</span>
             </h1>
@@ -119,8 +188,9 @@ export function HomeHeaderHero({
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <a
-                href="#cau-lac-bo"
-                className="inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-xl bg-primary px-6 text-[15px] font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover sm:w-auto"
+                href="#su-kien-ctv"
+                onClick={scrollToShowcase}
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 text-[14.5px] font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover sm:w-auto"
               >
                 <span>{heroCopy.applyCta}</span>
                 <ArrowRight size={16} />
@@ -129,13 +199,13 @@ export function HomeHeaderHero({
                 <>
                   <Link
                     href="/dashboard"
-                    className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-card px-5 text-[15px] font-semibold text-foreground transition-colors hover:bg-secondary sm:w-auto"
+                    className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-card px-5 text-[14.5px] font-semibold text-foreground transition-colors hover:bg-secondary sm:w-auto"
                   >
                     {m.hero.dashboardCta}
                   </Link>
                   <Link
                     href="/schedule"
-                    className="inline-flex min-h-12 w-full items-center justify-center rounded-xl border border-white/30 bg-slate-950/45 px-5 text-[15px] font-semibold text-white transition-colors hover:bg-slate-900/70 sm:w-auto"
+                    className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-white/30 bg-slate-950/45 px-5 text-[14.5px] font-semibold text-white transition-colors hover:bg-slate-900/70 sm:w-auto"
                   >
                     {heroCopy.scheduleCta}
                   </Link>
@@ -144,7 +214,7 @@ export function HomeHeaderHero({
                 <button
                   type="button"
                   onClick={() => openAuthModal("register")}
-                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-card px-6 text-[15px] font-semibold text-foreground transition-colors hover:bg-secondary sm:w-auto"
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-card px-6 text-[14.5px] font-semibold text-foreground transition-colors hover:bg-secondary sm:w-auto"
                 >
                   <span>{m.hero.registerCta}</span>
                   <ArrowRight size={15} className="text-primary" />
@@ -153,19 +223,37 @@ export function HomeHeaderHero({
             </div>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 pt-2">
-            <span className="rounded-full bg-slate-950/60 px-3.5 py-1.5 text-[13px] font-medium text-white/95">
+          <div className="mt-5 grid grid-cols-[1fr_auto] items-end gap-3 pt-1 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
+            <span className="w-fit max-w-full truncate rounded-full bg-slate-950/60 px-3.5 py-1.5 text-[12.5px] font-medium text-white/95">
               {currentSlide.caption}
             </span>
 
-            <div className="flex items-center gap-2 rounded-full bg-slate-950/60 px-2 py-1">
+            <a
+              href="#su-kien-ctv"
+              onClick={scrollToShowcase}
+              aria-label={heroCopy.scrollAria}
+              data-ui="hero-scroll-mouse"
+              className="group hidden flex-col items-center gap-1 rounded-2xl border border-white/20 bg-slate-950/45 px-3.5 py-1.5 text-white/90 backdrop-blur-xs transition-all hover:border-white/40 hover:bg-slate-950/65 hover:text-white sm:inline-flex"
+            >
+              <span
+                aria-hidden="true"
+                className="flex h-6 w-4 items-start justify-center rounded-full border-[1.5px] border-white/85 p-[3px]"
+              >
+                <span className="scroll-wheel-dot h-1.5 w-[2px] rounded-full bg-primary-on-dark" />
+              </span>
+              <span className="text-[10.5px] font-medium tracking-wide text-white/85 group-hover:text-white">
+                {heroCopy.scrollMore}
+              </span>
+            </a>
+
+            <div className="flex items-center gap-1.5 justify-self-end rounded-full bg-slate-950/60 px-2 py-1">
               <button
                 type="button"
                 onClick={() => setActiveSlide((activeSlide - 1 + slides.length) % slides.length)}
                 aria-label={m.hero.prevSlideAria}
                 className="grid size-7 place-items-center rounded-full text-white/85 transition-colors hover:bg-white/15 hover:text-white"
               >
-                <ChevronLeft size={17} />
+                <ChevronLeft size={16} />
               </button>
 
               <div className="flex items-center gap-0.5">
@@ -195,71 +283,73 @@ export function HomeHeaderHero({
                 aria-label={m.hero.nextSlideAria}
                 className="grid size-7 place-items-center rounded-full text-white/85 transition-colors hover:bg-white/15 hover:text-white"
               >
-                <ChevronRight size={17} />
+                <ChevronRight size={16} />
               </button>
             </div>
           </div>
         </div>
       </section>
 
-      <section aria-label={m.facts.sectionAria} className="bg-secondary py-5 sm:py-6">
-        <div className="mx-auto grid max-w-[1380px] gap-3.5 px-5 sm:grid-cols-2 sm:px-8 lg:grid-cols-4 lg:px-12">
-          <Link
-            href="/clubs"
-            className="group rounded-2xl bg-card p-5 transition-colors hover:bg-accent/75"
+      <section
+        aria-label={m.facts.sectionAria}
+        data-ui="compact-stats-bar"
+        className="border-b border-border bg-card"
+      >
+        <div className="mx-auto grid max-w-[1380px] grid-cols-4 divide-x divide-border/70 px-2 sm:px-8 lg:px-12">
+          <a
+            href="#cau-lac-bo"
+            className="group flex min-w-0 flex-col items-center justify-center px-2 py-3 text-center transition-colors hover:bg-accent/45 sm:px-4 sm:py-3.5"
           >
-            <p className="font-serif text-2xl font-semibold text-primary tabular-nums sm:text-[26px]">
-              {m.facts.clubsTitle(totalClubs)}
+            <p className="font-serif text-2xl font-bold leading-none tracking-tight text-primary tabular-nums sm:text-[28px]">
+              {totalClubs ? `${totalClubs}+` : "12+"}
             </p>
-            <p className="mt-1 text-sm leading-6 text-slate-700">{m.facts.clubsDesc}</p>
-          </Link>
+            <p className="mt-1.5 w-full truncate text-[11px] font-medium text-muted-foreground group-hover:text-foreground sm:text-xs">
+              {heroCopy.statClubsLabel}
+            </p>
+          </a>
 
-          <Link
-            href="/events"
-            className="group rounded-2xl bg-card p-5 transition-colors hover:bg-accent/75"
+          <a
+            href="#su-kien-ctv"
+            onClick={scrollToShowcase}
+            className="group flex min-w-0 flex-col items-center justify-center px-2 py-3 text-center transition-colors hover:bg-accent/45 sm:px-4 sm:py-3.5"
           >
-            <p className="font-serif text-2xl font-semibold text-slate-900 tabular-nums sm:text-[26px]">
-              {m.facts.eventsTitle(totalEvents)}
-            </p>
-            <p className="mt-1 text-sm leading-6 text-slate-700">
-              {ctvEventsCount > 0 ? (
-                <>
-                  {m.facts.eventsCtvPrefix}
-                  <mark className="rounded bg-accent px-1.5 py-0.5 font-semibold text-primary">
-                    {m.facts.eventsCtvHighlight(ctvEventsCount)}
-                  </mark>
-                  {m.facts.eventsCtvSuffix}
-                </>
-              ) : (
-                m.facts.eventsFallback
+            <div className="flex items-center justify-center gap-1.5">
+              <p className="font-serif text-2xl font-bold leading-none tracking-tight text-primary tabular-nums sm:text-[28px]">
+                {totalEvents ?? 0}
+              </p>
+              {ctvEventsCount > 0 && (
+                <span className="hidden rounded-full bg-accent px-2 py-0.5 text-[10.5px] font-bold text-primary tabular-nums sm:inline-flex">
+                  {heroCopy.statCtvTag(ctvEventsCount)}
+                </span>
               )}
+            </div>
+            <p className="mt-1.5 w-full truncate text-[11px] font-medium text-muted-foreground group-hover:text-foreground sm:text-xs">
+              {heroCopy.statEventsLabel}
             </p>
-          </Link>
+          </a>
 
           <Link
             href="/applications"
-            className="group rounded-2xl bg-card p-5 transition-colors hover:bg-accent/75"
+            className="group flex min-w-0 flex-col items-center justify-center px-2 py-3 text-center transition-colors hover:bg-accent/45 sm:px-4 sm:py-3.5"
           >
-            <p className="font-serif text-2xl font-semibold text-slate-900 sm:text-[26px]">
-              {m.facts.deptsTitle}
+            <p className="font-serif text-2xl font-bold leading-none tracking-tight text-foreground sm:text-[28px]">
+              {heroCopy.statDeptsVal}
             </p>
-            <p className="mt-1 text-sm leading-6 text-slate-700">
-              {m.facts.deptsPrefix}
-              <mark className="rounded bg-accent px-1.5 py-0.5 font-semibold text-primary">
-                {m.facts.deptsHighlight}
-              </mark>
-              {m.facts.deptsSuffix}
+            <p className="mt-1.5 w-full truncate text-[11px] font-medium text-muted-foreground group-hover:text-foreground sm:text-xs">
+              {heroCopy.statDeptsLabel}
             </p>
           </Link>
 
           <a
             href="#khong-gian-so"
-            className="group rounded-2xl bg-card p-5 transition-colors hover:bg-accent/75"
+            className="group flex min-w-0 flex-col items-center justify-center px-2 py-3 text-center transition-colors hover:bg-accent/45 sm:px-4 sm:py-3.5"
           >
-            <p className="font-serif text-2xl font-semibold text-slate-900 sm:text-[26px]">
-              {m.facts.opsTitle}
+            <p className="font-serif text-2xl font-bold leading-none tracking-tight text-foreground tabular-nums sm:text-[28px]">
+              {heroCopy.statOpsVal}
             </p>
-            <p className="mt-1 text-sm leading-6 text-slate-700">{m.facts.opsDesc}</p>
+            <p className="mt-1.5 w-full truncate text-[11px] font-medium text-muted-foreground group-hover:text-foreground sm:text-xs">
+              {heroCopy.statOpsLabel}
+            </p>
           </a>
         </div>
       </section>

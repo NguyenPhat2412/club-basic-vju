@@ -328,17 +328,17 @@ test("PB-87 restructured 5-group officer/admin sidebar and preserved student doc
   assert.ok(visibleTabs.some((t) => t.value === "members"), "Expected members tab when holding permission.assign");
 });
 
-test("PB-87 /home nav anchors match exact 5-section order with zero #tin-tuc and deduplicated /clubs CTAs", () => {
+test("PB-87 /home nav anchors match streamlined 5-section order, compact stats/mouse scroll, event spotlight popup, and deduplicated /clubs CTAs", () => {
   const homeDir = path.join(process.cwd(), "src/components/home");
   const headerSrc = fs.readFileSync(path.join(homeDir, "HomeSiteHeader.tsx"), "utf8");
+  const heroSrc = fs.readFileSync(path.join(homeDir, "HomeHeaderHero.tsx"), "utf8");
   const landingSrc = fs.readFileSync(path.join(homeDir, "HomeLandingView.tsx"), "utf8");
   const clubsEventsSrc = fs.readFileSync(path.join(homeDir, "HomeClubsEventsSections.tsx"), "utf8");
   const eventsSrc = fs.readFileSync(path.join(homeDir, "HomeEventsSection.tsx"), "utf8");
   const workspaceSrc = fs.readFileSync(path.join(homeDir, "HomeWorkspaceShowcase.tsx"), "utf8");
-  const campusSrc = fs.readFileSync(path.join(homeDir, "HomeCampusLifeSection.tsx"), "utf8");
   const footerSrc = fs.readFileSync(path.join(homeDir, "HomeOnboardingFooter.tsx"), "utf8");
 
-  const expectedAnchors = ["#top", "#cau-lac-bo", "#su-kien-ctv", "#khong-gian-so", "#lich-su-kien"];
+  const expectedAnchors = ["#top", "#su-kien-ctv", "#cau-lac-bo", "#khong-gian-so", "#hoi-dap"];
   let prevIdx = -1;
   for (const anchor of expectedAnchors) {
     const idx = headerSrc.indexOf(`href="${anchor}"`);
@@ -349,18 +349,19 @@ test("PB-87 /home nav anchors match exact 5-section order with zero #tin-tuc and
   assert.equal(eventsSrc.includes('id="su-kien-ctv"'), true, "HomeEventsSection must expose id=su-kien-ctv");
   assert.equal(eventsSrc.includes('id="tin-tuc"'), false, "HomeEventsSection must not use legacy id=tin-tuc");
   assert.equal(landingSrc.includes('id="top"'), true, "HomeLandingView must expose id=top");
-  assert.equal(campusSrc.includes('id="lich-su-kien"'), true, "HomeCampusLifeSection must expose id=lich-su-kien");
+  assert.equal(footerSrc.includes('id="hoi-dap"'), true, "HomeOnboardingFooter must expose id=hoi-dap");
 
-  assert.equal(clubsEventsSrc.includes("HomeCampusLifeSection"), false, "HomeCampusLifeSection must not split Clubs and Events");
+  assert.equal(heroSrc.includes('data-ui="hero-scroll-mouse"'), true, "Hero must render compact animated mouse scroll indicator");
+  assert.equal(heroSrc.includes('data-ui="compact-stats-bar"'), true, "Hero must render compact single-row stats bar");
+  assert.equal(landingSrc.includes("HomeEventPreviewDialog"), true, "HomeLandingView must wire Event Spotlight & Quick-View popup");
+  assert.equal(clubsEventsSrc.indexOf("<HomeEventsSection") < clubsEventsSrc.indexOf('id="cau-lac-bo"'), true, "Featured Events must appear above Clubs Directory");
   assert.ok(
     landingSrc.indexOf("<HomeClubsEventsSections") < landingSrc.indexOf("<HomeWorkspaceShowcase") &&
-      landingSrc.indexOf("<HomeWorkspaceShowcase") < landingSrc.indexOf("<HomeCampusLifeSection") &&
-      landingSrc.indexOf("<HomeCampusLifeSection") < landingSrc.indexOf("<HomeOnboardingFooter"),
-    "HomeLandingView must compose sections in exact 5-tab sequence"
+      landingSrc.indexOf("<HomeWorkspaceShowcase") < landingSrc.indexOf("<HomeOnboardingFooter"),
+    "HomeLandingView must compose sections in streamlined non-redundant sequence"
   );
 
   assert.equal(workspaceSrc.includes("viewDirectoryCta"), false, "Workspace showcase must omit duplicate /clubs CTA");
-  assert.equal(campusSrc.includes("exploreClubsCta"), false, "Campus life section must omit duplicate /clubs CTA");
   assert.equal(footerSrc.includes("galleryCta"), false, "Gallery header must omit duplicate /clubs CTA");
   assert.equal(footerSrc.includes("clubsCta"), false, "Closing CTA banner must omit duplicate /clubs CTA");
 });

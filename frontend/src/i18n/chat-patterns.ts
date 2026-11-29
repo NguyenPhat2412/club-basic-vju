@@ -97,8 +97,8 @@ export function createChatDynamicPatterns(
     },
     {
       pattern: /^Xem\s+(.+)$/i,
-      en: (_, name) => `View ${name}`,
-      ja: (_, name) => `${name} を表示`,
+      en: (_, name) => `View ${translate(name, 'en')}`,
+      ja: (_, name) => `${translate(name, 'ja')} を表示`,
     },
     {
       pattern: /^Thả\s+(\S+)$/i,

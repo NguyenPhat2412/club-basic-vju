@@ -56,15 +56,15 @@ export function HomeSiteHeader({ user, menuOpen, setMenuOpen, openAuthModal, sig
           </a>
           <a
             className="whitespace-nowrap text-[13px] font-semibold text-slate-700 transition-colors hover:text-primary xl:text-sm"
-            href="#cau-lac-bo"
-          >
-            {m.nav.clubs}
-          </a>
-          <a
-            className="whitespace-nowrap text-[13px] font-semibold text-slate-700 transition-colors hover:text-primary xl:text-sm"
             href="#su-kien-ctv"
           >
             {m.nav.events}
+          </a>
+          <a
+            className="whitespace-nowrap text-[13px] font-semibold text-slate-700 transition-colors hover:text-primary xl:text-sm"
+            href="#cau-lac-bo"
+          >
+            {m.nav.clubs}
           </a>
           <a
             className="whitespace-nowrap text-[13px] font-semibold text-slate-700 transition-colors hover:text-primary xl:text-sm"
@@ -74,9 +74,9 @@ export function HomeSiteHeader({ user, menuOpen, setMenuOpen, openAuthModal, sig
           </a>
           <a
             className="whitespace-nowrap text-[13px] font-semibold text-slate-700 transition-colors hover:text-primary xl:text-sm"
-            href="#lich-su-kien"
+            href="#hoi-dap"
           >
-            {m.nav.schedule}
+            {m.footer.opsFaqLink}
           </a>
           {user && (
             <Link
@@ -162,17 +162,17 @@ export function HomeSiteHeader({ user, menuOpen, setMenuOpen, openAuthModal, sig
           <MobileLink href="#top" onClick={() => setMenuOpen(false)}>
             {m.nav.home}
           </MobileLink>
-          <MobileLink href="#cau-lac-bo" onClick={() => setMenuOpen(false)}>
-            {m.nav.clubs}
-          </MobileLink>
           <MobileLink href="#su-kien-ctv" onClick={() => setMenuOpen(false)}>
             {m.nav.events}
+          </MobileLink>
+          <MobileLink href="#cau-lac-bo" onClick={() => setMenuOpen(false)}>
+            {m.nav.clubs}
           </MobileLink>
           <MobileLink href="#khong-gian-so" onClick={() => setMenuOpen(false)}>
             {m.nav.workspaceMobile}
           </MobileLink>
-          <MobileLink href="#lich-su-kien" onClick={() => setMenuOpen(false)}>
-            {m.nav.schedule}
+          <MobileLink href="#hoi-dap" onClick={() => setMenuOpen(false)}>
+            {m.footer.opsFaqLink}
           </MobileLink>
           <MobileLink href="/clubs" onClick={() => setMenuOpen(false)}>
             {m.nav.clubsDirectory}

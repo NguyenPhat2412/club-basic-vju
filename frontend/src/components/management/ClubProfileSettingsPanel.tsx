@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Building2,
   Check,
+  ChevronDown,
   Compass,
   Copy,
   ExternalLink,
@@ -13,6 +14,7 @@ import {
   Mail,
   Megaphone,
   Save,
+  SlidersHorizontal,
   Users,
 } from "lucide-react";
 import type { Club } from "@/lib/api";
@@ -76,6 +78,26 @@ export function ClubProfileSettingsPanel({
   onError: (msg: string) => void;
 }) {
   const [copiedApplyLink, setCopiedApplyLink] = useState(false);
+  const [actionsOpen, setActionsOpen] = useState(false);
+  const actionsMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!actionsOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (actionsMenuRef.current && !actionsMenuRef.current.contains(e.target as Node)) {
+        setActionsOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setActionsOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [actionsOpen]);
 
   const copyApplyLink = async () => {
     if (typeof window === "undefined") return;
@@ -83,6 +105,7 @@ export function ClubProfileSettingsPanel({
     try {
       await navigator.clipboard.writeText(url);
       setCopiedApplyLink(true);
+      setActionsOpen(false);
       onNotice("Đã sao chép liên kết tuyển quân CLB.");
       window.setTimeout(() => setCopiedApplyLink(false), 2000);
     } catch {
@@ -92,13 +115,13 @@ export function ClubProfileSettingsPanel({
 
   return (
     <div className="space-y-4">
-      <section className="overflow-hidden rounded-xl border border-border/60 bg-card shadow-2xs">
+      <section className="rounded-xl border border-border/60 bg-card shadow-2xs">
         <ClubCoverBanner
           name={name || club.name}
           code={club.code}
           coverUrl={coverUrl || club.coverUrl}
           fallbackUrl={clubMedia?.cover ?? undefined}
-          className="h-36 w-full sm:h-44"
+          className="h-36 w-full rounded-t-xl sm:h-44"
         >
           <div className="absolute right-3 top-3 flex items-center gap-1.5">
             <span className="inline-flex items-center gap-1 rounded-full bg-card/95 px-2.5 py-0.5 text-[11px] font-bold text-slate-800 shadow-xs">
@@ -109,8 +132,8 @@ export function ClubProfileSettingsPanel({
           </div>
         </ClubCoverBanner>
 
-        <div className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-          <div className="flex min-w-0 items-center gap-3.5">
+        <div className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5">
+          <div className="flex min-w-0 flex-1 items-center gap-3.5">
             <ClubAvatar
               name={name || club.name}
               code={club.code}
@@ -119,8 +142,8 @@ export function ClubProfileSettingsPanel({
               size="lg"
               className="relative z-10 -mt-10 shrink-0 border-4 border-card shadow-sm sm:-mt-12"
             />
-            <div className="min-w-0">
-              <h3 className="truncate text-base font-extrabold tracking-tight text-foreground sm:text-lg">
+            <div className="min-w-0 flex-1">
+              <h3 className="truncate text-base font-extrabold tracking-tight text-foreground sm:text-lg" title={name || club.name}>
                 {name || club.name}
               </h3>
               <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
@@ -131,41 +154,102 @@ export function ClubProfileSettingsPanel({
             </div>
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <Button type="button" size="sm" variant="outline" className="h-8" onClick={copyApplyLink}>
-              {copiedApplyLink ? <Check size={13} className="text-primary" /> : <Copy size={13} />}
-              <span>{copiedApplyLink ? "Đã sao chép" : "Link tuyển quân"}</span>
-            </Button>
-            {canSendNotif && (
-              <Link
-                href={`/notifications?tab=campaigns&clubId=${club.id}`}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-primary/25 bg-rose-50/70 px-2.5 text-xs font-semibold text-primary transition-colors hover:bg-rose-100/70"
-              >
-                <Megaphone size={13} /> Phát thông báo CLB
-              </Link>
-            )}
-            <Link
-              href={`/clubs/${club.id}`}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
-            >
-              <ExternalLink size={13} /> Xem trang công khai
-            </Link>
-            {canActivateClub && (
-              <Button size="sm" variant="outline" className="h-8" disabled={changingStatus} onClick={() => onChangeStatus("ACTIVE")}>
-                <LockOpen size={13} /> Kích hoạt lại
-              </Button>
-            )}
-            {canDeactivateClub && (
+          <div className="flex shrink-0 items-center justify-end gap-2">
+            <div ref={actionsMenuRef} className="relative">
               <Button
+                type="button"
                 size="sm"
                 variant="outline"
-                className="h-8 text-destructive hover:border-destructive/40"
-                disabled={changingStatus}
-                onClick={() => confirm(`Ngừng hoạt động câu lạc bộ ${club.name}?`) && onChangeStatus("INACTIVE")}
+                className="h-8 gap-1.5"
+                aria-haspopup="menu"
+                aria-expanded={actionsOpen}
+                data-ui="club-settings-actions-trigger"
+                onClick={() => setActionsOpen((prev) => !prev)}
               >
-                <Lock size={13} /> Ngừng hoạt động
+                <SlidersHorizontal size={13} className="text-primary" />
+                <span>Tác vụ CLB</span>
+                <ChevronDown size={13} className={actionsOpen ? "rotate-180 transition-transform" : "transition-transform"} />
               </Button>
-            )}
+
+              {actionsOpen && (
+                <div
+                  role="menu"
+                  data-ui="club-settings-actions-menu"
+                  className="absolute right-0 top-full z-30 mt-1.5 w-56 rounded-xl border border-border bg-card p-1.5 shadow-lg fade-in"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={copyApplyLink}
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                  >
+                    {copiedApplyLink ? <Check size={14} className="shrink-0 text-primary" /> : <Copy size={14} className="shrink-0 text-muted-foreground" />}
+                    <span>{copiedApplyLink ? "Đã sao chép" : "Link tuyển quân"}</span>
+                  </button>
+
+                  <Link
+                    href={`/clubs/${club.id}`}
+                    role="menuitem"
+                    onClick={() => setActionsOpen(false)}
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                  >
+                    <ExternalLink size={14} className="shrink-0 text-muted-foreground" />
+                    <span>Xem trang công khai</span>
+                  </Link>
+
+                  {canSendNotif && (
+                    <Link
+                      href={`/notifications?tab=campaigns&clubId=${club.id}`}
+                      role="menuitem"
+                      onClick={() => setActionsOpen(false)}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-primary transition-colors hover:bg-accent"
+                    >
+                      <Megaphone size={14} className="shrink-0 text-primary" />
+                      <span>Phát thông báo CLB</span>
+                    </Link>
+                  )}
+
+                  {(canActivateClub || canDeactivateClub) && (
+                    <div className="my-1 border-t border-border/60" />
+                  )}
+
+                  {canActivateClub && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      disabled={changingStatus}
+                      onClick={() => {
+                        setActionsOpen(false);
+                        onChangeStatus("ACTIVE");
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50"
+                    >
+                      <LockOpen size={14} className="shrink-0 text-primary" />
+                      <span>Kích hoạt lại</span>
+                    </button>
+                  )}
+
+                  {canDeactivateClub && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      disabled={changingStatus}
+                      onClick={() => {
+                        setActionsOpen(false);
+                        if (confirm(`Ngừng hoạt động câu lạc bộ ${club.name}?`)) {
+                          onChangeStatus("INACTIVE");
+                        }
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-semibold text-destructive transition-colors hover:bg-destructive/10 disabled:opacity-50"
+                    >
+                      <Lock size={14} className="shrink-0 text-destructive" />
+                      <span>Ngừng hoạt động</span>
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+
             {canUpdateClub && (
               <Button size="sm" className="h-8" disabled={!name.trim() || saving} onClick={onSave}>
                 <Save size={13} /> {saving ? "Đang lưu…" : "Lưu thay đổi"}

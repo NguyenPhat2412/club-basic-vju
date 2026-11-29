@@ -26,7 +26,9 @@ interface HomeClubsEventsSectionsProps {
   clubsPending: boolean;
   clubsError: unknown;
   featuredEvents: EventItem[];
+  spotlightEventId?: string;
   eventsPending: boolean;
+  onPreviewEvent?: (event: EventItem, isSpotlight?: boolean) => void;
 }
 
 export function HomeClubsEventsSections({
@@ -41,7 +43,9 @@ export function HomeClubsEventsSections({
   clubsPending,
   clubsError,
   featuredEvents,
+  spotlightEventId,
   eventsPending,
+  onPreviewEvent,
 }: HomeClubsEventsSectionsProps) {
   const { locale } = useI18n();
   const m = HOME_MESSAGES[locale];
@@ -75,7 +79,15 @@ export function HomeClubsEventsSections({
 
   return (
     <>
-      <section className="mx-auto max-w-[1380px] scroll-mt-20 px-5 py-10 sm:px-8 sm:py-14 lg:px-12" id="cau-lac-bo">
+      <HomeEventsSection
+        allClubs={allClubs}
+        featuredEvents={featuredEvents}
+        spotlightEventId={spotlightEventId}
+        eventsPending={eventsPending}
+        onPreviewEvent={onPreviewEvent}
+      />
+
+      <section className="mx-auto max-w-[1380px] scroll-mt-20 border-t border-border/60 px-5 py-10 sm:px-8 sm:py-14 lg:px-12" id="cau-lac-bo">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <p className="text-sm font-semibold text-primary">{m.clubsSection.kicker}</p>
@@ -225,8 +237,6 @@ export function HomeClubsEventsSections({
           </div>
         )}
       </section>
-
-      <HomeEventsSection allClubs={allClubs} featuredEvents={featuredEvents} eventsPending={eventsPending} />
 
       {previewClub && (
         <HomeClubPreviewDialog

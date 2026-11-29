@@ -26,78 +26,21 @@ export function HomeOnboardingFooter({ user, openAuthModal }: HomeOnboardingFoot
 
   return (
     <>
-      <section id="quy-trinh" className="scroll-mt-20 border-t border-border/60 bg-white py-16 sm:py-22">
-        <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <p className="text-sm font-semibold text-primary">{m.onboarding.kicker}</p>
-              <h2 className="mt-2 font-serif text-3xl font-semibold leading-[1.15] text-slate-900 sm:text-[40px]">
-                {formatLocalizedCopy(m.onboarding.title, locale)}
-              </h2>
-            </div>
-            {!user && (
-              <button
-                type="button"
-                onClick={() => openAuthModal("register")}
-                className="inline-flex items-center gap-2 self-start text-sm font-semibold text-primary hover:underline sm:self-auto"
-              >
-                <span>{m.onboarding.createAccountLink}</span>
-                <ArrowRight size={15} />
-              </button>
-            )}
-          </div>
-
-          <ol className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {m.onboarding.steps.map((item) => (
-              <li
-                key={item.stage}
-                className="group flex flex-col overflow-hidden rounded-2xl bg-background transition-colors hover:bg-accent/60"
-              >
-                <div className="relative h-40 w-full overflow-hidden bg-slate-900">
-                  <div
-                    className="absolute inset-0 bg-cover transition-transform duration-500 group-hover:scale-105"
-                    style={{
-                      backgroundImage: `url('${item.img}')`,
-                      backgroundPosition: item.pos,
-                    }}
-                  />
-                  <div className="absolute inset-0 bg-slate-950/22" />
-                  <span className="absolute left-3.5 top-3.5 inline-flex rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-primary">
-                    {item.stage}
-                  </span>
-                </div>
-                <div className="flex flex-1 flex-col p-5">
-                  <h3 className="text-[17px] font-bold leading-snug text-slate-900">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-700">{item.desc}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section id="khoanh-khac" className="scroll-mt-20 bg-secondary py-16 sm:py-22">
+      <section id="khoanh-khac" className="scroll-mt-20 border-t border-border/60 bg-secondary py-12 sm:py-16">
         <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
           <div className="max-w-2xl">
             <p className="text-sm font-semibold text-primary">{m.galleryFaq.galleryKicker}</p>
-            <h2 className="mt-2 font-serif text-3xl font-semibold leading-[1.15] text-slate-900 sm:text-[40px]">
+            <h2 className="mt-1.5 font-serif text-3xl font-semibold leading-[1.15] text-slate-900 sm:text-[36px]">
               {formatLocalizedCopy(m.galleryFaq.galleryTitle, locale)}
             </h2>
-            <p className="mt-3 text-base leading-7 text-slate-700">
-              {formatLocalizedCopy(m.galleryFaq.galleryLead, locale)}
-            </p>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {m.galleryFaq.photos.map((photo) => (
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {m.galleryFaq.photos.slice(0, 4).map((photo) => (
               <Link
                 key={photo.src}
                 href="/clubs"
-                className={`group relative overflow-hidden rounded-3xl bg-slate-900 ${
-                  photo.wide
-                    ? "h-64 sm:col-span-2 sm:h-72 lg:col-span-2"
-                    : "h-56 sm:h-64 lg:h-64"
-                }`}
+                className="group relative h-52 overflow-hidden rounded-2xl bg-slate-900 sm:h-56"
               >
                 <div
                   className="absolute inset-0 bg-cover transition-transform duration-500 group-hover:scale-105"
@@ -107,11 +50,11 @@ export function HomeOnboardingFooter({ user, openAuthModal }: HomeOnboardingFoot
                   }}
                 />
                 <div className="absolute inset-0 bg-slate-950/25 transition-colors group-hover:bg-slate-950/15" />
-                <span className="absolute left-3.5 top-3.5 rounded-full bg-white/95 px-3 py-1 text-[11px] font-semibold text-slate-900">
+                <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-0.5 text-[11px] font-semibold text-slate-900">
                   {photo.tag}
                 </span>
-                <div className="absolute inset-x-3 bottom-3 rounded-2xl bg-slate-950/75 px-3.5 py-2.5">
-                  <span className="line-clamp-1 text-xs font-semibold text-white sm:text-[13px]">
+                <div className="absolute inset-x-2.5 bottom-2.5 rounded-xl bg-slate-950/75 px-3 py-2">
+                  <span className="line-clamp-1 text-xs font-semibold text-white">
                     {photo.label}
                   </span>
                 </div>
@@ -287,8 +230,8 @@ export function HomeOnboardingFooter({ user, openAuthModal }: HomeOnboardingFoot
               <Link className="transition-colors hover:text-primary" href="/documents">
                 {m.footer.opsVaultLink}
               </Link>
-              <a className="transition-colors hover:text-primary" href="#quy-trinh">
-                {m.footer.opsOnboardingLink}
+              <a className="transition-colors hover:text-primary" href="#su-kien-ctv">
+                {m.nav.events}
               </a>
               <a className="transition-colors hover:text-primary" href="#hoi-dap">
                 {m.footer.opsFaqLink}
