@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Bug, ExternalLink, Headphones, LifeBuoy, Mail, X } from "lucide-react";
 import { usePublicSystemStatus } from "@/components/layout/SystemGlobalBanner";
+import { VjuButtonOrnament } from "@/components/shared/VjuButtonOrnament";
 import { SupportTicketDialog } from "./SupportTicketDialog";
 import { sanitizeExternalSupportHref } from "./support-utils";
 
@@ -51,8 +52,8 @@ export function SupportFloatingWidget({
 
   const positionClass =
     placement === "workspace"
-      ? "fixed bottom-20 right-5 z-30"
-      : "fixed bottom-5 right-5 z-40";
+      ? "fixed bottom-20 right-5 z-30 flex flex-col items-end"
+      : "fixed bottom-5 right-5 z-40 flex flex-col items-end";
 
   return (
     <>
@@ -64,9 +65,10 @@ export function SupportFloatingWidget({
             data-ui="support-floating-popover"
             className="mb-2.5 w-72 overflow-hidden rounded-2xl border border-border bg-card shadow-xl"
           >
-            <div className="flex items-center justify-between border-b border-border bg-secondary/40 px-4 py-3">
-              <div className="flex items-center gap-2">
-                <span className="grid size-7 place-items-center rounded-lg bg-primary text-primary-foreground">
+            <div className="relative flex items-center justify-between overflow-hidden border-b border-border bg-secondary/40 px-4 py-3">
+              <VjuButtonOrnament variant="header" />
+              <div className="relative z-10 flex items-center gap-2">
+                <span className="grid size-7 place-items-center rounded-lg bg-primary text-primary-foreground shadow-2xs ring-1 ring-inset ring-white/25">
                   <Headphones size={14} />
                 </span>
                 <div>
@@ -78,7 +80,7 @@ export function SupportFloatingWidget({
                 type="button"
                 aria-label="Đóng"
                 onClick={() => setOpen(false)}
-                className="grid size-6 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="relative z-10 grid size-6 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
               >
                 <X size={14} />
               </button>
@@ -157,12 +159,13 @@ export function SupportFloatingWidget({
           onClick={() => setOpen((prev) => !prev)}
           className={
             placement === "workspace"
-              ? "grid size-11 place-items-center rounded-full border border-border bg-card text-primary shadow-md transition-all hover:border-primary/40 hover:bg-accent"
-              : "inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-xs font-bold text-foreground shadow-md transition-all hover:border-primary/40 hover:bg-accent hover:text-primary"
+              ? "group relative grid size-11 place-items-center overflow-hidden rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/25 ring-1 ring-inset ring-white/25 transition-all hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-xl hover:shadow-primary/30"
+              : "group relative inline-flex h-11 items-center gap-2 overflow-hidden rounded-full bg-primary px-4.5 text-xs font-bold text-primary-foreground shadow-lg shadow-primary/25 ring-1 ring-inset ring-white/25 transition-all hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-xl hover:shadow-primary/30"
           }
         >
-          <Headphones size={17} className="text-primary" />
-          {placement === "home" && <span className="hidden sm:inline">Hỗ trợ</span>}
+          <VjuButtonOrnament variant={placement === "workspace" ? "circle" : "pill"} />
+          <Headphones size={17} className="relative z-10 text-primary-foreground" />
+          {placement === "home" && <span className="relative z-10 hidden sm:inline">Hỗ trợ</span>}
         </button>
       </div>
 

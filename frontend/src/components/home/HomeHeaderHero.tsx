@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import { AuthModalMode } from "@/components/auth/AuthModal";
+import { VjuButtonOrnament } from "@/components/shared/VjuButtonOrnament";
 import { HOME_MESSAGES } from "@/i18n/home-messages";
 import { useI18n } from "@/providers/I18nContext";
 import { EventItem, SessionUser } from "@/types";
@@ -190,10 +191,11 @@ export function HomeHeaderHero({
               <a
                 href="#su-kien-ctv"
                 onClick={scrollToShowcase}
-                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 text-[14.5px] font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover sm:w-auto"
+                className="group relative inline-flex min-h-11 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-primary px-6 text-[14.5px] font-semibold text-primary-foreground shadow-sm ring-1 ring-inset ring-white/20 transition-all hover:bg-primary-hover sm:w-auto"
               >
-                <span>{heroCopy.applyCta}</span>
-                <ArrowRight size={16} />
+                <VjuButtonOrnament variant="pill" />
+                <span className="relative z-10">{heroCopy.applyCta}</span>
+                <ArrowRight size={16} className="relative z-10" />
               </a>
               {user ? (
                 <>
