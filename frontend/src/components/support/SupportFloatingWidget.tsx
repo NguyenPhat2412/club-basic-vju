@@ -45,6 +45,10 @@ export function SupportFloatingWidget({
   const channelLabel = status.data?.supportChannelLabel?.trim() || "Kênh hỗ trợ VJU ClubHub";
   const contactEmail = status.data?.supportContactEmail?.trim() || null;
 
+  if (placement === "workspace" && (pathname === "/support" || pathname.startsWith("/support/"))) {
+    return null;
+  }
+
   const positionClass =
     placement === "workspace"
       ? "fixed bottom-20 right-5 z-30"
@@ -149,11 +153,16 @@ export function SupportFloatingWidget({
           data-ui="support-floating-trigger"
           aria-expanded={open}
           aria-label="Mở kênh hỗ trợ và báo lỗi"
+          title="Hỗ trợ & Báo lỗi"
           onClick={() => setOpen((prev) => !prev)}
-          className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-xs font-bold text-foreground shadow-md transition-all hover:border-primary/40 hover:bg-accent hover:text-primary"
+          className={
+            placement === "workspace"
+              ? "grid size-11 place-items-center rounded-full border border-border bg-card text-primary shadow-md transition-all hover:border-primary/40 hover:bg-accent"
+              : "inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-xs font-bold text-foreground shadow-md transition-all hover:border-primary/40 hover:bg-accent hover:text-primary"
+          }
         >
-          <Headphones size={16} className="text-primary" />
-          <span className="hidden sm:inline">Hỗ trợ</span>
+          <Headphones size={17} className="text-primary" />
+          {placement === "home" && <span className="hidden sm:inline">Hỗ trợ</span>}
         </button>
       </div>
 
