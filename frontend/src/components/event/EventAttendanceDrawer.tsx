@@ -15,7 +15,7 @@ import { FormField, Input, Select } from "@/components/ui/input";
 import { formatDateTime } from "@/lib/utils";
 import { resolveMediaUrl } from "@/lib/media";
 import { EVENT_TYPE_LABELS } from "@/forms/event/event-form";
-import { buildAttendanceStatusMap, filterEventRegistrations, ParticipantStatusFilter } from "@/utils/event-participants";
+import { buildAttendanceStatusMap, fetchAllEventRegistrations, filterEventRegistrations, ParticipantStatusFilter } from "@/utils/event-participants";
 import { exportEventAttendanceReport } from "@/utils/export/club-reports";
 import { EventQrOrganizerModal } from "@/components/event/EventQrModals";
 import { EventAdminFormButton } from "@/components/event/EventAdminFormButton";
@@ -63,7 +63,10 @@ export function EventAttendanceDrawer({
 
   const registrations = useQuery({
     queryKey: qk.eventRegistrations(selected?.id),
-    queryFn: () => apiModel.eventRegistrations(selected!.id),
+    queryFn: () =>
+      fetchAllEventRegistrations((offset, limit) =>
+        apiModel.eventRegistrations(selected!.id, offset, limit),
+      ),
     enabled: !!selected,
   });
 
@@ -82,7 +85,7 @@ export function EventAttendanceDrawer({
     enabled: !!selected && canAttend,
   });
 
-  const allRegistrations = useMemo(() => registrations.data?.items ?? [], [registrations.data?.items]);
+  const allRegistrations = useMemo(() => registrations.data ?? [], [registrations.data]);
   const myRegistration = allRegistrations.find((r) => r.userId === session.user?.id && r.status === "REGISTERED");
   const activeRegistrations = allRegistrations.filter((r) => r.status === "REGISTERED");
   const filteredRegistrations = useMemo(
@@ -163,9 +166,10 @@ export function EventAttendanceDrawer({
                 <QrCode size={14} /> Mã QR điểm danh
               </Button>
             )}
-            {allRegistrations.length > 0 && (
+            {registrations.isSuccess && allRegistrations.length > 0 && (
               <ExportReportMenu
                 compact
+                disabled={registrations.isPending || registrations.isError}
                 onExport={(mode) =>
                   exportEventAttendanceReport({
                     mode,
@@ -266,6 +270,8 @@ export function EventAttendanceDrawer({
           <EventAttendanceRosterSection
             eventId={effectiveSelected.id}
             isPending={registrations.isPending}
+            errorMessage={registrations.isError ? describeError(registrations.error) : undefined}
+            onRetry={() => registrations.refetch()}
             allRegistrationsCount={allRegistrations.length}
             activeRegistrationsCount={activeRegistrations.length}
             filteredRegistrations={filteredRegistrations}

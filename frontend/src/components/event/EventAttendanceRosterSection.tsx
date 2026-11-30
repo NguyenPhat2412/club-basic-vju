@@ -4,10 +4,11 @@ import { useState } from "react";
 import { ChevronDown, ChevronUp, Search, Settings2, Users, X } from "lucide-react";
 import { EventAttendance, EventRegistration } from "@/lib/api";
 import { Section } from "@/components/shared/Overlays";
-import { LoadingRows } from "@/components/shared/States";
+import { ErrorState, LoadingRows } from "@/components/shared/States";
 import { Badge, StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
+import { Pagination } from "@/components/shared/Pagination";
 import { ParticipantStatusFilter } from "@/utils/event-participants";
 import { EventSubmissionDownloadButton } from "@/components/event/EventSubmissionBlock";
 import { UserAvatar } from "@/components/user/UserAvatar";
@@ -15,6 +16,8 @@ import { UserAvatar } from "@/components/user/UserAvatar";
 export function EventAttendanceRosterSection({
   eventId,
   isPending,
+  errorMessage,
+  onRetry,
   allRegistrationsCount,
   activeRegistrationsCount,
   filteredRegistrations,
@@ -28,6 +31,8 @@ export function EventAttendanceRosterSection({
 }: {
   eventId: string;
   isPending: boolean;
+  errorMessage?: string;
+  onRetry: () => void;
   allRegistrationsCount: number;
   activeRegistrationsCount: number;
   filteredRegistrations: EventRegistration[];
@@ -40,6 +45,12 @@ export function EventAttendanceRosterSection({
   onError: (msg: string) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
+  const [offset, setOffset] = useState(0);
+  const updateRosterFilter = (next: Partial<{ query: string; status: ParticipantStatusFilter }>) => {
+    setOffset(0);
+    onUpdateFilter(next);
+  };
+  const visibleRegistrations = filteredRegistrations.slice(offset, offset + 20);
   const attendedCount = Array.from(attendanceMap.values()).filter(
     (a) => a.status === "PRESENT" || a.status === "LATE",
   ).length;
@@ -52,6 +63,8 @@ export function EventAttendanceRosterSection({
     >
       {isPending ? (
         <LoadingRows rows={1} />
+      ) : errorMessage ? (
+        <ErrorState message={errorMessage} onRetry={onRetry} />
       ) : !allRegistrationsCount ? (
         <p className="text-xs text-muted-foreground">Chưa có người đăng ký tham gia.</p>
       ) : (
@@ -86,7 +99,7 @@ export function EventAttendanceRosterSection({
                     aria-label="Tìm nhân sự đăng ký"
                     maxLength={200}
                     value={participantQuery}
-                    onChange={(e) => onUpdateFilter({ query: e.target.value })}
+                    onChange={(e) => updateRosterFilter({ query: e.target.value })}
                     placeholder="Tìm sinh viên theo tên, MSSV, email…"
                     className="h-8 pl-8 pr-7 text-xs"
                   />
@@ -94,7 +107,7 @@ export function EventAttendanceRosterSection({
                     <button
                       type="button"
                       aria-label="Xoá từ khoá tìm kiếm"
-                      onClick={() => onUpdateFilter({ query: "" })}
+                      onClick={() => updateRosterFilter({ query: "" })}
                       className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                     >
                       <X size={13} />
@@ -105,7 +118,7 @@ export function EventAttendanceRosterSection({
                   aria-label="Lọc trạng thái đăng ký nhân sự"
                   className="h-8 w-full text-xs sm:w-36"
                   value={participantStatus}
-                  onChange={(e) => onUpdateFilter({ status: e.target.value as ParticipantStatusFilter })}
+                  onChange={(e) => updateRosterFilter({ status: e.target.value as ParticipantStatusFilter })}
                 >
                   <option value="ALL">Tất cả</option>
                   <option value="REGISTERED">Đã đăng ký</option>
@@ -116,13 +129,13 @@ export function EventAttendanceRosterSection({
               {!filteredRegistrations.length ? (
                 <div className="flex items-center justify-between gap-2 rounded-lg border border-dashed border-border px-3 py-2.5 text-xs text-muted-foreground">
                   <span>Không tìm thấy sinh viên khớp bộ lọc.</span>
-                  <Button size="sm" variant="outline" onClick={() => onUpdateFilter({ query: "", status: "ALL" })}>
+                  <Button size="sm" variant="outline" onClick={() => updateRosterFilter({ query: "", status: "ALL" })}>
                     Xoá lọc
                   </Button>
                 </div>
               ) : (
                 <ul className="max-h-60 divide-y divide-border/60 overflow-y-auto rounded-lg border border-border">
-                  {filteredRegistrations.map((r) => {
+                  {visibleRegistrations.map((r) => {
                     const savedAttendance = attendanceMap.get(r.userId);
                     return (
                       <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs">
@@ -154,6 +167,14 @@ export function EventAttendanceRosterSection({
                     );
                   })}
                 </ul>
+              )}
+              {filteredRegistrations.length > 0 && (
+                <Pagination
+                  offset={offset}
+                  limit={20}
+                  total={filteredRegistrations.length}
+                  onOffset={setOffset}
+                />
               )}
             </>
           )}

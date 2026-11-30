@@ -3,6 +3,7 @@ import test from "node:test";
 import type { EventAttendance, EventRegistration } from "@/types/event/event.types";
 import {
   buildAttendanceStatusMap,
+  fetchAllEventRegistrations,
   filterEventRegistrations,
 } from "@/utils/event-participants";
 
@@ -124,6 +125,43 @@ test("filterEventRegistrations filters by ALL, REGISTERED, CANCELLED and returns
   assert.deepEqual(
     filterEventRegistrations(SAMPLE_REGISTRATIONS, "không tồn tại", "ALL"),
     [],
+  );
+});
+
+test("fetchAllEventRegistrations retrieves every page beyond the first 100", async () => {
+  const all = Array.from({ length: 2_105 }, (_, index) => ({
+    ...SAMPLE_REGISTRATIONS[0],
+    id: `reg-${index + 1}`,
+    userId: `user-${index + 1}`,
+    userFullName: `Sinh viên ${index + 1}`,
+  }));
+  const offsets: number[] = [];
+  const registrations = await fetchAllEventRegistrations(async (offset, limit) => {
+    offsets.push(offset);
+    return {
+      items: all.slice(offset, offset + limit),
+      total: all.length,
+      offset,
+      limit,
+    };
+  });
+
+  assert.equal(offsets.length, 22);
+  assert.equal(offsets[0], 0);
+  assert.equal(offsets.at(-1), 2_100);
+  assert.equal(registrations.length, 2_105);
+  assert.equal(filterEventRegistrations(registrations, "Sinh viên 2105")[0]?.id, "reg-2105");
+});
+
+test("fetchAllEventRegistrations rejects incomplete page responses instead of silently truncating", async () => {
+  await assert.rejects(
+    fetchAllEventRegistrations(async (offset, limit) => ({
+      items: offset === 0 ? SAMPLE_REGISTRATIONS : [],
+      total: 235,
+      offset,
+      limit,
+    })),
+    /Không tải đủ danh sách đăng ký sự kiện/,
   );
 });
 
