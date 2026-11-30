@@ -143,9 +143,9 @@ export function HomeOnboardingFooter({ user, openAuthModal }: HomeOnboardingFoot
               {user ? (
                 <Link
                   href="/dashboard"
-                  className="group relative inline-flex h-12 w-full items-center justify-center gap-2.5 overflow-hidden rounded-xl bg-primary px-6 text-sm font-bold text-primary-foreground ring-1 ring-inset ring-white/20 transition-colors hover:bg-primary-hover sm:w-auto"
+                  className="group relative inline-flex h-12 w-full items-center justify-center gap-2.5 overflow-hidden rounded-xl border border-primary-on-dark/35 bg-primary px-6 text-sm font-bold text-primary-foreground ring-1 ring-inset ring-white/15 transition-colors hover:bg-primary-hover sm:w-auto"
                 >
-                  <VjuButtonOrnament variant="pill" />
+                  <VjuButtonOrnament variant="pill" tone="onPrimary" />
                   <span className="relative z-10">{m.closing.dashboardCta}</span>
                   <ArrowRight size={16} className="relative z-10" />
                 </Link>
@@ -153,9 +153,9 @@ export function HomeOnboardingFooter({ user, openAuthModal }: HomeOnboardingFoot
                 <button
                   type="button"
                   onClick={() => openAuthModal("register")}
-                  className="group relative inline-flex h-12 w-full items-center justify-center gap-2.5 overflow-hidden rounded-xl bg-primary px-6 text-sm font-bold text-primary-foreground ring-1 ring-inset ring-white/20 transition-colors hover:bg-primary-hover sm:w-auto"
+                  className="group relative inline-flex h-12 w-full items-center justify-center gap-2.5 overflow-hidden rounded-xl border border-primary-on-dark/35 bg-primary px-6 text-sm font-bold text-primary-foreground ring-1 ring-inset ring-white/15 transition-colors hover:bg-primary-hover sm:w-auto"
                 >
-                  <VjuButtonOrnament variant="pill" />
+                  <VjuButtonOrnament variant="pill" tone="onPrimary" />
                   <span className="relative z-10">{m.closing.joinCta}</span>
                   <ArrowRight size={16} className="relative z-10" />
                 </button>

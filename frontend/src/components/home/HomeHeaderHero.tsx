@@ -191,9 +191,9 @@ export function HomeHeaderHero({
               <a
                 href="#su-kien-ctv"
                 onClick={scrollToShowcase}
-                className="group relative inline-flex min-h-11 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-primary px-6 text-[14.5px] font-semibold text-primary-foreground shadow-sm ring-1 ring-inset ring-white/20 transition-all hover:bg-primary-hover sm:w-auto"
+                className="group relative inline-flex min-h-11 w-full items-center justify-center gap-2 overflow-hidden rounded-xl border border-primary-on-dark/35 bg-primary px-6 text-[14.5px] font-semibold text-primary-foreground shadow-sm ring-1 ring-inset ring-white/15 transition-all hover:bg-primary-hover sm:w-auto"
               >
-                <VjuButtonOrnament variant="pill" />
+                <VjuButtonOrnament variant="pill" tone="onPrimary" />
                 <span className="relative z-10">{heroCopy.applyCta}</span>
                 <ArrowRight size={16} className="relative z-10" />
               </a>
@@ -201,25 +201,28 @@ export function HomeHeaderHero({
                 <>
                   <Link
                     href="/dashboard"
-                    className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-card px-5 text-[14.5px] font-semibold text-foreground transition-colors hover:bg-secondary sm:w-auto"
+                    className="group relative inline-flex min-h-11 w-full items-center justify-center overflow-hidden rounded-xl border border-primary/35 bg-card px-5 text-[14.5px] font-semibold text-foreground shadow-sm ring-1 ring-inset ring-primary/15 transition-all hover:border-primary/55 hover:bg-accent/60 sm:w-auto"
                   >
-                    {m.hero.dashboardCta}
+                    <VjuButtonOrnament variant="pill" tone="onLight" />
+                    <span className="relative z-10">{m.hero.dashboardCta}</span>
                   </Link>
                   <Link
                     href="/schedule"
-                    className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-white/30 bg-slate-950/45 px-5 text-[14.5px] font-semibold text-white transition-colors hover:bg-slate-900/70 sm:w-auto"
+                    className="group relative inline-flex min-h-11 w-full items-center justify-center overflow-hidden rounded-xl border border-white/35 bg-slate-950/50 px-5 text-[14.5px] font-semibold text-white shadow-sm ring-1 ring-inset ring-white/15 backdrop-blur-xs transition-all hover:border-primary-on-dark/55 hover:bg-slate-900/75 sm:w-auto"
                   >
-                    {heroCopy.scheduleCta}
+                    <VjuButtonOrnament variant="pill" tone="onDark" />
+                    <span className="relative z-10">{heroCopy.scheduleCta}</span>
                   </Link>
                 </>
               ) : (
                 <button
                   type="button"
                   onClick={() => openAuthModal("register")}
-                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-card px-6 text-[14.5px] font-semibold text-foreground transition-colors hover:bg-secondary sm:w-auto"
+                  className="group relative inline-flex min-h-11 w-full items-center justify-center gap-2 overflow-hidden rounded-xl border border-primary/35 bg-card px-6 text-[14.5px] font-semibold text-foreground shadow-sm ring-1 ring-inset ring-primary/15 transition-all hover:border-primary/55 hover:bg-accent/60 sm:w-auto"
                 >
-                  <span>{m.hero.registerCta}</span>
-                  <ArrowRight size={15} className="text-primary" />
+                  <VjuButtonOrnament variant="pill" tone="onLight" />
+                  <span className="relative z-10">{m.hero.registerCta}</span>
+                  <ArrowRight size={15} className="relative z-10 text-primary" />
                 </button>
               )}
             </div>

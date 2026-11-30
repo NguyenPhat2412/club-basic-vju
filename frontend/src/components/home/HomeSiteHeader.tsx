@@ -6,6 +6,7 @@ import { Menu, X } from "lucide-react";
 import { AuthModalMode } from "@/components/auth/AuthModal";
 import { NotificationBellDrawer } from "@/components/notification/NotificationBellDrawer";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
+import { VjuButtonOrnament } from "@/components/shared/VjuButtonOrnament";
 import { HOME_MESSAGES } from "@/i18n/home-messages";
 import { shortDisplayName } from "@/lib/utils";
 import { useI18n } from "@/providers/I18nContext";
@@ -104,9 +105,10 @@ export function HomeSiteHeader({ user, menuOpen, setMenuOpen, openAuthModal, sig
                 <button
                   type="button"
                   onClick={signOut}
-                  className="shrink-0 whitespace-nowrap rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-primary-hover xl:px-4 xl:text-sm"
+                  className="group relative shrink-0 overflow-hidden whitespace-nowrap rounded-xl border border-primary-on-dark/30 bg-primary px-3.5 py-2 text-xs font-semibold text-white ring-1 ring-inset ring-white/15 transition-colors hover:bg-primary-hover xl:px-4 xl:text-sm"
                 >
-                  {m.nav.signOut}
+                  <VjuButtonOrnament variant="pill" tone="onPrimary" />
+                  <span className="relative z-10">{m.nav.signOut}</span>
                 </button>
               </>
             ) : (
@@ -114,16 +116,18 @@ export function HomeSiteHeader({ user, menuOpen, setMenuOpen, openAuthModal, sig
                 <button
                   type="button"
                   onClick={() => openAuthModal("login")}
-                  className="shrink-0 whitespace-nowrap rounded-xl bg-slate-100 px-3.5 py-2 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-200/80 hover:text-primary lg:px-4 lg:text-sm"
+                  className="group relative shrink-0 overflow-hidden whitespace-nowrap rounded-xl border border-primary/25 bg-card px-3.5 py-2 text-xs font-semibold text-slate-800 ring-1 ring-inset ring-primary/10 transition-colors hover:border-primary/45 hover:bg-accent/55 hover:text-primary lg:px-4 lg:text-sm"
                 >
-                  {m.nav.signIn}
+                  <VjuButtonOrnament variant="pill" tone="onLight" />
+                  <span className="relative z-10">{m.nav.signIn}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => openAuthModal("register")}
-                  className="shrink-0 whitespace-nowrap rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-primary-hover lg:px-4 lg:text-sm"
+                  className="group relative shrink-0 overflow-hidden whitespace-nowrap rounded-xl border border-primary-on-dark/30 bg-primary px-3.5 py-2 text-xs font-semibold text-white ring-1 ring-inset ring-white/15 transition-colors hover:bg-primary-hover lg:px-4 lg:text-sm"
                 >
-                  {m.nav.joinNow}
+                  <VjuButtonOrnament variant="pill" tone="onPrimary" />
+                  <span className="relative z-10">{m.nav.joinNow}</span>
                 </button>
               </>
             )}
