@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { VjuButtonOrnament } from "@/components/shared/VjuButtonOrnament";
 import { BarChart3, ClipboardList } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { type DonutSegment, SvgDonutChart } from "./DashboardSvgPrimitives";
@@ -37,15 +38,17 @@ export function DashboardGuestPrompt() {
         <div className="mt-6 flex justify-center gap-2.5">
           <Link
             href="/home?auth=login"
-            className="rounded-lg bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground hover:opacity-90"
+            className="group relative overflow-hidden rounded-lg border border-primary-on-dark/30 bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground ring-1 ring-inset ring-white/15 transition-colors hover:bg-primary-hover"
           >
-            Đăng nhập
+            <VjuButtonOrnament variant="pill" tone="onPrimary" />
+            <span className="relative z-10">Đăng nhập</span>
           </Link>
           <Link
             href="/home"
-            className="rounded-lg border border-border px-5 py-2.5 text-xs font-semibold text-foreground hover:bg-muted"
+            className="group relative overflow-hidden rounded-lg border border-primary/25 bg-card px-5 py-2.5 text-xs font-semibold text-foreground ring-1 ring-inset ring-primary/10 transition-colors hover:border-primary/45 hover:bg-accent/55 hover:text-primary"
           >
-            Về trang chủ
+            <VjuButtonOrnament variant="pill" tone="onLight" />
+            <span className="relative z-10">Về trang chủ</span>
           </Link>
         </div>
       </section>

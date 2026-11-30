@@ -15,6 +15,7 @@ import { EventParticipantRole, MyEventParticipation, PublicEvent } from "@/types
 import { EventSubmissionBlock } from "./EventSubmissionBlock";
 import { EventFeedbackSection } from "./EventFeedbackSection";
 import { EventFestivalDetailSection } from "./EventFestivalDetailSection";
+import { VjuButtonOrnament } from "@/components/shared/VjuButtonOrnament";
 
 interface EventParticipationDrawersProps {
   isLoggedIn: boolean;
@@ -238,8 +239,8 @@ export function EventParticipationDrawers({
               {!isLoggedIn ? (
                 <div className="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-2.5 text-xs">
                   <span>Đăng nhập để đăng ký tham gia sự kiện hoặc ứng tuyển Cộng tác viên.</span>
-                  <Link href="/events?auth=login" className="rounded-lg bg-primary px-3 py-1.5 font-semibold text-primary-foreground">
-                    Đăng nhập
+                  <Link href="/events?auth=login" className="group relative overflow-hidden rounded-lg border border-primary-on-dark/30 bg-primary px-3 py-1.5 font-semibold text-primary-foreground ring-1 ring-inset ring-white/15 transition-colors hover:bg-primary-hover">
+                    <VjuButtonOrnament variant="pill" tone="onPrimary" /><span className="relative z-10">Đăng nhập</span>
                   </Link>
                 </div>
               ) : activeRegByEvent.has(selectedDiscover.id) ? (

@@ -7,6 +7,7 @@ import { UnitSwitcher } from "@/components/layout/UnitSwitcher";
 import { TopbarChatMenu } from "@/components/chat/TopbarChatMenu";
 import { NotificationBellDrawer } from "@/components/notification/NotificationBellDrawer";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
+import { VjuButtonOrnament } from "@/components/shared/VjuButtonOrnament";
 import { UserAvatar } from "@/components/user/UserAvatar";
 import { shortDisplayName } from "@/lib/utils";
 import { useI18n } from "@/providers/I18nContext";
@@ -169,16 +170,18 @@ export function Topbar({
             <button
               type="button"
               onClick={onLogin}
-              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="group relative overflow-hidden rounded-lg border border-primary/25 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 ring-1 ring-inset ring-primary/10 transition-colors hover:border-primary/45 hover:bg-accent/55 hover:text-primary"
             >
-              Đăng nhập
+              <VjuButtonOrnament variant="pill" tone="onLight" />
+              <span className="relative z-10">Đăng nhập</span>
             </button>
             <button
               type="button"
               onClick={onRegister}
-              className="rounded-lg bg-primary px-2.5 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90"
+              className="group relative overflow-hidden rounded-lg border border-primary-on-dark/30 bg-primary px-2.5 py-1.5 text-xs font-semibold text-primary-foreground ring-1 ring-inset ring-white/15 transition-colors hover:bg-primary-hover"
             >
-              Gia nhập
+              <VjuButtonOrnament variant="pill" tone="onPrimary" />
+              <span className="relative z-10">Gia nhập</span>
             </button>
           </div>
         )}

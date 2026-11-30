@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, UserPlus, Users } from "lucide-react";
+import { VjuButtonOrnament } from "@/components/shared/VjuButtonOrnament";
 import { apiModel } from "@/lib/api";
 import { qk } from "@/lib/api/query-keys";
 import { describeError } from "@/components/shared/ListPage";
@@ -55,14 +56,17 @@ export function ClubFollowButton({
         onClick={handleClick}
         aria-pressed={following}
         className={cn(
-          "inline-flex h-10 items-center gap-1.5 rounded-lg border px-3.5 text-xs font-bold transition-colors disabled:opacity-60",
+          "group relative inline-flex h-10 items-center gap-1.5 overflow-hidden rounded-lg border px-3.5 text-xs font-bold ring-1 ring-inset transition-colors disabled:opacity-60",
           following
-            ? "border-primary/35 bg-primary/10 text-primary hover:bg-primary/15"
-            : "border-border bg-card text-foreground hover:border-primary/40 hover:text-primary",
+            ? "border-primary/35 bg-primary/10 text-primary ring-primary/10 hover:bg-primary/15"
+            : "border-primary/25 bg-card text-foreground ring-primary/10 hover:border-primary/45 hover:bg-accent/55 hover:text-primary",
         )}
       >
-        {following ? <Check size={14} /> : <UserPlus size={14} />}
-        <span>{following ? "Đang theo dõi" : "Theo dõi CLB"}</span>
+        <VjuButtonOrnament variant="pill" tone="onLight" />
+        <span className="relative z-10 inline-flex items-center gap-1.5">
+          {following ? <Check size={14} /> : <UserPlus size={14} />}
+          <span>{following ? "Đang theo dõi" : "Theo dõi CLB"}</span>
+        </span>
       </button>
       <span className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground tabular-nums">
         <Users size={13} className="text-primary" />

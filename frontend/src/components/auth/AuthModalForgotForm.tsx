@@ -5,6 +5,7 @@ import { ArrowLeft, CheckCircle2, Clock3, KeyRound, RefreshCw, Send } from "luci
 import { apiModel, type ForgotPasswordOtpResponse } from "@/lib/api";
 import { describeError } from "@/components/shared/ListPage";
 import { FormField, Input, PasswordInput } from "@/components/ui/input";
+import { VjuButtonOrnament } from "@/components/shared/VjuButtonOrnament";
 import { toast } from "@/components/ui/toast";
 import {
   ForgotPasswordFieldErrors,
@@ -144,9 +145,10 @@ export function AuthModalForgotForm({
         <button
           type="button"
           onClick={onBackToLogin}
-          className="flex h-10 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-white transition-opacity hover:opacity-90"
+          className="group relative flex h-10 items-center justify-center gap-2 overflow-hidden rounded-lg border border-primary-on-dark/30 bg-primary px-4 text-sm font-bold text-white ring-1 ring-inset ring-white/15 transition-colors hover:bg-primary-hover"
         >
-          Đăng nhập ngay
+          <VjuButtonOrnament variant="pill" tone="onPrimary" />
+          <span className="relative z-10">Đăng nhập ngay</span>
         </button>
       </div>
     );
@@ -235,10 +237,13 @@ export function AuthModalForgotForm({
         <button
           type="submit"
           disabled={submitting}
-          className="mt-0.5 flex h-10 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+          className="group relative mt-0.5 flex h-10 items-center justify-center gap-2 overflow-hidden rounded-lg border border-primary-on-dark/30 bg-primary px-4 text-sm font-bold text-white ring-1 ring-inset ring-white/15 transition-colors hover:bg-primary-hover disabled:opacity-60"
         >
-          <KeyRound size={14} />
-          {submitting ? "Đang cập nhật…" : "Đặt lại mật khẩu"}
+          <VjuButtonOrnament variant="pill" tone="onPrimary" />
+          <span className="relative z-10 inline-flex items-center justify-center gap-2">
+            <KeyRound size={14} />
+            {submitting ? "Đang cập nhật…" : "Đặt lại mật khẩu"}
+          </span>
         </button>
 
         <button
@@ -279,10 +284,13 @@ export function AuthModalForgotForm({
       <button
         type="submit"
         disabled={submitting}
-        className="flex h-10 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+        className="group relative flex h-10 items-center justify-center gap-2 overflow-hidden rounded-lg border border-primary-on-dark/30 bg-primary px-4 text-sm font-bold text-white ring-1 ring-inset ring-white/15 transition-colors hover:bg-primary-hover disabled:opacity-60"
       >
-        <Send size={14} />
-        {submitting ? "Đang gửi…" : "Gửi mã OTP"}
+        <VjuButtonOrnament variant="pill" tone="onPrimary" />
+        <span className="relative z-10 inline-flex items-center justify-center gap-2">
+          <Send size={14} />
+          {submitting ? "Đang gửi…" : "Gửi mã OTP"}
+        </span>
       </button>
 
       <button

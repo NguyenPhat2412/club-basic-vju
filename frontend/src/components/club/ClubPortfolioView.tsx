@@ -35,6 +35,7 @@ import { ClubFollowButton } from "@/components/club/ClubFollowButton";
 import { ClubOverviewShowcase } from "@/components/club/ClubOverviewShowcase";
 import { ClubPublicFacebookFeed, getSafeFacebookPageUrl } from "@/components/club/ClubPublicFacebookFeed";
 import { ClubPublicPostsFeed } from "@/components/club/ClubPublicPostsFeed";
+import { VjuButtonOrnament } from "@/components/shared/VjuButtonOrnament";
 import { normalizeClubOverviewConfig } from "@/forms/club/club-overview-config";
 
 export function ClubPortfolioView({ clubId }: { clubId: string }) {
@@ -163,11 +164,8 @@ export function ClubPortfolioView({ clubId }: { clubId: string }) {
               <Settings2 size={14} /> {isDtn ? "Quản trị đơn vị" : "Quản lý CLB"}
             </Link>
           )}
-          <Link
-            href={`/clubs/${club.id}/apply`}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-xs font-bold text-primary-foreground shadow-xs transition-opacity hover:opacity-95"
-          >
-            <Send size={14} /> {applyCta}
+          <Link href={`/clubs/${club.id}/apply`} className="group relative inline-flex h-9 items-center gap-1.5 overflow-hidden rounded-lg border border-primary-on-dark/30 bg-primary px-4 text-xs font-bold text-primary-foreground shadow-xs ring-1 ring-inset ring-white/15 transition-colors hover:bg-primary-hover">
+            <VjuButtonOrnament variant="pill" tone="onPrimary" /><span className="relative z-10 inline-flex items-center gap-1.5"><Send size={14} /> {applyCta}</span>
           </Link>
         </div>
       </div>
@@ -253,11 +251,8 @@ export function ClubPortfolioView({ clubId }: { clubId: string }) {
                   <Clock3 size={14} /> Theo dõi đơn chờ duyệt
                 </Link>
               ) : null}
-              <Link
-                href={`/clubs/${club.id}/apply`}
-                className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-4 text-xs font-extrabold text-primary-foreground shadow-sm transition-opacity hover:opacity-95"
-              >
-                <Send size={14} /> {applyCta}
+              <Link href={`/clubs/${club.id}/apply`} className="group relative inline-flex h-9 items-center gap-2 overflow-hidden rounded-lg border border-primary-on-dark/30 bg-primary px-4 text-xs font-extrabold text-primary-foreground shadow-sm ring-1 ring-inset ring-white/15 transition-colors hover:bg-primary-hover">
+                <VjuButtonOrnament variant="pill" tone="onPrimary" /><span className="relative z-10 inline-flex items-center gap-2"><Send size={14} /> {applyCta}</span>
               </Link>
             </div>
           </div>
@@ -357,11 +352,8 @@ export function ClubPortfolioView({ clubId }: { clubId: string }) {
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
               Xem thông tin đợt tuyển, tải tệp JD các phân ban và nộp đơn trực tuyến tại trang đăng ký chính thức.
             </p>
-            <Link
-              href={`/clubs/${club.id}/apply`}
-              className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-xs font-extrabold text-primary-foreground shadow-xs hover:opacity-95"
-            >
-              <Send size={14} /> {applyCta}
+            <Link href={`/clubs/${club.id}/apply`} className="group relative mt-3 flex h-10 w-full items-center justify-center gap-2 overflow-hidden rounded-lg border border-primary-on-dark/30 bg-primary px-4 text-xs font-extrabold text-primary-foreground shadow-xs ring-1 ring-inset ring-white/15 transition-colors hover:bg-primary-hover">
+              <VjuButtonOrnament variant="pill" tone="onPrimary" /><span className="relative z-10 inline-flex items-center gap-2"><Send size={14} /> {applyCta}</span>
             </Link>
           </section>
         </aside>

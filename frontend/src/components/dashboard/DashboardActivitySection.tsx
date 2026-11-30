@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { VjuButtonOrnament } from "@/components/shared/VjuButtonOrnament";
 import {
   ArrowRight,
   Calendar,
@@ -116,9 +117,10 @@ export function DashboardActivitySection({
                   </p>
                   <Link
                     href="/clubs"
-                    className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground"
+                    className="group relative mt-3 inline-flex items-center gap-1.5 overflow-hidden rounded-lg border border-primary-on-dark/30 bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground ring-1 ring-inset ring-white/15 transition-colors hover:bg-primary-hover"
                   >
-                    Khám phá CLB
+                    <VjuButtonOrnament variant="pill" tone="onPrimary" />
+                    <span className="relative z-10">Khám phá CLB</span>
                   </Link>
                 </div>
               ) : (

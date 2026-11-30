@@ -9,6 +9,7 @@ import { ApiError, apiModel, type AuthUserEnvelope } from "@/lib/api";
 import { describeError } from "@/components/shared/ListPage";
 import { GoogleSignInButton, OrDivider, useGoogleSignIn } from "@/components/shared/GoogleSignInButton";
 import { FormField, Input, PasswordInput } from "@/components/ui/input";
+import { VjuButtonOrnament } from "@/components/shared/VjuButtonOrnament";
 import {
   AuthModalMode,
   LoginFieldErrors,
@@ -292,10 +293,13 @@ function AuthModalDialog({
               </div>
 
               <div className="grid gap-3">
-                <button type="submit" disabled={loading} className="flex h-11 items-center justify-center gap-2 rounded-lg bg-primary text-sm font-bold text-white shadow-xs transition-opacity hover:opacity-90 disabled:opacity-60">
-                  <LockKeyhole size={15} />
-                  {loading ? "ĐANG ĐĂNG NHẬP…" : "ĐĂNG NHẬP VÀO CỘNG ĐỒNG"}
-                  <ArrowRight size={15} />
+                <button type="submit" disabled={loading} className="group relative flex h-11 items-center justify-center gap-2 overflow-hidden rounded-lg border border-primary-on-dark/30 bg-primary text-sm font-bold text-white shadow-xs ring-1 ring-inset ring-white/15 transition-colors hover:bg-primary-hover disabled:opacity-60">
+                  <VjuButtonOrnament variant="pill" tone="onPrimary" />
+                  <span className="relative z-10 inline-flex items-center justify-center gap-2">
+                    <LockKeyhole size={15} />
+                    {loading ? "ĐANG ĐĂNG NHẬP…" : "ĐĂNG NHẬP VÀO CỘNG ĐỒNG"}
+                    <ArrowRight size={15} />
+                  </span>
                 </button>
                 <p className="border-t border-slate-100 pt-3 text-center text-xs text-slate-600">
                   Bạn chưa có tài khoản?{" "}

@@ -14,6 +14,7 @@ import { BreadcrumbToolbar } from "@/components/shared/BreadcrumbToolbar";
 import { ClubAvatar, useClubMediaCatalog } from "@/components/shared/ClubMedia";
 import { StatSummaryStrip } from "@/components/shared/StatCards";
 import { Badge, StatusBadge } from "@/components/ui/badge";
+import { VjuButtonOrnament } from "@/components/shared/VjuButtonOrnament";
 import { toast } from "@/components/ui/toast";
 import { formatDateTime, formatDay } from "@/lib/utils";
 import { UpcomingInterviewsBanner } from "@/components/application/UpcomingInterviewsBanner";
@@ -166,11 +167,9 @@ export function StudentDashboard({ user }: { user: User }) {
             </div>
           </div>
           {nextStep && (
-            <Link
-              href={nextStep.href}
-              className="inline-flex h-9 w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-xs font-bold text-primary-foreground transition-opacity hover:opacity-90 sm:w-auto"
-            >
-              {nextStep.action} <ArrowRight size={14} />
+            <Link href={nextStep.href} className="group relative inline-flex h-9 w-full shrink-0 items-center justify-center gap-2 overflow-hidden rounded-lg border border-primary-on-dark/30 bg-primary px-4 text-xs font-bold text-primary-foreground ring-1 ring-inset ring-white/15 transition-colors hover:bg-primary-hover sm:w-auto">
+              <VjuButtonOrnament variant="pill" tone="onPrimary" />
+              <span className="relative z-10 inline-flex items-center gap-2">{nextStep.action} <ArrowRight size={14} /></span>
             </Link>
           )}
         </section>

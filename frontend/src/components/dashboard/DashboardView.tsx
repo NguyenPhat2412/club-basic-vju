@@ -17,6 +17,7 @@ import { BreadcrumbToolbar } from "@/components/shared/BreadcrumbToolbar";
 import { useClubMediaCatalog } from "@/components/shared/ClubMedia";
 import { StatKpiGrid } from "@/components/shared/StatCards";
 import { LoadingRows } from "@/components/shared/States";
+import { VjuButtonOrnament } from "@/components/shared/VjuButtonOrnament";
 import { Badge, CountBadge, StatusBadge } from "@/components/ui/badge";
 import { toast } from "@/components/ui/toast";
 import { StudentDashboard } from "@/components/dashboard/StudentDashboard";
@@ -321,11 +322,9 @@ export function DashboardView() {
           </div>
 
           {(canManageClubs || canAdminUsers) && (
-            <Link
-              href="/management?tab=clubs"
-              className="inline-flex h-9 w-full shrink-0 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-xs font-bold text-primary-foreground transition-opacity hover:opacity-90 sm:w-auto"
-            >
-              Không gian CLB <ArrowRight size={13} />
+            <Link href="/management?tab=clubs" className="group relative inline-flex h-9 w-full shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-lg border border-primary-on-dark/30 bg-primary px-4 text-xs font-bold text-primary-foreground ring-1 ring-inset ring-white/15 transition-colors hover:bg-primary-hover sm:w-auto">
+              <VjuButtonOrnament variant="pill" tone="onPrimary" />
+              <span className="relative z-10 inline-flex items-center gap-1.5">Không gian CLB <ArrowRight size={13} /></span>
             </Link>
           )}
         </section>

@@ -5,6 +5,7 @@ import { ArrowRight, UserPlus } from "lucide-react";
 import { apiModel, type AuthUserEnvelope } from "@/lib/api";
 import { describeError } from "@/components/shared/ListPage";
 import { FormField, Input, PasswordInput } from "@/components/ui/input";
+import { VjuButtonOrnament } from "@/components/shared/VjuButtonOrnament";
 import {
   RegisterFieldErrors,
   toRegisterPayload,
@@ -115,10 +116,13 @@ export function AuthModalRegisterForm({
       </div>
 
       <div className="grid gap-2.5">
-        <button type="submit" disabled={loading} className="flex h-10 sm:h-11 items-center justify-center gap-2 rounded-lg bg-primary text-sm font-bold text-white shadow-xs transition-opacity hover:opacity-90 disabled:opacity-60">
-          <UserPlus size={15} />
-          {loading ? "ĐANG KHỞI TẠO TÀI KHOẢN…" : "HÃY GIA NHẬP NGAY"}
-          <ArrowRight size={15} />
+        <button type="submit" disabled={loading} className="group relative flex h-10 sm:h-11 items-center justify-center gap-2 overflow-hidden rounded-lg border border-primary-on-dark/30 bg-primary text-sm font-bold text-white shadow-xs ring-1 ring-inset ring-white/15 transition-colors hover:bg-primary-hover disabled:opacity-60">
+          <VjuButtonOrnament variant="pill" tone="onPrimary" />
+          <span className="relative z-10 inline-flex items-center justify-center gap-2">
+            <UserPlus size={15} />
+            {loading ? "ĐANG KHỞI TẠO TÀI KHOẢN…" : "HÃY GIA NHẬP NGAY"}
+            <ArrowRight size={15} />
+          </span>
         </button>
         <p className="border-t border-slate-100 pt-2.5 text-center text-xs text-slate-600">
           Đã là thành viên trên hệ thống?{" "}
