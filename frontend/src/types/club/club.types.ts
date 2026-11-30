@@ -46,6 +46,8 @@ export type Club = {
   status: string;
   logoUrl?: string;
   coverUrl?: string;
+  requireOpenRecruitmentForm?: boolean;
+  maxApplicationsPerApplicant?: number | null;
 };
 
 export type ClubInput = {
@@ -58,6 +60,8 @@ export type ClubInput = {
   overviewConfig?: ClubOverviewConfig | null;
   logoUrl?: string;
   coverUrl?: string;
+  requireOpenRecruitmentForm?: boolean;
+  maxApplicationsPerApplicant?: number | null;
 };
 
 export type ClubUsage = {

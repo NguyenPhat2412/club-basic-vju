@@ -24,7 +24,10 @@ public record ClubApplicationFormResponse(
         List<ClubApplicationFileResponse> templateFiles,
         List<DepartmentOption> departments,
         OffsetDateTime createdAt,
-        OffsetDateTime updatedAt
+        OffsetDateTime updatedAt,
+        Integer maxApplications,
+        int maxSubmissionsPerApplicant,
+        long submittedCount
 ) {
     public record DepartmentOption(UUID id, String name, String description) { }
 }

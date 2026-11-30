@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { qk } from "@/lib/api/query-keys";
-import { Check, ClipboardList, FilterX, Lock, Paperclip, Pencil, Plus, Search, Upload, X } from "lucide-react";
+import { Check, ClipboardList, FileSpreadsheet, FilterX, Lock, Paperclip, Pencil, Plus, Search, Upload, X } from "lucide-react";
 import { apiModel, Application, ApplicationForm } from "@/lib/api";
 import { ApplicationFilesList } from "@/components/shared/ApplicationFileView";
 import { ApplicationDetailInfoList } from "@/components/shared/ApplicationFormFields";
@@ -28,6 +29,7 @@ export function ClubApplicationsFilterBar({
   hasFilters,
   onClearFilters,
   canCreateForClub,
+  manageFormsHref,
   onCreateApp,
   onExport,
 }: {
@@ -42,6 +44,7 @@ export function ClubApplicationsFilterBar({
   hasFilters: boolean;
   onClearFilters: () => void;
   canCreateForClub: boolean;
+  manageFormsHref?: string;
   onCreateApp: () => void;
   onExport?: (mode: "csv" | "pdf") => Promise<number> | number;
 }) {
@@ -103,6 +106,14 @@ export function ClubApplicationsFilterBar({
         )}
       </div>
       <div className="flex w-full max-w-full flex-wrap items-center justify-end gap-1.5 sm:w-auto sm:shrink-0">
+        {manageFormsHref && (
+          <Link
+            href={manageFormsHref}
+            className="inline-flex h-8 items-center gap-1.5 rounded-sm border border-primary/25 bg-background px-3 text-xs font-semibold text-foreground shadow-sm transition-colors hover:border-primary/45 hover:bg-accent/55 hover:text-primary"
+          >
+            <FileSpreadsheet size={13} className="text-primary" /> Đợt tuyển &amp; Biểu mẫu
+          </Link>
+        )}
         {onExport && <ExportReportMenu onExport={onExport} compact />}
         {canCreateForClub && (
           <Button size="sm" className="h-8" onClick={onCreateApp}>

@@ -149,6 +149,8 @@ export function FormsTab({
       requireAttachment: form.requireAttachment,
       maxAttachments: form.maxAttachments,
       isDefault: form.isDefault,
+      maxApplications: form.maxApplications ?? null,
+      maxSubmissionsPerApplicant: form.maxSubmissionsPerApplicant ?? 1,
     });
     setFormModalOpen(true);
   };
@@ -283,27 +285,20 @@ export function FormsTab({
                   ),
               },
               {
-                key: "questions",
-                header: "Câu hỏi tuỳ chỉnh",
+                key: "quota",
+                header: "Chỉ tiêu / Lượt nộp",
                 className: "whitespace-nowrap",
-                sortValue: (f) => f.fields?.length ?? 0,
+                sortValue: (f) => f.submittedCount ?? 0,
                 render: (f) => (
-                  <span className="font-mono font-semibold text-foreground">
-                    {f.fields?.length ?? 0} câu hỏi
-                  </span>
+                  <div className="space-y-0.5 text-xs">
+                    <span className="font-mono font-bold text-foreground">{f.submittedCount ?? 0} / {f.maxApplications ?? "∞"}</span>
+                    {Boolean(f.maxApplications && (f.submittedCount ?? 0) >= f.maxApplications) && <Badge tone="danger" dot={false} className="ml-1.5">Đủ chỉ tiêu</Badge>}
+                    <p className="text-[10.5px] text-muted-foreground">{f.maxSubmissionsPerApplicant ? `Tối đa ${f.maxSubmissionsPerApplicant} lần/SV` : "Không giới hạn lượt/SV"}</p>
+                  </div>
                 ),
               },
-              {
-                key: "files",
-                header: "Tệp mẫu & Poster",
-                className: "whitespace-nowrap",
-                sortValue: (f) => f.templateFiles?.length ?? 0,
-                render: (f) => (
-                  <Badge tone={(f.templateFiles?.length ?? 0) > 0 ? "primary" : "neutral"} dot={false}>
-                    {f.templateFiles?.length ?? 0} tệp
-                  </Badge>
-                ),
-              },
+              { key: "questions", header: "Câu hỏi", className: "whitespace-nowrap", sortValue: (f) => f.fields?.length ?? 0, render: (f) => <span className="font-mono font-semibold text-foreground">{f.fields?.length ?? 0} câu</span> },
+              { key: "files", header: "Tệp mẫu", className: "whitespace-nowrap", sortValue: (f) => f.templateFiles?.length ?? 0, render: (f) => <Badge tone={(f.templateFiles?.length ?? 0) > 0 ? "primary" : "neutral"} dot={false}>{f.templateFiles?.length ?? 0} tệp</Badge> },
               {
                 key: "actions",
                 header: "Thao tác",
@@ -311,26 +306,11 @@ export function FormsTab({
                 render: (f) => (
                   <TableRowActions
                     actions={[
-                      {
-                        icon: <Eye />,
-                        label: "Câu hỏi & Tệp mẫu",
-                        onClick: () => setInspectFormId(f.id || f.title),
-                      },
+                      { icon: <Eye />, label: "Câu hỏi & Tệp mẫu", onClick: () => setInspectFormId(f.id || f.title) },
                       ...(canManageForm
                         ? [
                             { icon: <Pencil />, label: "Chỉnh sửa", onClick: () => openEditForm(f) },
-                            ...(f.id
-                              ? [
-                                  {
-                                    icon: <Trash2 />,
-                                    label: "Xoá biểu mẫu",
-                                    danger: true,
-                                    disabled: deleteFormMutation.isPending,
-                                    onClick: () =>
-                                      confirm(`Xoá biểu mẫu "${f.title}"?`) && deleteFormMutation.mutate(f.id!),
-                                  },
-                                ]
-                              : []),
+                            ...(f.id ? [{ icon: <Trash2 />, label: "Xoá biểu mẫu", danger: true, disabled: deleteFormMutation.isPending, onClick: () => confirm(`Xoá biểu mẫu "${f.title}"?`) && deleteFormMutation.mutate(f.id!) }] : []),
                           ]
                         : []),
                     ]}

@@ -73,6 +73,10 @@ export function ClubSettingsTab({
   const [logoUrl, setLogoUrl] = useState(club.logoUrl ?? "");
   const [coverUrl, setCoverUrl] = useState(club.coverUrl ?? "");
   const [description, setDescription] = useState(club.description ?? "");
+  const [requireOpenRecruitmentForm, setRequireOpenRecruitmentForm] = useState(Boolean(club.requireOpenRecruitmentForm));
+  const [maxApplicationsPerApplicant, setMaxApplicationsPerApplicant] = useState(
+    club.maxApplicationsPerApplicant ? String(club.maxApplicationsPerApplicant) : "",
+  );
 
   const followStatus = useQuery({
     queryKey: qk.publicClubFollowStatus(club.id),
@@ -95,6 +99,10 @@ export function ClubSettingsTab({
         logoUrl: toApiMediaUrl(logoUrl),
         coverUrl: toApiMediaUrl(coverUrl),
         description: description.trim(),
+        requireOpenRecruitmentForm,
+        maxApplicationsPerApplicant: maxApplicationsPerApplicant.trim()
+          ? Math.min(20, Math.max(1, Number(maxApplicationsPerApplicant) || 1))
+          : 0,
       }),
     onSuccess: (updated) => {
       onNotice(`Đã lưu hồ sơ câu lạc bộ "${updated.name}".`);
@@ -207,6 +215,10 @@ export function ClubSettingsTab({
                 setCoverUrl={setCoverUrl}
                 description={description}
                 setDescription={setDescription}
+                requireOpenRecruitmentForm={requireOpenRecruitmentForm}
+                setRequireOpenRecruitmentForm={setRequireOpenRecruitmentForm}
+                maxApplicationsPerApplicant={maxApplicationsPerApplicant}
+                setMaxApplicationsPerApplicant={setMaxApplicationsPerApplicant}
                 saving={saveClub.isPending}
                 changingStatus={changeStatus.isPending}
                 onSave={() => saveClub.mutate()}

@@ -39,6 +39,16 @@ public interface ClubApplicationRepository extends JpaRepository<ClubApplication
 
     long countByApplicant_IdAndStatus(UUID applicantId, ClubApplicationStatus status);
 
+    long countByForm_IdAndStatusNot(UUID formId, ClubApplicationStatus status);
+
+    long countByForm_IdAndApplicant_IdAndStatusNot(UUID formId, UUID applicantId, ClubApplicationStatus status);
+
+    long countByClub_IdAndApplicant_IdAndStatusNot(UUID clubId, UUID applicantId, ClubApplicationStatus status);
+
+    @Query("SELECT a.form.id, COUNT(a) FROM ClubApplication a WHERE a.form.id IN :formIds AND a.status <> :excluded GROUP BY a.form.id")
+    List<Object[]> countByFormIdsExcludingStatus(@Param("formIds") java.util.Collection<UUID> formIds,
+                                                 @Param("excluded") ClubApplicationStatus excluded);
+
     interface StatusCount {
         ClubApplicationStatus getStatus();
 

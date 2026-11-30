@@ -122,6 +122,47 @@ export function FormBuilderModal({
           </FormField>
         </div>
 
+        <div className="grid items-start gap-3 sm:grid-cols-2">
+          <FormField
+            label="Chỉ tiêu tối đa số đơn nhận"
+            hint="Để trống = không giới hạn; đủ chỉ tiêu hệ thống tự ngưng nhận đơn."
+          >
+            <Input
+              type="number"
+              min={1}
+              max={10000}
+              value={formDraft.maxApplications ? formDraft.maxApplications : ""}
+              onChange={(e) => {
+                const raw = e.target.value.trim();
+                setFormDraft({
+                  ...formDraft,
+                  maxApplications: raw === "" ? 0 : Math.min(10000, Math.max(1, Number(raw) || 1)),
+                });
+              }}
+              placeholder="VD: 50 (để trống = không giới hạn)"
+            />
+          </FormField>
+          <FormField
+            label="Số lần nộp tối đa / 1 sinh viên"
+            hint="Mặc định 1 lần mỗi đợt tuyển; nhập 0 để không giới hạn."
+          >
+            <Input
+              type="number"
+              min={0}
+              max={20}
+              value={formDraft.maxSubmissionsPerApplicant ?? 1}
+              onChange={(e) => {
+                const raw = e.target.value.trim();
+                setFormDraft({
+                  ...formDraft,
+                  maxSubmissionsPerApplicant: raw === "" ? 0 : Math.min(20, Math.max(0, Number(raw) || 0)),
+                });
+              }}
+              placeholder="1"
+            />
+          </FormField>
+        </div>
+
         <FormField label="Hướng dẫn & Mô tả biểu mẫu">
           <Textarea
             rows={3}

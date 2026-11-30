@@ -33,6 +33,7 @@ const NAV_LABEL_FALLBACKS: Record<string, { en: string; ja: string }> = {
   "Công việc & Lịch cá nhân": { en: "Tasks & Personal Schedule", ja: "タスク・個人スケジュール" },
   "Thành viên & Tuyển quân": { en: "Members & Recruitment", ja: "メンバー・募集" },
   "Các ban hoạt động": { en: "Departments", ja: "専門部署" },
+  "Đợt tuyển & Biểu mẫu": { en: "Recruitment & Forms", ja: "募集期・応募フォーム" },
   "Tài liệu CLB & Biểu mẫu": { en: "Club Documents & Forms", ja: "クラブ資料・応募フォーム" },
   "Không gian & Chat CLB": { en: "Club Workspace & Chat", ja: "クラブスペース・チャット" },
   "Đơn ứng tuyển của tôi": { en: "My Applications", ja: "入部申請履歴" },
@@ -172,6 +173,7 @@ export function buildNavigationSections(params: {
                 items: [
                   mgmt("members", "Thành viên", canClubMembers),
                   mgmt("departments", "Các ban hoạt động", canClubOrg || canClubMembers),
+                  mgmt("forms", "Đợt tuyển & Biểu mẫu", canClubRecruitment),
                   mgmt("applications", "Đơn ứng tuyển", canClubRecruitment),
                 ],
               },

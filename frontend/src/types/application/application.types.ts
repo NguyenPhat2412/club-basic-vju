@@ -44,6 +44,9 @@ export type ApplicationForm = {
   departments: { id: string; name: string; description?: string }[];
   createdAt?: string;
   updatedAt?: string;
+  maxApplications?: number | null;
+  maxSubmissionsPerApplicant?: number;
+  submittedCount?: number;
 };
 
 export type UpsertApplicationFormInput = {
@@ -57,6 +60,8 @@ export type UpsertApplicationFormInput = {
   requireAttachment?: boolean;
   maxAttachments?: number;
   isDefault?: boolean;
+  maxApplications?: number | null;
+  maxSubmissionsPerApplicant?: number;
 };
 
 export type CreateApplicationInput = {

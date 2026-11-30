@@ -397,6 +397,8 @@ public class ClubServiceImpl implements ClubService {
         }
         values.put("overviewConfig", com.vju.club.dto.record.ClubOverviewConfig.fromJson(club.getOverviewConfig()));
         values.put("facebookUrl", club.getFacebookUrl());
+        values.put("requireOpenRecruitmentForm", club.isRequireOpenRecruitmentForm());
+        values.put("maxApplicationsPerApplicant", club.getMaxApplicationsPerApplicant());
         values.put("status", club.getStatus());
         return values;
     }
@@ -450,6 +452,13 @@ public class ClubServiceImpl implements ClubService {
         if (request.overviewConfig() != null) {
             club.setOverviewConfig(com.vju.club.dto.record.ClubOverviewConfig.toJson(request.overviewConfig()));
         }
+        if (request.requireOpenRecruitmentForm() != null) {
+            club.setRequireOpenRecruitmentForm(request.requireOpenRecruitmentForm());
+        }
+        if (request.maxApplicationsPerApplicant() != null) {
+            club.setMaxApplicationsPerApplicant(
+                    request.maxApplicationsPerApplicant() <= 0 ? null : request.maxApplicationsPerApplicant());
+        }
     }
 
     private void applyPatch(Club club, ClubPatchRequest request) {
@@ -470,6 +479,13 @@ public class ClubServiceImpl implements ClubService {
         if (request.facebookUrl() != null) club.setFacebookUrl(normalizeFacebookUrl(request.facebookUrl()));
         if (request.overviewConfig() != null) {
             club.setOverviewConfig(com.vju.club.dto.record.ClubOverviewConfig.toJson(request.overviewConfig()));
+        }
+        if (request.requireOpenRecruitmentForm() != null) {
+            club.setRequireOpenRecruitmentForm(request.requireOpenRecruitmentForm());
+        }
+        if (request.maxApplicationsPerApplicant() != null) {
+            club.setMaxApplicationsPerApplicant(
+                    request.maxApplicationsPerApplicant() <= 0 ? null : request.maxApplicationsPerApplicant());
         }
     }
 

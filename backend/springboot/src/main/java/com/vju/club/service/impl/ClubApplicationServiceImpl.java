@@ -140,7 +140,7 @@ public class ClubApplicationServiceImpl implements ClubApplicationService {
         }
         return formRepository.findFirstByClub_IdAndStatusOrderByIsDefaultDescCreatedAtDesc(clubId, "OPEN")
                 .or(() -> formRepository.findFirstByClub_IdAndStatusOrderByIsDefaultDescCreatedAtDesc(clubId, "CLOSED"))
-                .map(form -> toFormResponse(form, club, filesForForm(form.getId()), departments))
+                .map(form -> toFormResponse(form, club, filesForForm(form.getId()), departments, countSubmittedForForm(form.getId())))
                 .orElseGet(() -> synthesizedDefaultForm(club, departments));
     }
 
@@ -153,14 +153,16 @@ public class ClubApplicationServiceImpl implements ClubApplicationService {
         if (formRepository == null) return Collections.emptyList();
         List<ClubApplicationForm> forms = formRepository.findByClub_IdOrderByIsDefaultDescCreatedAtDesc(clubId);
         List<ClubApplicationFormResponse.DepartmentOption> departments = activeDepartmentOptions(clubId);
-        Map<UUID, List<ClubApplicationFileResponse>> filesByForm = filesByFormIds(
-                forms.stream().map(ClubApplicationForm::getId).toList());
+        List<UUID> formIds = forms.stream().map(ClubApplicationForm::getId).toList();
+        Map<UUID, List<ClubApplicationFileResponse>> filesByForm = filesByFormIds(formIds);
+        Map<UUID, Long> countsByForm = countSubmittedByFormIds(formIds);
         return forms.stream()
                 .map(form -> toFormResponse(
                         form,
                         club,
                         filesByForm.getOrDefault(form.getId(), Collections.emptyList()),
-                        departments))
+                        departments,
+                        countsByForm.getOrDefault(form.getId(), 0L)))
                 .toList();
     }
 
@@ -182,7 +184,7 @@ public class ClubApplicationServiceImpl implements ClubApplicationService {
         ClubApplicationForm saved = formRepository.saveAndFlush(form);
         auditService.record(actor.id(), AuditAction.APPLICATION_FORM_CREATED, saved.getId(), clubId, null,
                 Map.of("title", saved.getTitle(), "status", saved.getStatus(), "isDefault", saved.isDefault()));
-        return toFormResponse(saved, club, Collections.emptyList(), activeDepartmentOptions(clubId));
+        return toFormResponse(saved, club, Collections.emptyList(), activeDepartmentOptions(clubId), 0L);
     }
 
     @Override
@@ -209,7 +211,7 @@ public class ClubApplicationServiceImpl implements ClubApplicationService {
         ClubApplicationForm saved = formRepository.saveAndFlush(form);
         auditService.record(actor.id(), AuditAction.APPLICATION_FORM_UPDATED, saved.getId(), clubId, before,
                 Map.of("title", saved.getTitle(), "status", saved.getStatus(), "isDefault", saved.isDefault()));
-        return toFormResponse(saved, club, filesForForm(saved.getId()), activeDepartmentOptions(clubId));
+        return toFormResponse(saved, club, filesForForm(saved.getId()), activeDepartmentOptions(clubId), countSubmittedForForm(saved.getId()));
     }
 
     @Override
@@ -283,8 +285,15 @@ public class ClubApplicationServiceImpl implements ClubApplicationService {
                 targetApplicantId, clubId, ClubApplicationStatus.PENDING).isPresent()) {
             throw conflict("APPLICATION_ALREADY_PENDING", "An application is already pending");
         }
+        ClubApplicationForm form = null;
+        if (formRepository != null) {
+            // A manager entering an application on someone's behalf may use any form at any time.
+            form = createdByManager
+                    ? resolveFormForClub(clubId, request.formId())
+                    : resolveAcceptingForm(club, request.formId());
+        }
         if (!createdByManager) {
-            enforceStudentLimits(targetApplicantId, clubId);
+            enforceStudentLimits(targetApplicantId, club, form);
         }
 
         ClubApplication application = new ClubApplication();
@@ -293,16 +302,10 @@ public class ClubApplicationServiceImpl implements ClubApplicationService {
         application.setMessage(request.message().trim());
         application.setStatus(ClubApplicationStatus.PENDING);
 
-        if (formRepository != null) {
-            // A manager entering an application on someone's behalf may use any form at any time.
-            ClubApplicationForm form = createdByManager
-                    ? resolveFormForClub(clubId, request.formId())
-                    : resolveAcceptingForm(clubId, request.formId());
-            if (form != null) {
-                application.setForm(form);
-                if (!createdByManager) {
-                    validateRequiredCustomFields(form, request.customAnswers());
-                }
+        if (form != null) {
+            application.setForm(form);
+            if (!createdByManager) {
+                validateRequiredCustomFields(form, request.customAnswers());
             }
         }
         applyDetailedFields(
@@ -886,6 +889,12 @@ public class ClubApplicationServiceImpl implements ClubApplicationService {
         if (request.requireAttachment() != null) form.setRequireAttachment(request.requireAttachment());
         if (request.maxAttachments() != null) form.setMaxAttachments(request.maxAttachments());
         if (request.isDefault() != null) form.setDefault(request.isDefault());
+        if (request.maxApplications() != null) {
+            form.setMaxApplications(request.maxApplications() <= 0 ? null : request.maxApplications());
+        }
+        if (request.maxSubmissionsPerApplicant() != null) {
+            form.setMaxSubmissionsPerApplicant(request.maxSubmissionsPerApplicant());
+        }
     }
 
     private void unsetOtherDefaultForms(UUID clubId, UUID excludeFormId) {
@@ -908,8 +917,26 @@ public class ClubApplicationServiceImpl implements ClubApplicationService {
                 .orElse(null);
     }
 
-    /** The admin-set limits from system settings; 0 turns a limit off. */
-    private void enforceStudentLimits(UUID applicantId, UUID clubId) {
+    /** Enforces system-wide, club-level, and recruitment-round submission limits. */
+    private void enforceStudentLimits(UUID applicantId, Club club, ClubApplicationForm form) {
+        UUID clubId = club.getId();
+        Integer clubMaxAttempts = club.getMaxApplicationsPerApplicant();
+        if (clubMaxAttempts != null && clubMaxAttempts > 0) {
+            long priorClubApps = applicationRepository.countByClub_IdAndApplicant_IdAndStatusNot(
+                    clubId, applicantId, ClubApplicationStatus.CANCELLED);
+            if (priorClubApps >= clubMaxAttempts) {
+                throw conflict("CLUB_APPLICATION_ATTEMPT_LIMIT",
+                        "Bạn đã đạt giới hạn tối đa " + clubMaxAttempts + " lần nộp đơn vào câu lạc bộ này");
+            }
+        }
+        if (form != null && form.getMaxSubmissionsPerApplicant() > 0) {
+            long priorFormApps = applicationRepository.countByForm_IdAndApplicant_IdAndStatusNot(
+                    form.getId(), applicantId, ClubApplicationStatus.CANCELLED);
+            if (priorFormApps >= form.getMaxSubmissionsPerApplicant()) {
+                throw conflict("APPLICATION_FORM_ATTEMPT_LIMIT",
+                        "Mỗi sinh viên chỉ được nộp tối đa " + form.getMaxSubmissionsPerApplicant() + " đơn trong đợt tuyển này");
+            }
+        }
         SystemSettingsResponse settings = settingsService != null ? settingsService.current() : null;
         if (settings == null) return;
         int maxPending = settings.maxPendingApplications();
@@ -940,10 +967,11 @@ public class ClubApplicationServiceImpl implements ClubApplicationService {
     }
 
     /**
-     * The form a student applies through: the requested one, else the club's open form. A club that never set up
-     * a form takes applications on the built-in default; one whose forms are all draft or closed takes none.
+     * The form a student applies through: the requested one, else the club's open form.
+     * When requireOpenRecruitmentForm is enabled on the club, an explicitly OPEN form is required.
      */
-    private ClubApplicationForm resolveAcceptingForm(UUID clubId, UUID requestedFormId) {
+    private ClubApplicationForm resolveAcceptingForm(Club club, UUID requestedFormId) {
+        UUID clubId = club.getId();
         ClubApplicationForm form;
         if (requestedFormId != null) {
             form = formRepository.findByIdAndClub_Id(requestedFormId, clubId)
@@ -951,7 +979,8 @@ public class ClubApplicationServiceImpl implements ClubApplicationService {
         } else {
             form = formRepository.findFirstByClub_IdAndStatusOrderByIsDefaultDescCreatedAtDesc(clubId, "OPEN").orElse(null);
             if (form == null) {
-                if (formRepository.findFirstByClub_IdOrderByIsDefaultDescCreatedAtDesc(clubId).isEmpty()) {
+                if (!club.isRequireOpenRecruitmentForm()
+                        && formRepository.findFirstByClub_IdOrderByIsDefaultDescCreatedAtDesc(clubId).isEmpty()) {
                     return null;
                 }
                 throw conflict("APPLICATION_FORM_CLOSED", "The club is not accepting applications");
@@ -966,6 +995,13 @@ public class ClubApplicationServiceImpl implements ClubApplicationService {
         }
         if (form.getCloseAt() != null && !now.isBefore(form.getCloseAt())) {
             throw conflict("APPLICATION_FORM_CLOSED", "Applications closed at " + form.getCloseAt());
+        }
+        if (form.getMaxApplications() != null && form.getMaxApplications() > 0) {
+            long submitted = countSubmittedForForm(form.getId());
+            if (submitted >= form.getMaxApplications()) {
+                throw conflict("APPLICATION_FORM_QUOTA_REACHED",
+                        "Đợt tuyển này đã nhận đủ chỉ tiêu (" + form.getMaxApplications() + " hồ sơ)");
+            }
         }
         return form;
     }
@@ -1132,11 +1168,28 @@ public class ClubApplicationServiceImpl implements ClubApplicationService {
                 .toList();
     }
 
+    private long countSubmittedForForm(UUID formId) {
+        if (formId == null || applicationRepository == null) return 0L;
+        return applicationRepository.countByForm_IdAndStatusNot(formId, ClubApplicationStatus.CANCELLED);
+    }
+
+    private Map<UUID, Long> countSubmittedByFormIds(List<UUID> formIds) {
+        if (formIds == null || formIds.isEmpty() || applicationRepository == null) return Collections.emptyMap();
+        Map<UUID, Long> counts = new LinkedHashMap<>();
+        for (Object[] row : applicationRepository.countByFormIdsExcludingStatus(formIds, ClubApplicationStatus.CANCELLED)) {
+            if (row[0] instanceof UUID id && row[1] instanceof Number num) {
+                counts.put(id, num.longValue());
+            }
+        }
+        return counts;
+    }
+
     private ClubApplicationFormResponse toFormResponse(
             ClubApplicationForm form,
             Club club,
             List<ClubApplicationFileResponse> templateFiles,
-            List<ClubApplicationFormResponse.DepartmentOption> departments) {
+            List<ClubApplicationFormResponse.DepartmentOption> departments,
+            long submittedCount) {
         return new ClubApplicationFormResponse(
                 form.getId(),
                 club.getId(),
@@ -1155,21 +1208,27 @@ public class ClubApplicationServiceImpl implements ClubApplicationService {
                 templateFiles,
                 departments,
                 form.getCreatedAt(),
-                form.getUpdatedAt()
+                form.getUpdatedAt(),
+                form.getMaxApplications(),
+                form.getMaxSubmissionsPerApplicant(),
+                submittedCount
         );
     }
 
     private static ClubApplicationFormResponse synthesizedDefaultForm(
             Club club,
             List<ClubApplicationFormResponse.DepartmentOption> departments) {
+        boolean closedByPolicy = club.isRequireOpenRecruitmentForm();
         return new ClubApplicationFormResponse(
                 null,
                 club.getId(),
                 club.getCode(),
                 club.getName(),
                 "Đơn đăng ký thành viên " + club.getName(),
-                "Điền đầy đủ thông tin cá nhân, nguyện vọng phân ban và đính kèm CV / Đơn đăng ký (.docx, .pdf, hình ảnh minh chứng) nếu có.",
-                "OPEN",
+                closedByPolicy
+                        ? "Câu lạc bộ hiện chưa mở đợt tuyển thành viên. Vui lòng theo dõi CLB để nhận thông báo khi đợt tuyển mới bắt đầu."
+                        : "Điền đầy đủ thông tin cá nhân, nguyện vọng phân ban và đính kèm CV / Đơn đăng ký (.docx, .pdf, hình ảnh minh chứng) nếu có.",
+                closedByPolicy ? "CLOSED" : "OPEN",
                 null,
                 null,
                 Collections.emptyList(),
@@ -1180,7 +1239,10 @@ public class ClubApplicationServiceImpl implements ClubApplicationService {
                 Collections.emptyList(),
                 departments,
                 null,
-                null
+                null,
+                null,
+                1,
+                0L
         );
     }
 

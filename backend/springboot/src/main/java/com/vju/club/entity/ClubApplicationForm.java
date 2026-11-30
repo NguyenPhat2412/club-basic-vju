@@ -49,4 +49,10 @@ public class ClubApplicationForm extends TimestampedEntity {
 
     @Column(name = "is_default", nullable = false)
     private boolean isDefault = true;
+
+    @Column(name = "max_applications")
+    private Integer maxApplications;
+
+    @Column(name = "max_submissions_per_applicant", nullable = false)
+    private int maxSubmissionsPerApplicant = 1;
 }

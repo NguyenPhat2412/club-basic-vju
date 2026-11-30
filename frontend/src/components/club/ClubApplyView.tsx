@@ -159,9 +159,14 @@ export function ClubApplyView({ clubId }: { clubId: string }) {
     (a) => a.clubId === club.id && a.status === "PENDING",
   );
   const opensAt = formInfo?.openAt && new Date(formInfo.openAt).getTime() > now ? formInfo.openAt : undefined;
+  const quotaReached = Boolean(
+    formInfo?.maxApplications && (formInfo.submittedCount ?? 0) >= formInfo.maxApplications,
+  );
   const formClosed =
     Boolean(formInfo) &&
-    (formInfo?.status !== "OPEN" || (Boolean(formInfo?.closeAt) && new Date(formInfo!.closeAt!).getTime() <= now));
+    (formInfo?.status !== "OPEN" ||
+      (Boolean(formInfo?.closeAt) && new Date(formInfo!.closeAt!).getTime() <= now) ||
+      quotaReached);
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-5 px-4 py-5 sm:px-6">
@@ -192,7 +197,7 @@ export function ClubApplyView({ clubId }: { clubId: string }) {
           {formInfo ? <StatusBadge status={formInfo.status} /> : <StatusBadge status={club.status} />}
         </div>
 
-        {(formInfo?.openAt || formInfo?.closeAt) && (
+        {(formInfo?.openAt || formInfo?.closeAt || formInfo?.maxApplications || formInfo?.maxSubmissionsPerApplicant) && (
           <div className="flex flex-wrap items-center gap-4 rounded-xl border border-border/70 bg-muted/30 px-3.5 py-2.5 text-xs text-muted-foreground">
             {formInfo.openAt && (
               <span className="inline-flex items-center gap-1.5">
@@ -204,6 +209,16 @@ export function ClubApplyView({ clubId }: { clubId: string }) {
                 <Clock3 size={14} className="text-primary" /> Hạn chót: <b className="text-foreground">{formatDateTime(formInfo.closeAt)}</b>
               </span>
             )}
+            {formInfo.maxApplications ? (
+              <span>
+                Chỉ tiêu: <b className="font-mono text-foreground">{formInfo.submittedCount ?? 0} / {formInfo.maxApplications}</b> hồ sơ
+              </span>
+            ) : null}
+            {formInfo.maxSubmissionsPerApplicant ? (
+              <span>
+                Giới hạn: <b className="text-foreground">tối đa {formInfo.maxSubmissionsPerApplicant} lần nộp / đợt</b>
+              </span>
+            ) : null}
           </div>
         )}
 
@@ -284,9 +299,11 @@ export function ClubApplyView({ clubId }: { clubId: string }) {
           <p className="text-sm text-muted-foreground">{isDtn ? "Đoàn Trường" : "CLB"} hiện đang tạm ngừng nhận hồ sơ.</p>
         ) : formClosed || opensAt ? (
           <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
-            {opensAt && !formClosed
-              ? `${isDtn ? "Đoàn Trường" : "CLB"} bắt đầu nhận đơn từ ${formatDateTime(opensAt)}.`
-              : `Đợt nhận đơn đăng ký của ${isDtn ? "Đoàn Trường" : "CLB"} hiện đang đóng. Vui lòng quay lại vào đợt tuyển tiếp theo.`}
+            {quotaReached && formInfo?.maxApplications
+              ? `Đợt tuyển này đã nhận đủ chỉ tiêu (${formInfo.submittedCount ?? formInfo.maxApplications} / ${formInfo.maxApplications} hồ sơ). Hẹn bạn quay lại vào đợt tuyển tiếp theo.`
+              : opensAt && !formClosed
+                ? `${isDtn ? "Đoàn Trường" : "CLB"} bắt đầu nhận đơn từ ${formatDateTime(opensAt)}.`
+                : `Đợt nhận đơn đăng ký của ${isDtn ? "Đoàn Trường" : "CLB"} hiện đang đóng. Vui lòng quay lại vào đợt tuyển tiếp theo.`}
           </div>
         ) : (
           <div className="grid gap-5">

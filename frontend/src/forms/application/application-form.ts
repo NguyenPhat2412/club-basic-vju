@@ -59,8 +59,12 @@ export const EMPTY_FORM_DRAFT: UpsertApplicationFormInput = {
   title: 'Biểu mẫu đăng ký gia nhập câu lạc bộ',
   description: '',
   status: 'OPEN',
+  allowAttachments: true,
   requireAttachment: false,
   maxAttachments: 5,
+  isDefault: true,
+  maxApplications: null,
+  maxSubmissionsPerApplicant: 1,
   fields: [],
 };
 

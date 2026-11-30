@@ -20,5 +20,23 @@ public record UpsertClubApplicationFormRequest(
         Boolean allowAttachments,
         Boolean requireAttachment,
         @Min(1) @Max(20) Integer maxAttachments,
-        Boolean isDefault
-) { }
+        Boolean isDefault,
+        @Min(0) @Max(10000) Integer maxApplications,
+        @Min(0) @Max(20) Integer maxSubmissionsPerApplicant
+) {
+    public UpsertClubApplicationFormRequest(
+            String title,
+            String description,
+            String status,
+            OffsetDateTime openAt,
+            OffsetDateTime closeAt,
+            List<FormFieldDefinition> fields,
+            Boolean allowAttachments,
+            Boolean requireAttachment,
+            Integer maxAttachments,
+            Boolean isDefault
+    ) {
+        this(title, description, status, openAt, closeAt, fields, allowAttachments,
+                requireAttachment, maxAttachments, isDefault, null, null);
+    }
+}

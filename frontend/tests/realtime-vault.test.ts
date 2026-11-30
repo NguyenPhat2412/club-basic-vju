@@ -257,6 +257,7 @@ test("PB-87 restructured 5-group officer/admin sidebar and preserved student doc
     [
       { tab: "members", label: "Thành viên" },
       { tab: "departments", label: "Các ban hoạt động" },
+      { tab: "forms", label: "Đợt tuyển & Biểu mẫu" },
       { tab: "applications", label: "Đơn ứng tuyển" },
     ]
   );

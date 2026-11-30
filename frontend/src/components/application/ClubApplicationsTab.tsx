@@ -78,7 +78,8 @@ export function ApplicationsTab({
   const canViewDetail =
     session.canInClub("application.view_detail", clubId) ||
     session.canInClub("application.review", clubId);
-  const canCreateForClub = session.canInClub("application.create", clubId);
+  const canCreateForClub = session.canInClub("application.create", clubId) && canViewUsers;
+  const canManageForms = session.canInClub("application.manage_form", clubId) || session.canInClub("application.review", clubId);
   const canReview = session.canInClub("application.review", clubId);
   const canApprove =
     session.canInClub("application.approve", clubId) || canReview;
@@ -163,6 +164,7 @@ export function ApplicationsTab({
         hasFilters={hasFilters}
         onClearFilters={clearFilters}
         canCreateForClub={canCreateForClub}
+        manageFormsHref={canManageForms ? `/management?tab=forms&clubId=${clubId}` : undefined}
         onExport={
           canViewList && Boolean(apps.data?.total)
             ? (mode) =>

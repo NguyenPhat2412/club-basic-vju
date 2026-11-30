@@ -7489,6 +7489,8 @@ components:
         requireAttachment: {type: [boolean, 'null']}
         maxAttachments: {type: [integer, 'null'], minimum: 1, maximum: 20}
         isDefault: {type: [boolean, 'null']}
+        maxApplications: {type: [integer, 'null'], minimum: 0, maximum: 10000}
+        maxSubmissionsPerApplicant: {type: [integer, 'null'], minimum: 0, maximum: 20}
     ClubApplicationFileUploadRequest:
       type: object
       required: [file]
@@ -7545,6 +7547,9 @@ components:
               description: {type: [string, 'null']}
         createdAt: {type: string, format: date-time}
         updatedAt: {type: string, format: date-time}
+        maxApplications: {type: [integer, 'null']}
+        maxSubmissionsPerApplicant: {type: integer}
+        submittedCount: {type: integer, format: int64}
     CreateClubApplicationRequest:
       type: object
       required: [message]
@@ -8126,6 +8131,16 @@ components:
           maxLength: 500
           format: uri
           pattern: '^(https?://.+)?$'
+        requireOpenRecruitmentForm:
+          type:
+          - boolean
+          - 'null'
+        maxApplicationsPerApplicant:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          maximum: 20
       examples:
       - code: VJUA
         name: CLB VJUA
@@ -8187,6 +8202,12 @@ components:
           maxLength: 500
           format: uri
           pattern: '^(https?://.+)?$'
+        requireOpenRecruitmentForm:
+          type: boolean
+        maxApplicationsPerApplicant:
+          type:
+          - integer
+          - 'null'
         id:
           type: string
           format: uuid
@@ -8838,6 +8859,16 @@ components:
           maxLength: 500
           format: uri
           pattern: '^(https?://.+)?$'
+        requireOpenRecruitmentForm:
+          type:
+          - boolean
+          - 'null'
+        maxApplicationsPerApplicant:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          maximum: 20
       description: Mỗi field đều tùy chọn. Field bỏ qua hoặc null giữ nguyên giá trị
         hiện có. Gửi chuỗi rỗng để xóa nội dung field văn bản tùy chọn; code/name
         không được trống.

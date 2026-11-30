@@ -3,19 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  Building2,
-  Check,
-  ChevronDown,
-  Compass,
-  Copy,
-  ExternalLink,
-  Lock,
-  LockOpen,
-  Mail,
-  Megaphone,
-  Save,
-  SlidersHorizontal,
-  Users,
+  Building2, Check, ChevronDown, Compass, Copy, ExternalLink, Lock, LockOpen, Mail, Megaphone, Save, SlidersHorizontal, Users,
 } from "lucide-react";
 import type { Club } from "@/lib/api";
 import { ClubAvatar, ClubCoverBanner, ClubMediaPickerField } from "@/components/shared/ClubMedia";
@@ -45,6 +33,10 @@ export function ClubProfileSettingsPanel({
   setCoverUrl,
   description,
   setDescription,
+  requireOpenRecruitmentForm,
+  setRequireOpenRecruitmentForm,
+  maxApplicationsPerApplicant,
+  setMaxApplicationsPerApplicant,
   saving,
   changingStatus,
   onSave,
@@ -71,6 +63,10 @@ export function ClubProfileSettingsPanel({
   setCoverUrl: (v: string) => void;
   description: string;
   setDescription: (v: string) => void;
+  requireOpenRecruitmentForm: boolean;
+  setRequireOpenRecruitmentForm: (v: boolean) => void;
+  maxApplicationsPerApplicant: string;
+  setMaxApplicationsPerApplicant: (v: string) => void;
   saving: boolean;
   changingStatus: boolean;
   onSave: () => void;
@@ -319,6 +315,25 @@ export function ClubProfileSettingsPanel({
                 hint="Hiển thị ở cột Giới thiệu và thẻ khám phá CLB (tối đa 300 ký tự)."
               >
                 <Textarea rows={3} className="min-h-20 py-2" value={description} maxLength={CLUB_FIELD_LIMITS.description} onChange={(e) => setDescription(e.target.value)} placeholder="Giới thiệu ngắn gọn về sứ mệnh và hoạt động của CLB…" />
+              </FormField>
+            </div>
+
+            <div className="space-y-3 p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Cài đặt Tuyển thành viên</h4>
+                <Link href={`/management?tab=forms&clubId=${club.id}`} className="text-xs font-semibold text-primary hover:underline">
+                  Quản lý Đợt tuyển &amp; Biểu mẫu →
+                </Link>
+              </div>
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-border/70 bg-muted/20 p-3 text-xs">
+                <input type="checkbox" className="mt-0.5 size-4 accent-primary" checked={requireOpenRecruitmentForm} onChange={(e) => setRequireOpenRecruitmentForm(e.target.checked)} />
+                <span>
+                  <strong className="block text-foreground">Bắt buộc mở Đợt tuyển mới cho sinh viên nộp đơn</strong>
+                  <span className="text-[11px] text-muted-foreground">Khi bật, sinh viên chỉ nộp được hồ sơ trong thời gian CLB có biểu mẫu trạng thái OPEN.</span>
+                </span>
+              </label>
+              <FormField label="Giới hạn tối đa số lần 1 sinh viên được nộp đơn vào CLB" hint="Để trống = không giới hạn cấp CLB (vẫn áp dụng giới hạn theo từng đợt tuyển và cài đặt toàn hệ thống).">
+                <Input type="number" min={1} max={20} value={maxApplicationsPerApplicant} onChange={(e) => setMaxApplicationsPerApplicant(e.target.value)} placeholder="VD: 2 (để trống = không giới hạn)" />
               </FormField>
             </div>
 

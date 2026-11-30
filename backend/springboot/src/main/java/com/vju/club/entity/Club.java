@@ -62,4 +62,10 @@ public class Club extends TimestampedEntity {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 16)
     private ClubStatus status = ClubStatus.ACTIVE;
+
+    @Column(name = "require_open_recruitment_form", nullable = false)
+    private boolean requireOpenRecruitmentForm = false;
+
+    @Column(name = "max_applications_per_applicant")
+    private Integer maxApplicationsPerApplicant;
 }
