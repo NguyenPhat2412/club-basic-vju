@@ -16,6 +16,7 @@ import { FormField, Input, Select, Textarea } from "@/components/ui/input";
 import { formatDateTime } from "@/lib/utils";
 import { EMPTY_CREATE_CLUB_FORM, CreateClubFormValues } from "@/forms/club/club-form";
 import { ClubMemberAccessSection } from "@/components/management/ClubMemberAccessSection";
+import { ClubMemberEventHistorySection } from "@/components/management/ClubMemberEventHistorySection";
 
 export function AddClubMemberModal({
   clubId,
@@ -221,6 +222,7 @@ export function ClubMemberDetailDrawer({
   departmentsByMember,
   activeDepartments = [],
   busy,
+  canViewEventHistory,
   canUpdate,
   canRemove,
   onStatus,
@@ -234,6 +236,7 @@ export function ClubMemberDetailDrawer({
   departmentsByMember: Record<string, Department[]>;
   activeDepartments?: Department[];
   busy: boolean;
+  canViewEventHistory: boolean;
   canUpdate: boolean;
   canRemove: boolean;
   onStatus: (id: string, value: string) => void;
@@ -272,6 +275,14 @@ export function ClubMemberDetailDrawer({
                 ["Ban chuyên môn", departments.length ? departments.map((d) => d.name).join(", ") : "—"],
               ]}
             />
+            {canViewEventHistory && (
+              <ClubMemberEventHistorySection
+                clubId={clubId || membership.clubId}
+                userId={membership.userId}
+                fullName={membership.userFullName}
+                studentCode={membership.userStudentCode}
+              />
+            )}
             {(clubId || membership.clubId) && (
               <ClubMemberAccessSection
                 clubId={(clubId || membership.clubId)!}

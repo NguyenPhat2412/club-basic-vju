@@ -39,6 +39,7 @@ import {
 } from "@/components/management/ClubMemberModals";
 
 const MEMBER_LIMIT = 20;
+const TRAINING_REPORT_PERMISSIONS = ["event.attendance", "event.attendance_edit", "event.update"];
 
 export function ClubManagementView() {
   return (
@@ -144,6 +145,14 @@ function ClubManagementViewContent() {
   const canRemoveMember = session.canInClub("member.remove", activeClubId);
   const canViewMemberDetail =
     session.canInClub("member.view_detail", activeClubId) || canUpdateMember || canRemoveMember;
+  const doanVjuClub = clubs.data?.items.find((club) => club.code?.toUpperCase() === "DOANVJU");
+  const canViewMemberEventHistory =
+    session.hasGlobal("user.view") ||
+    TRAINING_REPORT_PERMISSIONS.some((key) => session.canInClub(key, activeClubId)) ||
+    Boolean(
+      doanVjuClub &&
+        TRAINING_REPORT_PERMISSIONS.some((key) => session.canInClub(key, doanVjuClub.id)),
+    );
   const canCreateClub = session.can("club.create");
 
   const members = useQuery({
@@ -361,7 +370,7 @@ function ClubManagementViewContent() {
           queryClient.invalidateQueries({ queryKey: qk.dashboard("public-clubs") });
         }}
       />
-      <ClubMemberDetailDrawer memberId={memberId} clubId={activeClubId} clubName={currentClub?.name} onClose={() => setMemberId(null)} memberOf={memberOf} departmentsByMember={departmentsByMember} activeDepartments={activeDepartments} busy={status.isPending} canUpdate={canUpdateMember} canRemove={canRemoveMember} onStatus={(id, value) => status.mutate({ id, value })} onRequestLeave={setConfirmingLeave} />
+      <ClubMemberDetailDrawer memberId={memberId} clubId={activeClubId} clubName={currentClub?.name} onClose={() => setMemberId(null)} memberOf={memberOf} departmentsByMember={departmentsByMember} activeDepartments={activeDepartments} busy={status.isPending} canViewEventHistory={canViewMemberEventHistory} canUpdate={canUpdateMember} canRemove={canRemoveMember} onStatus={(id, value) => status.mutate({ id, value })} onRequestLeave={setConfirmingLeave} />
       <ConfirmLeaveClubModal confirmingLeave={confirmingLeave} onClose={() => setConfirmingLeave(null)} onRemoved={() => { setNotice("Đã cho thành viên rời CLB (lưu lịch sử trạng thái LEFT và thu hồi quyền tại CLB/Ban)."); setErrorMsg(""); setMemberId(null); refreshMembers(); }} />
     </ListPage>
   );

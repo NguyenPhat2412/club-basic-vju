@@ -4,6 +4,7 @@ import path from "node:path";
 import test from "node:test";
 import { statisticsApi } from "@/api/statistics/statistics.api";
 import type { TrainingPointReportResponse } from "@/types/statistics/statistics.types";
+import { getMemberAttendedEvents } from "@/utils/member-event-history";
 import {
   buildAcademicTermOptions,
   buildTrainingPointsCsv,
@@ -77,6 +78,24 @@ function makeSampleReport(): TrainingPointReportResponse {
     ],
   };
 }
+
+test("getMemberAttendedEvents selects the exact member from a name-based report search", () => {
+  const report = makeSampleReport();
+  report.items[1].fullName = report.items[0].fullName;
+  report.items[1].attendedEvents = [
+    {
+      eventId: "ev-other",
+      title: "Sự kiện của thành viên khác trùng tên",
+      attendanceStatus: "PRESENT",
+    },
+  ];
+
+  assert.deepEqual(
+    getMemberAttendedEvents(report, "u-1").map((event) => event.eventId),
+    ["ev-1", "ev-2"],
+  );
+  assert.deepEqual(getMemberAttendedEvents(report, "missing-user"), []);
+});
 
 test("statisticsApi wires /reports/training-points and /events/timeline query params cleanly", async () => {
   const capturedUrls: string[] = [];
