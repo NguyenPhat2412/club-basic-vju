@@ -162,7 +162,7 @@ export function DataTable<T>({
                     }
                     className={cn(
                       "h-10 whitespace-nowrap px-2.5 py-2.5 first:pl-3.5 last:pr-3.5",
-                      c.key === "actions" && "lg:sticky lg:right-0 lg:z-20 lg:bg-slate-50/95",
+                      c.key === "actions" && "lg:sticky lg:right-0 lg:z-20 lg:border-l lg:border-slate-200/70 lg:bg-slate-50",
                       c.className
                     )}
                   >
@@ -212,7 +212,7 @@ export function DataTable<T>({
                     className={cn(
                       "px-2.5 py-2 first:pl-3.5 last:pr-3.5",
                       c.key === "actions" &&
-                        "lg:sticky lg:right-0 lg:bg-white/95 lg:backdrop-blur-xs lg:group-even:bg-slate-50/95 lg:group-hover:bg-slate-100/95",
+                        "lg:sticky lg:right-0 lg:z-10 lg:border-l lg:border-slate-200/70 lg:bg-white lg:group-even:bg-slate-50 lg:group-hover:bg-slate-100",
                       c.className
                     )}
                   >

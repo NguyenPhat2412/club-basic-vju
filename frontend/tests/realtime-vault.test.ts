@@ -275,8 +275,10 @@ test("PB-87 restructured 5-group officer/admin sidebar and preserved student doc
     ]
   );
   const docsItem = actGroup.items.find((i) => i.tab === "documents")!;
+  const formsItem = membersGroup.items.find((i) => i.tab === "forms")!;
   assert.equal(isNavItemActive(docsItem, "/management", "documents"), true);
-  assert.equal(isNavItemActive(docsItem, "/management", "forms"), true);
+  assert.equal(isNavItemActive(docsItem, "/management", "forms"), false);
+  assert.equal(isNavItemActive(formsItem, "/management", "forms"), true);
   assert.equal(isNavItemActive(docsItem, "/management", "events"), false);
 
   assert.equal(resolveActiveNavMeta(officerNav, "/management", "departments").pageTitle, "Các ban hoạt động");

@@ -241,7 +241,7 @@ export function ClubUsageQuotaCard({ clubId, compact = false, className }: ClubU
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2">
         {resources.map((item) => {
           const Icon = item.icon;
           const atLimit = item.max > 0 && item.count >= item.max;

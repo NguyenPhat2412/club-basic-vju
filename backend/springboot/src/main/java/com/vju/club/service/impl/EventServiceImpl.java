@@ -380,7 +380,7 @@ public class EventServiceImpl implements EventService {
             for (UUID userId : registrationRepository.findRegisteredUserIds(saved.getId())) {
                 notificationService.create(userId,
                         "Sự kiện đã huỷ: " + saved.getTitle(),
-                        "Sự kiện \"" + saved.getTitle() + "\" của CLB " + saved.getClub().getName() + " đã bị huỷ.",
+                        "Sự kiện \"" + saved.getTitle() + "\" của " + formatClubLabel(saved.getClub().getName()) + " đã bị huỷ.",
                         "EVENT",
                         saved.getId(),
                         "EVENT_CANCELLED:" + saved.getId());
@@ -1114,10 +1114,22 @@ public class EventServiceImpl implements EventService {
                 ? departmentMemberRepository.findActiveUserIdsByDepartmentId(department.getId())
                 : membershipRepository.findActiveUserIdsByClubId(club.getId());
         String title = "Sự kiện mới: " + event.getTitle();
-        String message = "CLB " + club.getName() + " vừa mở đăng ký sự kiện \"" + event.getTitle() + "\".";
+        String message = formatClubLabel(club.getName()) + " vừa mở đăng ký sự kiện \"" + event.getTitle() + "\".";
         for (UUID recipientId : recipientIds) {
             notificationService.create(recipientId, title, message, "EVENT", event.getId(), "EVENT_OPENED:" + event.getId());
         }
+    }
+
+    private static String formatClubLabel(String rawName) {
+        if (rawName == null || rawName.isBlank()) {
+            return "CLB";
+        }
+        String trimmed = rawName.trim();
+        String lower = trimmed.toLowerCase(Locale.ROOT);
+        if (lower.startsWith("clb ") || lower.startsWith("câu lạc bộ ") || lower.startsWith("đoàn ")) {
+            return trimmed;
+        }
+        return "CLB " + trimmed;
     }
 
     private static String sanitizeSubmissionFileName(String rawName) {

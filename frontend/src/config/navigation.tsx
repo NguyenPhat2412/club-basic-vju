@@ -191,7 +191,7 @@ export function buildNavigationSections(params: {
                   {
                     href: canClubDocs ? "/management?tab=documents" : "/management?tab=forms",
                     tab: canClubDocs ? "documents" : "forms",
-                    tabs: ["documents", "forms"],
+                    tabs: canClubDocs ? ["documents"] : ["forms"],
                     label: "Tài liệu CLB & Biểu mẫu",
                     visible: canManageClub && (canClubDocs || canClubRecruitment),
                   },

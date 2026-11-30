@@ -118,6 +118,7 @@ export function ClubApplyView({ clubId }: { clubId: string }) {
       setDraft(EMPTY_APPLICATION_DRAFT);
       setCustomAnswers({});
       setAttachments([]);
+      queryClient.invalidateQueries({ queryKey: qk.clubApplicationForm(clubId) });
       queryClient.invalidateQueries({ queryKey: qk.myApplications() });
       queryClient.invalidateQueries({ queryKey: qk.dashboard("my-applications") });
     },

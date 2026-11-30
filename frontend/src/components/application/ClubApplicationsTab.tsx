@@ -376,7 +376,10 @@ export function ApplicationsTab({
         activeForm={activeFormQuery.data}
         renderApplicant={applicant}
         onOpenEdit={openEditApp}
-        onOpenReview={(app, approve) => setReview({ app, approve })}
+        onOpenReview={(app, approve) => {
+          setSelectedAppId(null);
+          setReview({ app, approve });
+        }}
         onFilesChanged={(updated, msg) => {
           onNotice(msg);
           onError("");

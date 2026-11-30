@@ -181,7 +181,7 @@ export function FormBuilderModal({
           <label className="flex items-center gap-2 text-xs font-medium">
             <input
               type="checkbox"
-              className="size-4 accent-primary"
+              className="size-4 shrink-0 accent-primary"
               checked={!!formDraft.isDefault}
               onChange={(e) => setFormDraft({ ...formDraft, isDefault: e.target.checked })}
             />
@@ -190,7 +190,7 @@ export function FormBuilderModal({
           <label className="flex items-center gap-2 text-xs font-medium">
             <input
               type="checkbox"
-              className="size-4 accent-primary"
+              className="size-4 shrink-0 accent-primary"
               checked={!!formDraft.allowAttachments}
               onChange={(e) => setFormDraft({ ...formDraft, allowAttachments: e.target.checked })}
             />
@@ -199,7 +199,7 @@ export function FormBuilderModal({
           <label className="flex items-center gap-2 text-xs font-medium">
             <input
               type="checkbox"
-              className="size-4 accent-primary"
+              className="size-4 shrink-0 accent-primary"
               checked={!!formDraft.requireAttachment}
               onChange={(e) => setFormDraft({ ...formDraft, requireAttachment: e.target.checked })}
             />
