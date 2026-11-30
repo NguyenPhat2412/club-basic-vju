@@ -1,8 +1,41 @@
 import type { EventAttendance, EventRegistration } from "@/types/event/event.types";
+import type { Page } from "@/types/common.types";
 
 export type ParticipantStatusFilter = "ALL" | "REGISTERED" | "CANCELLED";
 
 const COMBINING_MARKS_RE = /[\u0300-\u036f]/g;
+const REGISTRATION_PAGE_SIZE = 100;
+
+export async function fetchAllEventRegistrations(
+  fetchPage: (offset: number, limit: number) => Promise<Page<EventRegistration>>,
+): Promise<EventRegistration[]> {
+  const registrations: EventRegistration[] = [];
+  let offset = 0;
+  let total = Number.POSITIVE_INFINITY;
+
+  while (offset < total) {
+    const page = await fetchPage(offset, REGISTRATION_PAGE_SIZE);
+    if (
+      page.offset !== offset ||
+      page.limit < 1 ||
+      !Number.isSafeInteger(page.total) ||
+      page.total < 0 ||
+      page.items.length > page.limit
+    ) {
+      throw new Error("Dữ liệu phân trang đăng ký sự kiện không hợp lệ.");
+    }
+
+    total = page.total;
+    registrations.push(...page.items);
+    offset += page.items.length;
+
+    if (offset < total && page.items.length < page.limit) {
+      throw new Error("Không tải đủ danh sách đăng ký sự kiện. Vui lòng thử lại.");
+    }
+  }
+
+  return registrations.slice(0, total);
+}
 
 function normalizeVietnamese(value: string): string {
   return value.trim().toLocaleLowerCase("vi");

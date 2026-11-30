@@ -1,0 +1,50 @@
+"use client";
+
+import { useMutation } from "@tanstack/react-query";
+import { apiModel, TaskItem } from "@/lib/api";
+import type { useSession } from "@/hooks/useSession";
+import { describeError } from "@/components/shared/ListPage";
+import { getTaskKanbanProgress } from "@/utils/task-kanban";
+import type { ActiveTaskKanbanStatus } from "@/utils/task-kanban";
+import { canMoveTaskKanban } from "@/utils/task-kanban";
+
+export function useTaskKanbanActions({
+  clubId,
+  session,
+  selected,
+  setSelected,
+  refresh,
+  onNotice,
+  onError,
+}: {
+  clubId: string;
+  session: ReturnType<typeof useSession>;
+  selected: TaskItem | null;
+  setSelected: (task: TaskItem) => void;
+  refresh: () => void;
+  onNotice: (message: string) => void;
+  onError: (message: string) => void;
+}) {
+  const canVerifyTask = (task: TaskItem) =>
+    task.status === "DONE" &&
+    task.assigneeId !== session.user?.id &&
+    session.canInDepartment("task.verify", clubId, task.departmentId);
+  const canMoveTask = (task: TaskItem) => canMoveTaskKanban(task.assigneeId, session.user?.id);
+
+  const moveTask = useMutation({
+    mutationFn: ({ task, status }: { task: TaskItem; status: ActiveTaskKanbanStatus }) =>
+      apiModel.updateTaskProgress(task.id, {
+        status,
+        progressPercent: getTaskKanbanProgress(status, task.progressPercent),
+      }),
+    onSuccess: (updated) => {
+      onNotice(`Đã chuyển "${updated.title}" sang trạng thái mới.`);
+      onError("");
+      if (selected?.id === updated.id) setSelected(updated);
+      refresh();
+    },
+    onError: (error) => onError(describeError(error)),
+  });
+
+  return { canVerifyTask, canMoveTask, moveTask };
+}
