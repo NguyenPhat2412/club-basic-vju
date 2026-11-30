@@ -60,6 +60,9 @@ public enum AuditAction {
 
     EVENT_CREATED(ResourceType.EVENT),
     EVENT_UPDATED(ResourceType.EVENT),
+    ACTIVITY_TYPE_CREATED(ResourceType.EVENT),
+    ACTIVITY_TYPE_UPDATED(ResourceType.EVENT),
+    ACTIVITY_TYPE_DELETED(ResourceType.EVENT),
     EVENT_REGISTERED(ResourceType.EVENT),
     EVENT_REGISTRATION_UPDATED(ResourceType.EVENT),
     EVENT_REGISTRATION_CANCELLED(ResourceType.EVENT),

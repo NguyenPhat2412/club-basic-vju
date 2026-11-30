@@ -33,6 +33,15 @@ export const EVENT_TYPE_LABELS: Record<string, string> = {
   RECRUITMENT: 'Tuyển thành viên / CTV',
 };
 
+export function resolveEventTypeLabel(
+  ev: { eventType: string; eventTypeLabel?: string | null },
+  customLabels?: Record<string, string>,
+): string {
+  if (ev.eventTypeLabel?.trim()) return ev.eventTypeLabel.trim();
+  if (customLabels?.[ev.eventType]) return customLabels[ev.eventType];
+  return EVENT_TYPE_LABELS[ev.eventType] ?? ev.eventType;
+}
+
 export const EMPTY_EVENT_FORM: EventFormValues = {
   departmentId: '',
   title: '',

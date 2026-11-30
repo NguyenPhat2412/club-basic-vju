@@ -267,6 +267,7 @@ test("PB-87 restructured 5-group officer/admin sidebar and preserved student doc
     actGroup.items.map((i) => ({ tab: i.tab, label: i.label })),
     [
       { tab: "events", label: "Sự kiện" },
+      { tab: "activity-types", label: "Loại hoạt động" },
       { tab: "certificates", label: "Chứng nhận" },
       { tab: "tasks", label: "Công việc" },
       { tab: "documents", label: "Tài liệu CLB & Biểu mẫu" },

@@ -144,6 +144,9 @@ public class EventServiceImpl implements EventService {
     @Autowired(required = false)
     private EventFestivalSupport festivalSupport;
 
+    @Autowired(required = false)
+    private com.vju.club.service.ClubActivityTypeService clubActivityTypeService;
+
     @Value("${app.public-api-base-url:http://localhost:${server.port:8080}}")
     private String publicApiBaseUrl = "http://localhost:8080";
 
@@ -232,7 +235,7 @@ public class EventServiceImpl implements EventService {
         event.setDepartment(department);
         event.setTitle(request.title().strip());
         event.setDescription(request.description() == null ? null : request.description().strip());
-        event.setEventType(request.eventType() == null ? EventType.CLUB_EVENT : request.eventType());
+        applyEventType(event, club, request.eventType(), null);
         event.setLocation(request.location() == null ? null : request.location().strip());
         event.setStartTime(request.startTime());
         event.setEndTime(request.endTime());
@@ -299,8 +302,8 @@ public class EventServiceImpl implements EventService {
         if (request.description() != null) {
             event.setDescription(request.description().strip());
         }
-        if (request.eventType() != null) {
-            event.setEventType(request.eventType());
+        if (request.eventType() != null && !request.eventType().isBlank()) {
+            applyEventType(event, event.getClub(), request.eventType(), event.getEventType());
         }
         if (request.location() != null) {
             event.setLocation(request.location().strip());
@@ -788,7 +791,7 @@ public class EventServiceImpl implements EventService {
                     event.getClub().getCode(),
                     event.getClub().getName(),
                     event.getTitle(),
-                    event.getEventType().name(),
+                    event.getEventType(),
                     event.getStatus().name(),
                     event.getLocation(),
                     event.getStartTime(),
@@ -887,7 +890,10 @@ public class EventServiceImpl implements EventService {
                     .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "Participant not found"));
             boolean registered = registrationRepository.findByEvent_IdAndUser_IdAndStatus(
                     eventId, participant.getId(), EventRegistrationStatus.REGISTERED).isPresent();
-            boolean memberAtMeeting = event.getEventType() == EventType.MEETING
+            boolean allowWalkIn = (event.getActivityType() != null
+                    && event.getActivityType().isAllowMemberWalkInAttendance())
+                    || EventType.MEETING.name().equalsIgnoreCase(event.getEventType());
+            boolean memberAtMeeting = allowWalkIn
                     && membershipRepository.existsByUser_IdAndClub_IdAndStatus(participant.getId(), clubId, MembershipStatus.ACTIVE);
             if (!registered && !memberAtMeeting) {
                 throw new ApiException(HttpStatus.CONFLICT, "PARTICIPANT_NOT_REGISTERED",
@@ -1225,6 +1231,19 @@ public class EventServiceImpl implements EventService {
         values.put("note", registration.getNote());
         values.put("submissionFileName", registration.getSubmissionFileName());
         return values;
+    }
+
+    private void applyEventType(Event event, Club club, String requestedType, String existingType) {
+        if (clubActivityTypeService != null) {
+            var resolved = clubActivityTypeService.resolveForEvent(club, requestedType, existingType);
+            event.setEventType(resolved.getCode());
+            event.setActivityType(resolved);
+            return;
+        }
+        String code = (requestedType == null || requestedType.isBlank())
+                ? EventType.CLUB_EVENT.name()
+                : requestedType.strip().toUpperCase(Locale.ROOT);
+        event.setEventType(code);
     }
 
     private static Map<String, Object> attendanceSnapshot(EventAttendance attendance) {

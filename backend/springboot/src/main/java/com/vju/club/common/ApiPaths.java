@@ -153,6 +153,8 @@ public final class ApiPaths {
     public static final String PUBLIC_I18N_TRANSLATE_BATCH = "/public/i18n/translate-batch";
     public static final String CLUB_EVENTS = "/clubs/{clubId}/events";
     public static final String CLUB_EVENT_BY_ID = "/clubs/{clubId}/events/{eventId}";
+    public static final String CLUB_ACTIVITY_TYPES = "/clubs/{clubId}/activity-types";
+    public static final String CLUB_ACTIVITY_TYPE_BY_ID = "/clubs/{clubId}/activity-types/{activityTypeId}";
     public static final String EVENT_BY_ID = "/events/{eventId}";
     public static final String EVENT_COVER = "/events/{eventId}/cover";
     public static final String PUBLIC_EVENT_COVER = "/public/events/covers/{fileName}";

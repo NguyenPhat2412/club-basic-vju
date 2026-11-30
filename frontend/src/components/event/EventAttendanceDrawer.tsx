@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { FormField, Input, Select } from "@/components/ui/input";
 import { formatDateTime } from "@/lib/utils";
 import { resolveMediaUrl } from "@/lib/media";
-import { EVENT_TYPE_LABELS } from "@/forms/event/event-form";
+import { resolveEventTypeLabel } from "@/forms/event/event-form";
 import { buildAttendanceStatusMap, fetchAllEventRegistrations, filterEventRegistrations, ParticipantStatusFilter } from "@/utils/event-participants";
 import { exportEventAttendanceReport } from "@/utils/export/club-reports";
 import { EventQrOrganizerModal } from "@/components/event/EventQrModals";
@@ -156,7 +156,7 @@ export function EventAttendanceDrawer({
       open={!!effectiveSelected}
       onClose={onClose}
       title={effectiveSelected?.title ?? "Chi tiết sự kiện"}
-      subtitle={effectiveSelected ? EVENT_TYPE_LABELS[effectiveSelected.eventType] ?? effectiveSelected.eventType : undefined}
+      subtitle={effectiveSelected ? resolveEventTypeLabel(effectiveSelected) : undefined}
       icon={<Calendar />}
       footer={
         effectiveSelected ? (

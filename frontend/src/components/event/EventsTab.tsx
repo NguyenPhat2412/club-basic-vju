@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { qk } from "@/lib/api/query-keys";
 import { Calendar, Eye, FilterX, Pencil, Plus, Search, X } from "lucide-react";
-import { apiModel, ClubEvent, Department, EventRegistration } from "@/lib/api";
+import { apiModel, ClubActivityType, ClubEvent, Department, EventRegistration } from "@/lib/api";
 import { useSession } from "@/hooks/useSession";
 import { DataTable } from "@/components/shared/DataTable";
 import { FilterPopover } from "@/components/shared/FilterPopover";
@@ -23,6 +23,7 @@ import {
   EVENT_TYPE_LABELS,
   EventFormValues,
   getEventScopeLabel,
+  resolveEventTypeLabel,
   toEventFormValues,
 } from "@/forms/event/event-form";
 import {
@@ -102,6 +103,24 @@ export function EventsTab({
     enabled: !!clubId,
   });
 
+  const activityTypesQuery = useQuery({
+    queryKey: qk.clubActivityTypes(clubId),
+    queryFn: () => apiModel.clubActivityTypes(clubId),
+    enabled: !!clubId,
+  });
+  const activityTypes: ClubActivityType[] = useMemo(() => activityTypesQuery.data?.items ?? [], [activityTypesQuery.data?.items]);
+  const typeLabelMap = useMemo(
+    () => ({ ...EVENT_TYPE_LABELS, ...Object.fromEntries(activityTypes.map((t) => [t.code, t.name])) }),
+    [activityTypes]
+  );
+  const filterTypeOptions = useMemo(() => {
+    const seen = new Map<string, string>(activityTypes.map((t) => [t.code, t.name]));
+    for (const ev of allClubEvents.data?.items ?? []) if (!seen.has(ev.eventType)) seen.set(ev.eventType, resolveEventTypeLabel(ev, typeLabelMap));
+    if (!seen.size) Object.entries(EVENT_TYPE_LABELS).forEach(([k, v]) => seen.set(k, v));
+    return Array.from(seen.entries());
+  }, [activityTypes, allClubEvents.data?.items, typeLabelMap]);
+  const defaultNewEventForm = () => ({ ...EMPTY_EVENT_FORM, eventType: activityTypes.find((t) => t.status === "ACTIVE")?.code ?? "CLUB_EVENT" });
+
   const summaryCounts = useMemo(() => {
     const list = allClubEvents.data?.items ?? [];
     return {
@@ -177,7 +196,7 @@ export function EventsTab({
             <FormField label="Loại sự kiện" hideIndicator>
               <Select aria-label="Lọc loại sự kiện" value={typeFilter} onChange={(e) => { setTypeFilter(e.target.value); setOffset(0); }} className="h-8 text-xs">
                 <option value="">Mọi loại</option>
-                {Object.entries(EVENT_TYPE_LABELS).map(([k, lbl]) => <option key={k} value={k}>{lbl}</option>)}
+                {filterTypeOptions.map(([k, lbl]) => <option key={k} value={k}>{lbl}</option>)}
               </Select>
             </FormField>
             <FormField label="Trạng thái" hideIndicator>
@@ -204,7 +223,7 @@ export function EventsTab({
               ]}
             />
           )}
-          {canCreate && <Button size="sm" onClick={() => { setCreating(true); setForm(EMPTY_EVENT_FORM); }} className="h-8"><Plus size={14} /> Tạo sự kiện</Button>}
+          {canCreate && <Button size="sm" onClick={() => { setCreating(true); setForm(defaultNewEventForm()); }} className="h-8"><Plus size={14} /> Tạo sự kiện</Button>}
         </div>
       </div>
 
@@ -278,7 +297,7 @@ export function EventsTab({
                       {ev.title}
                     </p>
                     <p className="truncate text-[11px] text-muted-foreground">
-                      {EVENT_TYPE_LABELS[ev.eventType] ?? ev.eventType}
+                      {resolveEventTypeLabel(ev, typeLabelMap)}
                       {ev.departmentName ? ` · ${ev.departmentName}` : ""}
                       {` · ${getEventScopeLabel(ev)}`}
                       {ev.requiresSubmission ? " · Nộp hồ sơ" : ""}
@@ -338,22 +357,16 @@ export function EventsTab({
               },
             ]}
           />
-          <Pagination
-            offset={offset}
-            limit={limit}
-            total={effectiveTotal}
-            onOffset={setOffset}
-            onLimit={setLimit}
-          />
+          <Pagination offset={offset} limit={limit} total={effectiveTotal} onOffset={setOffset} onLimit={setLimit} />
         </>
       )}
 
       <UpsertEventModal
-        clubId={clubId} creating={creating} editing={editing} form={form} setForm={setForm} departments={departments}
+        clubId={clubId} creating={creating} editing={editing} form={form} setForm={setForm} departments={departments} activityTypes={activityTypes}
         onClose={() => { setCreating(false); setEditing(null); }}
         onSaved={(ev, isEdit) => {
           onNotice(isEdit ? `Đã cập nhật sự kiện "${ev.title}".` : `Đã tạo sự kiện "${ev.title}".`);
-          onError(""); if (!isEdit) setForm(EMPTY_EVENT_FORM); if (selected?.id === ev.id) setSelected(ev); refresh();
+          onError(""); if (!isEdit) setForm(defaultNewEventForm()); if (selected?.id === ev.id) setSelected(ev); refresh();
         }}
         onError={onError}
       />

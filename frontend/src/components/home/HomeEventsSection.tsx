@@ -5,7 +5,7 @@ import { CSSProperties, useMemo, useState } from "react";
 import { ArrowRight, Calendar, Eye, MapPin, Pause, Play, ShieldCheck, Sparkles } from "lucide-react";
 import { usePublicSystemStatus } from "@/components/layout/SystemGlobalBanner";
 import { useClubMediaCatalog } from "@/components/shared/ClubMedia";
-import { EVENT_TYPE_LABELS } from "@/forms/event/event-form";
+import { resolveEventTypeLabel } from "@/forms/event/event-form";
 import { HOME_MESSAGES } from "@/i18n/home-messages";
 import { isYouthUnionCode } from "@/lib/club/youth-union";
 import { clubSlugFromCode, resolveMediaUrl } from "@/lib/media";
@@ -124,7 +124,7 @@ export function HomeEventsSection({
   };
 
   const renderEventCard = (ev: EventItem, idx: number, isDuplicate: boolean) => {
-    const typeLabel = EVENT_TYPE_LABELS[ev.eventType];
+    const typeLabel = resolveEventTypeLabel(ev);
     const isDtn = isYouthUnionCode(ev.clubCode);
     const isSpotlight = Boolean(spotlightEventId && ev.id === spotlightEventId);
     const coverSrc = resolveCover(ev, idx);

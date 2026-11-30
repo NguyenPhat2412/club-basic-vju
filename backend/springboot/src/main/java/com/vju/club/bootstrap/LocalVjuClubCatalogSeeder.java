@@ -506,7 +506,7 @@ public class LocalVjuClubCatalogSeeder implements CommandLineRunner {
 
             // Keep flagship upcoming OPEN_REGISTRATION event window fresh so self-register / self-cancel always work
             for (Event ev : existingEvents) {
-                if (ev.getEventType() == EventType.CLUB_EVENT
+                if (EventType.CLUB_EVENT.name().equals(ev.getEventType())
                         && ev.getStatus() == EventStatus.OPEN_REGISTRATION
                         && ev.getRegistrationDeadline() != null
                         && ev.getRegistrationDeadline().isBefore(now.plusHours(12))) {
@@ -669,7 +669,7 @@ public class LocalVjuClubCatalogSeeder implements CommandLineRunner {
                     if (ev.isAllowCtv()) {
                         if (ctvDemo != null) {
                             boolean makeCancelledSample = "NEB".equalsIgnoreCase(club.getCode())
-                                    && ev.getEventType() == EventType.CLUB_EVENT
+                                    && EventType.CLUB_EVENT.name().equals(ev.getEventType())
                                     && ev.getStatus() == EventStatus.OPEN_REGISTRATION;
                             ensureEventRegistration(
                                     ev,
@@ -692,7 +692,7 @@ public class LocalVjuClubCatalogSeeder implements CommandLineRunner {
                         }
                         // Seed 1 CANCELLED CTV registration on VJUA & ARC flagship open events so managers see CANCELLED participant history
                         if (("VJUA".equalsIgnoreCase(club.getCode()) || "ARC".equalsIgnoreCase(club.getCode()))
-                                && ev.getEventType() == EventType.CLUB_EVENT
+                                && EventType.CLUB_EVENT.name().equals(ev.getEventType())
                                 && ev.getStatus() == EventStatus.OPEN_REGISTRATION
                                 && svNam != null
                                 && !membershipRepository.existsByUser_IdAndClub_IdAndStatus(
@@ -1434,7 +1434,7 @@ public class LocalVjuClubCatalogSeeder implements CommandLineRunner {
                 Event openCtvEvent = eventRepository.findByClub(club.getId(), EventStatus.OPEN_REGISTRATION, null, PageRequest.of(0, 10))
                         .getContent().stream()
                         .filter(ev -> ev.isAllowCtv()
-                                && ev.getEventType() == EventType.CLUB_EVENT
+                                && EventType.CLUB_EVENT.name().equals(ev.getEventType())
                                 && ev.getStartTime().isAfter(now.plusHours(8)))
                         .findFirst()
                         .orElse(null);

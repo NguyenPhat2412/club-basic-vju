@@ -138,7 +138,10 @@ public class EventAttendanceQrServiceImpl implements EventAttendanceQrService {
 
         boolean registered = registrationRepository.findByEvent_IdAndUser_IdAndStatus(
                 eventId, participant.getId(), EventRegistrationStatus.REGISTERED).isPresent();
-        boolean memberAtMeeting = event.getEventType() == EventType.MEETING
+        boolean allowWalkIn = (event.getActivityType() != null
+                && event.getActivityType().isAllowMemberWalkInAttendance())
+                || EventType.MEETING.name().equalsIgnoreCase(event.getEventType());
+        boolean memberAtMeeting = allowWalkIn
                 && membershipRepository.existsByUser_IdAndClub_IdAndStatus(
                         participant.getId(), clubId, MembershipStatus.ACTIVE);
         if (!registered && !memberAtMeeting) {

@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { AuthModalMode } from "@/components/auth/AuthModal";
 import { VjuButtonOrnament } from "@/components/shared/VjuButtonOrnament";
-import { EVENT_TYPE_LABELS } from "@/forms/event/event-form";
+import { resolveEventTypeLabel } from "@/forms/event/event-form";
 import { HOME_MESSAGES } from "@/i18n/home-messages";
 import { useI18n } from "@/providers/I18nContext";
 import { ClubItem, EventItem, SessionUser } from "@/types";
@@ -272,7 +272,7 @@ export function HomeWorkspaceShowcase({
 
                   {previewEvents.length > 0 ? (
                     previewEvents.map((ev) => {
-                      const typeLabel = EVENT_TYPE_LABELS[ev.eventType];
+                      const typeLabel = resolveEventTypeLabel(ev);
                       return (
                         <Link
                           key={ev.id}

@@ -16,6 +16,7 @@ export type PublicEvent = {
   title: string;
   description?: string;
   eventType: string;
+  eventTypeLabel?: string | null;
   location?: string;
   startTime: string;
   endTime: string;
@@ -47,6 +48,36 @@ export type ClubEvent = PublicEvent & {
   clubCode?: string;
   createdAt?: string;
   updatedAt?: string;
+};
+
+export type ClubActivityType = {
+  id: string;
+  clubId: string;
+  code: string;
+  name: string;
+  description?: string | null;
+  allowMemberWalkInAttendance: boolean;
+  status: 'ACTIVE' | 'INACTIVE';
+  sortOrder: number;
+  eventCount: number;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+export type ClubActivityTypeInput = {
+  code?: string;
+  name: string;
+  description?: string;
+  allowMemberWalkInAttendance?: boolean;
+  sortOrder?: number;
+};
+
+export type ClubActivityTypePatchInput = {
+  name?: string;
+  description?: string;
+  allowMemberWalkInAttendance?: boolean;
+  status?: 'ACTIVE' | 'INACTIVE';
+  sortOrder?: number;
 };
 
 export type CreateEventInput = {

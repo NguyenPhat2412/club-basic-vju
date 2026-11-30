@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Calendar } from "lucide-react";
-import { apiModel, ClubEvent, Department } from "@/lib/api";
+import { apiModel, ClubActivityType, ClubEvent, Department } from "@/lib/api";
 import { ModalShell } from "@/components/shared/Overlays";
 import { describeError } from "@/components/shared/ListPage";
 import { Badge } from "@/components/ui/badge";
@@ -40,6 +41,7 @@ type UpsertEventModalProps = {
   form: EventFormValues;
   setForm: React.Dispatch<React.SetStateAction<EventFormValues>>;
   departments: Department[];
+  activityTypes: ClubActivityType[];
   onClose: () => void;
   onSaved: (ev: ClubEvent, isEdit: boolean) => void;
   onError: (msg: string) => void;
@@ -57,6 +59,7 @@ function UpsertEventModalForm({
   form,
   setForm,
   departments,
+  activityTypes,
   onClose,
   onSaved,
   onError,
@@ -136,12 +139,26 @@ function UpsertEventModalForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField label="Loại hoạt động" required>
           <Select value={form.eventType} onChange={(e) => setForm((f) => ({ ...f, eventType: e.target.value }))}>
-            {Object.entries(EVENT_TYPE_LABELS).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
+            {(() => {
+              const active = activityTypes.filter((t) => t.status === "ACTIVE");
+              const options = active.length > 0
+                ? active.map((t) => ({ code: t.code, label: t.name }))
+                : Object.entries(EVENT_TYPE_LABELS).map(([code, label]) => ({ code, label }));
+              if (form.eventType && !options.some((o) => o.code === form.eventType)) {
+                const matched = activityTypes.find((t) => t.code === form.eventType);
+                options.push({
+                  code: form.eventType,
+                  label: matched ? `${matched.name} (tạm ẩn)` : (editing?.eventTypeLabel ?? EVENT_TYPE_LABELS[form.eventType] ?? form.eventType),
+                });
+              }
+              return options.map((opt) => (
+                <option key={opt.code} value={opt.code}>{opt.label}</option>
+              ));
+            })()}
           </Select>
+          <Link href={`/management?tab=activity-types&clubId=${clubId}`} onClick={onClose} className="mt-1 inline-block text-[11px] font-medium text-primary hover:underline">
+            Quản lý danh mục loại hoạt động →
+          </Link>
         </FormField>
         <FormField label="Ban phụ trách">
           <Select value={form.departmentId} onChange={(e) => setForm((f) => ({ ...f, departmentId: e.target.value }))}>

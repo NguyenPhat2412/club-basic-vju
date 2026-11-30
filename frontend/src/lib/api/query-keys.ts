@@ -17,6 +17,7 @@ export const qk = {
   clubApplicationForms: key("club-application-forms"),
   clubApplications: key("club-applications"),
   clubChannels: key("club-channels"),
+  clubActivityTypes: key("club-activity-types"),
   clubEvents: key("club-events"),
   clubFacebook: key("club-facebook"),
   clubFacebookOAuthPages: key("club-facebook-oauth-pages"),

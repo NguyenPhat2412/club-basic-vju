@@ -10,7 +10,7 @@ import { FormField, Textarea } from "@/components/ui/input";
 import { participantRoleLabel } from "@/lib/club/youth-union";
 import { cn, formatDateTime } from "@/lib/utils";
 import { resolveMediaUrl } from "@/lib/media";
-import { EVENT_TYPE_LABELS, getEventScopeLabel } from "@/forms/event/event-form";
+import { getEventScopeLabel, resolveEventTypeLabel } from "@/forms/event/event-form";
 import { EventParticipantRole, MyEventParticipation, PublicEvent } from "@/types";
 import { EventSubmissionBlock } from "./EventSubmissionBlock";
 import { EventFeedbackSection } from "./EventFeedbackSection";
@@ -223,7 +223,7 @@ export function EventParticipationDrawers({
               rows={[
                 ["Câu lạc bộ", selectedDiscover.clubName],
                 ["Trạng thái", <StatusBadge key="s" status={selectedDiscover.status} />],
-                ["Loại hoạt động", EVENT_TYPE_LABELS[selectedDiscover.eventType] ?? selectedDiscover.eventType],
+                ["Loại hoạt động", resolveEventTypeLabel(selectedDiscover)],
                 ["Đối tượng", getEventScopeLabel(selectedDiscover)],
                 ["Hồ sơ xét tuyển", selectedDiscover.requiresSubmission ? "Yêu cầu nộp tệp hồ sơ (tự khoá khi hết hạn)" : "Không yêu cầu"],
                 ["Địa điểm", selectedDiscover.location || "—"],

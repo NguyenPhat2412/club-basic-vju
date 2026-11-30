@@ -16,7 +16,7 @@ public record CreateEventRequest(
         UUID departmentId,
         @NotBlank @Size(max = 200) String title,
         @Size(max = 4000) String description,
-        EventType eventType,
+        @Size(max = 64) String eventType,
         @Size(max = 300) String location,
         @NotNull OffsetDateTime startTime,
         @NotNull OffsetDateTime endTime,
@@ -40,7 +40,7 @@ public record CreateEventRequest(
                               String location, OffsetDateTime startTime, OffsetDateTime endTime,
                               OffsetDateTime registrationDeadline, Boolean allowCtv,
                               Boolean requiresSubmission, Integer maxParticipants, EventStatus status) {
-        this(departmentId, title, description, eventType, location, startTime, endTime,
+        this(departmentId, title, description, eventType == null ? null : eventType.name(), location, startTime, endTime,
                 registrationDeadline, allowCtv, null, requiresSubmission, maxParticipants, status, null, null,
                 null, null, null, null, null, null, null);
     }
@@ -50,7 +50,7 @@ public record CreateEventRequest(
                               OffsetDateTime registrationDeadline, Boolean allowCtv,
                               Boolean requiresSubmission, Integer maxParticipants, EventStatus status,
                               String academicTerm) {
-        this(departmentId, title, description, eventType, location, startTime, endTime,
+        this(departmentId, title, description, eventType == null ? null : eventType.name(), location, startTime, endTime,
                 registrationDeadline, allowCtv, null, requiresSubmission, maxParticipants, status, academicTerm, null,
                 null, null, null, null, null, null, null);
     }
@@ -60,7 +60,7 @@ public record CreateEventRequest(
                               OffsetDateTime registrationDeadline, Boolean allowCtv, Boolean allowPublicAttendees,
                               Boolean requiresSubmission, Integer maxParticipants, EventStatus status,
                               String academicTerm, String coverImageUrl) {
-        this(departmentId, title, description, eventType, location, startTime, endTime,
+        this(departmentId, title, description, eventType == null ? null : eventType.name(), location, startTime, endTime,
                 registrationDeadline, allowCtv, allowPublicAttendees, requiresSubmission, maxParticipants, status,
                 academicTerm, coverImageUrl, null, null, null, null, null, null, null);
     }

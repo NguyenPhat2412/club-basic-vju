@@ -18,10 +18,10 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface EventRepository extends JpaRepository<Event, UUID> {
-    @EntityGraph(attributePaths = {"club", "department", "parentEvent", "coHosts"})
+    @EntityGraph(attributePaths = {"club", "department", "parentEvent", "coHosts", "activityType"})
     Optional<Event> findWithRelationsById(UUID id);
 
-    @EntityGraph(attributePaths = {"club", "department", "parentEvent"})
+    @EntityGraph(attributePaths = {"club", "department", "parentEvent", "activityType"})
     @Query("SELECT e FROM Event e WHERE e.club.id = :clubId "
             + "AND (:status IS NULL OR e.status = :status) "
             + "AND (:departmentId IS NULL OR e.department.id = :departmentId) "
@@ -36,7 +36,7 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
         return findByClub(clubId, status, departmentId, false, pageable);
     }
 
-    @EntityGraph(attributePaths = {"club", "department", "parentEvent"})
+    @EntityGraph(attributePaths = {"club", "department", "parentEvent", "activityType"})
     @Query("SELECT e FROM Event e WHERE e.club.status = com.vju.club.enums.ClubStatus.ACTIVE "
             + "AND (e.allowCtv = true OR e.allowPublicAttendees = true) "
             + "AND e.status IN (com.vju.club.enums.EventStatus.OPEN_REGISTRATION, "
@@ -44,14 +44,14 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
             + "com.vju.club.enums.EventStatus.COMPLETED)")
     Page<Event> findPublicEvents(Pageable pageable);
 
-    @EntityGraph(attributePaths = {"club", "department", "parentEvent"})
+    @EntityGraph(attributePaths = {"club", "department", "parentEvent", "activityType"})
     @Query("SELECT e FROM Event e WHERE e.club.status = com.vju.club.enums.ClubStatus.ACTIVE "
             + "AND e.status IN (com.vju.club.enums.EventStatus.OPEN_REGISTRATION, "
             + "com.vju.club.enums.EventStatus.CLOSED_REGISTRATION, "
             + "com.vju.club.enums.EventStatus.COMPLETED)")
     Page<Event> findAllDiscoverableEvents(Pageable pageable);
 
-    @EntityGraph(attributePaths = {"club", "department", "parentEvent"})
+    @EntityGraph(attributePaths = {"club", "department", "parentEvent", "activityType"})
     @Query("SELECT e FROM Event e WHERE e.club.status = com.vju.club.enums.ClubStatus.ACTIVE "
             + "AND (e.allowCtv = true OR e.allowPublicAttendees = true OR e.club.id IN :clubIds) "
             + "AND e.status IN (com.vju.club.enums.EventStatus.OPEN_REGISTRATION, "
@@ -59,7 +59,7 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
             + "com.vju.club.enums.EventStatus.COMPLETED)")
     Page<Event> findDiscoverableEvents(@Param("clubIds") Collection<UUID> clubIds, Pageable pageable);
 
-    @EntityGraph(attributePaths = {"club", "department"})
+    @EntityGraph(attributePaths = {"club", "department", "activityType"})
     @Query("SELECT DISTINCT e FROM Event e WHERE "
             + "(e.club.id IN :clubIds OR e.id IN :registeredEventIds) "
             + "AND e.status <> com.vju.club.enums.EventStatus.CANCELLED "
@@ -76,7 +76,7 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
 
     long countByClub_IdAndStatusNotIn(UUID clubId, Collection<EventStatus> statuses);
 
-    @EntityGraph(attributePaths = {"club", "department", "parentEvent", "coHosts"})
+    @EntityGraph(attributePaths = {"club", "department", "parentEvent", "coHosts", "activityType"})
     @Query("SELECT e FROM Event e WHERE e.parentEvent.id = :parentEventId "
             + "AND e.club.status = com.vju.club.enums.ClubStatus.ACTIVE "
             + "AND (e.allowCtv = true OR e.allowPublicAttendees = true) "
@@ -104,4 +104,11 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
             + "com.vju.club.enums.EventStatus.COMPLETED) "
             + "GROUP BY e.parentEvent.id")
     List<Object[]> countPublicBoothsByParentIds(@Param("parentIds") Collection<UUID> parentIds);
+
+    long countByActivityType_Id(UUID activityTypeId);
+
+    @Query("SELECT e.activityType.id, COUNT(e) FROM Event e "
+            + "WHERE e.activityType.id IN :activityTypeIds "
+            + "GROUP BY e.activityType.id")
+    List<Object[]> countByActivityTypeIds(@Param("activityTypeIds") Collection<UUID> activityTypeIds);
 }

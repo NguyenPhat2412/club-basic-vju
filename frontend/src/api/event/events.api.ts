@@ -4,6 +4,9 @@ import type { Page } from '@/types/common.types';
 import type {
   AttendanceItemInput,
   CalendarItem,
+  ClubActivityType,
+  ClubActivityTypeInput,
+  ClubActivityTypePatchInput,
   ClubEvent,
   CreateEventFeedbackInput,
   CreateEventInput,
@@ -47,6 +50,24 @@ export const eventsApi = {
     api<ClubEvent>(API_ROUTES.clubs.eventDetail(clubId, eventId), {
       method: 'PATCH',
       body: JSON.stringify(body),
+    }),
+  clubActivityTypes: (clubId: string, activeOnly = false) =>
+    api<Page<ClubActivityType>>(
+      `${API_ROUTES.clubs.activityTypes(clubId)}${activeOnly ? '?activeOnly=true' : ''}`
+    ),
+  createClubActivityType: (clubId: string, body: ClubActivityTypeInput) =>
+    api<ClubActivityType>(API_ROUTES.clubs.activityTypes(clubId), {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  updateClubActivityType: (clubId: string, activityTypeId: string, body: ClubActivityTypePatchInput) =>
+    api<ClubActivityType>(API_ROUTES.clubs.activityTypeDetail(clubId, activityTypeId), {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    }),
+  deleteClubActivityType: (clubId: string, activityTypeId: string) =>
+    api<void>(API_ROUTES.clubs.activityTypeDetail(clubId, activityTypeId), {
+      method: 'DELETE',
     }),
   uploadEventCover: (eventId: string, file: File) => {
     const form = new FormData();

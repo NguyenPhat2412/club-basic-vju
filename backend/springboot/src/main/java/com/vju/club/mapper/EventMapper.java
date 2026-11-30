@@ -27,9 +27,31 @@ public interface EventMapper {
     @Mapping(target = "departmentName", source = "department.name")
     @Mapping(target = "parentEventId", source = "parentEvent.id")
     @Mapping(target = "parentEventTitle", source = "parentEvent.title")
+    @Mapping(target = "eventTypeLabel", expression = "java(resolveEventTypeLabel(event))")
     @Mapping(target = "childBoothCount", constant = "0")
     @Mapping(target = "coHosts", expression = "java(mapCoHosts(event.getCoHosts()))")
     EventResponse toResponse(Event event);
+
+    default String resolveEventTypeLabel(Event event) {
+        if (event == null) {
+            return null;
+        }
+        if (event.getActivityType() != null && event.getActivityType().getName() != null
+                && !event.getActivityType().getName().isBlank()) {
+            return event.getActivityType().getName();
+        }
+        String code = event.getEventType();
+        if (code == null) {
+            return null;
+        }
+        return switch (code) {
+            case "CLUB_EVENT" -> "Sự kiện câu lạc bộ";
+            case "MEETING" -> "Lịch sinh hoạt nội bộ CLB";
+            case "WORKSHOP" -> "Workshop / Hội thảo";
+            case "RECRUITMENT" -> "Tuyển thành viên / CTV";
+            default -> code;
+        };
+    }
 
     default List<EventCoHostResponse> mapCoHosts(Set<Club> clubs) {
         if (clubs == null || clubs.isEmpty()) {

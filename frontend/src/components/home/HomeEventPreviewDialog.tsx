@@ -5,7 +5,7 @@ import { VjuButtonOrnament } from "@/components/shared/VjuButtonOrnament";
 import { useEffect, useState } from "react";
 import { ArrowRight, Calendar, Clock, MapPin, ShieldCheck, Sparkles, Users, X } from "lucide-react";
 import { useClubMediaCatalog } from "@/components/shared/ClubMedia";
-import { EVENT_TYPE_LABELS } from "@/forms/event/event-form";
+import { resolveEventTypeLabel } from "@/forms/event/event-form";
 import { HOME_MESSAGES } from "@/i18n/home-messages";
 import { isYouthUnionCode } from "@/lib/club/youth-union";
 import { clubSlugFromCode, resolveMediaUrl } from "@/lib/media";
@@ -89,7 +89,7 @@ export function HomeEventPreviewDialog({
   }, [onClose]);
 
   const isDtn = isYouthUnionCode(event.clubCode);
-  const typeLabel = EVENT_TYPE_LABELS[event.eventType];
+  const typeLabel = resolveEventTypeLabel(event);
   const clubMedia = mediaCatalog.data?.clubs[clubSlugFromCode(event.clubCode)];
   const candidates = [
     resolveMediaUrl(event.coverImageUrl),

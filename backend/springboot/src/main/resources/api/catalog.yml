@@ -769,6 +769,34 @@ entries:
   status: IMPLEMENTED
   authRequired: false
   permission: null
+- method: GET
+  path: /api/v1/clubs/{clubId}/activity-types
+  module: event
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: event.view
+- method: POST
+  path: /api/v1/clubs/{clubId}/activity-types
+  module: event
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: event.create
+- method: PATCH
+  path: /api/v1/clubs/{clubId}/activity-types/{activityTypeId}
+  module: event
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: event.update
+- method: DELETE
+  path: /api/v1/clubs/{clubId}/activity-types/{activityTypeId}
+  module: event
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: event.update
 - method: POST
   path: /api/v1/clubs/{clubId}/events
   module: event

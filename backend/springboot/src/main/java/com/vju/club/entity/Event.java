@@ -39,9 +39,20 @@ public class Event extends TimestampedEntity {
     @Column(length = 4000)
     private String description;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "event_type", nullable = false, length = 32)
-    private EventType eventType = EventType.CLUB_EVENT;
+    @Column(name = "event_type", nullable = false, length = 64)
+    private String eventType = EventType.CLUB_EVENT.name();
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "activity_type_id")
+    private ClubActivityType activityType;
+
+    public void setEventType(String eventType) {
+        this.eventType = eventType == null || eventType.isBlank() ? EventType.CLUB_EVENT.name() : eventType.strip();
+    }
+
+    public void setEventType(EventType eventType) {
+        this.eventType = eventType == null ? EventType.CLUB_EVENT.name() : eventType.name();
+    }
 
     @Column(length = 300)
     private String location;

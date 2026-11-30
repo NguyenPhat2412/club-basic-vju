@@ -28,6 +28,8 @@ export type NavSection = {
 
 const NAV_LABEL_FALLBACKS: Record<string, { en: string; ja: string }> = {
   "Sự kiện các CLB": { en: "Club Events", ja: "クラブイベント" },
+  "Loại hoạt động": { en: "Activity Types", ja: "活動カテゴリ" },
+  "Danh mục loại hoạt động": { en: "Activity Type Catalog", ja: "活動カテゴリ一覧" },
   "Chứng nhận": { en: "Certificates", ja: "証明書管理" },
   "Quản lý & Thống kê Chứng nhận": { en: "Certificate Management & Stats", ja: "証明書管理・統計" },
   "Công việc & Lịch cá nhân": { en: "Tasks & Personal Schedule", ja: "タスク・個人スケジュール" },
@@ -183,6 +185,7 @@ export function buildNavigationSections(params: {
                 icon: <CalendarCheck2 size={15} />,
                 items: [
                   mgmt("events", "Sự kiện", canClubOps),
+                  mgmt("activity-types", "Loại hoạt động", canClubOps),
                   mgmt("certificates", "Chứng nhận", canClubOps),
                   mgmt("tasks", "Công việc", canClubOps),
                   {
@@ -341,6 +344,7 @@ const MANAGEMENT_TAB_TITLES: Record<string, string> = {
   applications: "Hồ sơ ứng tuyển",
   forms: "Biểu mẫu tuyển thành viên",
   events: "Sự kiện & Điểm danh",
+  "activity-types": "Danh mục loại hoạt động",
   certificates: "Quản lý & Thống kê Chứng nhận",
   tasks: "Báo cáo công việc",
   documents: "Tài liệu CLB & Biểu mẫu",

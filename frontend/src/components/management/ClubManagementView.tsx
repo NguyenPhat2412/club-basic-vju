@@ -21,6 +21,7 @@ import {
 } from "@/forms/club/club-form";
 import { DepartmentsTab } from "@/components/department/DepartmentsTab";
 import { DocumentsView } from "@/components/document/DocumentsView";
+import { ActivityTypesTab } from "@/components/event/ActivityTypesTab";
 import { EventsTab } from "@/components/event/EventsTab";
 import { TasksTab } from "@/components/task/TasksTab";
 import { ChatTab } from "@/components/management/ChatTab";
@@ -252,6 +253,7 @@ function ClubManagementViewContent() {
     activeTab === "applications" ||
     activeTab === "forms" ||
     activeTab === "events" ||
+    activeTab === "activity-types" ||
     activeTab === "certificates" ||
     activeTab === "tasks" ||
     activeTab === "documents" ||
@@ -337,6 +339,8 @@ function ClubManagementViewContent() {
         <DepartmentsTab clubId={activeClubId} onNotice={setNotice} onError={setErrorMsg} />
       ) : activeTab === "events" ? (
         <EventsTab clubId={activeClubId} departments={activeDepartments} onNotice={setNotice} onError={setErrorMsg} />
+      ) : activeTab === "activity-types" ? (
+        <ActivityTypesTab clubId={activeClubId} onNotice={setNotice} onError={setErrorMsg} />
       ) : activeTab === "certificates" ? (
         <ClubCertificatesOverviewSection
           key={`${activeClubId}:${searchParams.get("search") ?? ""}`}

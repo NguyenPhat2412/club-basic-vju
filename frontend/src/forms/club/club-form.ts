@@ -107,6 +107,7 @@ export type ClubManagementTabKey =
   | 'members'
   | 'departments'
   | 'events'
+  | 'activity-types'
   | 'certificates'
   | 'tasks'
   | 'documents'
@@ -121,6 +122,7 @@ export const CLUB_MANAGEMENT_TAB_KEYS: ClubManagementTabKey[] = [
   'members',
   'departments',
   'events',
+  'activity-types',
   'certificates',
   'tasks',
   'documents',
@@ -183,6 +185,7 @@ export function computeVisibleClubTabs(
   }
   if (hasAny(['event.view', 'event.create', 'event.update', 'event.attendance', 'event.attendance_edit'])) {
     list.push({ value: 'events', label: 'Sự kiện' });
+    list.push({ value: 'activity-types', label: 'Loại hoạt động' });
   }
   if (hasAny(['certificate.view', 'certificate.issue', 'certificate.template', 'certificate.revoke', 'event.view', 'event.update'])) {
     list.push({ value: 'certificates', label: 'Chứng nhận' });

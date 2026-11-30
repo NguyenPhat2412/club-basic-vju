@@ -15,7 +15,7 @@ import { TableRowActions } from "@/components/shared/TableRowActions";
 import { describeError, ListPage } from "@/components/shared/ListPage";
 import { Badge, StatusBadge } from "@/components/ui/badge";
 import { formatDateTime, formatDay } from "@/lib/utils";
-import { EVENT_TYPE_LABELS, getEventScopeLabel, isEventPublic } from "@/forms/event/event-form";
+import { getEventScopeLabel, isEventPublic, resolveEventTypeLabel } from "@/forms/event/event-form";
 import { EventParticipationDrawers } from "./EventParticipationDrawers";
 import { EventsPortalToolbar } from "./EventsPortalToolbar";
 import { EventQrSelfCheckInModal } from "./EventQrModals";
@@ -276,7 +276,7 @@ function EventsPortalContent() {
                   render: (ev) => (
                     <div>
                       <p className="font-bold text-foreground">{ev.boothCode ? `[Gian ${ev.boothCode}] ` : ""}{ev.title}</p>
-                      <p className="text-xs text-muted-foreground">{ev.clubName} · {EVENT_TYPE_LABELS[ev.eventType] ?? ev.eventType}{(ev.childBoothCount ?? 0) > 0 ? ` · ${ev.childBoothCount} gian hàng` : ""}</p>
+                      <p className="text-xs text-muted-foreground">{ev.clubName} · {resolveEventTypeLabel(ev)}{(ev.childBoothCount ?? 0) > 0 ? ` · ${ev.childBoothCount} gian hàng` : ""}</p>
                     </div>
                   ),
                 },
