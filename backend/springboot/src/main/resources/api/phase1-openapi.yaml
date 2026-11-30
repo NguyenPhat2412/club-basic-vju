@@ -7033,6 +7033,111 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/PublicCertificateProofResponse'}
         '404': {$ref: '#/components/responses/NotFound'}
+  /support/tickets:
+    post:
+      operationId: support.createMyTicket
+      summary: Submit a new bug report or support ticket as the authenticated user
+      tags: [Support]
+      x-permission: null
+      x-implementation-status: IMPLEMENTED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CreateSupportTicketRequest'}
+      responses:
+        '201':
+          description: Support ticket created
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SupportTicketResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {$ref: '#/components/responses/BadRequest'}
+  /support/tickets/me:
+    get:
+      operationId: support.listMyTickets
+      summary: List support tickets submitted by the authenticated user
+      tags: [Support]
+      x-permission: null
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: offset
+        in: query
+        schema: {type: integer, minimum: 0, default: 0}
+      - name: limit
+        in: query
+        schema: {type: integer, minimum: 1, maximum: 50, default: 20}
+      responses:
+        '200':
+          description: Paged list of the user's support tickets
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SupportTicketListResponse'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /admin/support/tickets:
+    get:
+      operationId: support.listAllTickets
+      summary: List and filter all support and bug report tickets for system administrators
+      tags: [Support]
+      x-permission: support.ticket.view
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: status
+        in: query
+        schema: {type: string, maxLength: 24}
+      - name: category
+        in: query
+        schema: {type: string, maxLength: 32}
+      - name: severity
+        in: query
+        schema: {type: string, maxLength: 16}
+      - name: search
+        in: query
+        schema: {type: string, maxLength: 120}
+      - name: offset
+        in: query
+        schema: {type: integer, minimum: 0, default: 0}
+      - name: limit
+        in: query
+        schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+      responses:
+        '200':
+          description: Paged support ticket queue with status summary counts
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AdminSupportTicketsPageResponse'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /admin/support/tickets/{ticketId}:
+    patch:
+      operationId: support.updateTicket
+      summary: Update status, severity, or admin resolution note of a support ticket
+      tags: [Support]
+      x-permission: support.ticket.manage
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: ticketId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UpdateSupportTicketRequest'}
+      responses:
+        '200':
+          description: Updated support ticket
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SupportTicketResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
 components:
   securitySchemes:
     sessionAuth:
@@ -10297,6 +10402,70 @@ components:
         items:
           type: array
           items: {$ref: '#/components/schemas/PublicCertificateProofItem'}
+    CreateSupportTicketRequest:
+      type: object
+      required: [title, description]
+      properties:
+        title: {type: string, minLength: 5, maxLength: 160}
+        description: {type: string, minLength: 10, maxLength: 3000}
+        category: {type: [string, 'null'], maxLength: 32}
+        severity: {type: [string, 'null'], maxLength: 16}
+        pagePath: {type: [string, 'null'], maxLength: 300}
+    UpdateSupportTicketRequest:
+      type: object
+      properties:
+        status: {type: [string, 'null'], maxLength: 24}
+        severity: {type: [string, 'null'], maxLength: 16}
+        adminNote: {type: [string, 'null'], maxLength: 2000}
+    SupportTicketResponse:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        ticketCode: {type: string}
+        reporterId: {type: string, format: uuid}
+        reporterName: {type: [string, 'null']}
+        reporterEmail: {type: [string, 'null']}
+        reporterStudentCode: {type: [string, 'null']}
+        category: {type: string}
+        severity: {type: string}
+        status: {type: string}
+        title: {type: string}
+        description: {type: string}
+        pagePath: {type: [string, 'null']}
+        adminNote: {type: [string, 'null']}
+        resolvedById: {type: [string, 'null'], format: uuid}
+        resolvedByName: {type: [string, 'null']}
+        resolvedAt: {type: [string, 'null'], format: date-time}
+        createdAt: {type: string, format: date-time}
+        updatedAt: {type: string, format: date-time}
+    SupportTicketListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/SupportTicketResponse'}
+        total: {type: integer, format: int64}
+        offset: {type: integer}
+        limit: {type: integer}
+    SupportTicketSummary:
+      type: object
+      properties:
+        total: {type: integer, format: int64}
+        openCount: {type: integer, format: int64}
+        inProgressCount: {type: integer, format: int64}
+        resolvedCount: {type: integer, format: int64}
+        closedCount: {type: integer, format: int64}
+        activeCriticalCount: {type: integer, format: int64}
+    AdminSupportTicketsPageResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/SupportTicketResponse'}
+        total: {type: integer, format: int64}
+        offset: {type: integer}
+        limit: {type: integer}
+        summary: {$ref: '#/components/schemas/SupportTicketSummary'}
 tags:
 - name: System
   description: Danh mục và trạng thái API
@@ -10334,3 +10503,5 @@ tags:
   description: Thống kê tổng quan quản trị hệ thống và thống kê hoạt động CLB
 - name: Reports
   description: Báo cáo tổng hợp điểm rèn luyện theo sinh viên, CLB và học kỳ
+- name: Support
+  description: Kênh hỗ trợ, tiếp nhận và xử lý phiếu báo lỗi hệ thống

@@ -1595,3 +1595,31 @@ entries:
   status: IMPLEMENTED
   authRequired: false
   permission: null
+- method: POST
+  path: /api/v1/support/tickets
+  module: support
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: null
+- method: GET
+  path: /api/v1/support/tickets/me
+  module: support
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: null
+- method: GET
+  path: /api/v1/admin/support/tickets
+  module: support
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: support.ticket.view
+- method: PATCH
+  path: /api/v1/admin/support/tickets/{ticketId}
+  module: support
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: support.ticket.manage

@@ -171,10 +171,12 @@ class DatabaseConstraintsTest extends ApiIntegrationTest {
         return db.execute((ConnectionCallback<String>) connection -> {
             try (Statement statement = connection.createStatement()) {
                 statement.execute("SET enable_seqscan = off");
+                statement.execute("SET enable_bitmapscan = off");
                 StringBuilder plan = new StringBuilder();
                 try (ResultSet rows = statement.executeQuery("EXPLAIN " + sql)) {
                     while (rows.next()) plan.append(rows.getString(1)).append('\n');
                 }
+                statement.execute("RESET enable_bitmapscan");
                 statement.execute("RESET enable_seqscan");
                 return plan.toString();
             }
