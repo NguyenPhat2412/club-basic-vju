@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { VjuButtonOrnament } from "@/components/shared/VjuButtonOrnament";
 import { useEffect, useState } from "react";
 import { ArrowRight, Calendar, Clock, MapPin, ShieldCheck, Sparkles, Users, X } from "lucide-react";
 import { useClubMediaCatalog } from "@/components/shared/ClubMedia";
@@ -247,17 +248,19 @@ export function HomeEventPreviewDialog({
               <button
                 type="button"
                 onClick={onClose}
-                className="inline-flex h-11 items-center justify-center rounded-xl bg-secondary px-5 text-sm font-semibold text-secondary-foreground transition-colors hover:bg-muted"
+                className="group relative inline-flex h-11 items-center justify-center overflow-hidden rounded-xl border border-primary/25 bg-card px-5 text-sm font-semibold text-secondary-foreground ring-1 ring-inset ring-primary/10 transition-colors hover:border-primary/45 hover:bg-accent/55 hover:text-primary"
               >
-                {isSpotlight ? copy.laterBtn : copy.closeBtn}
+                <VjuButtonOrnament variant="pill" tone="onLight" />
+                <span className="relative z-10">{isSpotlight ? copy.laterBtn : copy.closeBtn}</span>
               </button>
               <Link
                 href={`/events?eventId=${event.id}`}
                 onClick={onClose}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+                className="group relative inline-flex h-11 items-center justify-center gap-2 overflow-hidden rounded-xl border border-primary-on-dark/30 bg-primary px-5 text-sm font-semibold text-primary-foreground ring-1 ring-inset ring-white/15 transition-colors hover:bg-primary-hover"
               >
-                <span>{copy.registerBtn}</span>
-                <ArrowRight size={15} />
+                <VjuButtonOrnament variant="pill" tone="onPrimary" />
+                <span className="relative z-10">{copy.registerBtn}</span>
+                <ArrowRight size={15} className="relative z-10" />
               </Link>
             </div>
           </div>

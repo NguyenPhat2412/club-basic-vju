@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Search, X } from "lucide-react";
+import { ArrowRight, RefreshCw, Search, X } from "lucide-react";
 import { describeError } from "@/components/shared/ListPage";
+import { VjuButtonOrnament } from "@/components/shared/VjuButtonOrnament";
+import { isServerUnavailableError, reportServerUnavailable } from "@/lib/api/server-health";
 import { HOME_MESSAGES } from "@/i18n/home-messages";
 import { useI18n } from "@/providers/I18nContext";
 import { isYouthUnion } from "@/lib/club/youth-union";
@@ -204,9 +206,47 @@ export function HomeClubsEventsSections({
             ))}
           </div>
         ) : clubsError ? (
-          <div className="mt-8 rounded-2xl bg-destructive/10 p-6 text-sm text-destructive">
-            {m.clubsSection.loadErrorPrefix} <DbText value={describeError(clubsError)} />
-          </div>
+          isServerUnavailableError(clubsError) ? (
+            <div className="mt-8 flex flex-col items-center justify-between gap-4 rounded-2xl border border-primary/15 bg-rose-50/60 p-6 text-center sm:flex-row sm:text-left">
+              <div className="flex items-center gap-3.5">
+                <div className="grid size-11 shrink-0 place-items-center rounded-full border border-primary/20 bg-white p-1.5 shadow-2xs">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/images/vju-logo.png" alt="VJU ClubHub" className="size-full rounded-full object-contain" />
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-slate-900">
+                    {locale === "en"
+                      ? "VJU ClubHub is undergoing quick maintenance"
+                      : locale === "ja"
+                        ? "VJU ClubHubはただいまメンテナンス中です"
+                        : "VJU ClubHub đang bảo trì nâng cấp trong ít phút"}
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-600">
+                    {locale === "en"
+                      ? "Club directory will load automatically once the server is back."
+                      : locale === "ja"
+                        ? "サーバー復旧後、クラブ一覧が自動的に読み込まれます。"
+                        : "Danh sách câu lạc bộ sẽ tự động hiển thị trở lại ngay khi máy chủ sẵn sàng."}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => reportServerUnavailable(undefined, true)}
+                className="group relative inline-flex h-9 shrink-0 items-center gap-1.5 overflow-hidden rounded-full border border-primary-on-dark/30 bg-primary px-4 text-xs font-semibold text-white ring-1 ring-inset ring-white/15 transition-colors hover:bg-primary-hover"
+              >
+                <VjuButtonOrnament variant="pill" tone="onPrimary" />
+                <RefreshCw size={13} className="relative z-10" />
+                <span className="relative z-10">
+                  {locale === "en" ? "Check status" : locale === "ja" ? "状況を確認" : "Xem trạng thái"}
+                </span>
+              </button>
+            </div>
+          ) : (
+            <div className="mt-8 rounded-2xl bg-destructive/10 p-6 text-sm text-destructive">
+              {m.clubsSection.loadErrorPrefix} <DbText value={describeError(clubsError)} />
+            </div>
+          )
         ) : regularFeaturedClubs.length === 0 ? (
           <div className="mt-8 rounded-2xl bg-white p-10 text-center">
             <p className="text-base font-semibold text-slate-900">{m.clubsSection.emptyTitle}</p>
@@ -218,9 +258,10 @@ export function HomeClubsEventsSections({
                   setSelectedCategory("");
                   setSearchQuery("");
                 }}
-                className="mt-4 inline-flex h-10 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover"
+                className="group relative mt-4 inline-flex h-10 items-center overflow-hidden rounded-xl border border-primary-on-dark/30 bg-primary px-4 text-sm font-semibold text-white ring-1 ring-inset ring-white/15 hover:bg-primary-hover"
               >
-                {m.clubsSection.showAllBtn}
+                <VjuButtonOrnament variant="pill" tone="onPrimary" />
+                <span className="relative z-10">{m.clubsSection.showAllBtn}</span>
               </button>
             )}
           </div>

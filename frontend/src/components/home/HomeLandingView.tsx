@@ -201,6 +201,7 @@ function HomeLandingContent({ initialAuthMode }: { initialAuthMode?: AuthModalMo
           authenticated={!!session.user}
           settled={session.settled}
           modalOpen={effectiveModalOpen || previewEventState !== null}
+          placement="home"
           onOpenAuth={openAuthModal}
         />
 

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { VjuButtonOrnament } from "@/components/shared/VjuButtonOrnament";
 import { ArrowRight, Mail, X } from "lucide-react";
 import { ClubAvatar, ClubCoverBanner } from "@/components/shared/ClubMedia";
 import { HOME_MESSAGES } from "@/i18n/home-messages";
@@ -121,16 +122,18 @@ export function HomeClubPreviewDialog({
             <button
               type="button"
               onClick={() => setPreviewClub(null)}
-              className="inline-flex h-11 items-center justify-center rounded-xl bg-secondary px-5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-200"
+              className="group relative inline-flex h-11 items-center justify-center overflow-hidden rounded-xl border border-primary/25 bg-card px-5 text-sm font-semibold text-slate-800 ring-1 ring-inset ring-primary/10 transition-colors hover:border-primary/45 hover:bg-accent/55 hover:text-primary"
             >
-              {m.clubsSection.previewClose}
+              <VjuButtonOrnament variant="pill" tone="onLight" />
+              <span className="relative z-10">{m.clubsSection.previewClose}</span>
             </button>
             <Link
               href={`/clubs?clubId=${previewClub.id}`}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
+              className="group relative inline-flex h-11 items-center justify-center gap-2 overflow-hidden rounded-xl border border-primary-on-dark/30 bg-primary px-5 text-sm font-semibold text-white ring-1 ring-inset ring-white/15 transition-colors hover:bg-primary-hover"
             >
-              <span>{m.clubsSection.previewApplyCta}</span>
-              <ArrowRight size={15} />
+              <VjuButtonOrnament variant="pill" tone="onPrimary" />
+              <span className="relative z-10">{m.clubsSection.previewApplyCta}</span>
+              <ArrowRight size={15} className="relative z-10" />
             </Link>
           </div>
         </div>

@@ -137,16 +137,18 @@ export function HomeSiteHeader({ user, menuOpen, setMenuOpen, openAuthModal, sig
             <button
               type="button"
               onClick={() => openAuthModal("register")}
-              className="shrink-0 whitespace-nowrap rounded-xl bg-primary px-2.5 py-1.5 text-xs font-bold text-white sm:hidden"
+              className="group relative shrink-0 overflow-hidden whitespace-nowrap rounded-xl border border-primary-on-dark/30 bg-primary px-2.5 py-1.5 text-xs font-bold text-white ring-1 ring-inset ring-white/15 sm:hidden"
             >
-              {m.nav.joinShort}
+              <VjuButtonOrnament variant="pill" tone="onPrimary" />
+              <span className="relative z-10">{m.nav.joinShort}</span>
             </button>
           ) : (
             <Link
               href="/dashboard"
-              className="shrink-0 whitespace-nowrap rounded-xl bg-primary px-2.5 py-1.5 text-xs font-bold text-white sm:hidden"
+              className="group relative shrink-0 overflow-hidden whitespace-nowrap rounded-xl border border-primary-on-dark/30 bg-primary px-2.5 py-1.5 text-xs font-bold text-white ring-1 ring-inset ring-white/15 sm:hidden"
             >
-              {m.nav.enterClubShort}
+              <VjuButtonOrnament variant="pill" tone="onPrimary" />
+              <span className="relative z-10">{m.nav.enterClubShort}</span>
             </Link>
           )}
 
@@ -204,16 +206,18 @@ export function HomeSiteHeader({ user, menuOpen, setMenuOpen, openAuthModal, sig
               <button
                 type="button"
                 onClick={() => openAuthModal("login")}
-                className="rounded-xl bg-slate-100 py-2.5 text-center text-sm font-semibold text-slate-800 hover:text-primary"
+                className="group relative overflow-hidden rounded-xl border border-primary/25 bg-card py-2.5 text-center text-sm font-semibold text-slate-800 ring-1 ring-inset ring-primary/10 hover:text-primary"
               >
-                {m.nav.signIn}
+                <VjuButtonOrnament variant="pill" tone="onLight" />
+                <span className="relative z-10">{m.nav.signIn}</span>
               </button>
               <button
                 type="button"
                 onClick={() => openAuthModal("register")}
-                className="rounded-xl bg-primary py-2.5 text-center text-sm font-semibold text-white"
+                className="group relative overflow-hidden rounded-xl border border-primary-on-dark/30 bg-primary py-2.5 text-center text-sm font-semibold text-white ring-1 ring-inset ring-white/15"
               >
-                {m.nav.createAccount}
+                <VjuButtonOrnament variant="pill" tone="onPrimary" />
+                <span className="relative z-10">{m.nav.createAccount}</span>
               </button>
             </div>
           )}

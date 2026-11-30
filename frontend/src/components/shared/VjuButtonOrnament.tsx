@@ -33,6 +33,8 @@ export function VjuButtonOrnament({
   variant?: "pill" | "circle" | "header";
   tone?: VjuOrnamentTone;
 }) {
+  const palette = TONE_CLASSES[tone];
+
   if (variant === "circle") {
     return (
       <svg
@@ -40,7 +42,7 @@ export function VjuButtonOrnament({
         focusable="false"
         viewBox="0 0 44 44"
         fill="none"
-        className="pointer-events-none absolute inset-0 size-full text-primary-on-dark/35 transition-transform duration-300 group-hover:scale-105"
+        className={`pointer-events-none absolute inset-0 size-full transition-transform duration-300 group-hover:scale-105 ${palette.root}`}
       >
         <circle cx="22" cy="22" r="18.5" stroke="currentColor" strokeWidth="0.9" strokeOpacity="0.55" />
         <path
@@ -84,8 +86,6 @@ export function VjuButtonOrnament({
       </svg>
     );
   }
-
-  const palette = TONE_CLASSES[tone];
 
   return (
     <svg

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { VjuButtonOrnament } from "@/components/shared/VjuButtonOrnament";
 import { ArrowRight, Calendar, ShieldCheck, Sparkles } from "lucide-react";
 import { ClubCoverBanner } from "@/components/shared/ClubMedia";
 import { useI18n } from "@/providers/I18nContext";
@@ -125,16 +126,18 @@ export function HomeYouthUnionSpotlight({
           <div className="flex flex-wrap items-center gap-2.5 pt-1">
             <Link
               href={`/clubs/${youthUnion.id}`}
-              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-primary px-4 text-xs font-bold text-white transition-colors hover:bg-primary-hover sm:text-sm"
+              className="group relative inline-flex h-10 items-center gap-1.5 overflow-hidden rounded-xl border border-primary-on-dark/30 bg-primary px-4 text-xs font-bold text-white ring-1 ring-inset ring-white/15 transition-colors hover:bg-primary-hover sm:text-sm"
             >
-              <span>{copy.unitPageBtn}</span>
-              <ArrowRight size={14} />
+              <VjuButtonOrnament variant="pill" tone="onPrimary" />
+              <span className="relative z-10">{copy.unitPageBtn}</span>
+              <ArrowRight size={14} className="relative z-10" />
             </Link>
             <Link
               href={`/clubs/${youthUnion.id}/apply`}
-              className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-primary/30 bg-accent px-4 text-xs font-bold text-primary transition-colors hover:bg-primary/15 sm:text-sm"
+              className="group relative inline-flex h-10 items-center gap-1.5 overflow-hidden rounded-xl border border-primary/30 bg-accent px-4 text-xs font-bold text-primary ring-1 ring-inset ring-primary/10 transition-colors hover:bg-primary/15 sm:text-sm"
             >
-              {copy.applyBtn}
+              <VjuButtonOrnament variant="pill" tone="onLight" />
+              <span className="relative z-10">{copy.applyBtn}</span>
             </Link>
           </div>
         </div>

@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactNode, useState } from "react";
 import { useThemePreference } from "@/hooks/useThemePreference";
 import { I18nProvider } from "@/providers/I18nContext";
+import { ServerMaintenanceModal } from "@/components/shared/ServerMaintenanceModal";
 import { Toaster } from "@/components/ui/toast";
 
 function ThemeSync({ children }: { children: ReactNode }) {
@@ -31,6 +32,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     <QueryClientProvider client={client}>
       <I18nProvider>
         <ThemeSync>{children}</ThemeSync>
+        <ServerMaintenanceModal />
         <Toaster />
       </I18nProvider>
     </QueryClientProvider>

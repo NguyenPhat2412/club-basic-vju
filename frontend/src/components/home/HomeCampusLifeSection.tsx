@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { VjuButtonOrnament } from "@/components/shared/VjuButtonOrnament";
 import { ArrowRight } from "lucide-react";
 import { HOME_MESSAGES } from "@/i18n/home-messages";
 import { useI18n } from "@/providers/I18nContext";
@@ -32,10 +33,11 @@ export function HomeCampusLifeSection() {
           <div className="mt-7 flex flex-wrap gap-3">
             <Link
               href="/events"
-              className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
+              className="group relative inline-flex h-11 items-center gap-2 overflow-hidden rounded-xl border border-primary-on-dark/30 bg-primary px-5 text-sm font-semibold text-white ring-1 ring-inset ring-white/15 transition-colors hover:bg-primary-hover"
             >
-              <span>{m.campusLife.openEventsCta}</span>
-              <ArrowRight size={15} />
+              <VjuButtonOrnament variant="pill" tone="onPrimary" />
+              <span className="relative z-10">{m.campusLife.openEventsCta}</span>
+              <ArrowRight size={15} className="relative z-10" />
             </Link>
           </div>
         </div>

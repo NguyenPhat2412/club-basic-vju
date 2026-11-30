@@ -1,4 +1,9 @@
 import { getIntlLocale } from '@/i18n/config';
+import {
+  isServerUnavailableStatus,
+  reportServerRecovered,
+  reportServerUnavailable,
+} from './server-health';
 
 export const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
@@ -34,10 +39,27 @@ function readCsrfCookie() {
   return match ? decodeURIComponent(match[1]) : null;
 }
 
+async function fetchWithHealth(input: string, init: RequestInit): Promise<Response> {
+  try {
+    const response = await fetch(input, init);
+    if (isServerUnavailableStatus(response.status)) {
+      reportServerUnavailable('maintenance');
+    } else if (response.ok) {
+      reportServerRecovered();
+    }
+    return response;
+  } catch (error) {
+    if (error instanceof TypeError) {
+      reportServerUnavailable();
+    }
+    throw error;
+  }
+}
+
 async function ensureCsrfToken() {
   const existing = readCsrfCookie();
   if (existing) return existing;
-  await fetch(`${API_BASE}/api/v1/auth/csrf`, { credentials: 'include' });
+  await fetchWithHealth(`${API_BASE}/api/v1/auth/csrf`, { credentials: 'include' });
   return readCsrfCookie();
 }
 
@@ -64,11 +86,11 @@ async function sendRequest(path: string, init: RequestInit = {}, retried = false
     const token = await ensureCsrfToken();
     if (token) headers['X-XSRF-TOKEN'] = token;
   }
-  const response = await fetch(`${API_BASE}/api/v1${path}`, { ...init, headers, credentials: 'include' });
+  const response = await fetchWithHealth(`${API_BASE}/api/v1${path}`, { ...init, headers, credentials: 'include' });
   if (response.status === 403 && UNSAFE_METHODS.has(method) && !retried) {
     const error = await parseApiError(response.clone());
     if (error.code === 'CSRF_INVALID') {
-      await fetch(`${API_BASE}/api/v1/auth/csrf`, { credentials: 'include' });
+      await fetchWithHealth(`${API_BASE}/api/v1/auth/csrf`, { credentials: 'include' });
       return sendRequest(path, init, true);
     }
   }

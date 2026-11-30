@@ -104,3 +104,17 @@ test('TC-SUP-04: System settings draft detects Support Channel URL, Label, and C
     true,
   );
 });
+
+test('TC-SUP-05: SmartAuthPrompt offsets away from SupportFloatingWidget on /home so floating pills never overlap', () => {
+  const promptSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/auth/SmartAuthPrompt.tsx'),
+    'utf8',
+  );
+  const homeSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/home/HomeLandingView.tsx'),
+    'utf8',
+  );
+  assert.match(homeSrc, /<SmartAuthPrompt[\s\S]*?placement="home"/);
+  assert.match(promptSrc, /placement === "home"/);
+  assert.match(promptSrc, /bottom-20 left-4 z-30[\s\S]*?sm:bottom-5 sm:left-5/);
+});
