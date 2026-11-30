@@ -12,6 +12,7 @@ import {
   Users,
 } from "lucide-react";
 import { AuthModalMode } from "@/components/auth/AuthModal";
+import { VjuButtonOrnament } from "@/components/shared/VjuButtonOrnament";
 import { EVENT_TYPE_LABELS } from "@/forms/event/event-form";
 import { HOME_MESSAGES } from "@/i18n/home-messages";
 import { useI18n } from "@/providers/I18nContext";
@@ -68,15 +69,15 @@ export function HomeWorkspaceShowcase({
   };
 
   return (
-    <section id="khong-gian-so" className="scroll-mt-20 bg-secondary py-16 sm:py-22">
+    <section id="khong-gian-so" className="scroll-mt-[74px] bg-secondary py-6 sm:py-8">
       <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
-        <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+        <div className="flex flex-col justify-between gap-3.5 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold text-primary">{w.kicker}</p>
-            <h2 className="mt-2 font-serif text-3xl font-semibold leading-[1.15] text-slate-900 sm:text-[40px]">
+            <p className="text-xs font-bold uppercase tracking-wider text-primary sm:text-[13px]">{w.kicker}</p>
+            <h2 className="mt-1 font-serif text-2xl font-semibold leading-[1.15] text-slate-900 sm:text-[32px]">
               {formatLocalizedCopy(w.title, locale)}
             </h2>
-            <p className="mt-3 text-base leading-7 text-slate-700">
+            <p className="mt-1.5 text-sm leading-6 text-slate-700">
               {formatLocalizedCopy(w.lead, locale)}
             </p>
           </div>
@@ -85,27 +86,29 @@ export function HomeWorkspaceShowcase({
             {user ? (
               <Link
                 href="/dashboard"
-                className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
+                className="group relative inline-flex h-10 items-center gap-2 overflow-hidden rounded-xl border border-primary-on-dark/35 bg-primary px-5 text-sm font-semibold text-white ring-1 ring-inset ring-white/15 transition-colors hover:bg-primary-hover"
               >
-                <span>{w.openWorkspaceCta}</span>
-                <ArrowRight size={15} />
+                <VjuButtonOrnament variant="pill" tone="onPrimary" />
+                <span className="relative z-10">{w.openWorkspaceCta}</span>
+                <ArrowRight size={15} className="relative z-10" />
               </Link>
             ) : (
               <button
                 type="button"
                 onClick={() => openAuthModal("register")}
-                className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
+                className="group relative inline-flex h-10 items-center gap-2 overflow-hidden rounded-xl border border-primary-on-dark/35 bg-primary px-5 text-sm font-semibold text-white ring-1 ring-inset ring-white/15 transition-colors hover:bg-primary-hover"
               >
-                <span>{w.tryStudentCta}</span>
-                <ArrowRight size={15} />
+                <VjuButtonOrnament variant="pill" tone="onPrimary" />
+                <span className="relative z-10">{w.tryStudentCta}</span>
+                <ArrowRight size={15} className="relative z-10" />
               </button>
             )}
           </div>
         </div>
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-12 lg:items-stretch">
-          <div className="flex flex-col gap-4 lg:col-span-5">
-            <div className="relative min-h-[210px] flex-1 overflow-hidden rounded-3xl bg-slate-900">
+        <div className="mt-5 grid gap-4 lg:grid-cols-12 lg:items-stretch">
+          <div className="flex flex-col gap-3 lg:col-span-5">
+            <div className="relative min-h-[168px] flex-1 overflow-hidden rounded-2xl bg-slate-900">
               <div
                 className="absolute inset-0 bg-cover transition-transform duration-500 hover:scale-105"
                 style={{
@@ -114,21 +117,21 @@ export function HomeWorkspaceShowcase({
                 }}
               />
               <div className="absolute inset-0 bg-slate-950/32" />
-              <span className="absolute left-4 top-4 rounded-full bg-card/95 px-3 py-1 text-xs font-bold text-foreground shadow-xs backdrop-blur-2xs">
+              <span className="absolute left-3.5 top-3.5 rounded-full bg-card/95 px-2.5 py-0.5 text-[11.5px] font-bold text-foreground shadow-xs backdrop-blur-2xs">
                 {w.photoBadge}
               </span>
-              <div className="absolute inset-x-3.5 bottom-3.5 rounded-2xl bg-slate-950/75 px-4 py-2.5">
-                <p className="text-xs font-medium leading-5 text-white/95">{w.photoCaption}</p>
+              <div className="absolute inset-x-3 bottom-3 rounded-xl bg-slate-950/75 px-3.5 py-2">
+                <p className="text-[11.5px] font-medium leading-4.5 text-white/95">{w.photoCaption}</p>
               </div>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-              <div className="rounded-2xl bg-white p-5">
-                <div className="flex items-center gap-2.5 text-[15px] font-bold text-slate-900">
-                  <Users size={18} className="shrink-0 text-primary" />
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+              <div className="rounded-2xl bg-white p-3.5 sm:p-4">
+                <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                  <Users size={16} className="shrink-0 text-primary" />
                   <span>{w.studentTitle}</span>
                 </div>
-                <p className="mt-1.5 text-sm leading-6 text-slate-600">
+                <p className="mt-1 text-[13px] leading-5 text-slate-600">
                   {w.studentPart1}
                   <mark className="rounded bg-accent px-1.5 py-0.5 font-semibold text-primary">
                     {w.studentHighlight}
@@ -137,12 +140,12 @@ export function HomeWorkspaceShowcase({
                 </p>
               </div>
 
-              <div className="rounded-2xl bg-white p-5">
-                <div className="flex items-center gap-2.5 text-[15px] font-bold text-slate-900">
-                  <Sparkles size={18} className="shrink-0 text-primary" />
+              <div className="rounded-2xl bg-white p-3.5 sm:p-4">
+                <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                  <Sparkles size={16} className="shrink-0 text-primary" />
                   <span>{w.boardTitle}</span>
                 </div>
-                <p className="mt-1.5 text-sm leading-6 text-slate-600">
+                <p className="mt-1 text-[13px] leading-5 text-slate-600">
                   {w.boardPart1}
                   <mark className="rounded bg-accent px-1.5 py-0.5 font-semibold text-primary">
                     {w.boardHighlight}
@@ -155,11 +158,11 @@ export function HomeWorkspaceShowcase({
 
           <div
             data-ui="clubhub-workspace"
-            className="flex flex-col justify-between rounded-3xl bg-white p-5 sm:p-6 lg:col-span-7"
+            className="flex flex-col justify-between rounded-2xl bg-white p-4 sm:p-5 lg:col-span-7"
           >
             <div>
               <div
-                className="grid grid-cols-1 gap-1.5 rounded-2xl bg-secondary p-1.5 sm:grid-cols-3"
+                className="grid grid-cols-1 gap-1.5 rounded-xl bg-secondary p-1 sm:grid-cols-3"
                 role="tablist"
                 aria-label={w.tabsAria}
               >
@@ -168,7 +171,7 @@ export function HomeWorkspaceShowcase({
                   role="tab"
                   aria-selected={activeTab === "recruitment"}
                   onClick={() => setActiveTab("recruitment")}
-                  className={`flex min-h-11 items-center justify-center rounded-xl px-3 py-2 text-center text-xs font-semibold transition-colors sm:text-[13px] ${
+                  className={`flex min-h-9 items-center justify-center rounded-lg px-3 py-1.5 text-center text-xs font-semibold transition-colors sm:text-[13px] ${
                     activeTab === "recruitment"
                       ? "bg-primary text-white"
                       : "text-slate-700 hover:bg-white/75 hover:text-slate-900"
@@ -181,7 +184,7 @@ export function HomeWorkspaceShowcase({
                   role="tab"
                   aria-selected={activeTab === "events"}
                   onClick={() => setActiveTab("events")}
-                  className={`flex min-h-11 items-center justify-center rounded-xl px-3 py-2 text-center text-xs font-semibold transition-colors sm:text-[13px] ${
+                  className={`flex min-h-9 items-center justify-center rounded-lg px-3 py-1.5 text-center text-xs font-semibold transition-colors sm:text-[13px] ${
                     activeTab === "events"
                       ? "bg-primary text-white"
                       : "text-slate-700 hover:bg-white/75 hover:text-slate-900"
@@ -194,7 +197,7 @@ export function HomeWorkspaceShowcase({
                   role="tab"
                   aria-selected={activeTab === "operations"}
                   onClick={() => setActiveTab("operations")}
-                  className={`flex min-h-11 items-center justify-center rounded-xl px-3 py-2 text-center text-xs font-semibold transition-colors sm:text-[13px] ${
+                  className={`flex min-h-9 items-center justify-center rounded-lg px-3 py-1.5 text-center text-xs font-semibold transition-colors sm:text-[13px] ${
                     activeTab === "operations"
                       ? "bg-primary text-white"
                       : "text-slate-700 hover:bg-white/75 hover:text-slate-900"
@@ -206,44 +209,44 @@ export function HomeWorkspaceShowcase({
             </div>
 
             {activeTab === "recruitment" && (
-              <div className="mt-5 flex flex-1 flex-col justify-between gap-4 fade-in" data-ui="panel-recruitment">
-                <div className="space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-background px-4 py-3.5">
+              <div className="mt-3.5 flex flex-1 flex-col justify-between gap-3 fade-in" data-ui="panel-recruitment">
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-background px-3.5 py-2.5">
                     <div>
                       <p className="text-xs font-semibold text-primary">{w.recFormLabel}</p>
-                      <p className="mt-0.5 text-[15px] font-bold text-slate-900">
+                      <p className="mt-0.5 text-sm font-bold text-slate-900">
                         {sampleClub ? <DbText value={sampleClub.name} /> : w.recSampleClubFallback}
                       </p>
                     </div>
-                    <span className="rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-semibold text-primary">
+                    <span className="rounded-full border border-primary/20 bg-primary/5 px-2.5 py-0.5 text-xs font-semibold text-primary">
                       {w.recOpenBadge}
                     </span>
                   </div>
 
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-2xl bg-background p-4">
+                  <div className="grid gap-2.5 sm:grid-cols-2">
+                    <div className="rounded-xl bg-background p-3.5">
                       <p className="text-xs font-medium text-slate-500">{w.recChoice1Label}</p>
-                      <p className="mt-1 text-sm font-bold text-slate-900">{w.recChoice1Title}</p>
-                      <p className="mt-1 text-xs leading-5 text-slate-600">{w.recChoice1Desc}</p>
+                      <p className="mt-0.5 text-sm font-bold text-slate-900">{w.recChoice1Title}</p>
+                      <p className="mt-0.5 text-xs leading-5 text-slate-600">{w.recChoice1Desc}</p>
                     </div>
-                    <div className="rounded-2xl bg-background p-4">
+                    <div className="rounded-xl bg-background p-3.5">
                       <p className="text-xs font-medium text-slate-500">{w.recChoice2Label}</p>
-                      <p className="mt-1 text-sm font-bold text-slate-900">{w.recChoice2Title}</p>
-                      <p className="mt-1 text-xs leading-5 text-slate-600">{w.recChoice2Desc}</p>
+                      <p className="mt-0.5 text-sm font-bold text-slate-900">{w.recChoice2Title}</p>
+                      <p className="mt-0.5 text-xs leading-5 text-slate-600">{w.recChoice2Desc}</p>
                     </div>
                   </div>
 
-                  <div className="rounded-2xl bg-accent/75 p-4">
+                  <div className="rounded-xl bg-accent/75 p-3.5">
                     <p className="text-xs font-semibold text-primary">{w.recPipelineLabel}</p>
-                    <div className="mt-3 grid grid-cols-3 gap-2 text-center text-xs font-semibold">
-                      <div className="rounded-xl bg-white px-2.5 py-2.5 text-slate-900">{w.recStep1}</div>
-                      <div className="rounded-xl bg-white px-2.5 py-2.5 text-slate-900">{w.recStep2}</div>
-                      <div className="rounded-xl bg-primary px-2.5 py-2.5 text-white">{w.recStep3}</div>
+                    <div className="mt-2.5 grid grid-cols-3 gap-2 text-center text-xs font-semibold">
+                      <div className="rounded-lg bg-white px-2.5 py-2 text-slate-900">{w.recStep1}</div>
+                      <div className="rounded-lg bg-white px-2.5 py-2 text-slate-900">{w.recStep2}</div>
+                      <div className="rounded-lg bg-primary px-2.5 py-2 text-white">{w.recStep3}</div>
                     </div>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs sm:text-sm">
                   <span className="text-slate-600">{w.recFooterNote}</span>
                   <Link
                     href={sampleClub ? `/clubs?clubId=${sampleClub.id}` : "/clubs"}

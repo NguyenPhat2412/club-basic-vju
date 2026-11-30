@@ -87,7 +87,7 @@ export function HomeClubsEventsSections({
         onPreviewEvent={onPreviewEvent}
       />
 
-      <section className="mx-auto max-w-[1380px] scroll-mt-20 border-t border-border/60 px-5 py-10 sm:px-8 sm:py-14 lg:px-12" id="cau-lac-bo">
+      <section className="mx-auto max-w-[1380px] scroll-mt-[74px] border-t border-border/60 px-5 pb-9 pt-6 sm:px-8 sm:pb-11 sm:pt-7 lg:px-12" id="cau-lac-bo">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <p className="text-sm font-semibold text-primary">{m.clubsSection.kicker}</p>

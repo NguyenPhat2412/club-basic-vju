@@ -27,7 +27,7 @@ export function HomeOnboardingFooter({ user, openAuthModal }: HomeOnboardingFoot
 
   return (
     <>
-      <section id="khoanh-khac" className="scroll-mt-20 border-t border-border/60 bg-secondary py-12 sm:py-16">
+      <section id="khoanh-khac" className="scroll-mt-[74px] border-t border-border/60 bg-secondary py-7 sm:py-9">
         <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
           <div className="max-w-2xl">
             <p className="text-sm font-semibold text-primary">{m.galleryFaq.galleryKicker}</p>
@@ -65,19 +65,19 @@ export function HomeOnboardingFooter({ user, openAuthModal }: HomeOnboardingFoot
         </div>
       </section>
 
-      <section id="hoi-dap" className="scroll-mt-20 bg-white py-16 sm:py-22">
-        <div className="mx-auto grid max-w-[1380px] gap-8 px-5 sm:px-8 lg:grid-cols-12 lg:items-start lg:gap-12 lg:px-12">
+      <section id="hoi-dap" className="scroll-mt-[74px] bg-white py-7 sm:py-10">
+        <div className="mx-auto grid max-w-[1380px] gap-6 px-5 sm:px-8 lg:grid-cols-12 lg:items-start lg:gap-10 lg:px-12">
           <div className="lg:col-span-5">
-            <p className="text-sm font-semibold text-primary">{m.galleryFaq.faqKicker}</p>
-            <h2 className="mt-2 font-serif text-3xl font-semibold leading-[1.15] text-slate-900 sm:text-[38px]">
+            <p className="text-xs font-bold uppercase tracking-wider text-primary sm:text-[13px]">{m.galleryFaq.faqKicker}</p>
+            <h2 className="mt-1 font-serif text-2xl font-semibold leading-[1.15] text-slate-900 sm:text-[32px]">
               {m.galleryFaq.faqTitle}
             </h2>
-            <p className="mt-3 text-base leading-7 text-slate-700">
+            <p className="mt-2 text-sm leading-6 text-slate-700">
               {formatLocalizedCopy(m.galleryFaq.faqLead, locale)}
             </p>
 
-            <div className="mt-6 overflow-hidden rounded-3xl bg-background">
-              <div className="relative h-44 w-full overflow-hidden bg-slate-900">
+            <div className="mt-4 overflow-hidden rounded-2xl bg-background">
+              <div className="relative h-36 w-full overflow-hidden bg-slate-900">
                 <div
                   className="absolute inset-0 bg-cover"
                   style={{
@@ -124,7 +124,7 @@ export function HomeOnboardingFooter({ user, openAuthModal }: HomeOnboardingFoot
         </div>
       </section>
 
-      <section className="border-y border-border bg-secondary/70 py-12 sm:py-16">
+      <section className="border-y border-border bg-secondary/70 py-8 sm:py-10">
         <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
           <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-border border-l-4 border-l-primary bg-card p-6 shadow-xs sm:p-10 lg:flex-row lg:items-center">
             <div className="max-w-2xl">

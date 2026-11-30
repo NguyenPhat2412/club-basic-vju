@@ -266,7 +266,7 @@ export function HomeEventsSection({
   return (
     <section
       id="su-kien-ctv"
-      className="mx-auto max-w-[1380px] scroll-mt-20 px-5 py-8 sm:px-8 sm:py-10 lg:px-12"
+      className="mx-auto max-w-[1380px] scroll-mt-[74px] px-5 pb-8 pt-5 sm:px-8 sm:pb-9 sm:pt-6 lg:px-12"
     >
       <div className="flex flex-col justify-between gap-3.5 lg:flex-row lg:items-end">
         <div className="min-w-0">
