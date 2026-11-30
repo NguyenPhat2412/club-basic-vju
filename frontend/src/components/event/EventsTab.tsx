@@ -1,9 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { qk } from "@/lib/api/query-keys";
-import { Calendar, Eye, FilterX, Pencil, Plus, Search, X } from "lucide-react";
+import { Calendar, FilterX, Plus, Search, X } from "lucide-react";
 import { apiModel, ClubActivityType, ClubEvent, Department, EventRegistration } from "@/lib/api";
 import { useSession } from "@/hooks/useSession";
 import { DataTable } from "@/components/shared/DataTable";
@@ -32,6 +32,7 @@ import {
   UpsertEventModal,
 } from "@/components/event/EventManagementModals";
 import { EventAttendanceDrawer } from "@/components/event/EventAttendanceDrawer";
+import { buildEventRowActions, EventLifecycleConfirmModal, EventLifecycleIntent } from "@/components/event/EventLifecycleModal";
 import { EventsGanttView } from "@/components/event/EventsGanttView";
 
 export function EventsTab({
@@ -59,6 +60,7 @@ export function EventsTab({
   const [selected, setSelected] = useState<ClubEvent | null>(null);
   const [editingParticipant, setEditingParticipant] = useState<EventRegistration | null>(null);
   const [notifyingEvent, setNotifyingEvent] = useState(false);
+  const [lifecycleIntent, setLifecycleIntent] = useState<EventLifecycleIntent | null>(null);
   const [viewMode, setViewMode] = useState<"list" | "gantt">("list");
 
   const publicClubs = useQuery({
@@ -173,6 +175,18 @@ export function EventsTab({
     setForm(toEventFormValues(ev));
   };
 
+  const quickStatusMut = useMutation({
+    mutationFn: ({ event, status }: { event: ClubEvent; status: string; notice: string }) =>
+      apiModel.updateEvent(clubId, event.id, { status }),
+    onSuccess: (updated, vars) => {
+      onNotice(vars.notice);
+      onError("");
+      if (selected?.id === updated.id) setSelected(updated);
+      refresh();
+    },
+    onError: (e) => onError(describeError(e)),
+  });
+
   return (
     <div className="flex flex-1 flex-col">
       <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-border bg-white px-3 py-1.5 sm:px-4">
@@ -253,49 +267,20 @@ export function EventsTab({
           icon={<Calendar />}
           title={hasFilters ? "Không có sự kiện khớp bộ lọc" : "Chưa có sự kiện hoặc lịch sinh hoạt"}
           actionLabel={hasFilters ? "Xoá bộ lọc" : canCreate ? "Tạo sự kiện đầu tiên" : undefined}
-          onAction={
-            hasFilters
-              ? resetFilters
-              : canCreate
-                ? () => {
-                    setCreating(true);
-                    setForm(EMPTY_EVENT_FORM);
-                  }
-                : undefined
-          }
+          onAction={hasFilters ? resetFilters : canCreate ? () => { setCreating(true); setForm(defaultNewEventForm()); } : undefined}
         />
       ) : (
         <>
           <DataTable
-            ariaLabel="Sự kiện CLB"
-            minWidth="min-w-[780px]"
-            rows={visibleRows}
-            rowKey={(ev) => ev.id}
-            onRowClick={(ev) => setSelected(ev)}
+            ariaLabel="Sự kiện CLB" minWidth="min-w-[780px]" rows={visibleRows} rowKey={(ev) => ev.id} onRowClick={(ev) => setSelected(ev)}
             columns={[
+              { key: "index", header: "STT", className: "w-10 text-center font-mono text-muted-foreground", render: (ev) => <span>{offset + visibleRows.indexOf(ev) + 1}</span> },
+              { key: "date", header: "Thời gian", className: "whitespace-nowrap", sortValue: (ev) => ev.startTime, render: (ev) => <span className="font-mono font-bold text-primary">{formatDay(ev.startTime)}</span> },
               {
-                key: "index",
-                header: "STT",
-                className: "w-10 text-center font-mono text-muted-foreground",
-                render: (ev) => <span>{offset + visibleRows.indexOf(ev) + 1}</span>,
-              },
-              {
-                key: "date",
-                header: "Thời gian",
-                className: "whitespace-nowrap",
-                sortValue: (ev) => ev.startTime,
-                render: (ev) => <span className="font-mono font-bold text-primary">{formatDay(ev.startTime)}</span>,
-              },
-              {
-                key: "title",
-                header: "Sự kiện / Hoạt động",
-                className: "min-w-[230px] max-w-[330px]",
-                sortValue: (ev) => ev.title,
+                key: "title", header: "Sự kiện / Hoạt động", className: "min-w-[230px] max-w-[330px]", sortValue: (ev) => ev.title,
                 render: (ev) => (
                   <div className="min-w-0">
-                    <p className="truncate font-bold text-foreground" title={ev.title}>
-                      {ev.title}
-                    </p>
+                    <p className="truncate font-bold text-foreground" title={ev.title}>{ev.title}</p>
                     <p className="truncate text-[11px] text-muted-foreground">
                       {resolveEventTypeLabel(ev, typeLabelMap)}
                       {ev.departmentName ? ` · ${ev.departmentName}` : ""}
@@ -338,20 +323,17 @@ export function EventsTab({
                 className: "text-right whitespace-nowrap",
                 render: (ev) => (
                   <TableRowActions
-                    actions={[
-                      {
-                        icon: <Eye />,
-                        label:
-                          session.canInDepartment("event.attendance", clubId, ev.departmentId) ||
-                          session.canInDepartment("event.attendance_edit", clubId, ev.departmentId)
-                            ? "Xem & Điểm danh"
-                            : "Xem chi tiết",
-                        onClick: () => setSelected(ev),
-                      },
-                      ...(canUpdateEvent(ev)
-                        ? [{ icon: <Pencil />, label: "Cập nhật", onClick: () => openEdit(ev) }]
-                        : []),
-                    ]}
+                    actions={buildEventRowActions({
+                      ev,
+                      canAttendance:
+                        session.canInDepartment("event.attendance", clubId, ev.departmentId) ||
+                        session.canInDepartment("event.attendance_edit", clubId, ev.departmentId),
+                      canUpdate: canUpdateEvent(ev),
+                      onSelect: () => setSelected(ev),
+                      onEdit: () => openEdit(ev),
+                      onStatusChange: (event, status, notice) => quickStatusMut.mutate({ event, status, notice }),
+                      onRequestIntent: setLifecycleIntent,
+                    })}
                   />
                 ),
               },
@@ -380,6 +362,14 @@ export function EventsTab({
         key={notifyingEvent ? `notify-${selected?.id}` : "notify-closed"} selected={selected} open={notifyingEvent}
         onClose={() => setNotifyingEvent(false)}
         onNotified={(cnt) => { onNotice(`Đã gửi thông báo sự kiện tới ${cnt} thành viên & cộng tác viên.`); onError(""); }}
+        onError={onError}
+      />
+      <EventLifecycleConfirmModal
+        clubId={clubId} intent={lifecycleIntent} onClose={() => setLifecycleIntent(null)}
+        onDone={(ev, kind) => {
+          onNotice(kind === "delete" ? `Đã xoá vĩnh viễn sự kiện "${ev.title}".` : `Đã huỷ sự kiện "${ev.title}".`);
+          onError(""); if (selected?.id === ev.id) setSelected(null); refresh();
+        }}
         onError={onError}
       />
       <EventAttendanceDrawer

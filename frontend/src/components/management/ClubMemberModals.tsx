@@ -83,15 +83,22 @@ export function AddClubMemberModal({
           </FormField>
         </>
       ) : (
-        <FormField label="Mã định danh người dùng (UUID)" required>
+        <FormField
+          label="Email trường hoặc Mã sinh viên (MSSV)"
+          required
+          error={addMember.error ? describeError(addMember.error) : undefined}
+        >
           <Input
+            maxLength={320}
             value={newMemberUserId}
             onChange={(e) => setNewMemberUserId(e.target.value)}
-            placeholder="Nhập UUID tài khoản cần kết nạp…"
+            placeholder="VD: 23110095 hoặc 23110095@st.vju.ac.vn"
           />
         </FormField>
       )}
-      {addMember.error && <p className="text-xs text-destructive">{describeError(addMember.error)}</p>}
+      {canViewUsers && addMember.error && (
+        <p role="alert" className="text-xs font-medium text-destructive">{describeError(addMember.error)}</p>
+      )}
     </ModalShell>
   );
 }
@@ -148,7 +155,7 @@ export function CreateClubModal({
       submitLoading={createClubMutation.isPending}
       submitDisabled={!clubForm.code.trim() || !clubForm.name.trim()}
     >
-      <div className="grid items-start gap-3 sm:grid-cols-2">
+      <div className="grid items-start gap-4 sm:grid-cols-2">
         <FormField label="Mã câu lạc bộ" required counter={{ value: clubForm.code, max: CLUB_FIELD_LIMITS.code }}>
           <Input
             value={clubForm.code}
@@ -166,7 +173,7 @@ export function CreateClubModal({
           />
         </FormField>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid items-start gap-4 sm:grid-cols-2">
         <FormField label="Lĩnh vực hoạt động" counter={{ value: clubForm.activityField, max: CLUB_FIELD_LIMITS.activityField }}>
           <Input
             value={clubForm.activityField}

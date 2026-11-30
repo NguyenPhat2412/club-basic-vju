@@ -51,6 +51,10 @@ export const eventsApi = {
       method: 'PATCH',
       body: JSON.stringify(body),
     }),
+  deleteEvent: (clubId: string, eventId: string) =>
+    api<void>(API_ROUTES.clubs.eventDetail(clubId, eventId), {
+      method: 'DELETE',
+    }),
   clubActivityTypes: (clubId: string, activeOnly = false) =>
     api<Page<ClubActivityType>>(
       `${API_ROUTES.clubs.activityTypes(clubId)}${activeOnly ? '?activeOnly=true' : ''}`

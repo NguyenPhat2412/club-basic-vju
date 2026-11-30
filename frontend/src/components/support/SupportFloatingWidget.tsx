@@ -52,7 +52,7 @@ export function SupportFloatingWidget({
 
   const positionClass =
     placement === "workspace"
-      ? "fixed bottom-20 right-5 z-30 flex flex-col items-end"
+      ? "fixed bottom-4 right-4 z-30 flex flex-col items-end lg:bottom-[72px]"
       : "fixed bottom-5 right-5 z-40 flex flex-col items-end";
 
   return (

@@ -37,6 +37,8 @@ public interface EventService {
 
     EventResponse update(Actor actor, UUID clubId, UUID eventId, UpdateEventRequest request);
 
+    void delete(Actor actor, UUID clubId, UUID eventId);
+
     EventResponse uploadCover(Actor actor, UUID eventId, UploadedFile file);
 
     EventResponse deleteCover(Actor actor, UUID eventId);

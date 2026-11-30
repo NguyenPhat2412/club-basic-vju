@@ -128,7 +128,7 @@ export function TrainingPointsReportDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 sm:p-4 fade-in"
+      className="fixed inset-0 z-[70] flex justify-end overflow-x-hidden bg-black/45 backdrop-blur-[1px] fade-in"
       onMouseDown={onClose}
     >
       <div
@@ -136,21 +136,16 @@ export function TrainingPointsReportDialog({
         aria-modal="true"
         aria-label="Báo cáo minh chứng Điểm rèn luyện"
         onMouseDown={(e) => e.stopPropagation()}
-        className="panel-modal flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden"
+        className="flex h-full w-full max-w-5xl flex-col overflow-hidden bg-card shadow-2xl slide-in-right"
       >
-        <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3.5 sm:px-6 sm:py-4">
+        <div className="flex min-h-15 items-center justify-between gap-3 border-b border-border/50 px-5 py-3.5 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <Award size={16} />
             </span>
-            <div className="min-w-0">
-              <h3 className="truncate text-[15px] font-bold text-slate-900">
-                Báo cáo minh chứng Điểm rèn luyện
-              </h3>
-              <p className="truncate text-xs text-muted-foreground">
-                Tổng hợp lượt có mặt hợp lệ theo học kỳ và mã xác thực khoá sổ SHA-256
-              </p>
-            </div>
+            <h3 className="truncate text-[15px] font-bold text-slate-900">
+              Báo cáo minh chứng Điểm rèn luyện
+            </h3>
           </div>
           <button
             type="button"

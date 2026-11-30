@@ -133,7 +133,7 @@ public class MembershipServiceImpl implements MembershipService {
         if (club.getStatus() != ClubStatus.ACTIVE) {
             throw new ApiException(HttpStatus.CONFLICT, "CLUB_INACTIVE", "Club is inactive");
         }
-        User user = userRepository.findById(request.userId()).orElseThrow(() -> notFound("USER_NOT_FOUND", "User not found"));
+        User user = resolveTargetUser(request);
         if (user.getStatus() != UserStatus.ACTIVE) {
             throw new ApiException(HttpStatus.CONFLICT, "USER_INACTIVE", "User account is inactive");
         }
@@ -282,6 +282,35 @@ public class MembershipServiceImpl implements MembershipService {
     private static boolean isValidTransition(MembershipStatus previous, MembershipStatus target) {
         return (previous == MembershipStatus.ACTIVE && (target == MembershipStatus.SUSPENDED || target == MembershipStatus.LEFT))
                 || (previous == MembershipStatus.SUSPENDED && (target == MembershipStatus.ACTIVE || target == MembershipStatus.LEFT));
+    }
+
+    private User resolveTargetUser(CreateMembershipRequest request) {
+        if (request == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Vui lòng chọn tài khoản hoặc nhập email / mã sinh viên.");
+        }
+        if (request.userId() != null) {
+            return userRepository.findById(request.userId())
+                    .orElseThrow(() -> notFound("USER_NOT_FOUND", "User not found"));
+        }
+        String raw = request.identifier() == null ? "" : request.identifier().strip();
+        if (raw.isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR",
+                    "Vui lòng nhập email trường hoặc mã sinh viên của thành viên cần thêm.");
+        }
+        try {
+            UUID parsed = UUID.fromString(raw);
+            return userRepository.findById(parsed)
+                    .orElseThrow(() -> notFound("USER_NOT_FOUND", "Không tìm thấy tài khoản phù hợp."));
+        } catch (IllegalArgumentException ignored) {
+            // Not a UUID — look up by exact email or student code
+        }
+        if (raw.contains("@")) {
+            return userRepository.findByEmailIgnoreCase(raw)
+                    .orElseThrow(() -> notFound("USER_NOT_FOUND", "Không tìm thấy tài khoản với email \"" + raw + "\"."));
+        }
+        return userRepository.findByStudentCodeIgnoreCase(raw)
+                .or(() -> userRepository.findByEmailIgnoreCase(raw))
+                .orElseThrow(() -> notFound("USER_NOT_FOUND", "Không tìm thấy tài khoản với mã sinh viên \"" + raw + "\"."));
     }
 
     private Membership find(Actor actor, String permissionKey, UUID id) {

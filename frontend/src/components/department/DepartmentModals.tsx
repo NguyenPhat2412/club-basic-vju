@@ -73,6 +73,11 @@ export function UpsertDepartmentModal({
       submitLoading={create.isPending || update.isPending}
       submitDisabled={!name.trim()}
     >
+      {(create.error || update.error) && (
+        <div role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+          {describeError(create.error || update.error)}
+        </div>
+      )}
       <FormField label="Tên ban chuyên môn" required>
         <Input
           value={name}

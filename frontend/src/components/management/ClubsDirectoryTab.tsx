@@ -17,6 +17,7 @@ import {
   Settings,
   Sparkles,
   Table2,
+  Trash2,
   Users,
   X,
 } from "lucide-react";
@@ -24,6 +25,7 @@ import { apiModel, Club } from "@/lib/api";
 import { isYouthUnion } from "@/lib/club/youth-union";
 import { clubSlugFromCode } from "@/lib/media";
 import { ClubAvatar, useClubMediaCatalog } from "@/components/shared/ClubMedia";
+import { ClubDeleteModal } from "@/components/management/ClubDeleteModal";
 import { ClubsDirectoryCards } from "@/components/management/ClubsDirectoryCards";
 import { DataTable } from "@/components/shared/DataTable";
 import { FilterPopover } from "@/components/shared/FilterPopover";
@@ -67,6 +69,7 @@ export function ClubsDirectoryTab({
   const [viewMode, setViewMode] = useState<"table" | "cards">("table");
   const [offset, setOffset] = useState(0);
   const [limit, setLimit] = useState(20);
+  const [deletingClub, setDeletingClub] = useState<Club | null>(null);
 
   const activityFields = useMemo(() => {
     const set = new Set<string>();
@@ -328,6 +331,16 @@ export function ClubsDirectoryTab({
                             },
                           ]
                         : []),
+                      ...(canCreateClub && !isYouthUnion(c)
+                        ? [
+                            {
+                              icon: <Trash2 />,
+                              label: "Xoá vĩnh viễn CLB",
+                              danger: true,
+                              onClick: () => setDeletingClub(c),
+                            },
+                          ]
+                        : []),
                     ]}
                   />
                 );
@@ -353,6 +366,16 @@ export function ClubsDirectoryTab({
           onLimit={setLimit}
         />
       )}
+      <ClubDeleteModal
+        key={deletingClub?.id ?? "club-delete-closed"}
+        club={deletingClub}
+        onClose={() => setDeletingClub(null)}
+        onDeleted={(deleted) => {
+          onNotice(`Đã xoá vĩnh viễn câu lạc bộ "${deleted.name}" (${deleted.code}).`);
+          onError("");
+        }}
+        onError={onError}
+      />
     </div>
   );
 }

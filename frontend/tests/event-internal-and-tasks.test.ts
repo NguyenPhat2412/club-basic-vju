@@ -90,7 +90,7 @@ test("PB-88 UI modules wire discoverEvents, submission lock, and club-wide task 
   assert.ok(portalSrc.includes("apiModel.publicEvents"));
   assert.ok(tasksTabSrc.includes("clubWideOnly"));
   assert.ok(taskModalsSrc.includes("Công việc chung toàn CLB"));
-  assert.ok(eventModalsSrc.includes("Yêu cầu nộp tệp hồ sơ xét tuyển (tự khóa khi hết hạn)"));
-  assert.ok(eventModalsSrc.includes("Công khai toàn trường — Mở cho SV & CTV"));
-  assert.ok(eventModalsSrc.includes("Nội bộ thành viên CLB"));
+  assert.ok(eventModalsSrc.includes("Yêu cầu nộp tệp hồ sơ xét tuyển"));
+  assert.ok(eventModalsSrc.includes("allowPublicAttendees"));
+  assert.ok(eventModalsSrc.includes("allowCtv"));
 });

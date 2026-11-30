@@ -32,30 +32,89 @@ function useOverlayBehavior(open: boolean, onClose: () => void) {
   }, [open]);
 }
 
-const sizes = { sm: "max-w-[480px]", md: "max-w-[520px]", lg: "max-w-[640px]" } as const;
+const sizes = { sm: "sm:max-w-[440px]", md: "sm:max-w-[540px]", lg: "sm:max-w-[680px]" } as const;
 
 type ModalProps = {
-  open: boolean; onClose: () => void; title: string; icon?: ReactNode; size?: keyof typeof sizes; children: ReactNode;
-  onSubmit?: () => void; submitLabel?: string; submitLoading?: boolean; submitDanger?: boolean; submitDisabled?: boolean;
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  icon?: ReactNode;
+  size?: keyof typeof sizes;
+  children: ReactNode;
+  onSubmit?: () => void;
+  submitLabel?: string;
+  submitLoading?: boolean;
+  submitDanger?: boolean;
+  submitDisabled?: boolean;
 };
 
-export function ModalShell({ open, onClose, title, icon, size = "md", children, onSubmit, submitLabel = "Lưu", submitLoading, submitDanger, submitDisabled }: ModalProps) {
+export function ModalShell({
+  open,
+  onClose,
+  title,
+  icon,
+  size = "md",
+  children,
+  onSubmit,
+  submitLabel = "Lưu",
+  submitLoading,
+  submitDanger,
+  submitDisabled,
+}: ModalProps) {
   useOverlayBehavior(open, onClose);
   if (!open) return null;
-  const submit = (e: FormEvent) => { e.preventDefault(); onSubmit?.(); };
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    onSubmit?.();
+  };
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 p-3 sm:p-4 fade-in" onMouseDown={onClose}>
-      <form role="dialog" aria-modal="true" aria-label={title} onSubmit={submit} onMouseDown={(e) => e.stopPropagation()}
-        className={cn("panel-modal flex max-h-[90dvh] w-full flex-col", sizes[size])}>
-        <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3.5 sm:px-6 sm:py-4">
-          <h3 className="flex min-w-0 items-center gap-2 text-[15px] font-bold">{icon && <span className="shrink-0 text-primary [&_svg]:size-4">{icon}</span>}<span className="truncate">{title}</span></h3>
-          <button type="button" aria-label="Đóng" onClick={onClose} className="shrink-0 rounded-md p-1 text-muted-foreground hover:bg-muted"><X size={16} /></button>
+    <div
+      className="fixed inset-0 z-[70] flex justify-end overflow-x-hidden bg-black/45 backdrop-blur-[1px] fade-in"
+      onMouseDown={onClose}
+    >
+      <form
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        noValidate
+        onSubmit={submit}
+        onMouseDown={(e) => e.stopPropagation()}
+        className={cn("flex h-full w-full flex-col bg-card shadow-2xl slide-in-right", sizes[size])}
+      >
+        <div className="flex min-h-15 items-center justify-between gap-3 border-b border-border/50 px-5 py-3.5 sm:px-6">
+          <h3 className="flex min-w-0 items-center gap-2.5 text-[15px] font-bold text-foreground">
+            {icon && (
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary [&_svg]:size-4">
+                {icon}
+              </span>
+            )}
+            <span className="truncate">{title}</span>
+          </h3>
+          <button
+            type="button"
+            aria-label="Đóng"
+            onClick={onClose}
+            className="shrink-0 rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+          >
+            <X size={16} />
+          </button>
         </div>
-        <div className="grid gap-4 overflow-y-auto px-4 py-4 sm:px-6">{children}</div>
+        <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+          <div className="grid content-start gap-4">{children}</div>
+        </div>
         {onSubmit && (
-          <div className="flex flex-wrap justify-end gap-2 border-t border-border px-4 py-3.5 sm:px-6 sm:py-4">
-            <Button type="button" variant="outline" size="sm" onClick={onClose}>Huỷ</Button>
-            <Button type="submit" size="sm" variant={submitDanger ? "destructive" : "default"} disabled={submitLoading || submitDisabled}>{submitLoading ? "Đang xử lý…" : submitLabel}</Button>
+          <div className="flex flex-wrap justify-end gap-2 border-t border-border/50 bg-card px-5 py-3.5 sm:px-6">
+            <Button type="button" variant="outline" size="sm" onClick={onClose}>
+              Huỷ
+            </Button>
+            <Button
+              type="submit"
+              size="sm"
+              variant={submitDanger ? "destructive" : "default"}
+              disabled={submitLoading || submitDisabled}
+            >
+              {submitLoading ? "Đang xử lý…" : submitLabel}
+            </Button>
           </div>
         )}
       </form>
@@ -63,24 +122,64 @@ export function ModalShell({ open, onClose, title, icon, size = "md", children, 
   );
 }
 
-export function EntityDrawer({ open, onClose, title, subtitle, icon, children, footer }: {
-  open: boolean; onClose: () => void; title: string; subtitle?: string; icon?: ReactNode; children: ReactNode; footer?: ReactNode;
+export function EntityDrawer({
+  open,
+  onClose,
+  title,
+  subtitle,
+  icon,
+  children,
+  footer,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  subtitle?: string;
+  icon?: ReactNode;
+  children: ReactNode;
+  footer?: ReactNode;
 }) {
   useOverlayBehavior(open, onClose);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex justify-end overflow-x-hidden bg-black/50 backdrop-blur-xs" onMouseDown={onClose}>
-      <aside role="dialog" aria-modal="true" aria-label={title} onMouseDown={(e) => e.stopPropagation()}
-        className="flex h-full w-full max-w-full flex-col border-l border-border/80 bg-card shadow-2xl sm:max-w-xl md:max-w-2xl slide-in-right">
-        <div className="flex min-h-15 items-center justify-between gap-3 border-b border-border/60 bg-muted/20 px-4 py-3.5 sm:min-h-16 sm:px-5 sm:py-4">
-          <div className="flex min-w-0 items-center gap-3">
-            {icon && <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary [&_svg]:size-4">{icon}</span>}
-            <div className="min-w-0"><h3 className="truncate text-[15px] font-bold">{title}</h3>{subtitle && <p className="truncate text-xs text-muted-foreground">{subtitle}</p>}</div>
+    <div
+      className="fixed inset-0 z-50 flex justify-end overflow-x-hidden bg-black/45 backdrop-blur-[1px]"
+      onMouseDown={onClose}
+    >
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        onMouseDown={(e) => e.stopPropagation()}
+        className="flex h-full w-full max-w-full flex-col bg-card shadow-2xl sm:max-w-xl md:max-w-2xl slide-in-right"
+      >
+        <div className="flex min-h-15 items-center justify-between gap-3 border-b border-border/50 px-5 py-3.5 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2.5">
+            {icon && (
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary [&_svg]:size-4">
+                {icon}
+              </span>
+            )}
+            <div className="min-w-0">
+              <h3 className="truncate text-[15px] font-bold">{title}</h3>
+              {subtitle && <p className="truncate text-xs text-muted-foreground">{subtitle}</p>}
+            </div>
           </div>
-          <button type="button" aria-label="Đóng" onClick={onClose} className="shrink-0 rounded-md p-1.5 text-muted-foreground hover:bg-muted"><X size={16} /></button>
+          <button
+            type="button"
+            aria-label="Đóng"
+            onClick={onClose}
+            className="shrink-0 rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+          >
+            <X size={16} />
+          </button>
         </div>
-        <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-5 sm:py-5">{children}</div>
-        {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-border px-4 py-3.5 sm:px-5 sm:py-4">{footer}</div>}
+        <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">{children}</div>
+        {footer && (
+          <div className="flex flex-wrap justify-end gap-2 border-t border-border/50 px-5 py-3.5 sm:px-6">
+            {footer}
+          </div>
+        )}
       </aside>
     </div>
   );
@@ -99,10 +198,23 @@ export function DetailList({ rows }: { rows: [string, ReactNode][] }) {
   );
 }
 
-export function Section({ title, icon, children, className }: { title: string; icon?: ReactNode; children: ReactNode; className?: string }) {
+export function Section({
+  title,
+  icon,
+  children,
+  className,
+}: {
+  title: string;
+  icon?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <section className={cn("mt-6 grid gap-3 border-t border-border pt-5", className)}>
-      <h4 className="flex items-center gap-2 text-sm font-bold">{icon && <span className="text-primary [&_svg]:size-4">{icon}</span>}{title}</h4>
+    <section className={cn("mt-5 grid gap-3 border-t border-border/50 pt-4", className)}>
+      <h4 className="flex items-center gap-2 text-sm font-bold">
+        {icon && <span className="text-primary [&_svg]:size-4">{icon}</span>}
+        {title}
+      </h4>
       {children}
     </section>
   );

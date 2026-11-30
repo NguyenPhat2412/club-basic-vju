@@ -35,7 +35,7 @@ function MinimizedChatHead({
         type="button"
         onClick={onOpen}
         aria-label={`Mở lại đoạn chat ${channel.name}`}
-        className="relative flex size-12 items-center justify-center rounded-full border-2 border-white bg-white shadow-lg ring-1 ring-slate-200 transition-transform hover:scale-105"
+        className="relative flex size-11 items-center justify-center rounded-full border-2 border-white bg-white shadow-lg ring-1 ring-slate-200 transition-transform hover:scale-105"
       >
         {logo ? (
           // eslint-disable-next-line @next/next/no-img-element

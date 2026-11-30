@@ -31,6 +31,8 @@ export const clubsApi = {
     api<Club>(API_ROUTES.clubs.detail(id), { method: 'PATCH', body: JSON.stringify(body) }),
   updateClubStatus: (id: string, status: 'ACTIVE' | 'INACTIVE') =>
     api<Club>(API_ROUTES.clubs.status(id), { method: 'PATCH', body: JSON.stringify({ status }) }),
+  deleteClub: (id: string) =>
+    api<void>(API_ROUTES.clubs.detail(id), { method: 'DELETE' }),
   uploadClubLogo: (clubId: string, file: File) => {
     const form = new FormData();
     form.append('file', file);
@@ -61,8 +63,12 @@ export const clubsApi = {
         limit,
       })}`
     ),
-  addClubMember: (clubId: string, userId: string) =>
-    api<Membership>(API_ROUTES.clubs.memberships(clubId), { method: 'POST', body: JSON.stringify({ userId }) }),
+  addClubMember: (clubId: string, userIdOrIdentifier: string) => {
+    const trimmed = userIdOrIdentifier.trim();
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(trimmed);
+    const payload = isUuid ? { userId: trimmed } : { identifier: trimmed };
+    return api<Membership>(API_ROUTES.clubs.memberships(clubId), { method: 'POST', body: JSON.stringify(payload) });
+  },
   membership: (id: string) => api<Membership>(`/memberships/${id}`),
   updateMembership: (id: string, status: string) =>
     api<Membership>(`/memberships/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) }),

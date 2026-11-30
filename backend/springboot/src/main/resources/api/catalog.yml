@@ -202,6 +202,13 @@ entries:
   status: IMPLEMENTED
   authRequired: true
   permission: club.update
+- method: DELETE
+  path: /api/v1/clubs/{clubId}
+  module: club
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: club.create
 - method: PATCH
   path: /api/v1/clubs/{clubId}/status
   module: club
@@ -819,6 +826,13 @@ entries:
   authRequired: true
   permission: event.view
 - method: PATCH
+  path: /api/v1/clubs/{clubId}/events/{eventId}
+  module: event
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: event.update
+- method: DELETE
   path: /api/v1/clubs/{clubId}/events/{eventId}
   module: event
   backend: backend/springboot

@@ -132,6 +132,15 @@ public class EventController {
         return eventService.update(actor, clubId, eventId, request);
     }
 
+    @DeleteMapping(ApiPaths.CLUB_EVENT_BY_ID)
+    @Operation(summary = "Xoá vĩnh viễn sự kiện chưa chốt điểm danh và chưa cấp chứng nhận")
+    public ResponseEntity<Void> delete(Actor actor,
+                                       @PathVariable UUID clubId,
+                                       @PathVariable UUID eventId) {
+        eventService.delete(actor, clubId, eventId);
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping(value = ApiPaths.EVENT_COVER, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "Tải lên ảnh bìa / poster cho sự kiện (PNG/JPG/GIF/WEBP)")
     public EventResponse uploadCover(Actor actor,

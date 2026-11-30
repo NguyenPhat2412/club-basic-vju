@@ -324,11 +324,16 @@ export function ActivityTypesTab({
         submitLoading={createMut.isPending || updateMut.isPending}
         submitDisabled={!draft.name.trim()}
       >
+        {(createMut.error || updateMut.error) && (
+          <div role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+            {describeError(createMut.error || updateMut.error)}
+          </div>
+        )}
         <FormField label="Tên loại hoạt động" required>
           <Input maxLength={120} value={draft.name} onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} placeholder="VD: Tập luyện định kỳ, Giải đấu giao hữu, Tình nguyện…" />
         </FormField>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <FormField label="Mã nhận diện" hint={editing ? "Mã cố định sau khi tạo" : "Để trống sẽ tự tạo từ tên"}>
+        <div className="grid items-start gap-4 sm:grid-cols-2">
+          <FormField label="Mã nhận diện">
             <Input maxLength={64} value={draft.code} disabled={!!editing} onChange={(e) => setDraft((d) => ({ ...d, code: e.target.value.toUpperCase() }))} placeholder="VD: TAP_LUYEN" className="font-mono text-xs uppercase" />
           </FormField>
           <FormField label="Thứ tự hiển thị">
@@ -336,14 +341,11 @@ export function ActivityTypesTab({
           </FormField>
         </div>
         <FormField label="Mô tả ngắn">
-          <Textarea rows={3} maxLength={500} value={draft.description} onChange={(e) => setDraft((d) => ({ ...d, description: e.target.value }))} placeholder="Mô tả ngắn gọn mục đích của loại hoạt động này trong CLB…" />
+          <Textarea rows={3} maxLength={500} value={draft.description} onChange={(e) => setDraft((d) => ({ ...d, description: e.target.value }))} placeholder="Mô tả ngắn gọn…" />
         </FormField>
-        <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-border bg-secondary/40 p-3">
-          <input type="checkbox" className="mt-0.5 h-4 w-4 accent-primary" checked={draft.allowMemberWalkInAttendance} onChange={(e) => setDraft((d) => ({ ...d, allowMemberWalkInAttendance: e.target.checked }))} />
-          <div className="text-xs leading-relaxed">
-            <p className="font-semibold text-foreground">Cho thành viên CLB điểm danh / quét QR không cần đăng ký trước</p>
-            <p className="text-muted-foreground">Phù hợp cho lịch sinh hoạt nội bộ, họp ban hoặc buổi tập luyện định kỳ.</p>
-          </div>
+        <label className="flex cursor-pointer items-center gap-2.5 rounded-xl bg-secondary/50 p-3 text-xs font-semibold text-foreground">
+          <input type="checkbox" className="size-4 accent-primary" checked={draft.allowMemberWalkInAttendance} onChange={(e) => setDraft((d) => ({ ...d, allowMemberWalkInAttendance: e.target.checked }))} />
+          <span>Cho thành viên CLB điểm danh / quét QR không cần đăng ký trước</span>
         </label>
       </ModalShell>
 

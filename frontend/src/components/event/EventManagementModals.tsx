@@ -111,6 +111,17 @@ function UpsertEventModalForm({
   });
 
   const modalError = create.error || update.error;
+  const startMs = form.startTime ? new Date(form.startTime).getTime() : NaN;
+  const endMs = form.endTime ? new Date(form.endTime).getTime() : NaN;
+  const deadlineMs = form.registrationDeadline ? new Date(form.registrationDeadline).getTime() : NaN;
+  const endTimeError =
+    !Number.isNaN(startMs) && !Number.isNaN(endMs) && endMs <= startMs
+      ? "Thời gian kết thúc phải sau thời gian bắt đầu."
+      : undefined;
+  const deadlineError =
+    !Number.isNaN(startMs) && !Number.isNaN(deadlineMs) && deadlineMs > startMs
+      ? "Hạn đăng ký không được muộn hơn thời gian bắt đầu."
+      : undefined;
 
   return (
     <ModalShell
@@ -121,10 +132,10 @@ function UpsertEventModalForm({
       onSubmit={() => (editing ? update.mutate() : create.mutate())}
       submitLabel={editing ? "Lưu thay đổi" : "Tạo sự kiện"}
       submitLoading={create.isPending || update.isPending}
-      submitDisabled={!form.title.trim() || !form.startTime || !form.endTime || termInvalid}
+      submitDisabled={!form.title.trim() || !form.startTime || !form.endTime || termInvalid || Boolean(endTimeError || deadlineError)}
     >
       {modalError && (
-        <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+        <div role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
           {describeError(modalError)}
         </div>
       )}
@@ -136,7 +147,7 @@ function UpsertEventModalForm({
           placeholder="Ví dụ: Sinh hoạt định kỳ tháng 11, Workshop Kỹ năng…"
         />
       </FormField>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid items-start gap-4 sm:grid-cols-2">
         <FormField label="Loại hoạt động" required>
           <Select value={form.eventType} onChange={(e) => setForm((f) => ({ ...f, eventType: e.target.value }))}>
             {(() => {
@@ -171,7 +182,7 @@ function UpsertEventModalForm({
           </Select>
         </FormField>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid items-start gap-4 sm:grid-cols-2">
         <FormField label="Bắt đầu" required>
           <Input
             type="datetime-local"
@@ -179,7 +190,7 @@ function UpsertEventModalForm({
             onChange={(e) => setForm((f) => ({ ...f, startTime: e.target.value }))}
           />
         </FormField>
-        <FormField label="Kết thúc" required>
+        <FormField label="Kết thúc" required error={endTimeError}>
           <Input
             type="datetime-local"
             value={form.endTime}
@@ -187,8 +198,8 @@ function UpsertEventModalForm({
           />
         </FormField>
       </div>
-      <div className="grid items-start gap-3 sm:grid-cols-2">
-        <FormField label="Hạn đăng ký">
+      <div className="grid items-start gap-4 sm:grid-cols-2">
+        <FormField label="Hạn đăng ký" error={deadlineError}>
           <Input
             type="datetime-local"
             value={form.registrationDeadline}
@@ -207,7 +218,7 @@ function UpsertEventModalForm({
           />
         </FormField>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid items-start gap-4 sm:grid-cols-2">
         <FormField label="Địa điểm">
           <Input
             value={form.location}
@@ -256,64 +267,41 @@ function UpsertEventModalForm({
           placeholder={derivedTerm || "Ví dụ: 2026-1"}
         />
       </FormField>
-      <div className="space-y-2.5 rounded-xl border border-border bg-muted/25 p-3">
+      <div className="space-y-2.5 rounded-xl bg-secondary/45 p-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-bold text-foreground">Phạm vi & đối tượng tham gia</span>
           <Badge tone={isEventPublic(form) ? "primary" : "neutral"} dot={false}>
             {getEventScopeLabel(form)}
           </Badge>
         </div>
-        <label className="flex items-start gap-2.5 text-sm">
+        <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-foreground">
           <input
             type="checkbox"
-            className="mt-0.5 size-4 accent-primary"
+            className="size-4 accent-primary"
             checked={form.allowPublicAttendees}
             onChange={(e) => setForm((f) => ({ ...f, allowPublicAttendees: e.target.checked }))}
           />
-          <span className="leading-snug">
-            <span className="block text-xs font-semibold text-foreground">
-              Mở đăng ký Tham dự toàn trường (ATTENDEE)
-            </span>
-            <span className="block text-[11px] text-muted-foreground">
-              SV ngoài CLB được đăng ký làm Người tham dự & điểm danh ĐRL.
-            </span>
-          </span>
+          <span>Mở đăng ký Tham dự toàn trường (ATTENDEE)</span>
         </label>
-        <label className="flex items-start gap-2.5 text-sm">
+        <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-foreground">
           <input
             type="checkbox"
-            className="mt-0.5 size-4 accent-primary"
+            className="size-4 accent-primary"
             checked={form.allowCtv}
             onChange={(e) => setForm((f) => ({ ...f, allowCtv: e.target.checked }))}
           />
-          <span className="leading-snug">
-            <span className="block text-xs font-semibold text-foreground">
-              Mở tuyển Cộng tác viên sự kiện (CTV)
-            </span>
-            <span className="block text-[11px] text-muted-foreground">
-              SV ngoài CLB được đăng ký làm CTV và nhận công việc sự kiện.
-            </span>
-          </span>
+          <span>Mở tuyển Cộng tác viên sự kiện (CTV)</span>
         </label>
-        <p className="text-[11px] text-muted-foreground">
-          {!isEventPublic(form)
-            ? "Nội bộ thành viên CLB — chỉ thành viên đang hoạt động trong CLB mới thấy và đăng ký."
-            : form.allowPublicAttendees && form.allowCtv
-              ? "Công khai toàn trường — Mở cho SV & CTV tự chọn vai trò Người tham dự hoặc CTV."
-              : form.allowPublicAttendees
-                ? "Hiển thị công khai toàn trường để sinh viên đăng ký làm Người tham dự."
-                : "Hiển thị công khai toàn trường để sinh viên đăng ký làm Cộng tác viên sự kiện."}
-        </p>
+        <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-foreground">
+          <input
+            type="checkbox"
+            className="size-4 accent-primary"
+            checked={form.requiresSubmission}
+            onChange={(e) => setForm((f) => ({ ...f, requiresSubmission: e.target.checked }))}
+          />
+          <span>Yêu cầu nộp tệp hồ sơ xét tuyển</span>
+        </label>
       </div>
-      <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          className="size-4 accent-primary"
-          checked={form.requiresSubmission}
-          onChange={(e) => setForm((f) => ({ ...f, requiresSubmission: e.target.checked }))}
-        />
-        <span>Yêu cầu nộp tệp hồ sơ xét tuyển (tự khóa khi hết hạn)</span>
-      </label>
       <EventCoverUploadField
         existingUrl={editing?.coverImageUrl}
         pendingFile={coverFile}

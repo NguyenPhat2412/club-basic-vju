@@ -79,8 +79,13 @@ export function FormBuilderModal({
         )
       }
     >
-      <div className="max-h-[70vh] space-y-4 overflow-y-auto pr-1">
-        <div className="grid gap-3 sm:grid-cols-3">
+      <div className="space-y-4">
+        {saveFormMutation.error && (
+          <div role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+            {describeError(saveFormMutation.error)}
+          </div>
+        )}
+        <div className="grid items-start gap-4 sm:grid-cols-3">
           <div className="sm:col-span-2">
             <FormField label="Tiêu đề biểu mẫu / Đợt tuyển thành viên" required>
               <Input

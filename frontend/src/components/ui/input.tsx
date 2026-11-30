@@ -5,7 +5,7 @@ import { ChevronDown, Eye, EyeOff } from "lucide-react";
 import { resolveFormFieldIndicator, sanitizeFormLabel } from "@/forms/form-field-meta";
 import { cn } from "@/lib/utils";
 
-const field = "w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 shadow-2xs outline-none transition-[box-shadow,border-color,background-color] hover:border-slate-300 focus:border-primary focus:ring-1 focus:ring-primary disabled:opacity-50 placeholder:font-normal placeholder:text-slate-400/75";
+const field = "w-full rounded-lg border border-transparent bg-secondary/70 px-3 text-sm text-slate-900 outline-none transition-[box-shadow,border-color,background-color] hover:bg-secondary focus:border-primary/50 focus:bg-white focus:ring-2 focus:ring-primary/15 disabled:opacity-50 placeholder:font-normal placeholder:text-slate-400/80";
 
 function nodeText(node: ReactNode): string {
   if (node == null || typeof node === "boolean") return "";
@@ -78,7 +78,7 @@ export function Select({ className, children, value, defaultValue, onChange, ...
   return (
     <span
       className={cn(
-        "group relative inline-flex h-9 w-full min-w-0 items-center justify-between gap-1.5 overflow-hidden rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 text-xs font-medium text-slate-800 shadow-2xs transition-[box-shadow,border-color,background-color] hover:border-slate-300 hover:bg-white focus-within:border-primary focus-within:bg-white focus-within:ring-1 focus-within:ring-primary has-[:disabled]:pointer-events-none has-[:disabled]:opacity-50",
+        "group relative inline-flex h-9 w-full min-w-0 items-center justify-between gap-1.5 overflow-hidden rounded-lg border border-transparent bg-secondary/70 px-3 text-sm font-normal text-slate-900 transition-[box-shadow,border-color,background-color] hover:bg-secondary focus-within:border-primary/50 focus-within:bg-white focus-within:ring-2 focus-within:ring-primary/15 has-[:disabled]:pointer-events-none has-[:disabled]:opacity-50",
         className
       )}
     >
@@ -156,7 +156,6 @@ export function FormField({
   required,
   optional,
   hideIndicator,
-  hint,
   error,
   counter,
   children,
@@ -178,8 +177,13 @@ export function FormField({
   const indicator = resolveFormFieldIndicator({ required, optional, hideIndicator, isReadOnlyChild });
 
   return (
-    <label className="flex min-w-0 flex-col justify-start gap-1.5 self-start text-xs font-semibold text-foreground">
-      <span className="flex min-h-4 min-w-0 items-baseline justify-between gap-x-2 leading-4">
+    <label
+      className={cn(
+        "flex min-w-0 flex-col justify-start gap-1.5 self-start text-xs font-semibold text-foreground",
+        error && "[&_input]:border-destructive/60 [&_input]:bg-rose-50/50 [&_textarea]:border-destructive/60 [&_textarea]:bg-rose-50/50"
+      )}
+    >
+      <span className="flex h-5 min-w-0 items-center justify-between gap-x-2 leading-5">
         <span className="flex min-w-0 items-baseline gap-x-1">
           <span className="truncate">{cleanLabel}</span>
           {indicator === "required" && (
@@ -194,10 +198,10 @@ export function FormField({
         {counter && <CharacterCounter value={counter.value} max={counter.max} />}
       </span>
       {children}
-      {error ? (
-        <span role="alert" className="text-[11px] font-normal leading-4 text-destructive">{error}</span>
-      ) : (
-        hint && <span className="text-[11px] font-normal leading-4 text-muted-foreground">{hint}</span>
+      {error && (
+        <span role="alert" className="text-[11px] font-medium leading-4 text-destructive">
+          {error}
+        </span>
       )}
     </label>
   );

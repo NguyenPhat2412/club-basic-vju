@@ -1362,6 +1362,32 @@ paths:
               $ref: '#/components/schemas/ClubPatchRequest'
             example:
               description: Thông tin mới
+    delete:
+      operationId: club.delete
+      summary: Permanently delete a club (System Admin only)
+      tags:
+      - Club
+      x-permission: club.create
+      x-scope: GLOBAL
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Club deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /clubs/{clubId}/usage:
     get:
       operationId: club.usage
@@ -4948,6 +4974,29 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/Event'}
         '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+    delete:
+      operationId: event.delete
+      summary: Permanently delete an event without locked attendance or issued certificates
+      tags: [Event]
+      x-permission: event.update
+      x-scope: CLUB
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      - name: eventId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      responses:
+        '204':
+          description: Event deleted
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
@@ -9009,12 +9058,14 @@ components:
       - description: Nội dung mới
     CreateMembershipRequest:
       type: object
-      required:
-      - userId
       properties:
         userId:
-          type: string
+          type: [string, 'null']
           format: uuid
+        identifier:
+          type: [string, 'null']
+          maxLength: 320
+          description: Exact student code (MSSV) or email when caller does not have global user.view permission.
       examples:
       - userId: 11111111-1111-4111-8111-111111111111
     UpdateMembershipRequest:

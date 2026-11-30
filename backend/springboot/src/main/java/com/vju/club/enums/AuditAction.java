@@ -18,6 +18,7 @@ public enum AuditAction {
     CLUB_UPDATED(ResourceType.CLUB),
     CLUB_ACTIVATED(ResourceType.CLUB),
     CLUB_DEACTIVATED(ResourceType.CLUB),
+    CLUB_DELETED(ResourceType.CLUB),
 
     DEPARTMENT_CREATED(ResourceType.DEPARTMENT),
     DEPARTMENT_UPDATED(ResourceType.DEPARTMENT),
@@ -60,6 +61,7 @@ public enum AuditAction {
 
     EVENT_CREATED(ResourceType.EVENT),
     EVENT_UPDATED(ResourceType.EVENT),
+    EVENT_DELETED(ResourceType.EVENT),
     ACTIVITY_TYPE_CREATED(ResourceType.EVENT),
     ACTIVITY_TYPE_UPDATED(ResourceType.EVENT),
     ACTIVITY_TYPE_DELETED(ResourceType.EVENT),

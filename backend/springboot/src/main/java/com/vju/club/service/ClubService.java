@@ -36,6 +36,8 @@ public interface ClubService {
 
     ClubResponse updateStatus(Actor actor, UUID clubId, ClubStatusRequest request);
 
+    void delete(Actor actor, UUID clubId);
+
     ClubResponse uploadLogo(Actor actor, UUID clubId, UploadedFile file);
 
     ClubResponse uploadCover(Actor actor, UUID clubId, UploadedFile file);

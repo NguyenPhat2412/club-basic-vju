@@ -147,6 +147,9 @@ public class EventServiceImpl implements EventService {
     @Autowired(required = false)
     private com.vju.club.service.ClubActivityTypeService clubActivityTypeService;
 
+    @Autowired(required = false)
+    private com.vju.club.repository.EventCertificateRepository eventCertificateRepository;
+
     @Value("${app.public-api-base-url:http://localhost:${server.port:8080}}")
     private String publicApiBaseUrl = "http://localhost:8080";
 
@@ -388,6 +391,38 @@ public class EventServiceImpl implements EventService {
         warmTranslateEvent(saved);
         EventResponse resp = eventMapper.toResponse(saved);
         return festivalSupport == null ? resp : festivalSupport.enrichSingleBoothCount(resp);
+    }
+
+    @Override
+    @Transactional
+    @CacheEvict(cacheNames = CacheConfig.CACHE_PUBLIC_EVENTS, allEntries = true)
+    public void delete(Actor actor, UUID clubId, UUID eventId) {
+        if (!authorizationService.hasAnyPermission(actor, EventConstants.PERMISSION_UPDATE)) {
+            authorizationService.require(actor, EventConstants.PERMISSION_UPDATE, clubId, null);
+        }
+        Event event = eventRepository.findWithRelationsById(eventId)
+                .filter(e -> e.getClub().getId().equals(clubId))
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "EVENT_NOT_FOUND", "Event not found"));
+        UUID deptId = event.getDepartment() != null ? event.getDepartment().getId() : null;
+        authorizationService.require(actor, EventConstants.PERMISSION_UPDATE, clubId, deptId);
+
+        if (event.getAttendanceLockedAt() != null) {
+            throw new ApiException(HttpStatus.CONFLICT, "ATTENDANCE_LOCKED",
+                    "Bảng điểm danh sự kiện đã được chốt và ký xác nhận, không thể xoá sự kiện.");
+        }
+        if (eventCertificateRepository != null && eventCertificateRepository.existsByEvent_Id(eventId)) {
+            throw new ApiException(HttpStatus.CONFLICT, "EVENT_HAS_CERTIFICATES",
+                    "Sự kiện đã cấp chứng nhận cho sinh viên, không thể xoá vĩnh viễn.");
+        }
+
+        Map<String, Object> before = snapshot(event);
+        String coverUrl = event.getCoverImageUrl();
+        eventRepository.delete(event);
+        eventRepository.flush();
+        if (documentStorage != null) {
+            deletePreviousCoverQuietly(eventId, coverUrl);
+        }
+        auditService.record(actor.id(), AuditAction.EVENT_DELETED, eventId, clubId, before, null);
     }
 
     @Override

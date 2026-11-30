@@ -270,6 +270,32 @@ public class ClubServiceImpl implements ClubService {
     }
 
     @Override
+    @Transactional
+    @RequirePermission(ClubConstants.PERMISSION_CREATE)
+    @CacheEvict(cacheNames = {CacheConfig.CACHE_PUBLIC_CLUBS, CacheConfig.CACHE_PUBLIC_CLUB_DETAIL, CacheConfig.CACHE_PUBLIC_EVENTS}, allEntries = true)
+    public void delete(Actor actor, UUID clubId) {
+        Club club = findClub(clubId);
+        if ("DOANVJU".equalsIgnoreCase(club.getCode())) {
+            throw new ApiException(HttpStatus.CONFLICT, "CANNOT_DELETE_PROTECTED_CLUB",
+                    "Không thể xoá đơn vị Đoàn Thanh niên hệ thống.");
+        }
+        Map<String, Object> before = snapshot(club);
+        String logoKey = club.getLogoStorageKey();
+        String coverKey = club.getCoverStorageKey();
+        clubRepository.delete(club);
+        clubRepository.flush();
+        if (documentStorage != null) {
+            if (logoKey != null && !logoKey.isBlank()) {
+                try { documentStorage.delete(logoKey); } catch (RuntimeException ignored) {}
+            }
+            if (coverKey != null && !coverKey.isBlank()) {
+                try { documentStorage.delete(coverKey); } catch (RuntimeException ignored) {}
+            }
+        }
+        auditService.record(actor.id(), AuditAction.CLUB_DELETED, clubId, clubId, before, null);
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public ClubMediaContent getLogoContent(UUID clubId) {
         Club club = findClub(clubId);

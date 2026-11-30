@@ -27,4 +27,6 @@ public interface EventCertificateRepository extends JpaRepository<EventCertifica
     Optional<EventCertificate> findByCertificateCode(String certificateCode);
 
     boolean existsByCertificateCode(String certificateCode);
+
+    boolean existsByEvent_Id(UUID eventId);
 }

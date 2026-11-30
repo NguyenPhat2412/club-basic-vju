@@ -52,7 +52,7 @@ function SupportTicketDialogBody({
   const [severity, setSeverity] = useState<SupportTicketSeverity>("MEDIUM");
   const [pagePath, setPagePath] = useState(() => sanitizeInternalPagePath(defaultPagePath) ?? "");
   const [description, setDescription] = useState("");
-  const [clientError, setClientError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<{ title?: string; description?: string; pagePath?: string }>({});
   const [createdTicket, setCreatedTicket] = useState<SupportTicketItem | null>(null);
 
   useEffect(() => {
@@ -84,27 +84,26 @@ function SupportTicketDialogBody({
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    setClientError("");
     const cleanTitle = title.trim();
     const cleanDesc = description.trim();
+    const nextErrors: { title?: string; description?: string; pagePath?: string } = {};
     if (cleanTitle.length < 5 || cleanTitle.length > 160) {
-      setClientError("Tiêu đề cần từ 5 đến 160 ký tự.");
-      return;
+      nextErrors.title = "Tiêu đề cần từ 5 đến 160 ký tự.";
     }
     if (cleanDesc.length < 10 || cleanDesc.length > 3000) {
-      setClientError("Mô tả chi tiết cần từ 10 đến 3000 ký tự.");
-      return;
+      nextErrors.description = "Mô tả chi tiết cần từ 10 đến 3000 ký tự.";
     }
     if (pagePath.trim() && !sanitizeInternalPagePath(pagePath)) {
-      setClientError("Đường dẫn trang chỉ chấp nhận đường dẫn nội bộ bắt đầu bằng / (ví dụ: /events).");
-      return;
+      nextErrors.pagePath = "Đường dẫn trang chỉ chấp nhận đường dẫn nội bộ bắt đầu bằng / (VD: /events).";
     }
+    setFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
     submitMutation.mutate();
   };
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-[70] flex justify-end overflow-x-hidden bg-black/45 backdrop-blur-[1px] fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="support-ticket-dialog-title"
@@ -113,33 +112,28 @@ function SupportTicketDialogBody({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-border bg-card shadow-xl">
-        <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
-          <div className="flex items-center gap-2">
-            <span className="grid size-8 place-items-center rounded-lg bg-accent text-primary">
+      <div className="flex h-full w-full max-w-[500px] flex-col bg-card shadow-2xl slide-in-right">
+        <div className="flex min-h-15 items-center justify-between border-b border-border/50 px-5 py-3.5 sm:px-6">
+          <div className="flex items-center gap-2.5">
+            <span className="grid size-8 place-items-center rounded-lg bg-primary/10 text-primary">
               <Bug size={16} />
             </span>
-            <div>
-              <h2 id="support-ticket-dialog-title" className="text-sm font-bold text-foreground">
-                Gửi báo lỗi & Yêu cầu hỗ trợ
-              </h2>
-              <p className="text-[11px] text-muted-foreground">
-                Phiếu sẽ chuyển trực tiếp tới quản trị viên hệ thống để theo dõi xử lý.
-              </p>
-            </div>
+            <h2 id="support-ticket-dialog-title" className="text-[15px] font-bold text-foreground">
+              Gửi báo lỗi & Yêu cầu hỗ trợ
+            </h2>
           </div>
           <button
             type="button"
             aria-label="Đóng hộp thoại"
             onClick={onClose}
-            className="grid size-8 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="grid size-8 place-items-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground"
           >
             <X size={16} />
           </button>
         </div>
 
         {createdTicket ? (
-          <div className="space-y-4 p-6 text-center">
+          <div className="flex flex-1 flex-col items-center justify-center space-y-4 p-6 text-center">
             <div className="mx-auto grid size-12 place-items-center rounded-full bg-accent text-primary">
               <CheckCircle2 size={24} />
             </div>
@@ -150,7 +144,6 @@ function SupportTicketDialogBody({
                 <code className="rounded bg-secondary px-1.5 py-0.5 font-mono font-bold text-primary">
                   {createdTicket.ticketCode}
                 </code>
-                . Bạn có thể theo dõi phản hồi tại mục Hỗ trợ &amp; Báo lỗi.
               </p>
             </div>
             <div className="flex justify-center gap-2 pt-2">
@@ -163,67 +156,70 @@ function SupportTicketDialogBody({
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} noValidate className="space-y-3.5 p-5">
-            {clientError && <Notice tone="error">{clientError}</Notice>}
-            {submitMutation.isError && <Notice tone="error">{describeError(submitMutation.error)}</Notice>}
+          <form onSubmit={handleSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
+            <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+              <div className="grid content-start gap-4">
+                {submitMutation.isError && <Notice tone="error">{describeError(submitMutation.error)}</Notice>}
 
-            <FormField label="Tiêu đề vấn đề" required>
-              <Input
-                maxLength={160}
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="Ví dụ: Không thể nộp đơn đăng ký sự kiện trên điện thoại"
-              />
-            </FormField>
+                <FormField label="Tiêu đề vấn đề" required error={fieldErrors.title}>
+                  <Input
+                    maxLength={160}
+                    value={title}
+                    onChange={(e) => { setTitle(e.target.value); if (fieldErrors.title) setFieldErrors((p) => ({ ...p, title: undefined })); }}
+                    placeholder="Ví dụ: Không thể nộp đơn đăng ký sự kiện trên điện thoại"
+                  />
+                </FormField>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <FormField label="Phân loại">
-                <Select
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value as SupportTicketCategory)}
-                >
-                  {(Object.keys(SUPPORT_CATEGORY_LABELS) as SupportTicketCategory[]).map((k) => (
-                    <option key={k} value={k}>
-                      {SUPPORT_CATEGORY_LABELS[k]}
-                    </option>
-                  ))}
-                </Select>
-              </FormField>
+                <div className="grid items-start gap-4 sm:grid-cols-2">
+                  <FormField label="Phân loại">
+                    <Select
+                      value={category}
+                      onChange={(e) => setCategory(e.target.value as SupportTicketCategory)}
+                    >
+                      {(Object.keys(SUPPORT_CATEGORY_LABELS) as SupportTicketCategory[]).map((k) => (
+                        <option key={k} value={k}>
+                          {SUPPORT_CATEGORY_LABELS[k]}
+                        </option>
+                      ))}
+                    </Select>
+                  </FormField>
 
-              <FormField label="Mức độ ảnh hưởng">
-                <Select
-                  value={severity}
-                  onChange={(e) => setSeverity(e.target.value as SupportTicketSeverity)}
-                >
-                  {(Object.keys(SUPPORT_SEVERITY_LABELS) as SupportTicketSeverity[]).map((k) => (
-                    <option key={k} value={k}>
-                      {SUPPORT_SEVERITY_LABELS[k]}
-                    </option>
-                  ))}
-                </Select>
-              </FormField>
+                  <FormField label="Mức độ ảnh hưởng">
+                    <Select
+                      value={severity}
+                      onChange={(e) => setSeverity(e.target.value as SupportTicketSeverity)}
+                    >
+                      {(Object.keys(SUPPORT_SEVERITY_LABELS) as SupportTicketSeverity[]).map((k) => (
+                        <option key={k} value={k}>
+                          {SUPPORT_SEVERITY_LABELS[k]}
+                        </option>
+                      ))}
+                    </Select>
+                  </FormField>
+                </div>
+
+                <FormField label="Đường dẫn trang gặp lỗi" error={fieldErrors.pagePath}>
+                  <Input
+                    maxLength={300}
+                    value={pagePath}
+                    onChange={(e) => { setPagePath(e.target.value); if (fieldErrors.pagePath) setFieldErrors((p) => ({ ...p, pagePath: undefined })); }}
+                    placeholder="/home hoặc /events"
+                  />
+                </FormField>
+
+                <FormField label="Mô tả chi tiết lỗi / góp ý" required error={fieldErrors.description}>
+                  <Textarea
+                    rows={5}
+                    maxLength={3000}
+                    value={description}
+                    onChange={(e) => { setDescription(e.target.value); if (fieldErrors.description) setFieldErrors((p) => ({ ...p, description: undefined })); }}
+                    placeholder="Mô tả bước thao tác, lỗi hiển thị hoặc mong muốn hỗ trợ…"
+                  />
+                </FormField>
+              </div>
             </div>
 
-            <FormField label="Đường dẫn trang gặp lỗi (tự động ghi nhận)">
-              <Input
-                maxLength={300}
-                value={pagePath}
-                onChange={(e) => setPagePath(e.target.value)}
-                placeholder="/home hoặc /events"
-              />
-            </FormField>
-
-            <FormField label="Mô tả chi tiết lỗi / góp ý" required>
-              <Textarea
-                rows={4}
-                maxLength={3000}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Mô tả bước thao tác, lỗi hiển thị hoặc mong muốn hỗ trợ…"
-              />
-            </FormField>
-
-            <div className="flex items-center justify-end gap-2 border-t border-border pt-3">
+            <div className="flex items-center justify-end gap-2 border-t border-border/50 px-5 py-3.5 sm:px-6">
               <Button type="button" variant="outline" size="sm" onClick={onClose}>
                 Huỷ
               </Button>
