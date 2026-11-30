@@ -32,7 +32,7 @@ export function useRoleOptions(
   const clubs = useQuery({ queryKey: qk.clubs("all"), queryFn: () => apiModel.clubs("", "", 0, 100), enabled: loadClubs, staleTime: 60_000 });
   return {
     roles: (roles.data ?? []).filter((r) => r.active && r.code !== "DEPARTMENT_HEAD"),
-    clubs: clubs.data?.items ?? [],
+    clubs: (clubs.data?.items ?? []).filter((c) => c.status === "ACTIVE"),
     error: roles.error ?? clubs.error,
   };
 }

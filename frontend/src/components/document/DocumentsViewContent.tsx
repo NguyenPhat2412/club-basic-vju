@@ -102,7 +102,7 @@ export function DocumentsViewContent({
   const canDelete = isSystemTier ? hasGlobal("document.delete") : session.canInClub("document.delete", activeClubId);
   const isClubOfficer = hasGlobal("document.view") || canDelete || canRestore;
   const officerScope = session.clubsWith(["event.create", "event.update", "document.delete", "document.restore", "club.update"]);
-  const manageableClubs = allClubs.filter((c) => officerScope.global || officerScope.ids.has(c.id));
+  const manageableClubs = allClubs.filter((c) => c.status === "ACTIVE" && (officerScope.global || officerScope.ids.has(c.id)));
   const canManageAnyClub = manageableClubs.length > 0;
   const effectiveTrash = trash && canRestore;
 

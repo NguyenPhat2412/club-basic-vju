@@ -135,7 +135,7 @@ export function useActiveUnit() {
     const built: ActiveUnit[] = [];
     for (const id of eligibleIds) {
       const club = clubMap.get(id);
-      if (!club) continue;
+      if (!club || club.status !== "ACTIVE") continue;
 
       const unitRoles = [...(rolesByClub.get(id) ?? [])].sort(
         (a, b) => rolePriority(b.roleCode) - rolePriority(a.roleCode),

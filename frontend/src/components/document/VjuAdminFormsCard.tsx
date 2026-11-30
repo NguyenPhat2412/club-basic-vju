@@ -35,7 +35,8 @@ export function VjuAdminFormsCard({
   const [selectedEventId, setSelectedEventId] = useState("");
   const [templateKey, setTemplateKey] = useState<VjuAdminFormTemplateKey>("ROOM_FACILITY_REQUEST");
 
-  const activeClub = clubs.find((c) => c.id === selectedClubId) ?? clubs.find((c) => c.id === defaultClubId) ?? clubs[0];
+  const activeClubs = clubs.filter((c) => c.status === "ACTIVE");
+  const activeClub = activeClubs.find((c) => c.id === selectedClubId) ?? activeClubs.find((c) => c.id === defaultClubId) ?? activeClubs[0];
   const resolvedClubId = activeClub?.id ?? "";
   const eventsQuery = useQuery({
     queryKey: qk.clubEvents(resolvedClubId, "vju-admin-forms"),
@@ -101,7 +102,7 @@ export function VjuAdminFormsCard({
               onChange={(e) => { setSelectedClubId(e.target.value); setSelectedEventId(""); }}
               className="h-8 w-full min-w-0 text-xs text-foreground"
             >
-              {clubs.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              {activeClubs.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </Select>
           </label>
           <label className="grid min-w-0 gap-1 text-[11px] font-medium text-muted-foreground">

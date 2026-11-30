@@ -31,7 +31,7 @@ function DocumentsViewInner({ embeddedClubId }: { embeddedClubId?: string }) {
     enabled: session.ready,
   });
   const scope = session.clubsWith(["document.view", "document.upload", "document.update", "document.delete", "document.restore"]);
-  const allClubs = clubs.data?.items ?? [];
+  const allClubs = (clubs.data?.items ?? []).filter((c) => c.status === "ACTIVE");
   const allowed = allClubs.filter((c) => scope.global || scope.ids.has(c.id));
   const effectiveTier = !isEmbedded && tier === "club" && session.ready && !clubs.isPending && !allowed.length ? "system" : tier;
   const isSystemTier = effectiveTier === "system";
