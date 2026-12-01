@@ -257,8 +257,7 @@ test("PB-87 restructured 5-group officer/admin sidebar and preserved student doc
     [
       { tab: "members", label: "Thành viên" },
       { tab: "departments", label: "Các ban hoạt động" },
-      { tab: "forms", label: "Đợt tuyển & Biểu mẫu" },
-      { tab: "applications", label: "Đơn ứng tuyển" },
+      { tab: "applications", label: "Tuyển thành viên" },
     ]
   );
 
@@ -270,19 +269,20 @@ test("PB-87 restructured 5-group officer/admin sidebar and preserved student doc
       { tab: "activity-types", label: "Loại hoạt động" },
       { tab: "certificates", label: "Chứng nhận" },
       { tab: "tasks", label: "Công việc" },
-      { tab: "documents", label: "Tài liệu CLB & Biểu mẫu" },
+      { tab: "documents", label: "Kho tài liệu & Văn bản" },
       { tab: "chat", label: "Chat & AI" },
     ]
   );
   const docsItem = actGroup.items.find((i) => i.tab === "documents")!;
-  const formsItem = membersGroup.items.find((i) => i.tab === "forms")!;
+  const recruitmentItem = membersGroup.items.find((i) => i.tab === "applications")!;
   assert.equal(isNavItemActive(docsItem, "/management", "documents"), true);
   assert.equal(isNavItemActive(docsItem, "/management", "forms"), false);
-  assert.equal(isNavItemActive(formsItem, "/management", "forms"), true);
+  assert.equal(isNavItemActive(recruitmentItem, "/management", "applications"), true);
+  assert.equal(isNavItemActive(recruitmentItem, "/management", "forms"), true);
   assert.equal(isNavItemActive(docsItem, "/management", "events"), false);
 
   assert.equal(resolveActiveNavMeta(officerNav, "/management", "departments").pageTitle, "Các ban hoạt động");
-  assert.equal(resolveActiveNavMeta(officerNav, "/management", "documents").pageTitle, "Tài liệu CLB & Biểu mẫu");
+  assert.equal(resolveActiveNavMeta(officerNav, "/management", "documents").pageTitle, "Kho tài liệu & Văn bản");
 
   const adminNav = buildNavigationSections({
     authenticated: true,

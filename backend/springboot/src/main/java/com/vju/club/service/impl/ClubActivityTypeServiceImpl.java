@@ -47,8 +47,8 @@ public class ClubActivityTypeServiceImpl implements ClubActivityTypeService {
                     "Buổi họp, tập luyện định kỳ nội bộ; thành viên CLB có thể điểm danh trực tiếp không cần đăng ký trước.", true, 2),
             new DefaultSpec("WORKSHOP", "Workshop / Hội thảo",
                     "Hội thảo chuyên môn, chia sẻ kỹ năng hoặc đào tạo.", false, 3),
-            new DefaultSpec("RECRUITMENT", "Tuyển thành viên / CTV",
-                    "Hoạt động tuyển thành viên mới, phỏng vấn hoặc giới thiệu CLB.", false, 4)
+            new DefaultSpec("RECRUITMENT", "Phỏng vấn / Tuyển CTV sự kiện",
+                    "Buổi phỏng vấn tuyển quân, ngày hội giới thiệu CLB hoặc tuyển CTV chạy sự kiện.", false, 4)
     );
 
     private final ClubActivityTypeRepository activityTypeRepository;

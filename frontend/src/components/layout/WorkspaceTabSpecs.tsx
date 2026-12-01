@@ -75,7 +75,8 @@ export function iconForTab(href: string, tab?: string, tier?: string): ReactNode
 export function resolveTabId(pathname: string, currentTab: string | null, _currentTier?: string | null): string {
   void _currentTier;
   if (pathname === "/management") {
-    return `mgmt:${currentTab || "clubs"}`;
+    const normalized = currentTab === "forms" ? "applications" : currentTab || "clubs";
+    return `mgmt:${normalized}`;
   }
   if (pathname === "/notifications" && currentTab === "campaigns") {
     return "route:/notifications:campaigns";

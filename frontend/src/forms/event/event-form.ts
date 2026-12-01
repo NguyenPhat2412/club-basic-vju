@@ -30,7 +30,7 @@ export const EVENT_TYPE_LABELS: Record<string, string> = {
   CLUB_EVENT: 'Sự kiện câu lạc bộ',
   MEETING: 'Lịch sinh hoạt nội bộ CLB',
   WORKSHOP: 'Workshop / Hội thảo',
-  RECRUITMENT: 'Tuyển thành viên / CTV',
+  RECRUITMENT: 'Phỏng vấn / Tuyển CTV sự kiện',
 };
 
 export function resolveEventTypeLabel(

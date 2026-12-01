@@ -27,8 +27,7 @@ import { TasksTab } from "@/components/task/TasksTab";
 import { ChatTab } from "@/components/management/ChatTab";
 import { ClubSettingsTab } from "@/components/management/ClubSettingsTab";
 import { ClubsDirectoryTab } from "@/components/management/ClubsDirectoryTab";
-import { ApplicationsTab } from "@/components/application/ClubApplicationsTab";
-import { FormsTab } from "@/components/application/FormsTab";
+import { ClubRecruitmentTab } from "@/components/application/ClubRecruitmentTab";
 import { OverviewTab } from "@/components/management/OverviewTab";
 import { ClubCertificatesOverviewSection } from "@/components/management/ClubCertificatesOverviewSection";
 import { ClubMembersTab } from "@/components/management/ClubMembersTab";
@@ -296,10 +295,19 @@ function ClubManagementViewContent() {
           onOpenCustomize={() => navigateClubAndTab(activeClubId, "settings", "appearance")}
           onOpenFacebookSettings={() => navigateClubAndTab(activeClubId, "settings", "facebook")}
         />
-      ) : activeTab === "applications" ? (
-        <ApplicationsTab clubId={activeClubId} clubName={currentClub?.name} activeDepartments={activeDepartments} onNotice={setNotice} onError={setErrorMsg} onRefreshMembers={refreshMembers} />
-      ) : activeTab === "forms" ? (
-        <FormsTab clubId={activeClubId} clubName={currentClub?.name} onNotice={setNotice} onError={setErrorMsg} />
+      ) : activeTab === "applications" || activeTab === "forms" ? (
+        <ClubRecruitmentTab
+          clubId={activeClubId}
+          clubName={currentClub?.name}
+          subTab={activeTab === "forms" ? "forms" : "applications"}
+          canViewApps={visibleTabs.some((t) => t.value === "applications")}
+          canManageForms={visibleTabs.some((t) => t.value === "forms")}
+          activeDepartments={activeDepartments}
+          onChangeSubTab={(next) => navigateClubAndTab(activeClubId, next)}
+          onNotice={setNotice}
+          onError={setErrorMsg}
+          onRefreshMembers={refreshMembers}
+        />
       ) : activeTab === "members" ? (
         <ClubMembersTab
           activeClubId={activeClubId}

@@ -48,7 +48,7 @@ public interface EventMapper {
             case "CLUB_EVENT" -> "Sự kiện câu lạc bộ";
             case "MEETING" -> "Lịch sinh hoạt nội bộ CLB";
             case "WORKSHOP" -> "Workshop / Hội thảo";
-            case "RECRUITMENT" -> "Tuyển thành viên / CTV";
+            case "RECRUITMENT" -> "Phỏng vấn / Tuyển CTV sự kiện";
             default -> code;
         };
     }
