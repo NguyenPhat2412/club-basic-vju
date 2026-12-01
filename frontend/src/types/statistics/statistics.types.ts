@@ -132,6 +132,33 @@ export type TrainingPointReportResponse = {
   items: StudentTrainingPointItem[];
 };
 
+export type MemberEventActivity = {
+  eventId: string;
+  title: string;
+  academicTerm: string;
+  startTime: string;
+  attendanceStatus: "PRESENT" | "LATE" | "ABSENT" | "EXCUSED";
+  checkedAt: string;
+};
+
+export type SemesterActivitySummary = {
+  academicTerm: string;
+  attendedEventCount: number;
+  recordedAttendanceCount: number;
+  attendanceRate: number;
+};
+
+export type MemberActivitySummaryResponse = {
+  userId: string;
+  clubId: string;
+  attendedEventCount: number;
+  recordedAttendanceCount: number;
+  attendanceRate: number;
+  latestActivity: MemberEventActivity | null;
+  semesters: SemesterActivitySummary[];
+  eventHistory: MemberEventActivity[];
+};
+
 export type EventsTimelineQuery = {
   clubId?: string;
   academicTerm?: string;

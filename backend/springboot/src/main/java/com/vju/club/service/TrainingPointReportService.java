@@ -1,6 +1,7 @@
 package com.vju.club.service;
 
 import com.vju.club.dto.response.TrainingPointReportResponse;
+import com.vju.club.dto.response.MemberActivitySummaryResponse;
 import com.vju.club.security.Actor;
 
 import java.time.OffsetDateTime;
@@ -15,4 +16,6 @@ public interface TrainingPointReportService {
             OffsetDateTime from,
             OffsetDateTime to
     );
+
+    MemberActivitySummaryResponse getMemberActivitySummary(Actor actor, UUID clubId, UUID userId);
 }

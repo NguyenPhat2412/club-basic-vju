@@ -279,8 +279,6 @@ export function ClubMemberDetailDrawer({
               <ClubMemberEventHistorySection
                 clubId={clubId || membership.clubId}
                 userId={membership.userId}
-                fullName={membership.userFullName}
-                studentCode={membership.userStudentCode}
               />
             )}
             {(clubId || membership.clubId) && (

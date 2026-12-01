@@ -179,6 +179,7 @@ class ContractTest(unittest.TestCase):
             'UserRole': 'dto/response/UserRoleResponse.java',
             'EffectivePermission': 'dto/response/EffectivePermissionResponse.java',
             'AuditLog': 'dto/response/AuditLogResponse.java',
+            'MemberActivitySummary': 'dto/response/MemberActivitySummaryResponse.java',
             'ClubApplication': 'dto/response/ClubApplicationResponse.java',
             'MyClubApplicationSummary': 'dto/response/ClubApplicationSummaryResponse.java',
             'ClubApplicationFile': 'dto/response/ClubApplicationFileResponse.java',
@@ -186,7 +187,7 @@ class ContractTest(unittest.TestCase):
         }
         for schema_name, java_path in mapping.items():
             src = (ROOT / 'backend/springboot/src/main/java/com/vju/club' / java_path).read_text()
-            fields = set(re.findall(r'(?:UUID|String|Integer|int|long|boolean|Instant|OffsetDateTime|PermissionScope|ClubOverviewConfig|List<[^>]+>|Map<String, Object>)\s+(\w+)', src.split('public record', 1)[1].split('{', 1)[0]))
+            fields = set(re.findall(r'(?:UUID|String|Integer|int|long|boolean|Instant|OffsetDateTime|PermissionScope|ClubOverviewConfig|MemberEventActivity|List<[^>]+>|Map<String, Object>)\s+(\w+)', src.split('public record', 1)[1].split('{', 1)[0]))
             with self.subTest(schema=schema_name):
                 self.assertEqual(set(self.doc['components']['schemas'][schema_name]['properties']), fields)
 

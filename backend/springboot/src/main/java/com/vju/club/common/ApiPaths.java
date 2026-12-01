@@ -188,6 +188,7 @@ public final class ApiPaths {
     public static final String SYSTEM_STATISTICS = "/statistics/system";
     public static final String CLUB_STATISTICS = "/clubs/{clubId}/statistics";
     public static final String REPORTS_TRAINING_POINTS = "/reports/training-points";
+    public static final String MEMBER_ACTIVITY_SUMMARY = "/reports/training-points/member-summary";
 
     // Chat & AI Summaries
     public static final String WS_ENDPOINT = API_V1 + "/ws";

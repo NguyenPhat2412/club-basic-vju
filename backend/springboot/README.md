@@ -1,6 +1,6 @@
 # Backend – VJU Club
 
-Spring Boot 4 (Java 21) + PostgreSQL 16. Tài liệu này hướng dẫn chạy backend trên **macOS** và **Windows**, từ máy chưa cài gì đến lúc gọi được API.
+Spring Boot 4 (Java 25 LTS) + PostgreSQL 16. Tài liệu này hướng dẫn chạy backend trên **macOS** và **Windows**, từ máy chưa cài gì đến lúc gọi được API.
 
 > Mọi lệnh bên dưới chạy từ thư mục **gốc của repo** (`club-basic-vju/`), trừ khi có ghi `cd backend/springboot`.
 > Ở mỗi bước, chọn đúng khối lệnh theo hệ điều hành: **macOS** (Terminal / zsh), **Windows – PowerShell** hoặc **Windows – CMD**.
@@ -22,7 +22,7 @@ Spring Boot 4 (Java 21) + PostgreSQL 16. Tài liệu này hướng dẫn chạy 
 
 | Công cụ | Phiên bản | Dùng để |
 |---|---|---|
-| JDK | **21** | Biên dịch và chạy backend |
+| JDK | **25 LTS** | Biên dịch và chạy backend |
 | Docker Desktop | mới nhất | Chạy PostgreSQL, và chạy integration test (Testcontainers) |
 | Git | bất kỳ | Lấy mã nguồn |
 
@@ -31,7 +31,7 @@ Maven **không cần cài**: repo đã có Maven Wrapper (`mvnw` cho macOS, `mvn
 **macOS** (dùng [Homebrew](https://brew.sh)):
 
 ```bash
-brew install --cask temurin@21
+brew install --cask temurin@25
 ```
 
 ```bash
@@ -41,7 +41,7 @@ brew install --cask docker-desktop
 **Windows – PowerShell** (dùng `winget`, có sẵn trên Windows 10/11):
 
 ```powershell
-winget install EclipseAdoptium.Temurin.21.JDK
+winget install EclipseAdoptium.Temurin.25.JDK
 ```
 
 ```powershell
@@ -64,7 +64,7 @@ java -version
 docker version
 ```
 
-`java -version` phải hiện `21`. `docker version` phải hiện cả phần **Server**; nếu chỉ thấy Client, nghĩa là Docker Desktop chưa được mở.
+`java -version` phải hiện `25`. `docker version` phải hiện cả phần **Server**; nếu chỉ thấy Client, nghĩa là Docker Desktop chưa được mở.
 
 ## 2. Khởi động PostgreSQL
 
@@ -294,8 +294,8 @@ docker build -t club-backend backend/springboot
 
 | Triệu chứng | Nguyên nhân và cách xử lý |
 |---|---|
-| `java: command not found` / `'java' is not recognized` | JDK chưa cài, hoặc terminal được mở trước khi cài. Mở lại terminal. Trên Windows, kiểm tra biến `JAVA_HOME` trỏ đúng thư mục JDK 21. |
-| `release version 21 not supported` | Máy đang dùng JDK cũ. `java -version` phải là 21. Trên macOS có thể chọn bằng `export JAVA_HOME=$(/usr/libexec/java_home -v 21)`. |
+| `java: command not found` / `'java' is not recognized` | JDK chưa cài, hoặc terminal được mở trước khi cài. Mở lại terminal. Trên Windows, kiểm tra biến `JAVA_HOME` trỏ đúng thư mục JDK 25. |
+| `release version 25 not supported` | Máy đang dùng JDK cũ. `java -version` phải là 25. Trên macOS có thể chọn bằng `export JAVA_HOME=$(/usr/libexec/java_home -v 25)`. |
 | `zsh: permission denied: ./mvnw` (macOS) | Chạy `chmod +x mvnw` trong `backend/springboot` một lần. |
 | `/bin/sh^M: bad interpreter` khi chạy `./mvnw` | File `mvnw` bị đổi sang kiểu xuống dòng của Windows. Repo đã khai báo trong `.gitattributes` để `mvnw` luôn dùng LF; clone lại hoặc chạy `git checkout -- mvnw`. |
 | PowerShell báo `Unknown lifecycle phase ".run.profiles=local"` | Thiếu dấu nháy kép quanh tham số `-D...`. Dùng `"-Dspring-boot.run.profiles=local"`. |

@@ -15,12 +15,78 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 class TrainingPointReportApiTest extends ApiIntegrationTest {
     private static final String REPORT_PATH = ApiPaths.API_V1 + ApiPaths.REPORTS_TRAINING_POINTS;
+    private static final String MEMBER_SUMMARY_PATH = ApiPaths.API_V1 + ApiPaths.MEMBER_ACTIVITY_SUMMARY;
     private static final String TIMELINE_PATH = ApiPaths.API_V1 + ApiPaths.EVENTS_TIMELINE;
 
     @Test
     void requiresAuthenticationOnReportAndTimelineEndpoints() throws Exception {
         call(get(REPORT_PATH), null, null, 401);
+        call(get(MEMBER_SUMMARY_PATH).param("clubId", UUID.randomUUID().toString())
+                .param("userId", UUID.randomUUID().toString()), null, null, 401);
         call(get(TIMELINE_PATH), null, null, 401);
+    }
+
+    @Test
+    void summarizesMemberAttendanceAndEvidenceByAcademicTermWithinAuthorizedClub() throws Exception {
+        UUID officer = user("member-summary-officer@vju.ac.vn");
+        membership(officer, clubA);
+        grant(officer, "event.attendance", "CLUB", clubA, null);
+        String officerToken = token(officer);
+        UUID student = createStudent("summary-student@vju.ac.vn", "Nguyen Van An", "23010001");
+        membership(student, clubA);
+
+        OffsetDateTime termOneStart = OffsetDateTime.of(2026, 10, 10, 9, 0, 0, 0, ZoneOffset.UTC);
+        OffsetDateTime termTwoStart = OffsetDateTime.of(2027, 2, 10, 9, 0, 0, 0, ZoneOffset.UTC);
+        addAttendance(student, "term-1-present", "2026-1", termOneStart, "PRESENT", "REGISTERED");
+        addAttendance(student, "term-1-late", "2026-1", termOneStart.plusDays(2), "LATE", "REGISTERED");
+        addAttendance(student, "term-1-absent", "2026-1", termOneStart.plusDays(4), "ABSENT", "REGISTERED");
+        addAttendance(student, "term-1-excused", "2026-1", termOneStart.plusDays(6), "EXCUSED", "REGISTERED");
+        UUID latestEvent = addAttendance(
+                student, "term-2-present", "2026-2", termTwoStart, "PRESENT", "REGISTERED"
+        );
+        addAttendance(
+                student, "term-2-cancelled-registration", "2026-2", termTwoStart.plusDays(2), "PRESENT", "CANCELLED"
+        );
+
+        JsonNode summary = call(
+                get(MEMBER_SUMMARY_PATH)
+                        .param("clubId", clubA.toString())
+                        .param("userId", student.toString()),
+                officerToken,
+                null,
+                200
+        );
+        assertThat(summary.path("attendedEventCount").asInt()).isEqualTo(3);
+        assertThat(summary.path("recordedAttendanceCount").asInt()).isEqualTo(5);
+        assertThat(summary.path("attendanceRate").asInt()).isEqualTo(60);
+        assertThat(summary.path("latestActivity").path("eventId").asText()).isEqualTo(latestEvent.toString());
+        assertThat(summary.path("eventHistory")).hasSize(5);
+        assertThat(summary.path("semesters")).hasSize(2);
+        assertThat(summary.path("semesters").get(0).path("academicTerm").asText()).isEqualTo("2026-2");
+        assertThat(summary.path("semesters").get(0).path("attendedEventCount").asInt()).isEqualTo(1);
+        assertThat(summary.path("semesters").get(0).path("attendanceRate").asInt()).isEqualTo(100);
+        assertThat(summary.path("semesters").get(1).path("academicTerm").asText()).isEqualTo("2026-1");
+        assertThat(summary.path("semesters").get(1).path("attendedEventCount").asInt()).isEqualTo(2);
+        assertThat(summary.path("semesters").get(1).path("attendanceRate").asInt()).isEqualTo(50);
+
+        problem(
+                get(MEMBER_SUMMARY_PATH)
+                        .param("clubId", clubA.toString())
+                        .param("userId", student.toString()),
+                memberToken,
+                null,
+                403,
+                "PERMISSION_DENIED"
+        );
+        problem(
+                get(MEMBER_SUMMARY_PATH)
+                        .param("clubId", clubB.toString())
+                        .param("userId", student.toString()),
+                officerToken,
+                null,
+                403,
+                "PERMISSION_DENIED"
+        );
     }
 
     @Test
@@ -223,5 +289,28 @@ class TrainingPointReportApiTest extends ApiIntegrationTest {
                 "INSERT INTO event_attendances(id, event_id, user_id, status, checked_by) VALUES (?, ?, ?, ?, ?)",
                 UUID.randomUUID(), eventId, userId, status, admin
         );
+    }
+
+    private UUID addAttendance(
+            UUID userId,
+            String title,
+            String academicTerm,
+            OffsetDateTime startTime,
+            String attendanceStatus,
+            String registrationStatus
+    ) {
+        UUID eventId = insertEvent(
+                clubA,
+                title,
+                "COMPLETED",
+                academicTerm,
+                startTime,
+                startTime.plusHours(2),
+                null,
+                null
+        );
+        registerEvent(eventId, userId, registrationStatus);
+        markAttendance(eventId, userId, attendanceStatus);
+        return eventId;
     }
 }

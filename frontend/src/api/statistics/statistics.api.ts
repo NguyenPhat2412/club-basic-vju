@@ -4,6 +4,7 @@ import type {
   ClubStatistics,
   EventsTimelineQuery,
   EventsTimelineResponse,
+  MemberActivitySummaryResponse,
   SystemStatistics,
   TrainingPointReportQuery,
   TrainingPointReportResponse,
@@ -24,6 +25,10 @@ export const statisticsApi = {
       to: q.to || undefined,
     });
     return api<TrainingPointReportResponse>(`/reports/training-points${qs ? `?${qs}` : ''}`);
+  },
+  memberActivitySummary: (clubId: string, userId: string) => {
+    const qs = cleanParams({ clubId, userId });
+    return api<MemberActivitySummaryResponse>(`/reports/training-points/member-summary?${qs}`);
   },
   eventsTimeline: (q: EventsTimelineQuery = {}) => {
     const qs = cleanParams({

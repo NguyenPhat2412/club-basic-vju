@@ -1,6 +1,7 @@
 package com.vju.club.controller;
 
 import com.vju.club.common.ApiPaths;
+import com.vju.club.dto.response.MemberActivitySummaryResponse;
 import com.vju.club.dto.response.TrainingPointReportResponse;
 import com.vju.club.security.Actor;
 import com.vju.club.service.TrainingPointReportService;
@@ -37,5 +38,15 @@ public class TrainingPointReportController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime to
     ) {
         return trainingPointReportService.getReport(actor, clubId, academicTerm, search, from, to);
+    }
+
+    @GetMapping(ApiPaths.MEMBER_ACTIVITY_SUMMARY)
+    @Operation(summary = "Summarize a member's event attendance activity")
+    public MemberActivitySummaryResponse getMemberActivitySummary(
+            Actor actor,
+            @RequestParam UUID clubId,
+            @RequestParam UUID userId
+    ) {
+        return trainingPointReportService.getMemberActivitySummary(actor, clubId, userId);
     }
 }

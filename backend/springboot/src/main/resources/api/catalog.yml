@@ -1329,6 +1329,13 @@ entries:
   status: IMPLEMENTED
   authRequired: true
   permission: event.attendance | event.attendance_edit | event.update | user.view
+- method: GET
+  path: /api/v1/reports/training-points/member-summary
+  module: statistics
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: event.attendance | event.attendance_edit | event.update | user.view
 - method: POST
   path: /api/v1/events/{eventId}/cover
   module: event

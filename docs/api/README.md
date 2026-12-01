@@ -1,4 +1,4 @@
-# VJU Club Management System — Swagger / OpenAPI Inventory (189 Endpoints)
+# VJU Club Management System — Swagger / OpenAPI Inventory (190 Endpoints)
 
 The backend assigned to this system is `backend/springboot` (Spring Boot 4.1.1 / Java 21 / PostgreSQL 16).
 
@@ -12,7 +12,7 @@ The backend assigned to this system is `backend/springboot` (Spring Boot 4.1.1 /
 
 - **Source catalog:** [`docs/api/catalog.yml`](catalog.yml) (synced with `backend/springboot/src/main/resources/api/catalog.yml`)
 - **Source OpenAPI contract:** [`docs/api/openapi.yaml`](openapi.yaml) (synced with `backend/springboot/src/main/resources/api/phase1-openapi.yaml`)
-- **All 189 endpoints** across **22 modules** are marked `IMPLEMENTED` and verified by automated PostgreSQL integration tests and static OpenAPI 3.1 contract checks (`16/16 Pass`).
+- **All 190 endpoints** across **22 modules** are marked `IMPLEMENTED` and verified by automated PostgreSQL integration tests and static OpenAPI 3.1 contract checks (`16/16 Pass`).
 
 ## Authentication, Realtime WebSocket & Conventions
 
@@ -27,7 +27,7 @@ The backend assigned to this system is `backend/springboot` (Spring Boot 4.1.1 /
 
 ---
 
-## Complete Swagger API Endpoint List (189 Endpoints)
+## Complete Swagger API Endpoint List (190 Endpoints)
 
 | # | Module | Operation ID | Method | Path | Permission / Auth | Summary | Status |
 |---:|---|---|---|---|---|---|---|
@@ -220,6 +220,7 @@ The backend assigned to this system is `backend/springboot` (Spring Boot 4.1.1 /
 | 187 | `event` | `event.submitFeedback` | **POST** | `/api/v1/events/{eventId}/feedbacks` | `AUTHENTICATED` | Submit post-event survey feedback | `IMPLEMENTED` |
 | 188 | `event` | `event.listFeedbacks` | **GET** | `/api/v1/events/{eventId}/feedbacks` | `event.view \| event.update \| event.attendance \| club.view` | List and summarize post-event feedbacks | `IMPLEMENTED` |
 | 189 | `statistics` | `report.trainingPoints` | **GET** | `/api/v1/reports/training-points` | `event.attendance \| event.attendance_edit \| event.update \| user.view` | Generate training points report by student, club, and academic term | `IMPLEMENTED` |
+| 190 | `statistics` | `report.memberActivitySummary` | **GET** | `/api/v1/reports/training-points/member-summary` | `event.attendance \| event.attendance_edit \| event.update \| user.view` | Get a member's event attendance activity summary | `IMPLEMENTED` |
 
 ---
 

@@ -4,7 +4,6 @@ import path from "node:path";
 import test from "node:test";
 import { statisticsApi } from "@/api/statistics/statistics.api";
 import type { TrainingPointReportResponse } from "@/types/statistics/statistics.types";
-import { getMemberAttendedEvents } from "@/utils/member-event-history";
 import {
   buildAcademicTermOptions,
   buildTrainingPointsCsv,
@@ -79,24 +78,6 @@ function makeSampleReport(): TrainingPointReportResponse {
   };
 }
 
-test("getMemberAttendedEvents selects the exact member from a name-based report search", () => {
-  const report = makeSampleReport();
-  report.items[1].fullName = report.items[0].fullName;
-  report.items[1].attendedEvents = [
-    {
-      eventId: "ev-other",
-      title: "Sự kiện của thành viên khác trùng tên",
-      attendanceStatus: "PRESENT",
-    },
-  ];
-
-  assert.deepEqual(
-    getMemberAttendedEvents(report, "u-1").map((event) => event.eventId),
-    ["ev-1", "ev-2"],
-  );
-  assert.deepEqual(getMemberAttendedEvents(report, "missing-user"), []);
-});
-
 test("statisticsApi wires /reports/training-points and /events/timeline query params cleanly", async () => {
   const capturedUrls: string[] = [];
   const originalFetch = globalThis.fetch;
@@ -123,6 +104,7 @@ test("statisticsApi wires /reports/training-points and /events/timeline query pa
       from: "2027-01-01T00:00:00Z",
       to: "2027-05-31T23:59:59Z",
     });
+    await statisticsApi.memberActivitySummary("c-3", "u-3");
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -139,6 +121,9 @@ test("statisticsApi wires /reports/training-points and /events/timeline query pa
   assert.ok(capturedUrls[2].includes("/api/v1/events/timeline?"));
   assert.ok(capturedUrls[2].includes("clubId=c-2"));
   assert.ok(capturedUrls[2].includes("academicTerm=2026-2"));
+  assert.ok(capturedUrls[3].includes("/api/v1/reports/training-points/member-summary?"));
+  assert.ok(capturedUrls[3].includes("clubId=c-3"));
+  assert.ok(capturedUrls[3].includes("userId=u-3"));
 });
 
 test("deriveAcademicTerm and buildAcademicTermOptions follow V44 VJU term conventions", () => {

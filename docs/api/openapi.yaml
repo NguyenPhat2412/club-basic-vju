@@ -6526,6 +6526,33 @@ paths:
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
+  /reports/training-points/member-summary:
+    get:
+      operationId: report.memberActivitySummary
+      summary: Get a member's event attendance activity summary
+      tags: [Reports]
+      x-permission: event.attendance | event.attendance_edit | event.update | user.view
+      x-implementation-status: IMPLEMENTED
+      description: Tổng hợp lượt điểm danh thật theo học kỳ của một thành viên trong CLB được phân quyền. Số lượt Có mặt/Đi muộn là minh chứng ĐRL, không phải điểm số được tự động quy đổi.
+      parameters:
+      - name: clubId
+        in: query
+        required: true
+        schema: {type: string, format: uuid}
+      - name: userId
+        in: query
+        required: true
+        schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Member event activity summary
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MemberActivitySummary'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
 components:
   securitySchemes:
     sessionAuth:
@@ -9437,6 +9464,43 @@ components:
         items:
           type: array
           items: {$ref: '#/components/schemas/StudentTrainingPointItem'}
+    MemberEventActivity:
+      type: object
+      required: [eventId, title, academicTerm, startTime, attendanceStatus, checkedAt]
+      properties:
+        eventId: {type: string, format: uuid}
+        title: {type: string}
+        academicTerm: {type: string}
+        startTime: {type: string, format: date-time}
+        attendanceStatus: {type: string, enum: [PRESENT, LATE, ABSENT, EXCUSED]}
+        checkedAt: {type: string, format: date-time}
+    SemesterActivitySummary:
+      type: object
+      required: [academicTerm, attendedEventCount, recordedAttendanceCount, attendanceRate]
+      properties:
+        academicTerm: {type: string}
+        attendedEventCount: {type: integer, format: int64}
+        recordedAttendanceCount: {type: integer, format: int64}
+        attendanceRate: {type: integer, minimum: 0, maximum: 100}
+    MemberActivitySummary:
+      type: object
+      required: [userId, clubId, attendedEventCount, recordedAttendanceCount, attendanceRate, latestActivity, semesters, eventHistory]
+      properties:
+        userId: {type: string, format: uuid}
+        clubId: {type: string, format: uuid}
+        attendedEventCount: {type: integer, format: int64, description: Số lượt điểm danh PRESENT/LATE}
+        recordedAttendanceCount: {type: integer, format: int64}
+        attendanceRate: {type: integer, minimum: 0, maximum: 100}
+        latestActivity:
+          oneOf:
+          - {$ref: '#/components/schemas/MemberEventActivity'}
+          - {type: 'null'}
+        semesters:
+          type: array
+          items: {$ref: '#/components/schemas/SemesterActivitySummary'}
+        eventHistory:
+          type: array
+          items: {$ref: '#/components/schemas/MemberEventActivity'}
 tags:
 - name: System
   description: Danh mục và trạng thái API

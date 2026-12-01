@@ -41,7 +41,7 @@ Hệ thống quản lý câu lạc bộ (CLB) cho Trường Đại học Việt 
 
 | Thành phần | Công nghệ |
 |---|---|
-| Backend | Java 21, Spring Boot 4.1.1 (Web MVC, WebSocket STOMP, Security, Spring Session JDBC, Data JPA, Validation) |
+| Backend | Java 25 LTS, Spring Boot 4.1.1 (Web MVC, WebSocket STOMP, Security, Spring Session JDBC, Data JPA, Validation) |
 | Cơ sở dữ liệu | PostgreSQL 16, Flyway (`V1`..`V29`) |
 | Xác thực | Spring Session JDBC (`CLUB_SESSION` HttpOnly cookie), CSRF (`X-XSRF-TOKEN`), Google OAuth2 (`@st.vju.ac.vn`), BCrypt |
 | Tài liệu API | OpenAPI 3.1 (`156` HTTP operations trên `21` module), springdoc / Swagger UI |
@@ -118,7 +118,7 @@ Quy ước:
 
 ### Yêu cầu
 
-- JDK 21
+- JDK 25 LTS
 - Docker + Docker Compose
 - Node.js 20+ và pnpm (nếu chạy frontend)
 - Python 3 + PyYAML (nếu chạy test contract)

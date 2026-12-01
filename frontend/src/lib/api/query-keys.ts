@@ -43,6 +43,7 @@ export const qk = {
   eventsTimeline: key("events-timeline"),
   home: key("home"),
   me: key("me"),
+  memberActivitySummary: key("member-activity-summary"),
   membership: key("membership"),
   myApplications: key("my-applications"),
   myCalendar: key("my-calendar"),
