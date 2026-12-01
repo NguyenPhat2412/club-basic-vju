@@ -159,10 +159,11 @@ class ApplicationInterviewApiTest extends ApiIntegrationTest {
 
     @Test
     void recruitmentPostingCoversAllFourCasesFromPb88Ac04() throws Exception {
-        // Case 1: BCN with application.manage_form in clubA can create, update & list recruitment postings
+        // Case 1: BCN must have both publishing and notification permissions
         UUID bcn = user("bcn-cluba@test.local");
         String bcnToken = token(bcn);
         grant(bcn, "application.manage_form", "CLUB", clubA, null);
+        grant(bcn, "notification.send", "CLUB", clubA, null);
 
         JsonNode bcnForm = call(post(formsPath(clubA)), bcnToken, Map.of(
                 "title", "Tuyển thành viên Kỳ Thu",
@@ -180,26 +181,26 @@ class ApplicationInterviewApiTest extends ApiIntegrationTest {
         ), 200);
         assertThat(updatedByBcn.path("title").asText()).isEqualTo("Tuyển thành viên Kỳ Thu (Cập nhật)");
 
-        // Case 2: Delegated Dept Head with application.manage_form in clubA ONLY — allowed in clubA, blocked 403 in clubB
+        // Case 2: a delegated Dept Head with application.manage_form alone cannot publish
         UUID deptHead = user("dept-head-cluba@test.local");
         String deptHeadToken = token(deptHead);
         UUID deptHeadMembership = membership(deptHead, clubA);
         assign(depA1, deptHeadMembership);
         grant(deptHead, "application.manage_form", "CLUB", clubA, null);
 
-        JsonNode deptHeadForm = call(post(formsPath(clubA)), deptHeadToken, Map.of(
+        Map<String, Object> openFormRequest = Map.of(
                 "title", "Tuyển CTV Ban Chuyên Môn A1",
                 "status", "OPEN"
-        ), 201);
-        UUID deptHeadFormId = id(deptHeadForm);
-        call(get(formsPath(clubA)), deptHeadToken, null, 200);
-
-        // Cross-club blocked with 403 PERMISSION_DENIED
-        problem(post(formsPath(clubB)), deptHeadToken, Map.of(
-                "title", "Đơn trái phép ở CLB B",
+        );
+        problem(post(formsPath(clubA)), deptHeadToken, openFormRequest, 403, "PERMISSION_DENIED");
+        problem(put(formsPath(clubA) + "/" + bcnFormId), deptHeadToken, Map.of(
+                "title", "Sửa đợt tuyển thiếu quyền gửi thông báo",
                 "status", "OPEN"
         ), 403, "PERMISSION_DENIED");
-        problem(get(formsPath(clubB)), deptHeadToken, null, 403, "PERMISSION_DENIED");
+
+        // BCN permissions remain club-scoped
+        problem(post(formsPath(clubB)), bcnToken, openFormRequest, 403, "PERMISSION_DENIED");
+        problem(get(formsPath(clubB)), bcnToken, null, 403, "PERMISSION_DENIED");
 
         // Case 3: Regular Member / Student blocked with 403 PERMISSION_DENIED
         UUID regularMember = user("regular-member@test.local");
@@ -210,11 +211,11 @@ class ApplicationInterviewApiTest extends ApiIntegrationTest {
                 "title", "Thành viên thường tự đăng",
                 "status", "OPEN"
         ), 403, "PERMISSION_DENIED");
-        problem(put(formsPath(clubA) + "/" + deptHeadFormId), regularMemberToken, Map.of(
+        problem(put(formsPath(clubA) + "/" + bcnFormId), regularMemberToken, Map.of(
                 "title", "Sửa trái phép",
                 "status", "CLOSED"
         ), 403, "PERMISSION_DENIED");
-        problem(delete(formsPath(clubA) + "/" + deptHeadFormId), regularMemberToken, null, 403, "PERMISSION_DENIED");
+        problem(delete(formsPath(clubA) + "/" + bcnFormId), regularMemberToken, null, 403, "PERMISSION_DENIED");
         problem(get(formsPath(clubA)), regularMemberToken, null, 403, "PERMISSION_DENIED");
 
         // Case 4: INACTIVE club and CLOSED / expired form deadline block new postings & applications cleanly

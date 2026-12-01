@@ -51,6 +51,8 @@ test('mounts SystemGlobalBanner on /home and wires ClubFollowButton + ClubPublic
   assert.match(homeSource, /SystemGlobalBanner/);
   assert.match(portfolioSource, /ClubFollowButton/);
   assert.match(portfolioSource, /ClubPublicPostsFeed/);
+  assert.match(portfolioSource, /href=\{session\.user \? "\/dashboard" : "\/clubs"\}/);
+  assert.match(portfolioSource, /Quay lại Bảng điều khiển/);
 });
 
 test('localizes all new Club Page strings into EN and JA', () => {

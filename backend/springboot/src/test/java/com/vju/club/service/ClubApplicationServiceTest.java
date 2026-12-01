@@ -7,6 +7,8 @@ import com.vju.club.service.impl.ClubApplicationServiceImpl;
 import com.vju.club.enums.AuditAction;
 import com.vju.club.dto.request.CreateClubApplicationRequest;
 import com.vju.club.dto.request.ReviewClubApplicationRequest;
+import com.vju.club.dto.request.UpsertClubApplicationFormRequest;
+import com.vju.club.error.ApiException;
 import com.vju.club.entity.Club;
 import com.vju.club.entity.ClubApplication;
 import com.vju.club.enums.ClubApplicationStatus;
@@ -39,9 +41,12 @@ import static com.vju.club.support.PermissionChecks.withPermissionChecks;
 import static com.vju.club.support.ApiErrors.assertApiError;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.never;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -169,6 +174,31 @@ class ClubApplicationServiceTest {
         assertThat(response.message()).isEqualTo("message");
         verify(auditService).record(eq(actor.id()), eq(AuditAction.CLUB_APPLICATION_CREATED),
                 eq(response.id()), eq(club.getId()), eq(null), any());
+    }
+
+    @Test
+    void openingRecruitmentRequiresNotificationSendInAdditionToFormManagement() {
+        UUID clubId = UUID.randomUUID();
+        when(authorization.hasPermission(actor, "application.manage_form", clubId, null)).thenReturn(true);
+        doAnswer(invocation -> {
+            if ("notification.send".equals(invocation.getArgument(1, String.class))) {
+                throw new ApiException(HttpStatus.FORBIDDEN, "PERMISSION_DENIED", "Permission denied");
+            }
+            return null;
+        }).when(authorization).require(
+                eq(actor),
+                anyString(),
+                eq(clubId),
+                isNull());
+        UpsertClubApplicationFormRequest request = new UpsertClubApplicationFormRequest(
+                "Tuyển thành viên", null, "OPEN", null, null,
+                null, null, null, null, null, null, null);
+
+        assertApiError(() -> service.createForm(actor, clubId, request),
+                HttpStatus.FORBIDDEN, "PERMISSION_DENIED");
+        verify(authorization).require(actor, "application.manage_form", clubId, null);
+        verify(authorization).require(actor, "notification.send", clubId, null);
+        verify(clubRepository, never()).findById(clubId);
     }
 
     @Test

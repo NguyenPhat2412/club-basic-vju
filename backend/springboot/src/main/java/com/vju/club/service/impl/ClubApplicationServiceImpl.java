@@ -173,6 +173,7 @@ public class ClubApplicationServiceImpl implements ClubApplicationService {
     @Transactional
     public ClubApplicationFormResponse createForm(Actor actor, UUID clubId, UpsertClubApplicationFormRequest request) {
         requireAnyPermission(actor, clubId, "application.manage_form", "application.review");
+        requireRecruitmentPublishPermissions(actor, clubId, request);
         Club club = clubRepository.findById(clubId)
                 .orElseThrow(() -> notFound("CLUB_NOT_FOUND", "Club not found"));
         if (club.getStatus() != ClubStatus.ACTIVE) {
@@ -195,6 +196,7 @@ public class ClubApplicationServiceImpl implements ClubApplicationService {
     public ClubApplicationFormResponse updateForm(Actor actor, UUID clubId, UUID formId,
                                                   UpsertClubApplicationFormRequest request) {
         requireAnyPermission(actor, clubId, "application.manage_form", "application.review");
+        requireRecruitmentPublishPermissions(actor, clubId, request);
         Club club = clubRepository.findById(clubId)
                 .orElseThrow(() -> notFound("CLUB_NOT_FOUND", "Club not found"));
         ClubApplicationForm form = formRepository.findByIdAndClub_Id(formId, clubId)
@@ -1366,6 +1368,21 @@ public class ClubApplicationServiceImpl implements ClubApplicationService {
             }
         }
         throw new ApiException(HttpStatus.FORBIDDEN, "PERMISSION_DENIED", "Permission denied");
+    }
+
+    private void requireRecruitmentPublishPermissions(
+            Actor actor,
+            UUID clubId,
+            UpsertClubApplicationFormRequest request
+    ) {
+        String requestedStatus = request.status();
+        boolean opensRecruitment = requestedStatus == null
+                || requestedStatus.isBlank()
+                || "OPEN".equalsIgnoreCase(requestedStatus.trim());
+        if (!opensRecruitment) return;
+
+        authorizationService.require(actor, "application.manage_form", clubId, null);
+        authorizationService.require(actor, "notification.send", clubId, null);
     }
 
     private static void ensurePending(ClubApplication application) {
