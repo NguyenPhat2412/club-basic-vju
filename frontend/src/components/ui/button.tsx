@@ -14,7 +14,14 @@ const variants = {
   ghost: "hover:bg-muted text-foreground",
 } as const;
 
-const sizes = { default: "h-10 px-4", sm: "h-8 px-3 text-xs", icon: "size-10", "icon-sm": "size-8" } as const;
+const sizes = {
+  xs: "h-7 px-2.5 text-xs",
+  sm: "h-8 px-3 text-xs",
+  default: "h-9 px-4",
+  lg: "h-10 px-5",
+  icon: "size-9",
+  "icon-sm": "size-8",
+} as const;
 
 const VARIANT_ORNAMENT_TONE: Partial<Record<keyof typeof variants, VjuOrnamentTone>> = {
   default: "onPrimary",
@@ -41,7 +48,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     <button
       ref={ref}
       className={cn(
-        "group relative inline-flex shrink-0 items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-sm text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 [&_svg]:shrink-0",
+        "group relative inline-flex shrink-0 items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 [&_svg]:shrink-0",
         variants[variant],
         sizes[size],
         className,

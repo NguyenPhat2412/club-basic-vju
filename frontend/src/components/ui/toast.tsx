@@ -75,7 +75,7 @@ export function Toaster() {
                 : undefined
             }
             className={cn(
-              "toast-in pointer-events-auto flex items-start gap-2.5 rounded-xl border bg-white px-3.5 py-3 text-xs font-medium shadow-lg transition-colors",
+              "toast-in pointer-events-auto flex items-start gap-3 rounded-xl border bg-white px-4 py-3 text-xs font-medium shadow-lg transition-colors",
               clickable && "cursor-pointer hover:bg-slate-50",
               t.variant === "error" && "border-rose-200 text-rose-700",
               t.variant === "success" && "border-primary/25 text-slate-900",

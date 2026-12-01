@@ -99,7 +99,7 @@ export function ClubPublicPostsFeed({
         {canManage && (
           <Link
             href={`/management?tab=settings&section=posts&clubId=${clubId}`}
-            className="inline-flex h-7.5 items-center gap-1 rounded-lg border border-primary/25 bg-rose-50/70 px-2.5 text-xs font-semibold text-primary transition-colors hover:bg-rose-100/70"
+            className="inline-flex h-8 items-center gap-1 rounded-lg border border-primary/25 bg-rose-50/70 px-2.5 text-xs font-semibold text-primary transition-colors hover:bg-rose-100/70"
           >
             <Plus size={13} /> Đăng bài mới
           </Link>
@@ -167,7 +167,7 @@ export function ClubPublicPostsFeed({
                   onClick={() => handleLike(post.id)}
                   aria-pressed={post.likedByMe}
                   className={cn(
-                    "inline-flex h-7.5 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors",
+                    "inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors",
                     post.likedByMe
                       ? "border-primary/35 bg-primary/10 text-primary"
                       : "border-border bg-card text-muted-foreground hover:border-primary/35 hover:text-primary",
@@ -179,7 +179,7 @@ export function ClubPublicPostsFeed({
                 <button
                   type="button"
                   onClick={handleShare}
-                  className="inline-flex h-7.5 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <Share2 size={12} />
                   <span>Chia sẻ</span>

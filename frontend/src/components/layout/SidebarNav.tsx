@@ -125,7 +125,7 @@ export function SidebarNav({
             alt="Logo Trường Đại học Việt Nhật (VJU)"
             width={30}
             height={30}
-            className="size-7.5 shrink-0 rounded-full bg-white p-0.5 object-contain shadow-xs ring-1 ring-border/70"
+            className="size-8 shrink-0 rounded-full bg-white p-0.5 object-contain shadow-xs ring-1 ring-border/70"
           />
           {!isCollapsed && (
             <div className="min-w-0 leading-tight">

@@ -77,7 +77,7 @@ export function SystemOpsHealthPanel({
             type="button"
             variant="outline"
             size="sm"
-            className="h-7.5"
+            className="h-8"
             disabled={health.isFetching}
             onClick={() => health.refetch()}
           >
@@ -263,7 +263,7 @@ export function SystemOpsHealthPanel({
                       announcementTone: e.target.value as "info" | "warning" | "danger",
                     })
                   }
-                  className="h-8.5 text-xs"
+                  className="h-9 text-xs"
                 >
                   <option value="info">Thông tin</option>
                   <option value="warning">Lưu ý</option>
@@ -283,7 +283,7 @@ export function SystemOpsHealthPanel({
                       announcementExpiresAt: v ? new Date(v).toISOString() : null,
                     });
                   }}
-                  className="h-8.5 font-mono text-xs"
+                  className="h-9 font-mono text-xs"
                 />
               </FormField>
             </div>

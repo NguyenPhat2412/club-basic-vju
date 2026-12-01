@@ -92,7 +92,7 @@ export function ProfileCertificateSharePanel({
           aria-label="Chọn học kỳ minh chứng"
           value={academicTerm}
           onChange={(e) => setAcademicTerm(e.target.value)}
-          className="h-8.5 text-xs"
+          className="h-9 text-xs"
         >
           <option value="">Tất cả học kỳ</option>
           {availableTerms.map((term) => (
@@ -106,7 +106,7 @@ export function ProfileCertificateSharePanel({
           aria-label="Thời hạn liên kết"
           value={expiresInDays}
           onChange={(e) => setExpiresInDays(e.target.value)}
-          className="h-8.5 text-xs"
+          className="h-9 text-xs"
         >
           <option value="7">Hết hạn sau 7 ngày</option>
           <option value="30">Hết hạn sau 30 ngày</option>
@@ -120,7 +120,7 @@ export function ProfileCertificateSharePanel({
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Tiêu đề (VD: Hồ sơ ĐRL HK1)…"
-          className="h-8.5 text-xs"
+          className="h-9 text-xs"
         />
       </div>
 

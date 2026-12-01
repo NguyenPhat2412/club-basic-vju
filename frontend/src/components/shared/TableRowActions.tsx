@@ -63,7 +63,7 @@ export function TableRowActions({ actions }: { actions: RowAction[] }) {
           disabled={only.disabled}
           onClick={only.onClick}
           className={cn(
-            "inline-flex h-7.5 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors disabled:opacity-50 [&_svg]:size-3.5",
+            "inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors disabled:opacity-50 [&_svg]:size-3.5",
             only.danger
               ? "border-destructive/25 bg-destructive/5 text-destructive hover:bg-destructive/10"
               : "border-slate-200 bg-slate-50/70 text-slate-700 hover:border-primary/40 hover:bg-white hover:text-primary",
@@ -131,7 +131,7 @@ export function TableRowActions({ actions }: { actions: RowAction[] }) {
         aria-label="Mở danh sách thao tác"
         onClick={toggleMenu}
         className={cn(
-          "inline-flex h-7.5 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold shadow-2xs transition-colors",
+          "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold shadow-2xs transition-colors",
           open
             ? "border-primary/45 bg-primary/8 text-primary"
             : "border-slate-200 bg-slate-50/70 text-slate-700 hover:border-slate-300 hover:bg-white hover:text-slate-900",

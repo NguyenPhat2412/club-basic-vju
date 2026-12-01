@@ -62,7 +62,7 @@ export function Topbar({
           type="button"
           aria-label={tr("Mở menu")}
           onClick={onMenu}
-          className="flex size-7.5 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 lg:hidden"
+          className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 lg:hidden"
         >
           <Menu size={15} />
         </button>

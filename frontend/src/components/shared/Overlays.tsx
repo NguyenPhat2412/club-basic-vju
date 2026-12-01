@@ -81,7 +81,7 @@ export function ModalShell({
         onMouseDown={(e) => e.stopPropagation()}
         className={cn("flex h-full w-full flex-col bg-card shadow-2xl slide-in-right", sizes[size])}
       >
-        <div className="flex min-h-15 items-center justify-between gap-3 border-b border-border/50 px-5 py-3.5 sm:px-6">
+        <div className="flex min-h-14 items-center justify-between gap-3 border-b border-border/50 px-5 py-4 sm:px-6">
           <h3 className="flex min-w-0 items-center gap-2.5 text-[15px] font-bold text-foreground">
             {icon && (
               <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary [&_svg]:size-4">
@@ -99,11 +99,11 @@ export function ModalShell({
             <X size={16} />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+        <div className="flex-1 overflow-y-auto p-5 sm:p-6">
           <div className="grid content-start gap-4">{children}</div>
         </div>
         {onSubmit && (
-          <div className="flex flex-wrap justify-end gap-2 border-t border-border/50 bg-card px-5 py-3.5 sm:px-6">
+          <div className="flex flex-wrap justify-end gap-2 border-t border-border/50 bg-card px-5 py-3 sm:px-6">
             <Button type="button" variant="outline" size="sm" onClick={onClose}>
               Huỷ
             </Button>
@@ -153,7 +153,7 @@ export function EntityDrawer({
         onMouseDown={(e) => e.stopPropagation()}
         className="flex h-full w-full max-w-full flex-col bg-card shadow-2xl sm:max-w-xl md:max-w-2xl slide-in-right"
       >
-        <div className="flex min-h-15 items-center justify-between gap-3 border-b border-border/50 px-5 py-3.5 sm:px-6">
+        <div className="flex min-h-14 items-center justify-between gap-3 border-b border-border/50 px-5 py-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
             {icon && (
               <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary [&_svg]:size-4">
@@ -174,9 +174,9 @@ export function EntityDrawer({
             <X size={16} />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">{children}</div>
+        <div className="flex-1 overflow-y-auto p-5 sm:p-6">{children}</div>
         {footer && (
-          <div className="flex flex-wrap justify-end gap-2 border-t border-border/50 px-5 py-3.5 sm:px-6">
+          <div className="flex flex-wrap justify-end gap-2 border-t border-border/50 px-5 py-3 sm:px-6">
             {footer}
           </div>
         )}

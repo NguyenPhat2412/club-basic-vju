@@ -75,7 +75,7 @@ export function NotificationCampaignsPanel({ hasGlobalSend }: { hasGlobalSend: b
             type="button"
             variant="outline"
             size="sm"
-            className="h-7.5"
+            className="h-8"
             disabled={campaigns.isFetching}
             onClick={() => campaigns.refetch()}
           >

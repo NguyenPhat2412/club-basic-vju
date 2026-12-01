@@ -162,7 +162,7 @@ export function NotificationCampaignComposer({
               aria-label="Đối tượng nhận"
               value={audienceType}
               onChange={(e) => setAudienceType(e.target.value as NotificationAudienceType)}
-              className="h-8.5 text-xs"
+              className="h-9 text-xs"
             >
               {hasGlobalSend && <option value="ALL_USERS">Toàn hệ thống</option>}
               {hasGlobalSend && <option value="CLUB_LEADERS">Ban Chủ nhiệm các CLB</option>}
@@ -176,7 +176,7 @@ export function NotificationCampaignComposer({
               aria-label="Phân loại"
               value={category}
               onChange={(e) => setCategory(e.target.value as NotificationCampaignCategory)}
-              className="h-8.5 text-xs"
+              className="h-9 text-xs"
             >
               <option value="DOCUMENT">Hồ sơ & Công văn</option>
               <option value="SYSTEM">Thông báo hệ thống</option>
@@ -193,7 +193,7 @@ export function NotificationCampaignComposer({
               aria-label="Đính kèm tài liệu hệ thống"
               value={documentId}
               onChange={(e) => setDocumentId(e.target.value)}
-              className="h-8.5 text-xs"
+              className="h-9 text-xs"
             >
               <option value="">Không đính kèm</option>
               {(systemDocsQuery.data?.items ?? []).map((doc) => (

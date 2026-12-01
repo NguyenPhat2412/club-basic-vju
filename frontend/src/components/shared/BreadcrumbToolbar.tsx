@@ -39,7 +39,7 @@ export function BreadcrumbToolbar({
     <div
       className={cn(
         "relative z-30 flex shrink-0 select-none flex-wrap items-center justify-between gap-2 border-b border-border bg-white text-xs",
-        compact ? "min-h-9 px-3 py-1 sm:px-4" : "min-h-10 gap-2 px-3 py-1.5 sm:gap-2.5 sm:px-5"
+        compact ? "min-h-9 px-4 py-1.5" : "min-h-10 gap-2 px-4 py-2 sm:gap-2.5 sm:px-5"
       )}
     >
       <div className="flex min-w-0 items-center gap-2">
@@ -81,9 +81,10 @@ export function BreadcrumbToolbar({
         {extraActions}
         {onAdd && (
           <Button
+            size="sm"
             onClick={onAdd}
             disabled={addDisabled}
-            className="h-8 shrink-0 gap-1.5 rounded-lg px-3 text-xs font-bold shadow-2xs"
+            className="shrink-0 gap-1.5 font-bold shadow-2xs"
           >
             <Plus size={14} /> {addLabel}
           </Button>

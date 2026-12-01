@@ -156,7 +156,7 @@ export function ClubSettingsTab({
                       setSection(item.key);
                     }}
                     className={cn(
-                      "inline-flex h-7.5 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-colors",
+                      "inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-colors",
                       active
                         ? "bg-primary/10 text-primary ring-1 ring-inset ring-primary/25"
                         : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
@@ -175,7 +175,7 @@ export function ClubSettingsTab({
             onClick={() => setShowGuide((v) => !v)}
             aria-pressed={showGuide}
             className={cn(
-              "inline-flex h-7.5 items-center gap-1 rounded-lg border px-2 text-xs font-semibold transition-colors",
+              "inline-flex h-8 items-center gap-1 rounded-lg border px-2 text-xs font-semibold transition-colors",
               showGuide
                 ? "border-primary/30 bg-primary/10 text-primary"
                 : "border-border bg-background text-muted-foreground hover:text-foreground",

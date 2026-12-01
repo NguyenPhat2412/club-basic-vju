@@ -113,7 +113,7 @@ export function ChatEmojiPopover({
           "grid place-items-center transition-colors",
           floating
             ? cn(
-                "mb-1 size-6.5 shrink-0 rounded-full",
+                "mb-1 size-7 shrink-0 rounded-full",
                 open ? "bg-primary/15 text-primary" : "text-primary/80 hover:bg-primary/10 hover:text-primary",
               )
             : cn(

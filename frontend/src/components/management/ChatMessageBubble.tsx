@@ -123,7 +123,7 @@ export function ChatMessageBubble({
       title={statusMeta ? statusMeta.tooltip : formatDateTime(m.createdAt)}
       className={cn(
         "inline-flex items-center gap-1 whitespace-nowrap text-[10px] leading-none select-none",
-        isInlineTextStamp && "float-right mt-[4px] ml-2.5",
+        isInlineTextStamp && "float-right mt-1 ml-2.5",
         !isInlineTextStamp && "mt-1",
         isBareMedia
           ? "w-fit rounded-full bg-black/55 px-2 py-0.5 text-white"
@@ -144,7 +144,7 @@ export function ChatMessageBubble({
       data-delivery-status={statusMeta?.status}
       className={cn(
         "group flex w-full max-w-[min(580px,86%)] items-end gap-2 rounded-xl transition-colors first:mt-0",
-        groupedPrev ? (appearance.density === "compact" ? "mt-[2px]" : "mt-1") : (appearance.density === "compact" ? "mt-2.5" : "mt-3.5"),
+        groupedPrev ? (appearance.density === "compact" ? "mt-0.5" : "mt-1") : (appearance.density === "compact" ? "mt-2.5" : "mt-3.5"),
         appearance.animations && (isMine ? "tg-msg-in-mine" : "tg-msg-in-other"),
         isMine && "ml-auto flex-row-reverse",
         highlighted && "bg-primary/[0.08] ring-2 ring-primary/35"

@@ -257,7 +257,7 @@ export function WorkspaceTabBar({
   if (openSpecs.length === 0 && !authenticated) return null;
 
   return (
-    <div className="relative z-35 flex h-8.5 w-full min-w-0 max-w-full shrink-0 select-none items-center gap-1 border-b border-slate-200 bg-white px-2 sm:px-3">
+    <div className="relative z-35 flex h-9 w-full min-w-0 max-w-full shrink-0 select-none items-center gap-1 border-b border-slate-200 bg-white px-2 sm:px-3">
       {/* Left scroll arrow */}
       <button
         type="button"

@@ -71,7 +71,7 @@ export function DataTable<T>({
   const restCols = dataCols.slice(1);
 
   return (
-    <div className="min-h-0 w-full min-w-0 max-w-full flex-1 overflow-x-hidden overflow-y-auto px-3 py-2.5 sm:px-5 sm:py-3 [scrollbar-gutter:stable]">
+    <div className="min-h-0 w-full min-w-0 max-w-full flex-1 overflow-x-hidden overflow-y-auto px-4 py-3 sm:px-5 [scrollbar-gutter:stable]">
       {!alwaysTable && (
         <div role="list" aria-label={ariaLabel} className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:hidden">
           {sortedRows.map((row) => {
@@ -84,7 +84,7 @@ export function DataTable<T>({
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
                 onKeyDown={onRowClick ? (e) => handleRowKeyDown(e, row, onRowClick) : undefined}
                 className={cn(
-                  "flex min-w-0 flex-col justify-between rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs transition-colors focus-visible:outline-2 focus-visible:outline-primary",
+                  "flex min-w-0 flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-2xs transition-colors focus-visible:outline-2 focus-visible:outline-primary",
                   onRowClick && "cursor-pointer active:bg-slate-50"
                 )}
               >
@@ -161,7 +161,7 @@ export function DataTable<T>({
                         : undefined
                     }
                     className={cn(
-                      "h-10 whitespace-nowrap px-2.5 py-2.5 first:pl-3.5 last:pr-3.5",
+                      "h-10 whitespace-nowrap px-3 py-2.5 first:pl-4 last:pr-4",
                       c.key === "actions" && "lg:sticky lg:right-0 lg:z-20 lg:border-l lg:border-slate-200/70 lg:bg-slate-50",
                       c.className
                     )}
@@ -210,7 +210,7 @@ export function DataTable<T>({
                   <td
                     key={c.key}
                     className={cn(
-                      "px-2.5 py-2 first:pl-3.5 last:pr-3.5",
+                      "px-3 py-2.5 first:pl-4 last:pr-4",
                       c.key === "actions" &&
                         "lg:sticky lg:right-0 lg:z-10 lg:border-l lg:border-slate-200/70 lg:bg-white lg:group-even:bg-slate-50 lg:group-hover:bg-slate-100",
                       c.className

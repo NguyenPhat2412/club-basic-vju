@@ -204,7 +204,7 @@ export function SystemSmtpCard({
                 value={testRecipient}
                 onChange={(e) => setTestRecipient(e.target.value)}
                 placeholder="Email nhận thư kiểm tra"
-                className="h-8.5 bg-white text-xs"
+                className="h-9 bg-white text-xs"
               />
               <Button
                 type="button"

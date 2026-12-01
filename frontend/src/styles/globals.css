@@ -36,6 +36,16 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  /* Unified 4px (0.25rem) Control Height & Surface Spacing Scale */
+  --control-height-xs: 1.75rem;
+  --control-height-sm: 2rem;
+  --control-height-md: 2.25rem;
+  --control-height-lg: 2.5rem;
+  --space-card: 1rem;
+  --space-card-lg: 1.25rem;
+  --space-section: 1rem;
+  --space-page-x: 1rem;
+  --space-page-x-desktop: 1.5rem;
 }
 
 :root,

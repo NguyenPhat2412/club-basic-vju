@@ -187,7 +187,7 @@ export function SystemTelegramCard({
                   placeholder={
                     current.telegramBotTokenConfigured ? "••••••••" : "123456789:AAH..."
                   }
-                  className="h-8.5 w-full font-mono text-xs"
+                  className="h-9 w-full font-mono text-xs"
                 />
               </div>
               {canEdit && current.telegramBotTokenConfigured && !draft.clearTelegramBotToken && (
@@ -195,7 +195,7 @@ export function SystemTelegramCard({
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="h-8.5 shrink-0 px-2"
+                  className="h-9 shrink-0 px-2"
                   onClick={() =>
                     onChange({ ...draft, telegramBotToken: "", clearTelegramBotToken: true })
                   }
@@ -214,7 +214,7 @@ export function SystemTelegramCard({
               value={draft.telegramChatId ?? ""}
               onChange={(e) => onChange({ ...draft, telegramChatId: e.target.value })}
               placeholder="-1001234567890"
-              className="h-8.5 font-mono text-xs"
+              className="h-9 font-mono text-xs"
             />
           </FormField>
 
@@ -225,7 +225,7 @@ export function SystemTelegramCard({
               value={draft.telegramThreadId ?? ""}
               onChange={(e) => onChange({ ...draft, telegramThreadId: e.target.value })}
               placeholder="Forum Topic ID"
-              className="h-8.5 font-mono text-xs"
+              className="h-9 font-mono text-xs"
             />
           </FormField>
 
@@ -247,7 +247,7 @@ export function SystemTelegramCard({
                   })
                 }
                 title="Số lần đăng nhập sai tối đa từ 1 IP trong 10 phút trước khi báo Telegram"
-                className="h-8.5 text-right font-mono text-xs"
+                className="h-9 text-right font-mono text-xs"
               />
               <span className="shrink-0 text-[11px] text-slate-500">lần/10p</span>
             </div>
@@ -270,7 +270,7 @@ export function SystemTelegramCard({
                     ),
                   })
                 }
-                className="h-8.5 text-right font-mono text-xs"
+                className="h-9 text-right font-mono text-xs"
               />
               <span className="shrink-0 text-[11px] text-slate-500">giây</span>
             </div>
@@ -294,7 +294,7 @@ export function SystemTelegramCard({
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="h-6.5 px-2 text-[11px]"
+                  className="h-7 px-2 text-[11px]"
                   disabled={activeRuleCount === alertRules.length}
                   onClick={() => setAllRules(true)}
                 >
@@ -304,7 +304,7 @@ export function SystemTelegramCard({
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="h-6.5 px-2 text-[11px]"
+                  className="h-7 px-2 text-[11px]"
                   disabled={activeRuleCount === 0}
                   onClick={() => setAllRules(false)}
                 >

@@ -235,7 +235,7 @@ export function ClubOverviewCustomizer({
             <Button
               size="sm"
               variant="outline"
-              className="h-7.5 px-2.5 text-xs"
+              className="h-8 px-2.5 text-xs"
               disabled={customMetrics.length >= 4}
               onClick={() =>
                 setCustomMetrics((prev) => [...prev, { label: "", value: "", sub: "" }])
@@ -281,7 +281,7 @@ export function ClubOverviewCustomizer({
             <Button
               size="sm"
               variant="outline"
-              className="h-7.5 px-2.5 text-xs"
+              className="h-8 px-2.5 text-xs"
               disabled={highlights.length >= 4}
               onClick={() =>
                 setHighlights((prev) => [...prev, { title: "", tag: "", description: "" }])

@@ -78,7 +78,7 @@ export function Select({ className, children, value, defaultValue, onChange, ...
   return (
     <span
       className={cn(
-        "group relative inline-flex h-9 w-full min-w-0 items-center justify-between gap-1.5 overflow-hidden rounded-lg border border-slate-300/90 bg-white px-3 text-sm font-normal text-slate-900 transition-[box-shadow,border-color,background-color] hover:border-slate-400 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 has-[:disabled]:pointer-events-none has-[:disabled]:border-slate-200 has-[:disabled]:bg-slate-100 has-[:disabled]:text-slate-400 has-[:disabled]:opacity-100",
+        "group relative inline-flex h-9 w-full min-w-0 items-center justify-between gap-2 overflow-hidden rounded-lg border border-slate-300/90 bg-white px-3 text-sm font-normal text-slate-900 transition-[box-shadow,border-color,background-color] hover:border-slate-400 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 has-[:disabled]:pointer-events-none has-[:disabled]:border-slate-200 has-[:disabled]:bg-slate-100 has-[:disabled]:text-slate-400 has-[:disabled]:opacity-100",
         className
       )}
     >

@@ -108,7 +108,7 @@ export function SystemIntegrationsCard({
                 value={draft.facebookAppId ?? ""}
                 onChange={(e) => onChange({ ...draft, facebookAppId: e.target.value })}
                 placeholder="FACEBOOK_APP_ID"
-                className="h-8.5 font-mono text-xs"
+                className="h-9 font-mono text-xs"
               />
             </FormField>
 
@@ -128,7 +128,7 @@ export function SystemIntegrationsCard({
                       })
                     }
                     placeholder={current.facebookAppSecretConfigured ? "••••••••" : "FACEBOOK_APP_SECRET"}
-                    className="h-8.5 w-full font-mono text-xs"
+                    className="h-9 w-full font-mono text-xs"
                   />
                 </div>
                 {canEdit && current.facebookAppSecretConfigured && !draft.clearFacebookAppSecret && (
@@ -136,7 +136,7 @@ export function SystemIntegrationsCard({
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="h-8.5 shrink-0 px-2"
+                    className="h-9 shrink-0 px-2"
                     onClick={() =>
                       onChange({ ...draft, facebookAppSecret: "", clearFacebookAppSecret: true })
                     }
@@ -155,7 +155,7 @@ export function SystemIntegrationsCard({
                 value={draft.facebookGraphVersion ?? ""}
                 onChange={(e) => onChange({ ...draft, facebookGraphVersion: e.target.value })}
                 placeholder="v22.0"
-                className="h-8.5 font-mono text-xs"
+                className="h-9 font-mono text-xs"
               />
             </FormField>
 
@@ -166,7 +166,7 @@ export function SystemIntegrationsCard({
                 value={draft.facebookOauthRedirectUri ?? ""}
                 onChange={(e) => onChange({ ...draft, facebookOauthRedirectUri: e.target.value })}
                 placeholder="https://.../oauth/callback"
-                className="h-8.5 font-mono text-xs"
+                className="h-9 font-mono text-xs"
               />
             </FormField>
 
@@ -177,7 +177,7 @@ export function SystemIntegrationsCard({
                 value={draft.frontendBaseUrl ?? ""}
                 onChange={(e) => onChange({ ...draft, frontendBaseUrl: e.target.value })}
                 placeholder="https://vju-club.all1.vn"
-                className="h-8.5 font-mono text-xs"
+                className="h-9 font-mono text-xs"
               />
             </FormField>
           </div>
@@ -243,7 +243,7 @@ export function SystemIntegrationsCard({
                   value={draft.aiBaseUrl ?? ""}
                   onChange={(e) => onChange({ ...draft, aiBaseUrl: e.target.value })}
                   placeholder="https://.../v1"
-                  className="h-8.5 font-mono text-xs"
+                  className="h-9 font-mono text-xs"
                 />
               </FormField>
 
@@ -259,7 +259,7 @@ export function SystemIntegrationsCard({
                         onChange({ ...draft, aiApiKey: e.target.value, clearAiApiKey: false })
                       }
                       placeholder={current.aiApiKeyConfigured ? "••••••••" : "AI_API_KEY"}
-                      className="h-8.5 w-full font-mono text-xs"
+                      className="h-9 w-full font-mono text-xs"
                     />
                   </div>
                   {canEdit && current.aiApiKeyConfigured && !draft.clearAiApiKey && (
@@ -267,7 +267,7 @@ export function SystemIntegrationsCard({
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="h-8.5 shrink-0 px-2"
+                      className="h-9 shrink-0 px-2"
                       onClick={() => onChange({ ...draft, aiApiKey: "", clearAiApiKey: true })}
                       title="Xoá AI API Key đã lưu"
                     >
@@ -284,7 +284,7 @@ export function SystemIntegrationsCard({
                   value={draft.aiModel ?? ""}
                   onChange={(e) => onChange({ ...draft, aiModel: e.target.value })}
                   placeholder="apmarket"
-                  className="h-8.5 font-mono text-xs"
+                  className="h-9 font-mono text-xs"
                 />
               </FormField>
             </div>
@@ -311,7 +311,7 @@ export function SystemIntegrationsCard({
                   value={draft.googleClientId ?? ""}
                   onChange={(e) => onChange({ ...draft, googleClientId: e.target.value })}
                   placeholder="xxxx.apps.googleusercontent.com"
-                  className="h-8.5 font-mono text-xs"
+                  className="h-9 font-mono text-xs"
                 />
               </FormField>
 
@@ -322,7 +322,7 @@ export function SystemIntegrationsCard({
                   value={draft.googleAllowedDomains ?? ""}
                   onChange={(e) => onChange({ ...draft, googleAllowedDomains: e.target.value })}
                   placeholder="st.vju.ac.vn"
-                  className="h-8.5 font-mono text-xs"
+                  className="h-9 font-mono text-xs"
                 />
               </FormField>
 
@@ -337,7 +337,7 @@ export function SystemIntegrationsCard({
                       googleCreateAccounts: val === "env" ? null : val === "true",
                     });
                   }}
-                  className="h-8.5 text-xs"
+                  className="h-9 text-xs"
                 >
                   <option value="env">Theo cấu hình .env</option>
                   <option value="true">Cho phép tự tạo tài khoản</option>

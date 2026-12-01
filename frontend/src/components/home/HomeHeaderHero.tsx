@@ -242,7 +242,7 @@ export function HomeHeaderHero({
             >
               <span
                 aria-hidden="true"
-                className="flex h-6 w-4 items-start justify-center rounded-full border-[1.5px] border-white/85 p-[3px]"
+                className="flex h-6 w-4 items-start justify-center rounded-full border-[1.5px] border-white/85 p-0.5"
               >
                 <span className="scroll-wheel-dot h-1.5 w-[2px] rounded-full bg-primary-on-dark" />
               </span>
