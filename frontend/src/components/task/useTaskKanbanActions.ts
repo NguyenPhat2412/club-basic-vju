@@ -28,8 +28,17 @@ export function useTaskKanbanActions({
   const canVerifyTask = (task: TaskItem) =>
     task.status === "DONE" &&
     task.assigneeId !== session.user?.id &&
-    session.canInDepartment("task.verify", clubId, task.departmentId);
-  const canMoveTask = (task: TaskItem) => canMoveTaskKanban(task.assigneeId, session.user?.id);
+    (task.departmentId
+      ? session.canInDepartment("task.verify", clubId, task.departmentId)
+      : session.canClubWide("task.verify", clubId));
+  const canMoveTask = (task: TaskItem) =>
+    canMoveTaskKanban(
+      task.assigneeId,
+      session.user?.id,
+      task.departmentId
+        ? session.canInDepartment("task.update", clubId, task.departmentId)
+        : session.canClubWide("task.update", clubId),
+    );
 
   const moveTask = useMutation({
     mutationFn: ({ task, status }: { task: TaskItem; status: ActiveTaskKanbanStatus }) =>

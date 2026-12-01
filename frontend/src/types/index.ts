@@ -5,6 +5,7 @@ export * from './user/user.types';
 export * from './access/access.types';
 export * from './club/club.types';
 export * from './club/facebook.types';
+export * from './club/finance-poll.types';
 export * from './department/department.types';
 export * from './application/application.types';
 export * from './event/event.types';
@@ -15,6 +16,7 @@ export * from './chat/chat.types';
 export * from './notification/notification.types';
 export * from './statistics/statistics.types';
 export * from './settings/settings.types';
+export * from './mail/mail.types';
 export * from './support/support.types';
 export * from './audit/audit.types';
 

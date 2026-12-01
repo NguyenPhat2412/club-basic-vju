@@ -59,7 +59,8 @@ class RoleApiTest extends ApiIntegrationTest {
         List<String> codes = new ArrayList<>();
         roles.forEach(r -> codes.add(r.path("code").asText()));
         assertThat(codes).containsExactlyInAnyOrder("SYSTEM_ADMIN", "CLUB_PRESIDENT", "CLUB_VICE_PRESIDENT",
-                "DEPARTMENT_HEAD", "CLUB_MEMBER");
+                "DEPARTMENT_HEAD", "DEPARTMENT_DEPUTY", "CLUB_SECRETARY", "CLUB_TREASURER", "CLUB_COLLABORATOR",
+                "CLUB_MEMBER");
 
         JsonNode admin = call(get("/api/v1/roles/" + role("SYSTEM_ADMIN")), adminToken, null, 200);
         assertThat(admin.path("permissionKeys").size()).isEqualTo(count("SELECT count(*) FROM permissions"));

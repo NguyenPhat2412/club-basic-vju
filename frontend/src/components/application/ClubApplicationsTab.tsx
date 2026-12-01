@@ -3,15 +3,7 @@
 import { useState } from "react";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { qk } from "@/lib/api/query-keys";
-import {
-  Check,
-  ClipboardList,
-  Eye,
-  Paperclip,
-  Pencil,
-  ShieldCheck,
-  X,
-} from "lucide-react";
+import { Check, ClipboardList, Eye, Paperclip, Pencil, ShieldCheck, X } from "lucide-react";
 import { apiModel, Application, Department } from "@/lib/api";
 import { useSession } from "@/hooks/useSession";
 import { useUserNames } from "@/hooks/user/useUsers";
@@ -22,21 +14,10 @@ import { TableRowActions, UserIdentityCell } from "@/components/shared/TableRowA
 import { describeError } from "@/components/shared/ListPage";
 import { Badge, StatusBadge } from "@/components/ui/badge";
 import { formatDay } from "@/lib/utils";
-import {
-  AppManageDraft,
-  EMPTY_APP_DRAFT,
-  endOfDayExclusiveIso,
-  startOfDayIso,
-  toAppManageDraft,
-} from "@/forms/application/application-form";
-import {
-  ReviewApplicationModal,
-  UpsertApplicationModal,
-} from "@/components/application/ApplicationManagementModals";
-import {
-  ApplicationDetailDrawer,
-  ClubApplicationsFilterBar,
-} from "@/components/application/ApplicationDetailDrawer";
+import { AppManageDraft, EMPTY_APP_DRAFT, endOfDayExclusiveIso, startOfDayIso, toAppManageDraft } from "@/forms/application/application-form";
+import { ReviewApplicationModal, UpsertApplicationModal } from "@/components/application/ApplicationManagementModals";
+import { ApplicationDetailDrawer, ClubApplicationsFilterBar } from "@/components/application/ApplicationDetailDrawer";
+import { ApplicationKanbanBoard } from "@/components/application/ApplicationKanbanBoard";
 import { exportClubApplicationsReport } from "@/utils/export/club-reports";
 
 const LIMIT = 20;
@@ -62,6 +43,7 @@ export function ApplicationsTab({
   const nameOf = useUserNames(canViewUsers);
 
   const [statusFilter, setStatusFilter] = useState("");
+  const [viewMode, setViewMode] = useState<"table" | "kanban">("table");
   const [search, setSearch] = useState("");
   const [createdFrom, setCreatedFrom] = useState("");
   const [createdTo, setCreatedTo] = useState("");
@@ -165,6 +147,8 @@ export function ApplicationsTab({
         onClearFilters={clearFilters}
         canCreateForClub={canCreateForClub}
         manageFormsHref={canManageForms ? `/management?tab=forms&clubId=${clubId}` : undefined}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
         onExport={
           canViewList && Boolean(apps.data?.total)
             ? (mode) =>
@@ -202,6 +186,22 @@ export function ApplicationsTab({
           }
           actionLabel={hasFilters ? "Xoá bộ lọc" : canCreateForClub ? "Tạo hồ sơ đơn" : undefined}
           onAction={hasFilters ? clearFilters : canCreateForClub ? openCreateApp : undefined}
+        />
+      ) : viewMode === "kanban" ? (
+        <ApplicationKanbanBoard
+          applications={apps.data.items}
+          canViewDetail={canViewDetail}
+          canApprove={canApprove}
+          canReject={canReject}
+          onView={(a) => setSelectedAppId(a.id)}
+          onReview={(app, approve) => setReview({ app, approve })}
+          resolveApplicant={(a) => {
+            const user = nameOf(a.applicantId);
+            return {
+              name: a.applicantName ?? user?.fullName ?? "Ứng viên",
+              subtitle: [a.applicantStudentCode ?? user?.studentCode, a.applicantEmail ?? user?.email].filter(Boolean).join(" · ") || a.applicantId.slice(0, 8),
+            };
+          }}
         />
       ) : (
         <>

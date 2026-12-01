@@ -14,6 +14,9 @@ import com.vju.club.repository.UserRoleRepository;
 import com.vju.club.security.GrantGuard;
 import com.vju.club.service.AuditService;
 import com.vju.club.service.OtpMailService;
+import com.vju.club.service.mail.MailDispatchCommand;
+import com.vju.club.service.mail.MailDispatchService;
+import com.vju.club.service.mail.MailTemplateCatalog;
 import com.vju.club.service.SystemSettingsService;
 import com.vju.club.service.TwoFactorOtpService;
 import lombok.RequiredArgsConstructor;
@@ -53,6 +56,8 @@ public class TwoFactorOtpServiceImpl implements TwoFactorOtpService {
     private SystemSettingsService settingsService;
     @Autowired(required = false)
     private OtpMailService otpMailService;
+    @Autowired(required = false)
+    private MailDispatchService mailDispatchService;
     @Autowired(required = false)
     private PlatformTransactionManager transactionManager;
     @Autowired(required = false)
@@ -275,6 +280,19 @@ public class TwoFactorOtpServiceImpl implements TwoFactorOtpService {
             String otpCode,
             int expiryMinutes,
             int maxVerifyAttempts) {
+        if (mailDispatchService != null && mailDispatchService.isMailConfigured(null)) {
+            java.util.Map<String, String> vars = new java.util.LinkedHashMap<>();
+            vars.put("fullName", user.getFullName() != null && !user.getFullName().isBlank() ? user.getFullName() : user.getEmail());
+            vars.put("otpCode", otpCode);
+            vars.put("actionContext", actionContext != null && !actionContext.isBlank()
+                    ? actionContext
+                    : (PURPOSE_LOGIN_2FA.equals(purpose) ? "Đăng nhập tài khoản (2FA)" : "Xác thực thao tác nhạy cảm"));
+            vars.put("expiryMinutes", String.valueOf(expiryMinutes));
+            vars.put("maxAttempts", String.valueOf(maxVerifyAttempts));
+            var logEntry = mailDispatchService.dispatchSync(MailDispatchCommand.security(
+                    MailTemplateCatalog.AUTH_TWO_FACTOR_OTP, user.getId(), user.getEmail(), user.getFullName(), vars));
+            return com.vju.club.entity.EmailDeliveryLog.STATUS_SENT.equals(logEntry.getStatus());
+        }
         if (otpMailService == null) {
             return false;
         }

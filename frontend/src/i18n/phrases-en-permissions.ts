@@ -4,9 +4,21 @@ export const PHRASES_EN_PERMISSIONS: Record<string, string> = {
   'Chủ nhiệm CLB': 'Club President',
   'Phó chủ nhiệm CLB': 'Club Vice President',
   'Trưởng ban': 'Department Head',
+  'Phó ban': 'Department Deputy',
+  'Thư ký / Hành chính CLB': 'Club Secretary / Admin',
+  'Thủ quỹ CLB': 'Club Treasurer',
+  'Cộng tác viên / Tập sự': 'Collaborator / Probationary Member',
   'Thành viên CLB': 'Club Member',
   'Ban Chủ nhiệm': 'Executive Board',
   'Thủ quỹ': 'Treasurer',
+  'Hỗ trợ Trưởng ban điều phối công việc, tổ chức sinh hoạt và điểm danh trong phạm vi Ban.':
+    'Supports the Department Head in coordinating tasks, organizing activities, and taking attendance within the department.',
+  'Quản lý điểm danh sự kiện, báo cáo điểm rèn luyện (ĐRL), cấp chứng nhận và lưu trữ kho tài liệu, văn bản CLB.':
+    'Manages event attendance, training point (ĐRL) reports, e-certificate issuance, and the club document repository.',
+  'Phụ trách quản lý quỹ, thu chi minh bạch, lưu trữ chứng từ tài chính và báo cáo định kỳ cho Ban Chủ nhiệm.':
+    'Manages club funds, transparent income/expense tracking, financial vouchers, and periodic reports to the Executive Board.',
+  'Thành viên tập sự hoặc cộng tác viên sự kiện: xem lịch hoạt động, nhận công việc được giao và trao đổi nhóm.':
+    'Probationary member or event collaborator: views activity schedules, takes assigned tasks, and participates in team channels.',
   'Trưởng ban Truyền thông': 'Head of Media & Communications',
   'Trưởng ban Sự kiện': 'Head of Events',
   'Trưởng ban Nhân sự': 'Head of Human Resources',

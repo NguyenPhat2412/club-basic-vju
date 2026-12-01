@@ -29,10 +29,12 @@ test("kanban only moves between active statuses", () => {
   assert.equal(canMoveTaskKanbanStatus("CANCELLED", "IN_PROGRESS"), false);
 });
 
-test("kanban status controls are available only to the assigned user", () => {
+test("kanban status controls are available to the assigned user and managers with task.update", () => {
   assert.equal(canMoveTaskKanban("assignee-1", "assignee-1"), true);
   assert.equal(canMoveTaskKanban("assignee-1", "manager-1"), false);
+  assert.equal(canMoveTaskKanban("assignee-1", "manager-1", true), true);
   assert.equal(canMoveTaskKanban("assignee-1", null), false);
+  assert.equal(canMoveTaskKanban("assignee-1", null, false), false);
 });
 
 test("kanban normalizes progress consistently with the selected active status", () => {

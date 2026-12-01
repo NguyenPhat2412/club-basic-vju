@@ -16,8 +16,12 @@ export function isActiveTaskKanbanStatus(status: string): status is ActiveTaskKa
   return status === "TODO" || status === "IN_PROGRESS" || status === "DONE";
 }
 
-export function canMoveTaskKanban(assigneeId: string, currentUserId: string | null | undefined): boolean {
-  return assigneeId === currentUserId;
+export function canMoveTaskKanban(
+  assigneeId: string,
+  currentUserId: string | null | undefined,
+  canManageTask = false,
+): boolean {
+  return Boolean(canManageTask || (currentUserId && assigneeId === currentUserId));
 }
 
 export function canMoveTaskKanbanStatus(currentStatus: string, nextStatus: string): nextStatus is ActiveTaskKanbanStatus {

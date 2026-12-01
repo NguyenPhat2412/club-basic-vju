@@ -4,9 +4,21 @@ export const PHRASES_JA_PERMISSIONS: Record<string, string> = {
   'Chủ nhiệm CLB': 'クラブ代表（部長）',
   'Phó chủ nhiệm CLB': 'クラブ副代表（副部長）',
   'Trưởng ban': '部署リーダー（班長）',
+  'Phó ban': '副班長（部署副リーダー）',
+  'Thư ký / Hành chính CLB': 'クラブ書記・事務',
+  'Thủ quỹ CLB': 'クラブ会計担当',
+  'Cộng tác viên / Tập sự': '協力スタッフ・見習い部員',
   'Thành viên CLB': 'クラブ部員',
   'Ban Chủ nhiệm': '運営幹部',
   'Thủ quỹ': '会計担当',
+  'Hỗ trợ Trưởng ban điều phối công việc, tổ chức sinh hoạt và điểm danh trong phạm vi Ban.':
+    '部署リーダーを補佐し、部署内のタスク調整、定例活動の運営、出席確認を担当します。',
+  'Quản lý điểm danh sự kiện, báo cáo điểm rèn luyện (ĐRL), cấp chứng nhận và lưu trữ kho tài liệu, văn bản CLB.':
+    'イベントの出席管理、活動ポイント（ĐRL）報告、電子証明書の発行、およびクラブ文書庫の管理を担当します。',
+  'Phụ trách quản lý quỹ, thu chi minh bạch, lưu trữ chứng từ tài chính và báo cáo định kỳ cho Ban Chủ nhiệm.':
+    'クラブ資金の管理、収支の透明な記録、会計証憑の保管、および運営幹部への定期報告を担当します。',
+  'Thành viên tập sự hoặc cộng tác viên sự kiện: xem lịch hoạt động, nhận công việc được giao và trao đổi nhóm.':
+    '見習い部員またはイベント協力スタッフとして、活動予定の閲覧、担当タスクの遂行、グループ連絡に参加します。',
   'Trưởng ban Truyền thông': '広報・メディア班長',
   'Trưởng ban Sự kiện': 'イベント企画班長',
   'Trưởng ban Nhân sự': '人事・組織班長',

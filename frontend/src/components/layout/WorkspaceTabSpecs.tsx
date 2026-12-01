@@ -21,9 +21,12 @@ import {
   Settings,
   ShieldCheck,
   SlidersHorizontal,
+  Tags,
   UserCircle,
   Users,
   UsersRound,
+  Vote,
+  Wallet,
 } from "lucide-react";
 
 export type WorkspaceTabSpec = {
@@ -46,8 +49,11 @@ export function iconForTab(href: string, tab?: string, tier?: string): ReactNode
   if (tab === "members") return <UsersRound size={13.5} />;
   if (tab === "departments") return <Layers size={13.5} />;
   if (tab === "events") return <CalendarCheck2 size={13.5} />;
+  if (tab === "activity-types") return <Tags size={13.5} />;
   if (tab === "certificates") return <Award size={13.5} />;
   if (tab === "tasks") return <ClipboardCheck size={13.5} />;
+  if (tab === "finance") return <Wallet size={13.5} />;
+  if (tab === "polls") return <Vote size={13.5} />;
   if (tab === "documents") return <FolderArchive size={13.5} />;
   if (tab === "chat") return <MessageSquare size={13.5} />;
   if (tab === "settings") return <SlidersHorizontal size={13.5} />;

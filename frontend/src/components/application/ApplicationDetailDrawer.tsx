@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { qk } from "@/lib/api/query-keys";
-import { Check, ClipboardList, FileSpreadsheet, FilterX, Lock, Paperclip, Pencil, Plus, Search, Upload, X } from "lucide-react";
+import { Check, ClipboardList, Columns3, FileSpreadsheet, FilterX, Lock, Paperclip, Pencil, Plus, Search, Table2, Upload, X } from "lucide-react";
 import { apiModel, Application, ApplicationForm } from "@/lib/api";
 import { ApplicationFilesList } from "@/components/shared/ApplicationFileView";
 import { ApplicationDetailInfoList } from "@/components/shared/ApplicationFormFields";
@@ -30,6 +30,8 @@ export function ClubApplicationsFilterBar({
   onClearFilters,
   canCreateForClub,
   manageFormsHref,
+  viewMode = "table",
+  onViewModeChange,
   onCreateApp,
   onExport,
 }: {
@@ -45,6 +47,8 @@ export function ClubApplicationsFilterBar({
   onClearFilters: () => void;
   canCreateForClub: boolean;
   manageFormsHref?: string;
+  viewMode?: "table" | "kanban";
+  onViewModeChange?: (mode: "table" | "kanban") => void;
   onCreateApp: () => void;
   onExport?: (mode: "csv" | "pdf") => Promise<number> | number;
 }) {
@@ -106,12 +110,30 @@ export function ClubApplicationsFilterBar({
         )}
       </div>
       <div className="flex w-full max-w-full flex-wrap items-center justify-end gap-1.5 sm:w-auto sm:shrink-0">
+        {onViewModeChange && (
+          <div className="inline-flex rounded-lg border border-border bg-secondary/70 p-0.5" role="group" aria-label="Chế độ xem đơn ứng tuyển">
+            <button
+              type="button"
+              onClick={() => onViewModeChange("table")}
+              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition-colors ${viewMode === "table" ? "bg-card text-primary shadow-2xs" : "text-muted-foreground hover:text-foreground"}`}
+            >
+              <Table2 size={13} /> Bảng
+            </button>
+            <button
+              type="button"
+              onClick={() => onViewModeChange("kanban")}
+              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition-colors ${viewMode === "kanban" ? "bg-card text-primary shadow-2xs" : "text-muted-foreground hover:text-foreground"}`}
+            >
+              <Columns3 size={13} /> Kanban
+            </button>
+          </div>
+        )}
         {manageFormsHref && (
           <Link
             href={manageFormsHref}
             className="inline-flex h-8 items-center gap-1.5 rounded-sm border border-primary/25 bg-background px-3 text-xs font-semibold text-foreground shadow-sm transition-colors hover:border-primary/45 hover:bg-accent/55 hover:text-primary"
           >
-            <FileSpreadsheet size={13} className="text-primary" /> Đợt tuyển &amp; Biểu mẫu
+            <FileSpreadsheet size={13} className="text-primary" /> Đợt tuyển thành viên
           </Link>
         )}
         {onExport && <ExportReportMenu onExport={onExport} compact />}

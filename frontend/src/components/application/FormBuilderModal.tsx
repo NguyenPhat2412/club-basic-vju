@@ -128,10 +128,7 @@ export function FormBuilderModal({
         </div>
 
         <div className="grid items-start gap-3 sm:grid-cols-2">
-          <FormField
-            label="Chỉ tiêu tối đa số đơn nhận"
-            hint="Để trống = không giới hạn; đủ chỉ tiêu hệ thống tự ngưng nhận đơn."
-          >
+          <FormField label="Chỉ tiêu tối đa số đơn nhận">
             <Input
               type="number"
               min={1}
@@ -147,10 +144,7 @@ export function FormBuilderModal({
               placeholder="VD: 50 (để trống = không giới hạn)"
             />
           </FormField>
-          <FormField
-            label="Số lần nộp tối đa / 1 sinh viên"
-            hint="Mặc định 1 lần mỗi đợt tuyển; nhập 0 để không giới hạn."
-          >
+          <FormField label="Số lần nộp tối đa / 1 sinh viên">
             <Input
               type="number"
               min={0}
@@ -177,7 +171,7 @@ export function FormBuilderModal({
           />
         </FormField>
 
-        <div className="grid gap-3 rounded-lg border border-border bg-muted/20 p-3 sm:grid-cols-3">
+        <div className="grid gap-3 rounded-lg bg-slate-50 p-3 sm:grid-cols-3">
           <label className="flex items-center gap-2 text-xs font-medium">
             <input
               type="checkbox"
@@ -207,7 +201,7 @@ export function FormBuilderModal({
           </label>
         </div>
 
-        <div className="space-y-3 rounded-lg border border-primary/20 bg-primary/[0.02] p-3.5">
+        <div className="space-y-3 border-t border-border/70 pt-4">
           <div className="flex items-center justify-between">
             <p className="text-xs font-bold uppercase tracking-wider text-primary">
               Thiết kế câu hỏi tuỳ chỉnh ({formDraft.fields.length})
@@ -244,7 +238,7 @@ export function FormBuilderModal({
           )}
 
           {formDraft.fields.map((field, idx) => (
-            <div key={idx} className="space-y-2.5 rounded-lg border border-border bg-card p-3">
+            <div key={idx} className="space-y-2.5 rounded-lg border border-slate-200 bg-white p-3.5">
               <div className="grid gap-2.5 sm:grid-cols-3">
                 <div className="sm:col-span-2">
                   <FormField label={`Câu hỏi #${idx + 1}`} required>

@@ -41,6 +41,7 @@ export function TasksTab({
   const [search, setSearch] = useState("");
   const [scopeFilter, setScopeFilter] = useState<TaskScopeFilterValue>("ALL");
   const [deptFilter, setDeptFilter] = useState("");
+  const [eventFilter, setEventFilter] = useState("");
   const [assigneeFilter, setAssigneeFilter] = useState("");
   const [priorityFilter, setPriorityFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
@@ -61,7 +62,9 @@ export function TasksTab({
 
   const clubWideOnly = scopeFilter === "CLUB_WIDE";
   const effectiveDeptFilter = scopeFilter === "DEPARTMENT" ? deptFilter : "";
-  const hasClientFilter = Boolean(search.trim() || priorityFilter || (scopeFilter === "DEPARTMENT" && !deptFilter));
+  const hasClientFilter = Boolean(
+    search.trim() || priorityFilter || eventFilter || (scopeFilter === "DEPARTMENT" && !deptFilter),
+  );
   const queryOffset = hasClientFilter ? 0 : offset;
   const queryLimit = hasClientFilter ? 100 : limit;
 
@@ -98,7 +101,7 @@ export function TasksTab({
   const clubEvents = useQuery({
     queryKey: qk.clubEvents(clubId, "for-tasks"),
     queryFn: () => apiModel.clubEvents(clubId, { limit: 50 }),
-    enabled: !!clubId && (creating || !!editingTask),
+    enabled: !!clubId,
   });
 
   const activeEventIdForCandidates = creating ? form.eventId : editingTask?.eventId ?? "";
@@ -113,7 +116,9 @@ export function TasksTab({
     [members, activeEventIdForCandidates, eventRegsForTask.data?.items]
   );
 
-  const hasActiveFilter = Boolean(search.trim() || scopeFilter !== "ALL" || deptFilter || assigneeFilter || priorityFilter || statusFilter || overdueOnly);
+  const hasActiveFilter = Boolean(
+    search.trim() || scopeFilter !== "ALL" || deptFilter || eventFilter || assigneeFilter || priorityFilter || statusFilter || overdueOnly,
+  );
 
   const allTasksForHierarchy = useQuery({
     queryKey: qk.clubTasks(clubId, "", "", false),
@@ -141,21 +146,23 @@ export function TasksTab({
     const q = search.trim().toLowerCase();
     return rawItems.filter((t) => {
       if (scopeFilter === "DEPARTMENT" && !deptFilter && !t.departmentId) return false;
+      if (eventFilter && t.eventId !== eventFilter) return false;
       if (priorityFilter && t.priority !== priorityFilter) return false;
       if (!q) return true;
       return (
         t.title.toLowerCase().includes(q) ||
         (t.assigneeFullName ?? "").toLowerCase().includes(q) ||
-        (t.departmentName ?? "").toLowerCase().includes(q)
+        (t.departmentName ?? "").toLowerCase().includes(q) ||
+        (t.eventTitle ?? "").toLowerCase().includes(q)
       );
     });
-  }, [rawItems, scopeFilter, deptFilter, search, priorityFilter]);
+  }, [rawItems, scopeFilter, deptFilter, eventFilter, search, priorityFilter]);
 
   const visibleRows = hasClientFilter ? filteredItems.slice(offset, offset + limit) : filteredItems;
   const effectiveTotal = hasClientFilter ? filteredItems.length : (tasks.data?.total ?? 0);
 
   const resetFilters = () => {
-    setSearch(""); setScopeFilter("ALL"); setDeptFilter(""); setAssigneeFilter("");
+    setSearch(""); setScopeFilter("ALL"); setDeptFilter(""); setEventFilter(""); setAssigneeFilter("");
     setPriorityFilter(""); setStatusFilter(""); setOverdueOnly(false); setOffset(0);
   };
 
@@ -227,6 +234,17 @@ export function TasksTab({
               </button>
             )}
           </div>
+          <Select
+            aria-label="Lọc theo sự kiện"
+            value={eventFilter}
+            onChange={(e) => { setEventFilter(e.target.value); setOffset(0); }}
+            className="h-8 w-full text-xs sm:w-48"
+          >
+            <option value="">Tất cả sự kiện</option>
+            {(clubEvents.data?.items ?? []).map((ev) => (
+              <option key={ev.id} value={ev.id}>{ev.title}</option>
+            ))}
+          </Select>
 
           <FilterPopover activeCount={popoverCount} onClear={resetFilters} title="Lọc công việc">
             <FormField label="Phạm vi / Ban" hideIndicator>

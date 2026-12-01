@@ -39,6 +39,10 @@ const NAV_LABEL_FALLBACKS: Record<string, { en: string; ja: string }> = {
   "Tuyển thành viên & Hồ sơ": { en: "Member Recruitment & Applications", ja: "部員募集・入部申請" },
   "Tuyển thành viên & Đợt tuyển": { en: "Member Recruitment Rounds", ja: "部員募集期設定" },
   "Kho tài liệu & Văn bản": { en: "Club Documents & Templates", ja: "クラブ資料・申請書類" },
+  "Quỹ & Thu – Chi": { en: "Finance & Ledger", ja: "会計・収支" },
+  "Quỹ & Thu – Chi CLB": { en: "Club Finance & Ledger", ja: "クラブ会計・収支管理" },
+  "Biểu quyết": { en: "Internal Polls", ja: "内部投票" },
+  "Biểu quyết nội bộ": { en: "Club Internal Polls", ja: "クラブ内部投票" },
   "Không gian & Chat CLB": { en: "Club Workspace & Chat", ja: "クラブスペース・チャット" },
   "Đơn ứng tuyển của tôi": { en: "My Applications", ja: "入部申請履歴" },
   "Hoạt động & Tài liệu": { en: "Activities & Documents", ja: "活動・資料" },
@@ -73,77 +77,22 @@ export function buildNavigationSections(params: {
   const canManageClub = CLUB_MANAGEMENT_KEYS.some(can);
   const canSystemAdmin =
     canGlobalRoleView || hasAnyPerm(["user.view", "audit.view", "setting.view", "support.ticket.view"]);
-  const canClubDocs = hasAnyPerm([
-    "document.view",
-    "document.upload",
-    "document.update",
-    "document.delete",
-    "document.restore",
-  ]);
+  const canClubDocs = hasAnyPerm(["document.view", "document.upload", "document.update", "document.delete", "document.restore"]);
   const canClubOrg =
     canManageClub ||
-    hasAnyPerm([
-      "club.create",
-      "club.update",
-      "club.active",
-      "club.inactive",
-      "department.create",
-      "department.update",
-      "department.activate",
-      "department.inactive",
-      "notification.send",
-    ]);
+    hasAnyPerm(["club.create", "club.update", "club.active", "club.inactive", "department.create", "department.update", "department.activate", "department.inactive", "notification.send"]);
   const canClubMembers =
     canManageClub &&
-    hasAnyPerm([
-      "member.view",
-      "member.view_detail",
-      "member.add",
-      "member.update",
-      "member.remove",
-      "department.member.view",
-      "department.member.add",
-      "department.member.remove",
-      "permission.view",
-      "permission.assign",
-      "permission.revoke",
-    ]);
+    hasAnyPerm(["member.view", "member.view_detail", "member.add", "member.update", "member.remove", "department.member.view", "department.member.add", "department.member.remove", "permission.view", "permission.assign", "permission.revoke"]);
   const canClubRecruitment =
     canManageClub &&
-    hasAnyPerm([
-      "application.view",
-      "application.view_detail",
-      "application.review",
-      "application.approve",
-      "application.reject",
-      "application.manage_form",
-      "application.update",
-    ]);
+    hasAnyPerm(["application.view", "application.view_detail", "application.review", "application.approve", "application.reject", "application.manage_form", "application.update"]);
   const canClubOps =
     canManageClub &&
-    hasAnyPerm([
-      "event.view",
-      "event.create",
-      "event.update",
-      "event.attendance",
-      "event.attendance_edit",
-      "task.view",
-      "task.create",
-      "task.update",
-      "task.verify",
-      "chat.view",
-      "chat.send",
-      "chat.summarize",
-    ]);
-  const canStudentClubSpace = hasAnyPerm([
-    "club.view",
-    "member.view",
-    "department.view",
-    "event.view",
-    "task.view",
-    "chat.view",
-    "chat.send",
-  ]);
+    hasAnyPerm(["event.view", "event.create", "event.update", "event.attendance", "event.attendance_edit", "task.view", "task.create", "task.update", "task.verify", "chat.view", "chat.send", "chat.summarize"]);
+  const canClubFinance = canManageClub && hasAnyPerm(["finance.view", "finance.manage"]);
+  const canClubPolls = canManageClub && hasAnyPerm(["poll.view", "poll.create", "poll.vote"]);
+  const canStudentClubSpace = hasAnyPerm(["club.view", "member.view", "department.view", "event.view", "task.view", "chat.view", "chat.send"]);
 
   // one sidebar entry per /management tab: that page has no tab bar of its own
   const mgmt = (tab: string, label: string, visible: boolean): SubNavItem => ({
@@ -195,6 +144,8 @@ export function buildNavigationSections(params: {
                   mgmt("activity-types", "Loại hoạt động", canClubOps),
                   mgmt("certificates", "Chứng nhận", canClubOps),
                   mgmt("tasks", "Công việc", canClubOps),
+                  mgmt("finance", "Quỹ & Thu – Chi", canClubFinance),
+                  mgmt("polls", "Biểu quyết", canClubPolls),
                   mgmt("documents", "Kho tài liệu & Văn bản", canManageClub && canClubDocs),
                   mgmt("chat", "Chat & AI", canClubOps),
                 ],
@@ -348,6 +299,8 @@ const MANAGEMENT_TAB_TITLES: Record<string, string> = {
   "activity-types": "Danh mục loại hoạt động",
   certificates: "Quản lý & Thống kê Chứng nhận",
   tasks: "Báo cáo công việc",
+  finance: "Quỹ & Thu – Chi CLB",
+  polls: "Biểu quyết nội bộ",
   documents: "Kho tài liệu & Văn bản",
   chat: "Kênh trao đổi & AI",
 };

@@ -5,6 +5,10 @@ import com.vju.club.dto.response.NotificationResponse;
 import com.vju.club.entity.User;
 import com.vju.club.repository.UserRepository;
 import com.vju.club.service.OtpMailService;
+import com.vju.club.service.mail.MailDispatchCommand;
+import com.vju.club.service.mail.MailDispatchService;
+import com.vju.club.service.mail.MailTemplateCatalog;
+import com.vju.club.service.mail.NotificationMailContextResolver;
 import jakarta.annotation.PreDestroy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -33,11 +37,18 @@ public class NotificationEmailListener {
             "EVENT",
             "CLUB",
             "DOCUMENT",
-            "SYSTEM"
+            "SYSTEM",
+            "SUPPORT"
     );
 
     private final OtpMailService otpMailService;
     private final UserRepository userRepository;
+
+    @Autowired(required = false)
+    private MailDispatchService mailDispatchService;
+
+    @Autowired(required = false)
+    private NotificationMailContextResolver mailContextResolver;
 
     @Autowired(required = false)
     @Qualifier("mailTaskExecutor")
@@ -78,23 +89,47 @@ public class NotificationEmailListener {
     }
 
     public int enqueueCampaignEmails(java.util.List<User> recipients, String title, String message, String category) {
-        if (recipients == null || recipients.isEmpty() || !otpMailService.isMailConfigured()) {
+        return enqueueCampaignEmails(null, recipients, title, message, category);
+    }
+
+    public int enqueueCampaignEmails(
+            java.util.UUID clubId,
+            java.util.List<User> recipients,
+            String title,
+            String message,
+            String category) {
+        boolean configured = mailDispatchService != null
+                ? mailDispatchService.isMailConfigured(clubId)
+                : otpMailService.isMailConfigured();
+        if (recipients == null || recipients.isEmpty() || !configured) {
             return 0;
         }
-        record RecipientTarget(String email, String fullName) { }
+        record RecipientTarget(java.util.UUID userId, String email, String fullName) { }
         java.util.List<RecipientTarget> eligible = recipients.stream()
                 .filter(User::isEmailNotificationsEnabled)
                 .filter(u -> u.getEmail() != null && !u.getEmail().isBlank()
                         && !u.getEmail().endsWith(".local") && !u.getEmail().endsWith(".test"))
-                .map(u -> new RecipientTarget(u.getEmail(), u.getFullName()))
+                .map(u -> new RecipientTarget(u.getId(), u.getEmail(), u.getFullName()))
                 .toList();
         if (eligible.isEmpty()) {
             return 0;
         }
+        String templateKey = clubId != null
+                ? MailTemplateCatalog.CLUB_BROADCAST_CAMPAIGN
+                : MailTemplateCatalog.SYSTEM_ANNOUNCEMENT;
         resolveBulkPool().execute(() -> {
             for (RecipientTarget target : eligible) {
                 try {
-                    otpMailService.sendNotificationAlertEmail(target.email(), target.fullName(), title, message, category);
+                    if (mailDispatchService != null) {
+                        java.util.Map<String, String> vars = new java.util.LinkedHashMap<>();
+                        vars.put("fullName", target.fullName() != null ? target.fullName() : target.email());
+                        vars.put("title", title == null ? "" : title);
+                        vars.put("message", message == null ? "" : message);
+                        mailDispatchService.dispatchSync(MailDispatchCommand.of(
+                                clubId, templateKey, target.userId(), target.email(), target.fullName(), vars));
+                    } else {
+                        otpMailService.sendNotificationAlertEmail(target.email(), target.fullName(), title, message, category);
+                    }
                     Thread.sleep(25L);
                 } catch (InterruptedException ie) {
                     Thread.currentThread().interrupt();
@@ -116,7 +151,7 @@ public class NotificationEmailListener {
         if (notif == null || notif.referenceType() == null || !EMAIL_WORTHY_TYPES.contains(notif.referenceType())) {
             return;
         }
-        if (!otpMailService.isMailConfigured()) {
+        if (mailDispatchService == null && !otpMailService.isMailConfigured()) {
             return;
         }
 
@@ -134,6 +169,19 @@ public class NotificationEmailListener {
             return;
         }
 
+        if (mailDispatchService != null && mailContextResolver != null) {
+            NotificationMailContextResolver.ResolvedMailContext ctx = mailContextResolver.resolve(notif, recipient);
+            if (!mailDispatchService.isMailConfigured(ctx.clubId())) {
+                return;
+            }
+            mailDispatchService.dispatchAsync(MailDispatchCommand.of(
+                    ctx.clubId(), ctx.templateKey(), recipient.getId(), email, fullName, ctx.variables()));
+            return;
+        }
+
+        if (!otpMailService.isMailConfigured()) {
+            return;
+        }
         resolveExecutor().execute(() -> otpMailService.sendNotificationAlertEmail(
                 email, fullName, notif.title(), notif.message(), notif.referenceType()));
     }

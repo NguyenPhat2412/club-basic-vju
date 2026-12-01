@@ -27,6 +27,7 @@ import {
 } from "@/forms/settings/settings-form";
 import { SystemGeneralLimitsPanel } from "./SystemGeneralLimitsPanel";
 import { SystemSmtpCard } from "./SystemSmtpCard";
+import { MailCenterWorkspace } from "@/components/mail/MailCenterWorkspace";
 import { SystemIntegrationsCard } from "./SystemIntegrationsCard";
 import { SystemTelegramCard } from "./SystemTelegramCard";
 import { SystemSecurityMonitorPanel } from "./SystemSecurityMonitorPanel";
@@ -236,13 +237,21 @@ function SettingsWorkspace({
       )}
 
       {activeTab === "smtp" && (
-        <SystemSmtpCard
-          current={current}
-          draft={draft}
+        <MailCenterWorkspace
+          scope="system"
           canEdit={canEdit}
-          hasUnsavedChanges={changed}
-          defaultRecipientEmail={defaultRecipientEmail}
-          onChange={setDraft}
+          defaultTestEmail={defaultRecipientEmail}
+          initialSubTab="config"
+          systemConfigPanel={
+            <SystemSmtpCard
+              current={current}
+              draft={draft}
+              canEdit={canEdit}
+              hasUnsavedChanges={changed}
+              defaultRecipientEmail={defaultRecipientEmail}
+              onChange={setDraft}
+            />
+          }
         />
       )}
 

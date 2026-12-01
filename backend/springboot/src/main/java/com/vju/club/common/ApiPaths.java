@@ -226,6 +226,23 @@ public final class ApiPaths {
     public static final String SYSTEM_SETTINGS_BLOCKED_IP_BY_ID = "/system-settings/blocked-ips/{ipId}";
     public static final String AUDIT_LOGS = "/audit-logs";
 
+    // Email Center (System Admin & Per-Club)
+    public static final String SYSTEM_MAIL_TEMPLATES = "/system/mail/templates";
+    public static final String SYSTEM_MAIL_TEMPLATE_BY_KEY = "/system/mail/templates/{templateKey}";
+    public static final String SYSTEM_MAIL_TEMPLATE_PREVIEW = "/system/mail/templates/{templateKey}/preview";
+    public static final String SYSTEM_MAIL_TEMPLATE_TEST = "/system/mail/templates/{templateKey}/test";
+    public static final String SYSTEM_MAIL_LOGS = "/system/mail/logs";
+    public static final String SYSTEM_MAIL_LOG_RETRY = "/system/mail/logs/{logId}/retry";
+
+    public static final String CLUB_MAIL_CONFIG = "/clubs/{clubId}/mail/config";
+    public static final String CLUB_MAIL_SMTP_TEST = "/clubs/{clubId}/mail/config/smtp-test";
+    public static final String CLUB_MAIL_TEMPLATES = "/clubs/{clubId}/mail/templates";
+    public static final String CLUB_MAIL_TEMPLATE_BY_KEY = "/clubs/{clubId}/mail/templates/{templateKey}";
+    public static final String CLUB_MAIL_TEMPLATE_PREVIEW = "/clubs/{clubId}/mail/templates/{templateKey}/preview";
+    public static final String CLUB_MAIL_TEMPLATE_TEST = "/clubs/{clubId}/mail/templates/{templateKey}/test";
+    public static final String CLUB_MAIL_LOGS = "/clubs/{clubId}/mail/logs";
+    public static final String CLUB_MAIL_LOG_RETRY = "/clubs/{clubId}/mail/logs/{logId}/retry";
+
     // Support Channel & Bug Report Tickets
     public static final String SUPPORT_TICKETS = "/support/tickets";
     public static final String MY_SUPPORT_TICKETS = "/support/tickets/me";

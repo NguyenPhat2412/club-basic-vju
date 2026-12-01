@@ -5,7 +5,7 @@ import { ChevronDown, Eye, EyeOff } from "lucide-react";
 import { resolveFormFieldIndicator, sanitizeFormLabel } from "@/forms/form-field-meta";
 import { cn } from "@/lib/utils";
 
-const field = "w-full rounded-lg border border-transparent bg-secondary/70 px-3 text-sm text-slate-900 outline-none transition-[box-shadow,border-color,background-color] hover:bg-secondary focus:border-primary/50 focus:bg-white focus:ring-2 focus:ring-primary/15 disabled:opacity-50 placeholder:font-normal placeholder:text-slate-400/80";
+const field = "w-full rounded-lg border border-slate-300/90 bg-white px-3 text-sm text-slate-900 outline-none transition-[box-shadow,border-color,background-color] hover:border-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400 disabled:opacity-100 placeholder:font-normal placeholder:text-slate-500/75";
 
 function nodeText(node: ReactNode): string {
   if (node == null || typeof node === "boolean") return "";
@@ -78,14 +78,14 @@ export function Select({ className, children, value, defaultValue, onChange, ...
   return (
     <span
       className={cn(
-        "group relative inline-flex h-9 w-full min-w-0 items-center justify-between gap-1.5 overflow-hidden rounded-lg border border-transparent bg-secondary/70 px-3 text-sm font-normal text-slate-900 transition-[box-shadow,border-color,background-color] hover:bg-secondary focus-within:border-primary/50 focus-within:bg-white focus-within:ring-2 focus-within:ring-primary/15 has-[:disabled]:pointer-events-none has-[:disabled]:opacity-50",
+        "group relative inline-flex h-9 w-full min-w-0 items-center justify-between gap-1.5 overflow-hidden rounded-lg border border-slate-300/90 bg-white px-3 text-sm font-normal text-slate-900 transition-[box-shadow,border-color,background-color] hover:border-slate-400 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 has-[:disabled]:pointer-events-none has-[:disabled]:border-slate-200 has-[:disabled]:bg-slate-100 has-[:disabled]:text-slate-400 has-[:disabled]:opacity-100",
         className
       )}
     >
       <span aria-hidden="true" className="min-w-0 flex-1 truncate text-left leading-normal">
         {selectedLabel}
       </span>
-      <ChevronDown aria-hidden="true" className="size-3.5 shrink-0 text-slate-400 transition-colors group-hover:text-slate-600" />
+      <ChevronDown aria-hidden="true" className="size-3.5 shrink-0 text-slate-500 transition-colors group-hover:text-slate-700" />
       <select
         {...props}
         value={value}

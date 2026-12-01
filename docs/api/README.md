@@ -220,6 +220,23 @@ The backend assigned to this system is `backend/springboot` (Spring Boot 4.1.1 /
 | 187 | `event` | `event.submitFeedback` | **POST** | `/api/v1/events/{eventId}/feedbacks` | `AUTHENTICATED` | Submit post-event survey feedback | `IMPLEMENTED` |
 | 188 | `event` | `event.listFeedbacks` | **GET** | `/api/v1/events/{eventId}/feedbacks` | `event.view \| event.update \| event.attendance \| club.view` | List and summarize post-event feedbacks | `IMPLEMENTED` |
 | 189 | `statistics` | `report.trainingPoints` | **GET** | `/api/v1/reports/training-points` | `event.attendance \| event.attendance_edit \| event.update \| user.view` | Generate training points report by student, club, and academic term | `IMPLEMENTED` |
+| 190 | `mail` | `listSystemMailTemplates` | **GET** | `/api/v1/system/mail/templates` | `setting.view` | List all system and default club email templates | `IMPLEMENTED` |
+| 191 | `mail` | `updateSystemMailTemplate` | **PUT** | `/api/v1/system/mail/templates/{templateKey}` | `setting.update` | Update a system email template or club default template | `IMPLEMENTED` |
+| 192 | `mail` | `resetSystemMailTemplate` | **DELETE** | `/api/v1/system/mail/templates/{templateKey}` | `setting.update` | Reset a system or club default email template to built-in content | `IMPLEMENTED` |
+| 193 | `mail` | `previewSystemMailTemplate` | **PUT** | `/api/v1/system/mail/templates/{templateKey}/preview` | `setting.view` | Render live HTML/PlainText preview for a system email template | `IMPLEMENTED` |
+| 194 | `mail` | `testSystemMailTemplate` | **PUT** | `/api/v1/system/mail/templates/{templateKey}/test` | `setting.update` | Send a test email for a system template | `IMPLEMENTED` |
+| 195 | `mail` | `listSystemMailLogs` | **GET** | `/api/v1/system/mail/logs` | `setting.view` | List email delivery logs across the system | `IMPLEMENTED` |
+| 196 | `mail` | `retrySystemMailLog` | **PUT** | `/api/v1/system/mail/logs/{logId}/retry` | `setting.update` | Retry sending a failed or skipped email from system logs | `IMPLEMENTED` |
+| 197 | `mail` | `getClubMailConfig` | **GET** | `/api/v1/clubs/{clubId}/mail/config` | `club.email.view \| club.update` | Get club email sender, branding, and SMTP configuration | `IMPLEMENTED` |
+| 198 | `mail` | `updateClubMailConfig` | **PUT** | `/api/v1/clubs/{clubId}/mail/config` | `club.email.manage \| club.update` | Update club email sender, branding, and optional custom SMTP configuration | `IMPLEMENTED` |
+| 199 | `mail` | `testClubMailSmtp` | **PUT** | `/api/v1/clubs/{clubId}/mail/config/smtp-test` | `club.email.manage \| club.update` | Send a test email verifying the club effective SMTP transport | `IMPLEMENTED` |
+| 200 | `mail` | `listClubMailTemplates` | **GET** | `/api/v1/clubs/{clubId}/mail/templates` | `club.email.view \| club.update` | List email templates for a club with fallback status | `IMPLEMENTED` |
+| 201 | `mail` | `updateClubMailTemplate` | **PUT** | `/api/v1/clubs/{clubId}/mail/templates/{templateKey}` | `club.email.manage \| club.update` | Customize a club email template | `IMPLEMENTED` |
+| 202 | `mail` | `resetClubMailTemplate` | **DELETE** | `/api/v1/clubs/{clubId}/mail/templates/{templateKey}` | `club.email.manage \| club.update` | Reset a club email template override back to the system default | `IMPLEMENTED` |
+| 203 | `mail` | `previewClubMailTemplate` | **PUT** | `/api/v1/clubs/{clubId}/mail/templates/{templateKey}/preview` | `club.email.view \| club.update` | Render live HTML/PlainText preview for a club email template | `IMPLEMENTED` |
+| 204 | `mail` | `testClubMailTemplate` | **PUT** | `/api/v1/clubs/{clubId}/mail/templates/{templateKey}/test` | `club.email.manage \| club.update` | Send a test email for a club template | `IMPLEMENTED` |
+| 205 | `mail` | `listClubMailLogs` | **GET** | `/api/v1/clubs/{clubId}/mail/logs` | `club.email.view \| club.update` | List email delivery logs for a specific club | `IMPLEMENTED` |
+| 206 | `mail` | `retryClubMailLog` | **PUT** | `/api/v1/clubs/{clubId}/mail/logs/{logId}/retry` | `club.email.manage \| club.update` | Retry sending a failed or skipped club email | `IMPLEMENTED` |
 
 ---
 

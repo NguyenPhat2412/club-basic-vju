@@ -110,6 +110,8 @@ export type ClubManagementTabKey =
   | 'activity-types'
   | 'certificates'
   | 'tasks'
+  | 'finance'
+  | 'polls'
   | 'documents'
   | 'chat'
   | 'settings';
@@ -125,6 +127,8 @@ export const CLUB_MANAGEMENT_TAB_KEYS: ClubManagementTabKey[] = [
   'activity-types',
   'certificates',
   'tasks',
+  'finance',
+  'polls',
   'documents',
   'chat',
   'settings',
@@ -192,6 +196,12 @@ export function computeVisibleClubTabs(
   }
   if (hasAny(['task.view', 'task.create', 'task.update', 'task.verify'])) {
     list.push({ value: 'tasks', label: 'Công việc' });
+  }
+  if (hasAny(['finance.view', 'finance.manage'])) {
+    list.push({ value: 'finance', label: 'Quỹ & Thu – Chi' });
+  }
+  if (hasAny(['poll.view', 'poll.create', 'poll.vote'])) {
+    list.push({ value: 'polls', label: 'Biểu quyết' });
   }
   if (hasAny(['document.view', 'document.upload', 'document.update', 'document.delete', 'document.restore'])) {
     list.push({ value: 'documents', label: 'Tài liệu CLB' });

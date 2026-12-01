@@ -7304,6 +7304,445 @@ paths:
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
+  /system/mail/templates:
+    get:
+      tags: [Mail]
+      summary: List all system and default club email templates
+      operationId: listSystemMailTemplates
+      x-permission: setting.view
+      x-implementation-status: IMPLEMENTED
+      responses:
+        '200':
+          description: List of email templates
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/EmailTemplateResponse'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /system/mail/templates/{templateKey}:
+    put:
+      tags: [Mail]
+      summary: Update a system email template or club default template
+      operationId: updateSystemMailTemplate
+      x-permission: setting.update
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: templateKey
+        in: path
+        required: true
+        schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UpdateEmailTemplateRequest'}
+      responses:
+        '200':
+          description: Updated email template
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/EmailTemplateResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    delete:
+      tags: [Mail]
+      summary: Reset a system or club default email template to built-in content
+      operationId: resetSystemMailTemplate
+      x-permission: setting.update
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: templateKey
+        in: path
+        required: true
+        schema: {type: string}
+      responses:
+        '204': {description: Template reset to built-in default}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /system/mail/templates/{templateKey}/preview:
+    put:
+      tags: [Mail]
+      summary: Render live HTML and plain-text preview for a system email template
+      operationId: previewSystemMailTemplate
+      x-permission: setting.view
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: templateKey
+        in: path
+        required: true
+        schema: {type: string}
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PreviewEmailTemplateRequest'}
+      responses:
+        '200':
+          description: Rendered email preview
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/EmailTemplatePreviewResponse'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /system/mail/templates/{templateKey}/test:
+    put:
+      tags: [Mail]
+      summary: Send a test email for a system template
+      operationId: testSystemMailTemplate
+      x-permission: setting.update
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: templateKey
+        in: path
+        required: true
+        schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/SendTestTemplateEmailRequest'}
+      responses:
+        '200':
+          description: Delivery log for test email
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/EmailDeliveryLogResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /system/mail/logs:
+    get:
+      tags: [Mail]
+      summary: List email delivery logs across the system
+      operationId: listSystemMailLogs
+      x-permission: setting.view
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: clubId
+        in: query
+        required: false
+        schema: {type: string, format: uuid}
+      - name: status
+        in: query
+        required: false
+        schema: {type: string}
+      - name: templateKey
+        in: query
+        required: false
+        schema: {type: string}
+      - name: offset
+        in: query
+        required: false
+        schema: {type: integer, default: 0}
+      - name: limit
+        in: query
+        required: false
+        schema: {type: integer, default: 20}
+      responses:
+        '200':
+          description: Paginated email delivery logs
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/EmailDeliveryLogPageResponse'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /system/mail/logs/{logId}/retry:
+    put:
+      tags: [Mail]
+      summary: Retry sending a failed or skipped email from system logs
+      operationId: retrySystemMailLog
+      x-permission: setting.update
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: logId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Updated email delivery log after retry
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/EmailDeliveryLogResponse'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /clubs/{clubId}/mail/config:
+    get:
+      tags: [Mail]
+      summary: Get club email sender, branding, and SMTP configuration
+      operationId: getClubMailConfig
+      x-permission: club.email.view
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Club mail configuration
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ClubMailConfigResponse'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    put:
+      tags: [Mail]
+      summary: Update club email sender, branding, and optional custom SMTP configuration
+      operationId: updateClubMailConfig
+      x-permission: club.email.manage
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UpdateClubMailConfigRequest'}
+      responses:
+        '200':
+          description: Updated club mail configuration
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ClubMailConfigResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /clubs/{clubId}/mail/config/smtp-test:
+    put:
+      tags: [Mail]
+      summary: Send a test email verifying the club effective SMTP transport
+      operationId: testClubMailSmtp
+      x-permission: club.email.manage
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TestSmtpEmailRequest'}
+      responses:
+        '204': {description: Club SMTP test email delivered}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /clubs/{clubId}/mail/templates:
+    get:
+      tags: [Mail]
+      summary: List email templates for a club (with fallback status)
+      operationId: listClubMailTemplates
+      x-permission: club.email.view
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Club email templates
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/EmailTemplateResponse'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /clubs/{clubId}/mail/templates/{templateKey}:
+    put:
+      tags: [Mail]
+      summary: Customize a club email template
+      operationId: updateClubMailTemplate
+      x-permission: club.email.manage
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      - name: templateKey
+        in: path
+        required: true
+        schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UpdateEmailTemplateRequest'}
+      responses:
+        '200':
+          description: Customized club email template
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/EmailTemplateResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    delete:
+      tags: [Mail]
+      summary: Reset a club email template override back to the system default
+      operationId: resetClubMailTemplate
+      x-permission: club.email.manage
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      - name: templateKey
+        in: path
+        required: true
+        schema: {type: string}
+      responses:
+        '204': {description: Club template override removed}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /clubs/{clubId}/mail/templates/{templateKey}/preview:
+    put:
+      tags: [Mail]
+      summary: Render live HTML and plain-text preview for a club email template
+      operationId: previewClubMailTemplate
+      x-permission: club.email.view
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      - name: templateKey
+        in: path
+        required: true
+        schema: {type: string}
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PreviewEmailTemplateRequest'}
+      responses:
+        '200':
+          description: Rendered club email preview
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/EmailTemplatePreviewResponse'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /clubs/{clubId}/mail/templates/{templateKey}/test:
+    put:
+      tags: [Mail]
+      summary: Send a test email for a club template
+      operationId: testClubMailTemplate
+      x-permission: club.email.manage
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      - name: templateKey
+        in: path
+        required: true
+        schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/SendTestTemplateEmailRequest'}
+      responses:
+        '200':
+          description: Delivery log for test email
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/EmailDeliveryLogResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /clubs/{clubId}/mail/logs:
+    get:
+      tags: [Mail]
+      summary: List email delivery logs for a specific club
+      operationId: listClubMailLogs
+      x-permission: club.email.view
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      - name: status
+        in: query
+        required: false
+        schema: {type: string}
+      - name: templateKey
+        in: query
+        required: false
+        schema: {type: string}
+      - name: offset
+        in: query
+        required: false
+        schema: {type: integer, default: 0}
+      - name: limit
+        in: query
+        required: false
+        schema: {type: integer, default: 20}
+      responses:
+        '200':
+          description: Paginated club email delivery logs
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/EmailDeliveryLogPageResponse'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /clubs/{clubId}/mail/logs/{logId}/retry:
+    put:
+      tags: [Mail]
+      summary: Retry sending a failed or skipped club email
+      operationId: retryClubMailLog
+      x-permission: club.email.manage
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      - name: logId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Updated club email delivery log after retry
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/EmailDeliveryLogResponse'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
 components:
   securitySchemes:
     sessionAuth:
@@ -10698,6 +11137,149 @@ components:
         offset: {type: integer}
         limit: {type: integer}
         summary: {$ref: '#/components/schemas/SupportTicketSummary'}
+    EmailTemplateVariableResponse:
+      type: object
+      properties:
+        key: {type: string}
+        label: {type: string}
+        sampleValue: {type: string}
+    EmailTemplateResponse:
+      type: object
+      properties:
+        templateKey: {type: string}
+        scope: {type: string, enum: [SYSTEM, CLUB]}
+        category: {type: string}
+        displayName: {type: string}
+        description: {type: string}
+        layoutVariant: {type: string}
+        sensitive: {type: boolean}
+        clubId: {type: [string, 'null'], format: uuid}
+        customized: {type: boolean}
+        enabled: {type: boolean}
+        subjectTemplate: {type: string}
+        badgeLabel: {type: [string, 'null']}
+        headingTemplate: {type: string}
+        greetingTemplate: {type: [string, 'null']}
+        bodyTemplate: {type: string}
+        ctaLabel: {type: [string, 'null']}
+        ctaUrlTemplate: {type: [string, 'null']}
+        footerNote: {type: [string, 'null']}
+        variables:
+          type: array
+          items: {$ref: '#/components/schemas/EmailTemplateVariableResponse'}
+        updatedAt: {type: [string, 'null'], format: date-time}
+    UpdateEmailTemplateRequest:
+      type: object
+      required: [subjectTemplate, headingTemplate, bodyTemplate]
+      properties:
+        enabled: {type: [boolean, 'null']}
+        subjectTemplate: {type: string, maxLength: 255}
+        badgeLabel: {type: [string, 'null'], maxLength: 80}
+        headingTemplate: {type: string, maxLength: 200}
+        greetingTemplate: {type: [string, 'null'], maxLength: 200}
+        bodyTemplate: {type: string, maxLength: 8000}
+        ctaLabel: {type: [string, 'null'], maxLength: 80}
+        ctaUrlTemplate: {type: [string, 'null'], maxLength: 500}
+        footerNote: {type: [string, 'null'], maxLength: 400}
+    PreviewEmailTemplateRequest:
+      type: object
+      properties:
+        subjectTemplate: {type: [string, 'null'], maxLength: 255}
+        badgeLabel: {type: [string, 'null'], maxLength: 80}
+        headingTemplate: {type: [string, 'null'], maxLength: 200}
+        greetingTemplate: {type: [string, 'null'], maxLength: 200}
+        bodyTemplate: {type: [string, 'null'], maxLength: 8000}
+        ctaLabel: {type: [string, 'null'], maxLength: 80}
+        ctaUrlTemplate: {type: [string, 'null'], maxLength: 500}
+        footerNote: {type: [string, 'null'], maxLength: 400}
+        sampleVariables:
+          type: [object, 'null']
+          additionalProperties: {type: string}
+    EmailTemplatePreviewResponse:
+      type: object
+      properties:
+        templateKey: {type: string}
+        subject: {type: string}
+        html: {type: string}
+        plainText: {type: string}
+    SendTestTemplateEmailRequest:
+      type: object
+      required: [recipientEmail]
+      properties:
+        recipientEmail: {type: string, format: email, maxLength: 320}
+        subjectTemplate: {type: [string, 'null'], maxLength: 255}
+        badgeLabel: {type: [string, 'null'], maxLength: 80}
+        headingTemplate: {type: [string, 'null'], maxLength: 200}
+        greetingTemplate: {type: [string, 'null'], maxLength: 200}
+        bodyTemplate: {type: [string, 'null'], maxLength: 8000}
+        ctaLabel: {type: [string, 'null'], maxLength: 80}
+        ctaUrlTemplate: {type: [string, 'null'], maxLength: 500}
+        footerNote: {type: [string, 'null'], maxLength: 400}
+    ClubMailConfigResponse:
+      type: object
+      properties:
+        clubId: {type: string, format: uuid}
+        clubName: {type: string}
+        transportMode: {type: string, enum: [SYSTEM_FALLBACK, CLUB_SMTP]}
+        fromName: {type: [string, 'null']}
+        replyToEmail: {type: [string, 'null']}
+        signatureText: {type: [string, 'null']}
+        accentTone: {type: string, enum: [CRIMSON, SLATE, EMERALD, AMBER]}
+        showClubLogo: {type: boolean}
+        smtpHost: {type: [string, 'null']}
+        smtpPort: {type: integer}
+        smtpUsername: {type: [string, 'null']}
+        smtpPasswordConfigured: {type: boolean}
+        smtpFromEmail: {type: [string, 'null']}
+        smtpStartTls: {type: boolean}
+        enabled: {type: boolean}
+        systemSmtpReady: {type: boolean}
+        effectiveTransportSource: {type: string, enum: [SYSTEM_SMTP, CLUB_SMTP]}
+        updatedAt: {type: [string, 'null'], format: date-time}
+    UpdateClubMailConfigRequest:
+      type: object
+      properties:
+        transportMode: {type: [string, 'null'], enum: [SYSTEM_FALLBACK, CLUB_SMTP, null]}
+        fromName: {type: [string, 'null'], maxLength: 120}
+        replyToEmail: {type: [string, 'null'], maxLength: 320}
+        signatureText: {type: [string, 'null'], maxLength: 500}
+        accentTone: {type: [string, 'null'], enum: [CRIMSON, SLATE, EMERALD, AMBER, null]}
+        showClubLogo: {type: [boolean, 'null']}
+        smtpHost: {type: [string, 'null'], maxLength: 255}
+        smtpPort: {type: [integer, 'null']}
+        smtpUsername: {type: [string, 'null'], maxLength: 320}
+        smtpPassword: {type: [string, 'null'], maxLength: 512}
+        clearSmtpPassword: {type: [boolean, 'null']}
+        smtpFromEmail: {type: [string, 'null'], maxLength: 320}
+        smtpStartTls: {type: [boolean, 'null']}
+        enabled: {type: [boolean, 'null']}
+    EmailDeliveryLogResponse:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        clubId: {type: [string, 'null'], format: uuid}
+        clubName: {type: [string, 'null']}
+        templateKey: {type: string}
+        recipientUserId: {type: [string, 'null'], format: uuid}
+        recipientEmail: {type: string}
+        recipientName: {type: [string, 'null']}
+        subject: {type: string}
+        transportSource: {type: string, enum: [SYSTEM_SMTP, CLUB_SMTP]}
+        status: {type: string, enum: [QUEUED, SENT, FAILED, SKIPPED]}
+        errorMessage: {type: [string, 'null']}
+        retryCount: {type: integer}
+        canRetry: {type: boolean}
+        sentAt: {type: [string, 'null'], format: date-time}
+        createdAt: {type: string, format: date-time}
+    EmailDeliveryLogPageResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/EmailDeliveryLogResponse'}
+        total: {type: integer, format: int64}
+        offset: {type: integer}
+        limit: {type: integer}
 tags:
 - name: System
   description: Danh mục và trạng thái API
@@ -10737,3 +11319,5 @@ tags:
   description: Báo cáo tổng hợp điểm rèn luyện theo sinh viên, CLB và học kỳ
 - name: Support
   description: Kênh hỗ trợ, tiếp nhận và xử lý phiếu báo lỗi hệ thống
+- name: Mail
+  description: Trung tâm quản lý mẫu email, cấu hình SMTP CLB và nhật ký gửi email 2 cấp (Admin & CLB)

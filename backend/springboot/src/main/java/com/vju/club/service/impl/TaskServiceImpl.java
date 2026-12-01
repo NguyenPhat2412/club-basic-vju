@@ -400,8 +400,13 @@ public class TaskServiceImpl implements TaskService {
     public TaskResponse updateProgress(Actor actor, UUID taskId, UpdateTaskProgressRequest request) {
         Task task = taskRepository.findWithRelationsById(taskId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "TASK_NOT_FOUND", "Task not found"));
-        if (!task.getAssignee().getId().equals(actor.id())) {
-            throw new ApiException(HttpStatus.FORBIDDEN, "PERMISSION_DENIED", "Only the assignee can update task progress");
+        UUID clubId = task.getClub().getId();
+        UUID deptId = task.getDepartment() == null ? null : task.getDepartment().getId();
+        boolean isAssignee = task.getAssignee().getId().equals(actor.id());
+        boolean canManageTask = authorizationService.hasPermission(actor, TaskConstants.PERMISSION_UPDATE, clubId, deptId);
+        if (!isAssignee && !canManageTask) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "PERMISSION_DENIED",
+                    "Only the assignee or a task manager can update task progress");
         }
         if (task.getStatus() == TaskStatus.COMPLETED) {
             throw new ApiException(HttpStatus.CONFLICT, "TASK_ALREADY_COMPLETED", "Task is already verified and completed");
@@ -414,16 +419,18 @@ public class TaskServiceImpl implements TaskService {
                     "Overdue status task can only be marked DONE or reopened by a manager");
         }
 
-        boolean isActiveMember = membershipRepository.existsByUser_IdAndClub_IdAndStatus(
-                actor.id(), task.getClub().getId(), MembershipStatus.ACTIVE);
-        boolean isEligibleEventCtv = task.getEvent() != null
-                && registrationRepository.findByEvent_IdAndUser_IdAndStatus(
-                        task.getEvent().getId(), actor.id(), EventRegistrationStatus.REGISTERED)
-                        .map(r -> r.getParticipantType() == EventParticipantType.CTV)
-                        .orElse(false);
-        if (!isActiveMember && !isEligibleEventCtv) {
-            throw new ApiException(HttpStatus.FORBIDDEN, "PERMISSION_DENIED",
-                    "You are no longer an active club member or registered event participant");
+        if (!canManageTask) {
+            boolean isActiveMember = membershipRepository.existsByUser_IdAndClub_IdAndStatus(
+                    actor.id(), clubId, MembershipStatus.ACTIVE);
+            boolean isEligibleEventCtv = task.getEvent() != null
+                    && registrationRepository.findByEvent_IdAndUser_IdAndStatus(
+                            task.getEvent().getId(), actor.id(), EventRegistrationStatus.REGISTERED)
+                            .map(r -> r.getParticipantType() == EventParticipantType.CTV)
+                            .orElse(false);
+            if (!isActiveMember && !isEligibleEventCtv) {
+                throw new ApiException(HttpStatus.FORBIDDEN, "PERMISSION_DENIED",
+                        "You are no longer an active club member or registered event participant");
+            }
         }
 
         OffsetDateTime now = OffsetDateTime.now(clock);
@@ -433,7 +440,7 @@ public class TaskServiceImpl implements TaskService {
                     && request.status() != TaskStatus.IN_PROGRESS
                     && request.status() != TaskStatus.DONE) {
                 throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_TASK_STATUS",
-                        "Assignee can only set status to TODO, IN_PROGRESS, or DONE");
+                        "Task progress status can only be set to TODO, IN_PROGRESS, or DONE");
             }
             task.setStatus(request.status());
             if (request.status() == TaskStatus.DONE && request.progressPercent() == null) {
@@ -465,7 +472,8 @@ public class TaskServiceImpl implements TaskService {
         }
 
         Task saved = taskRepository.save(task);
-        notificationService.create(saved.getAssigner().getId(),
+        UUID notifyTargetId = isAssignee ? saved.getAssigner().getId() : saved.getAssignee().getId();
+        notificationService.create(notifyTargetId,
                 "Cập nhật tiến độ: " + saved.getTitle(),
                 "Nhiệm vụ \"" + saved.getTitle() + "\" đã cập nhật trạng thái " + saved.getStatus()
                         + " (" + saved.getProgressPercent() + "%)",

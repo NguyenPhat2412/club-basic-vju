@@ -31,6 +31,8 @@ export const ACTION_LABELS: Record<string, string> = {
   SECURITY_IP_UNBLOCKED: "Gỡ chặn địa chỉ IP",
   SUPPORT_TICKET_CREATED: "Gửi phiếu hỗ trợ / báo lỗi",
   SUPPORT_TICKET_UPDATED: "Cập nhật phiếu hỗ trợ",
+  MAIL_TEMPLATE_UPDATED: "Cập nhật mẫu email",
+  CLUB_MAIL_CONFIG_UPDATED: "Cập nhật cấu hình email CLB",
   PASSWORD_RESET: "Đặt lại mật khẩu",
   ADDED: "Thêm mới",
   STATUS_CHANGED: "Đổi trạng thái",

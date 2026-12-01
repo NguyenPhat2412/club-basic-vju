@@ -21,6 +21,8 @@ export const MODULE_LABELS: Record<string, string> = {
   certificate: "Chứng nhận điện tử",
   report: "Báo cáo & Điểm rèn luyện",
   task: "Công việc & Tiến độ",
+  finance: "Quỹ & Thu – Chi CLB",
+  poll: "Biểu quyết nội bộ",
   chat: "Kênh trao đổi & AI",
   notification: "Thông báo",
   support: "Hỗ trợ & Báo lỗi",
@@ -41,6 +43,13 @@ export const PERMISSION_META: Record<string, { label: string; description: strin
 
   // Nhật ký
   "audit.view": { label: "Xem nhật ký hệ thống", description: "Tra cứu lịch sử thao tác và thay đổi dữ liệu trên toàn hệ thống" },
+
+  // Quỹ & Biểu quyết CLB
+  "finance.view": { label: "Xem sổ quỹ thu chi CLB", description: "Xem số dư quỹ, tổng thu chi và lịch sử giao dịch của câu lạc bộ" },
+  "finance.manage": { label: "Quản lý thu chi & duyệt quỹ", description: "Ghi nhận, phê duyệt, từ chối và xoá giao dịch thu chi CLB" },
+  "poll.view": { label: "Xem biểu quyết nội bộ", description: "Xem danh sách và kết quả các cuộc bình chọn trong CLB / Ban" },
+  "poll.create": { label: "Tạo & quản lý biểu quyết", description: "Tạo mới, đóng mở và xoá cuộc biểu quyết nội bộ" },
+  "poll.vote": { label: "Tham gia bình chọn", description: "Bỏ phiếu và cập nhật lựa chọn trong các biểu quyết đang mở" },
 
   // Hỗ trợ & Báo lỗi
   "support.ticket.view": {

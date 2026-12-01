@@ -118,6 +118,9 @@ public class ClubApplicationServiceImpl implements ClubApplicationService {
     private final ClubApplicationMapper clubApplicationMapper;
     private final UserRoleRepository userRoleRepository;
     private final ClubApplicationFormRepository formRepository;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.vju.club.service.mail.MailDispatchService mailDispatchService;
     private final ClubApplicationFileRepository fileRepository;
     private final DepartmentRepository departmentRepository;
     private final DepartmentMemberRepository departmentMemberRepository;
@@ -343,6 +346,21 @@ public class ClubApplicationServiceImpl implements ClubApplicationService {
             for (UUID leaderId : leaderIds) {
                 notificationService.create(leaderId, title, msg, "CLUB_APPLICATION_REVIEW", clubId, eventKey);
             }
+        }
+        if (!createdByManager && mailDispatchService != null && applicant.getEmail() != null && !applicant.getEmail().isBlank()) {
+            Map<String, String> mailVars = new LinkedHashMap<>();
+            mailVars.put("fullName", applicant.getFullName() != null ? applicant.getFullName() : applicant.getEmail());
+            mailVars.put("clubName", club.getName());
+            mailVars.put("departmentName", saved.getPreferredDepartment() != null ? saved.getPreferredDepartment().getName() : "Ban chung");
+            mailVars.put("message", "Hồ sơ đăng ký gia nhập của bạn đã được ghi nhận. Ban Chủ nhiệm sẽ xem xét và thông báo kết quả sớm nhất.");
+            mailVars.put("actionUrl", "");
+            mailDispatchService.dispatchAsync(com.vju.club.service.mail.MailDispatchCommand.of(
+                    clubId,
+                    com.vju.club.service.mail.MailTemplateCatalog.CLUB_APPLICATION_RECEIVED,
+                    applicant.getId(),
+                    applicant.getEmail(),
+                    applicant.getFullName(),
+                    mailVars));
         }
         List<ClubApplicationFileResponse> attachments = filesForApplication(saved.getId());
         return createdByManager

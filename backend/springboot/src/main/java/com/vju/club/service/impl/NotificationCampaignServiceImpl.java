@@ -190,7 +190,8 @@ public class NotificationCampaignServiceImpl implements NotificationCampaignServ
         int emailQueued = 0;
         if (sendEmail && emailListener != null) {
             List<User> targets = userRepository.findAllById(recipientIds);
-            emailQueued = emailListener.enqueueCampaignEmails(targets, title, message, refType);
+            UUID singleClubId = extractSingleClubId(saved.getTargetClubIds());
+            emailQueued = emailListener.enqueueCampaignEmails(singleClubId, targets, title, message, refType);
         }
 
         saved.setDeliveredCount(delivered);
@@ -222,6 +223,21 @@ public class NotificationCampaignServiceImpl implements NotificationCampaignServ
         return toResponse(finalSaved, 0L, creatorName, attachedDoc == null ? null : attachedDoc.getName());
     }
 
+    private static UUID extractSingleClubId(String csv) {
+        if (csv == null || csv.isBlank()) {
+            return null;
+        }
+        String[] parts = csv.split(",");
+        if (parts.length != 1) {
+            return null;
+        }
+        try {
+            return UUID.fromString(parts[0].trim());
+        } catch (IllegalArgumentException ex) {
+            return null;
+        }
+    }
+
     @Override
     @Transactional
     public NotificationCampaignRemindResponse remindUnread(Actor actor, UUID campaignId) {
@@ -245,7 +261,8 @@ public class NotificationCampaignServiceImpl implements NotificationCampaignServ
 
         if (campaign.isSendEmail() && emailListener != null) {
             List<User> targets = userRepository.findAllById(unreadUserIds);
-            emailListener.enqueueCampaignEmails(targets, remindTitle, campaign.getMessage(), refType);
+            UUID singleClubId = extractSingleClubId(campaign.getTargetClubIds());
+            emailListener.enqueueCampaignEmails(singleClubId, targets, remindTitle, campaign.getMessage(), refType);
         }
         notifyOnlineRecipients(unreadUserIds);
 

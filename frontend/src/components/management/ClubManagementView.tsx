@@ -14,15 +14,13 @@ import { EmptyState, LoadingRows, Notice } from "@/components/shared/States";
 import { UserIdentityCell } from "@/components/shared/TableRowActions";
 import { describeError, ListPage } from "@/components/shared/ListPage";
 import { Badge } from "@/components/ui/badge";
-import {
-  CLUB_MANAGEMENT_TAB_KEYS,
-  ClubManagementTabKey,
-  computeVisibleClubTabs,
-} from "@/forms/club/club-form";
+import { CLUB_MANAGEMENT_TAB_KEYS, ClubManagementTabKey, computeVisibleClubTabs } from "@/forms/club/club-form";
 import { DepartmentsTab } from "@/components/department/DepartmentsTab";
 import { DocumentsView } from "@/components/document/DocumentsView";
 import { ActivityTypesTab } from "@/components/event/ActivityTypesTab";
 import { EventsTab } from "@/components/event/EventsTab";
+import { ClubFinanceTab } from "@/components/finance/ClubFinanceTab";
+import { ClubPollsTab } from "@/components/poll/ClubPollsTab";
 import { TasksTab } from "@/components/task/TasksTab";
 import { ChatTab } from "@/components/management/ChatTab";
 import { ClubSettingsTab } from "@/components/management/ClubSettingsTab";
@@ -31,12 +29,7 @@ import { ClubRecruitmentTab } from "@/components/application/ClubRecruitmentTab"
 import { OverviewTab } from "@/components/management/OverviewTab";
 import { ClubCertificatesOverviewSection } from "@/components/management/ClubCertificatesOverviewSection";
 import { ClubMembersTab } from "@/components/management/ClubMembersTab";
-import {
-  AddClubMemberModal,
-  ClubMemberDetailDrawer,
-  ConfirmLeaveClubModal,
-  CreateClubModal,
-} from "@/components/management/ClubMemberModals";
+import { AddClubMemberModal, ClubMemberDetailDrawer, ConfirmLeaveClubModal, CreateClubModal } from "@/components/management/ClubMemberModals";
 
 const MEMBER_LIMIT = 20;
 const TRAINING_REPORT_PERMISSIONS = ["event.attendance", "event.attendance_edit", "event.update"];
@@ -245,18 +238,7 @@ function ClubManagementViewContent() {
   const memberOf = (m: Membership) => who(m.userId, { name: m.userFullName, studentCode: m.userStudentCode, avatarUrl: m.userAvatarUrl });
 
   const tabHasOwnToolbar =
-    activeTab === "clubs" ||
-    activeTab === "overview" ||
-    activeTab === "members" ||
-    activeTab === "departments" ||
-    activeTab === "applications" ||
-    activeTab === "forms" ||
-    activeTab === "events" ||
-    activeTab === "activity-types" ||
-    activeTab === "certificates" ||
-    activeTab === "tasks" ||
-    activeTab === "documents" ||
-    activeTab === "settings";
+    activeTab !== "chat";
 
   return (
     <ListPage title="Không gian & Quản lý CLB" fillViewport={activeTab === "chat"}>
@@ -366,6 +348,10 @@ function ClubManagementViewContent() {
         />
       ) : activeTab === "tasks" ? (
         <TasksTab clubId={activeClubId} departments={activeDepartments} members={activeMembersForTasks.data?.items ?? []} onNotice={setNotice} onError={setErrorMsg} />
+      ) : activeTab === "finance" ? (
+        <ClubFinanceTab clubId={activeClubId} clubName={currentClub?.name} onNotice={setNotice} onError={setErrorMsg} />
+      ) : activeTab === "polls" ? (
+        <ClubPollsTab clubId={activeClubId} departments={activeDepartments} onNotice={setNotice} onError={setErrorMsg} />
       ) : activeTab === "documents" ? (
         <DocumentsView key={activeClubId} embeddedClubId={activeClubId} />
       ) : activeTab === "chat" ? (

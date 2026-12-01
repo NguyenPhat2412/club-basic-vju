@@ -1,13 +1,18 @@
 package com.vju.club.service.impl;
 
+import com.vju.club.entity.EmailDeliveryLog;
 import com.vju.club.entity.SystemSettings;
 import com.vju.club.error.ApiException;
 import com.vju.club.repository.SystemSettingsRepository;
 import com.vju.club.service.OtpMailService;
+import com.vju.club.service.mail.MailDispatchCommand;
+import com.vju.club.service.mail.MailDispatchService;
+import com.vju.club.service.mail.MailTemplateCatalog;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
@@ -25,6 +30,9 @@ import java.util.Properties;
 public class OtpMailServiceImpl implements OtpMailService {
     private final SystemSettingsRepository settingsRepository;
     private final Environment environment;
+
+    @Autowired(required = false)
+    private MailDispatchService mailDispatchService;
 
     @Value("${app.mail.smtp-host:}")
     private String envSmtpHost = "";
@@ -85,6 +93,22 @@ public class OtpMailServiceImpl implements OtpMailService {
                         recipientEmail);
             }
             return false;
+        }
+
+        if (mailDispatchService != null) {
+            java.util.Map<String, String> vars = new java.util.LinkedHashMap<>();
+            vars.put("fullName", recipientName != null && !recipientName.isBlank() ? recipientName.trim() : recipientEmail);
+            vars.put("recipientEmail", recipientEmail);
+            vars.put("otpCode", otpCode);
+            vars.put("expiryMinutes", String.valueOf(expiryMinutes));
+            vars.put("maxAttempts", String.valueOf(maxVerifyAttempts));
+            EmailDeliveryLog deliveryLog = mailDispatchService.dispatchSync(MailDispatchCommand.security(
+                    MailTemplateCatalog.AUTH_PASSWORD_RESET_OTP, null, recipientEmail, recipientName, vars));
+            if (EmailDeliveryLog.STATUS_FAILED.equals(deliveryLog.getStatus())) {
+                throw new ApiException(HttpStatus.BAD_GATEWAY, "MAIL_DELIVERY_FAILED",
+                        deliveryLog.getErrorMessage() != null ? deliveryLog.getErrorMessage() : "Unable to send OTP email");
+            }
+            return EmailDeliveryLog.STATUS_SENT.equals(deliveryLog.getStatus());
         }
 
         OtpMailTemplateBuilder.RenderedEmail rendered = OtpMailTemplateBuilder.buildPasswordResetOtp(

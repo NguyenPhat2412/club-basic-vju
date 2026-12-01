@@ -257,7 +257,6 @@ function UpsertEventModalForm({
       <FormField
         label="Học kỳ ĐRL"
         optional
-        hint="Tự suy ra từ giờ bắt đầu (YYYY-1, YYYY-2, YYYY-3)"
         error={termInvalid ? "Định dạng hợp lệ: YYYY-1, YYYY-2 hoặc YYYY-3 (ví dụ: 2026-1)." : undefined}
       >
         <Input
