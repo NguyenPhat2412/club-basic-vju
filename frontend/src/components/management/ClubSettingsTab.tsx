@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Building2, HelpCircle, LayoutTemplate, Mail, Newspaper, Share2 } from "lucide-react";
+import { Building2, HelpCircle, LayoutTemplate, Newspaper, Share2 } from "lucide-react";
 import { apiModel, Club, Department } from "@/lib/api";
 import { qk } from "@/lib/api/query-keys";
 import { clubSlugFromCode, toApiMediaUrl } from "@/lib/media";
@@ -16,10 +16,10 @@ import { ClubOnboardingGuideCard } from "@/components/management/ClubOnboardingG
 import { ClubOverviewCustomizer } from "@/components/management/ClubOverviewCustomizer";
 import { ClubPostsPanel } from "@/components/management/ClubPostsPanel";
 import { ClubProfileSettingsPanel } from "@/components/management/ClubProfileSettingsPanel";
-import { MailCenterWorkspace } from "@/components/mail/MailCenterWorkspace";
+import { ClubMailLauncherCard } from "@/components/mail/ClubMailLauncherCard";
 import { cn } from "@/lib/utils";
 
-type SettingsSectionKey = "profile" | "posts" | "facebook" | "appearance" | "email";
+type SettingsSectionKey = "profile" | "posts" | "facebook" | "appearance";
 
 export function ClubSettingsTab({
   club,
@@ -45,7 +45,6 @@ export function ClubSettingsTab({
     session.canInClub("club.email.view", club.id) ||
     session.canInClub("club.email.manage", club.id) ||
     canUpdateClub;
-  const canManageClubEmail = session.canInClub("club.email.manage", club.id) || canUpdateClub;
   const canActivateClub = club.status !== "ACTIVE" && session.canInClub("club.active", club.id);
   const canDeactivateClub = club.status === "ACTIVE" && session.canInClub("club.inactive", club.id);
   const canEditProfile = canUpdateClub || canActivateClub || canDeactivateClub;
@@ -55,7 +54,6 @@ export function ClubSettingsTab({
     ...(canEditProfile ? [{ key: "profile" as const, label: "Hồ sơ & Ảnh bìa", icon: <Building2 size={14} /> }] : []),
     ...(canManagePosts ? [{ key: "posts" as const, label: "Bảng tin CLB", icon: <Newspaper size={14} /> }] : []),
     ...(canManageFacebook ? [{ key: "facebook" as const, label: "Fanpage Facebook", icon: <Share2 size={14} /> }] : []),
-    ...(canViewClubEmail ? [{ key: "email" as const, label: "Email CLB", icon: <Mail size={14} /> }] : []),
     ...(canUpdateClub ? [{ key: "appearance" as const, label: "Trang giới thiệu", icon: <LayoutTemplate size={14} /> }] : []),
   ];
 
@@ -202,37 +200,42 @@ export function ClubSettingsTab({
         ) : (
           <>
             {activeSection === "profile" && canEditProfile && (
-              <ClubProfileSettingsPanel
-                club={club}
-                clubMedia={clubMedia}
-                followersCount={followStatus.data?.followersCount ?? 0}
-                canUpdateClub={canUpdateClub}
-                canActivateClub={canActivateClub}
-                canDeactivateClub={canDeactivateClub}
-                canSendNotif={canSendNotif}
-                name={name}
-                setName={setName}
-                activityField={activityField}
-                setActivityField={setActivityField}
-                contactEmail={contactEmail}
-                setContactEmail={setContactEmail}
-                logoUrl={logoUrl}
-                setLogoUrl={setLogoUrl}
-                coverUrl={coverUrl}
-                setCoverUrl={setCoverUrl}
-                description={description}
-                setDescription={setDescription}
-                requireOpenRecruitmentForm={requireOpenRecruitmentForm}
-                setRequireOpenRecruitmentForm={setRequireOpenRecruitmentForm}
-                maxApplicationsPerApplicant={maxApplicationsPerApplicant}
-                setMaxApplicationsPerApplicant={setMaxApplicationsPerApplicant}
-                saving={saveClub.isPending}
-                changingStatus={changeStatus.isPending}
-                onSave={() => saveClub.mutate()}
-                onChangeStatus={(s) => changeStatus.mutate(s)}
-                onNotice={onNotice}
-                onError={onError}
-              />
+              <div className="space-y-4">
+                {canViewClubEmail && (
+                  <ClubMailLauncherCard clubId={club.id} contactEmail={club.contactEmail} />
+                )}
+                <ClubProfileSettingsPanel
+                  club={club}
+                  clubMedia={clubMedia}
+                  followersCount={followStatus.data?.followersCount ?? 0}
+                  canUpdateClub={canUpdateClub}
+                  canActivateClub={canActivateClub}
+                  canDeactivateClub={canDeactivateClub}
+                  canSendNotif={canSendNotif}
+                  name={name}
+                  setName={setName}
+                  activityField={activityField}
+                  setActivityField={setActivityField}
+                  contactEmail={contactEmail}
+                  setContactEmail={setContactEmail}
+                  logoUrl={logoUrl}
+                  setLogoUrl={setLogoUrl}
+                  coverUrl={coverUrl}
+                  setCoverUrl={setCoverUrl}
+                  description={description}
+                  setDescription={setDescription}
+                  requireOpenRecruitmentForm={requireOpenRecruitmentForm}
+                  setRequireOpenRecruitmentForm={setRequireOpenRecruitmentForm}
+                  maxApplicationsPerApplicant={maxApplicationsPerApplicant}
+                  setMaxApplicationsPerApplicant={setMaxApplicationsPerApplicant}
+                  saving={saveClub.isPending}
+                  changingStatus={changeStatus.isPending}
+                  onSave={() => saveClub.mutate()}
+                  onChangeStatus={(s) => changeStatus.mutate(s)}
+                  onNotice={onNotice}
+                  onError={onError}
+                />
+              </div>
             )}
 
             {activeSection === "posts" && canManagePosts && (
@@ -245,17 +248,6 @@ export function ClubSettingsTab({
                 club={club}
                 onNotice={onNotice}
                 onError={onError}
-              />
-            )}
-
-            {activeSection === "email" && canViewClubEmail && (
-              <MailCenterWorkspace
-                key={`mail-${club.id}`}
-                scope="club"
-                clubId={club.id}
-                canEdit={canManageClubEmail}
-                defaultTestEmail={session.user?.email ?? club.contactEmail ?? ""}
-                initialSubTab="templates"
               />
             )}
 

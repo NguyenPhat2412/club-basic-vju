@@ -74,7 +74,7 @@ export function ClubMemberAccessSection({
 
   const grantableRoles = useMemo<Role[]>(() => {
     return (rolesQuery.data ?? []).filter((r) => {
-      if (!r.active || r.scope === "GLOBAL" || r.code === "DEPARTMENT_HEAD") return false;
+      if (!r.active || r.scope === "GLOBAL") return false;
       const clubWideOk =
         session.canClubWide("permission.assign", clubId) &&
         r.permissionKeys.every((k) => session.canClubWide(k, clubId));

@@ -124,7 +124,6 @@ export function ClubPortfolioView({ clubId }: { clubId: string }) {
 
   const fbHref = getSafeFacebookPageUrl(club.facebookUrl ?? fbFeed.data?.pageLink);
   const boardHolders = (positionsQuery.data?.clubPositions ?? [])
-    .filter((slot) => slot.roleCode !== "DEPARTMENT_HEAD")
     .flatMap((slot) =>
       slot.holders.map((h) => ({ ...h, roleName: slot.roleName, roleCode: slot.roleCode })),
     );

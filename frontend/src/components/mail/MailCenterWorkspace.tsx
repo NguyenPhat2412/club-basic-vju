@@ -30,6 +30,19 @@ interface MailCenterWorkspaceProps {
   systemConfigPanel?: ReactNode;
 }
 
+function toPreviewPayload(draft: UpdateEmailTemplateInput): PreviewEmailTemplateInput {
+  return {
+    subjectTemplate: draft.subjectTemplate,
+    badgeLabel: draft.badgeLabel,
+    headingTemplate: draft.headingTemplate,
+    greetingTemplate: draft.greetingTemplate,
+    bodyTemplate: draft.bodyTemplate,
+    ctaLabel: draft.ctaLabel,
+    ctaUrlTemplate: draft.ctaUrlTemplate,
+    footerNote: draft.footerNote,
+  };
+}
+
 function toDraft(tpl: EmailTemplateItem): UpdateEmailTemplateInput {
   return {
     enabled: tpl.enabled,
@@ -106,16 +119,7 @@ export function MailCenterWorkspace({
     const handle = setTimeout(() => {
       triggerPreview({
         key: activeTemplate.templateKey,
-        body: {
-          subjectTemplate: effectiveDraft.subjectTemplate,
-          badgeLabel: effectiveDraft.badgeLabel,
-          headingTemplate: effectiveDraft.headingTemplate,
-          greetingTemplate: effectiveDraft.greetingTemplate,
-          bodyTemplate: effectiveDraft.bodyTemplate,
-          ctaLabel: effectiveDraft.ctaLabel,
-          ctaUrlTemplate: effectiveDraft.ctaUrlTemplate,
-          footerNote: effectiveDraft.footerNote,
-        },
+        body: toPreviewPayload(effectiveDraft),
       });
     }, 220);
     return () => clearTimeout(handle);
@@ -159,7 +163,7 @@ export function MailCenterWorkspace({
   const sendTestMutation = useMutation({
     mutationFn: (recipientEmail: string) => {
       if (!activeTemplate || !effectiveDraft) throw new Error("No template selected");
-      const body = { recipientEmail, ...effectiveDraft };
+      const body = { recipientEmail, ...toPreviewPayload(effectiveDraft) };
       return isClub
         ? apiModel.testClubMailTemplate(clubId!, activeTemplate.templateKey, body)
         : apiModel.testSystemMailTemplate(activeTemplate.templateKey, body);
@@ -232,14 +236,14 @@ export function MailCenterWorkspace({
 
   return (
     <div className="space-y-4">
-      <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-slate-50/70 p-1">
+      <div className="flex w-full items-center gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-slate-50/70 p-1 sm:inline-flex sm:w-auto">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             type="button"
             onClick={() => setSubTab(tab.id)}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
+              "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
               subTab === tab.id
                 ? "bg-primary text-white shadow-2xs"
                 : "text-slate-600 hover:bg-white hover:text-slate-900",
@@ -309,7 +313,7 @@ export function MailCenterWorkspace({
                 onRefreshPreview={() =>
                   previewMutation.mutate({
                     key: activeTemplate.templateKey,
-                    body: effectiveDraft,
+                    body: toPreviewPayload(effectiveDraft),
                   })
                 }
                 onSendTest={(email) => sendTestMutation.mutate(email)}

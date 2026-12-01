@@ -48,7 +48,7 @@ export function RolesManagementView() {
   const columns = useMemo(
     () =>
       [...(roles.data ?? [])]
-        .filter((r) => r.active && r.code !== "DEPARTMENT_HEAD")
+        .filter((r) => r.active)
         .sort(
           (a, b) =>
             Number(b.locked) - Number(a.locked) ||
