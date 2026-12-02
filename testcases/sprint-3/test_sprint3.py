@@ -12,7 +12,7 @@ import yaml
 
 SPRINT_DIR = pathlib.Path(__file__).resolve().parent
 REPO_ROOT = SPRINT_DIR.parents[1]
-EXPECTED_TC_COUNT = 86
+EXPECTED_TC_COUNT = 127  # 86 TC gốc + 41 TC bổ sung QA ngày 01/12/2026 (PhaseThreeQaSupplementTest, phase3-qa-supplement.test.ts)
 EXPECTED_BUG_COUNT = 11
 SPRINT_ROUTES = [('get', '/public/events'), ('post', '/clubs/{clubId}/events'), ('get', '/clubs/{clubId}/events'), ('get', '/events/{eventId}'), ('patch', '/clubs/{clubId}/events/{eventId}'), ('post', '/events/{eventId}/registrations'), ('get', '/events/{eventId}/registrations'), ('patch', '/events/{eventId}/registrations/{registrationId}'), ('patch', '/events/{eventId}/registrations/me/cancel'), ('get', '/users/me/event-registrations'), ('get', '/users/me/calendar'), ('post', '/clubs/{clubId}/tasks'), ('get', '/clubs/{clubId}/tasks'), ('get', '/clubs/{clubId}/tasks/summary'), ('get', '/users/me/tasks'), ('get', '/tasks/{taskId}'), ('patch', '/tasks/{taskId}'), ('patch', '/tasks/{taskId}/progress'), ('patch', '/tasks/{taskId}/verify')]
 LIVE_PUBLIC_CHECKS = [('GET', '/api/v1/public/events?offset=0&limit=5', 200), ('GET', '/api/v1/users/me/tasks', 401), ('GET', '/api/v1/users/me/calendar', 401)]

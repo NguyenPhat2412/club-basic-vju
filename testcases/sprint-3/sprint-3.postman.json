@@ -25,15 +25,8 @@
         ],
         "url": {
           "raw": "{{baseUrl}}/api/v1/public/events",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "public",
-            "events"
-          ]
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "public", "events"]
         },
         "description": "Module: event | AuthRequired: False | Permission: None"
       },
@@ -63,16 +56,8 @@
         ],
         "url": {
           "raw": "{{baseUrl}}/api/v1/clubs/{clubId}/events",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "clubs",
-            "{clubId}",
-            "events"
-          ]
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "clubs", "{clubId}", "events"]
         },
         "description": "Module: event | AuthRequired: True | Permission: event.create"
       },
@@ -102,16 +87,8 @@
         ],
         "url": {
           "raw": "{{baseUrl}}/api/v1/clubs/{clubId}/events",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "clubs",
-            "{clubId}",
-            "events"
-          ]
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "clubs", "{clubId}", "events"]
         },
         "description": "Module: event | AuthRequired: True | Permission: event.view"
       },
@@ -141,15 +118,8 @@
         ],
         "url": {
           "raw": "{{baseUrl}}/api/v1/events/{eventId}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "events",
-            "{eventId}"
-          ]
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "events", "{eventId}"]
         },
         "description": "Module: event | AuthRequired: True | Permission: event.view"
       },
@@ -179,17 +149,8 @@
         ],
         "url": {
           "raw": "{{baseUrl}}/api/v1/clubs/{clubId}/events/{eventId}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "clubs",
-            "{clubId}",
-            "events",
-            "{eventId}"
-          ]
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "clubs", "{clubId}", "events", "{eventId}"]
         },
         "description": "Module: event | AuthRequired: True | Permission: event.update"
       },
@@ -219,16 +180,8 @@
         ],
         "url": {
           "raw": "{{baseUrl}}/api/v1/events/{eventId}/registrations",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "events",
-            "{eventId}",
-            "registrations"
-          ]
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "events", "{eventId}", "registrations"]
         },
         "description": "Module: event | AuthRequired: True | Permission: None"
       },
@@ -258,16 +211,8 @@
         ],
         "url": {
           "raw": "{{baseUrl}}/api/v1/events/{eventId}/registrations",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "events",
-            "{eventId}",
-            "registrations"
-          ]
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "events", "{eventId}", "registrations"]
         },
         "description": "Module: event | AuthRequired: True | Permission: event.view | event.attendance"
       },
@@ -297,9 +242,7 @@
         ],
         "url": {
           "raw": "{{baseUrl}}/api/v1/events/{eventId}/registrations/{registrationId}",
-          "host": [
-            "{{baseUrl}}"
-          ],
+          "host": ["{{baseUrl}}"],
           "path": [
             "api",
             "v1",
@@ -337,9 +280,7 @@
         ],
         "url": {
           "raw": "{{baseUrl}}/api/v1/events/{eventId}/registrations/me/cancel",
-          "host": [
-            "{{baseUrl}}"
-          ],
+          "host": ["{{baseUrl}}"],
           "path": [
             "api",
             "v1",
@@ -378,16 +319,8 @@
         ],
         "url": {
           "raw": "{{baseUrl}}/api/v1/users/me/event-registrations",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "users",
-            "me",
-            "event-registrations"
-          ]
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "users", "me", "event-registrations"]
         },
         "description": "Module: event | AuthRequired: True | Permission: None"
       },
@@ -417,16 +350,8 @@
         ],
         "url": {
           "raw": "{{baseUrl}}/api/v1/users/me/calendar",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "users",
-            "me",
-            "calendar"
-          ]
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "users", "me", "calendar"]
         },
         "description": "Module: event | AuthRequired: True | Permission: None"
       },
@@ -456,16 +381,8 @@
         ],
         "url": {
           "raw": "{{baseUrl}}/api/v1/clubs/{clubId}/tasks",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "clubs",
-            "{clubId}",
-            "tasks"
-          ]
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "clubs", "{clubId}", "tasks"]
         },
         "description": "Module: task | AuthRequired: True | Permission: task.create"
       },
@@ -495,16 +412,8 @@
         ],
         "url": {
           "raw": "{{baseUrl}}/api/v1/clubs/{clubId}/tasks",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "clubs",
-            "{clubId}",
-            "tasks"
-          ]
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "clubs", "{clubId}", "tasks"]
         },
         "description": "Module: task | AuthRequired: True | Permission: task.view"
       },
@@ -534,17 +443,8 @@
         ],
         "url": {
           "raw": "{{baseUrl}}/api/v1/clubs/{clubId}/tasks/summary",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "clubs",
-            "{clubId}",
-            "tasks",
-            "summary"
-          ]
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "clubs", "{clubId}", "tasks", "summary"]
         },
         "description": "Module: task | AuthRequired: True | Permission: task.view"
       },
@@ -574,16 +474,8 @@
         ],
         "url": {
           "raw": "{{baseUrl}}/api/v1/users/me/tasks",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "users",
-            "me",
-            "tasks"
-          ]
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "users", "me", "tasks"]
         },
         "description": "Module: task | AuthRequired: True | Permission: None"
       },
@@ -613,15 +505,8 @@
         ],
         "url": {
           "raw": "{{baseUrl}}/api/v1/tasks/{taskId}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "tasks",
-            "{taskId}"
-          ]
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "tasks", "{taskId}"]
         },
         "description": "Module: task | AuthRequired: True | Permission: None"
       },
@@ -651,15 +536,8 @@
         ],
         "url": {
           "raw": "{{baseUrl}}/api/v1/tasks/{taskId}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "tasks",
-            "{taskId}"
-          ]
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "tasks", "{taskId}"]
         },
         "description": "Module: task | AuthRequired: True | Permission: task.update | task.create"
       },
@@ -689,16 +567,8 @@
         ],
         "url": {
           "raw": "{{baseUrl}}/api/v1/tasks/{taskId}/progress",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "tasks",
-            "{taskId}",
-            "progress"
-          ]
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "tasks", "{taskId}", "progress"]
         },
         "description": "Module: task | AuthRequired: True | Permission: None"
       },
@@ -728,16 +598,8 @@
         ],
         "url": {
           "raw": "{{baseUrl}}/api/v1/tasks/{taskId}/verify",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "tasks",
-            "{taskId}",
-            "verify"
-          ]
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "tasks", "{taskId}", "verify"]
         },
         "description": "Module: task | AuthRequired: True | Permission: task.verify"
       },

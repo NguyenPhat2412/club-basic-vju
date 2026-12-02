@@ -68,8 +68,8 @@ run_one_sprint() {
         FE_TESTS="tests/sprint2.test.ts tests/file-size-limit.test.ts"
         ;;
       sprint-3)
-        BE_TESTS="PhaseThreeAcceptanceTest,PhaseThreeOperationsApiTest,SprintThreeTaskAcceptanceTest,FlowHardeningApiTest,AuthApiTest"
-        FE_TESTS="tests/phase34.test.ts tests/auth-form.test.ts tests/color-system-60-30-10.test.ts"
+        BE_TESTS="PhaseThreeAcceptanceTest,PhaseThreeOperationsApiTest,PhaseThreeQaSupplementTest,FlowHardeningApiTest,AuthApiTest"
+        FE_TESTS="tests/phase34.test.ts tests/phase3-qa-supplement.test.ts tests/event-internal-and-tasks.test.ts tests/task-kanban.test.ts tests/profile-and-event-search.test.ts tests/auth-form.test.ts tests/color-system-60-30-10.test.ts"
         ;;
       sprint-4)
         BE_TESTS="PhaseFourAcceptanceTest,DocumentThreeTierAccessTest,GoogleDriveDocumentStorageTest,ChatWebSocketIntegrationTest,ChatMediaAndQuickReplyTest,NotificationRealtimeAndChatUnitTest,SystemSettingsApiTest,UserAvatarApiTest,SecurityAndInputBoundsTest,OtpMailTemplateBuilderTest,ChatModerationServiceTest,ProdProfileStartupTest"
