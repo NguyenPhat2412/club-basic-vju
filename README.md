@@ -6,11 +6,11 @@ Nhánh `testcase/qa` tập trung xác nhận các luồng nghiệp vụ của h�
 
 ## 0. Truy cập & Chạy Test Nhanh Theo Từng Thư mục Sprint
 
-| Thư mục Sprint | Quy mô & Kết quả | Cụm Module con | Postman API | Lệnh chạy test nhanh (< 1 giây) |
-| :--- | :--- | :---: | :---: | :--- |
-| [**`testcases/sprint-1/`**](./testcases/sprint-1/README.md) | 41 PBI · **157/157 Pass** · 14 Bug đã đóng | 5 file trong `modules/` | [`sprint-1.postman.json`](./testcases/sprint-1/sprint-1.postman.json) | `./testcases/run-sprint-tests.sh sprint-1` |
-| [**`testcases/sprint-2/`**](./testcases/sprint-2/README.md) | 20 PBI · **77/77 Pass** · 9 Bug đã đóng | 5 file trong `modules/` | [`sprint-2.postman.json`](./testcases/sprint-2/sprint-2.postman.json) | `./testcases/run-sprint-tests.sh sprint-2` |
-| [**`testcases/sprint-3/`**](./testcases/sprint-3/README.md) | 23 PBI · **127/127 Pass** · 11 Bug đã đóng | 4 file trong `modules/` | [`sprint-3.postman.json`](./testcases/sprint-3/sprint-3.postman.json) | `./testcases/run-sprint-tests.sh sprint-3` |
+| Thư mục Sprint                                              | Quy mô & Kết quả                                       |     Cụm Module con      |                              Postman API                              | Lệnh chạy test nhanh (< 1 giây)            |
+| :---------------------------------------------------------- | :----------------------------------------------------- | :---------------------: | :-------------------------------------------------------------------: | :----------------------------------------- |
+| [**`testcases/sprint-1/`**](./testcases/sprint-1/README.md) | 41 PBI · **157/157 Pass** · 14 Bug đã đóng             | 5 file trong `modules/` | [`sprint-1.postman.json`](./testcases/sprint-1/sprint-1.postman.json) | `./testcases/run-sprint-tests.sh sprint-1` |
+| [**`testcases/sprint-2/`**](./testcases/sprint-2/README.md) | 20 PBI · **77/77 Pass** · 9 Bug đã đóng                | 5 file trong `modules/` | [`sprint-2.postman.json`](./testcases/sprint-2/sprint-2.postman.json) | `./testcases/run-sprint-tests.sh sprint-2` |
+| [**`testcases/sprint-3/`**](./testcases/sprint-3/README.md) | 23 PBI · **127/127 Pass** · 11 Bug đã đóng             | 4 file trong `modules/` | [`sprint-3.postman.json`](./testcases/sprint-3/sprint-3.postman.json) | `./testcases/run-sprint-tests.sh sprint-3` |
 | [**`testcases/sprint-4/`**](./testcases/sprint-4/README.md) | 39 PBI · **138 Pass**, 12 Chờ Sprint 4 · 1 Bug đã đóng | 5 file trong `modules/` | [`sprint-4.postman.json`](./testcases/sprint-4/sprint-4.postman.json) | `./testcases/run-sprint-tests.sh sprint-4` |
 
 ```bash
@@ -42,12 +42,12 @@ QA đối chiếu kết quả với ba nguồn, theo thứ tự phù hợp với
 
 ### Các luồng nghiệp vụ trong đặc tả
 
-| Nhóm | Mã testcase | Nội dung xác nhận & Trạng thái (`main @ 103f5c1`) |
-|---|---|---|
-| Nền tảng Xác thực, CLB, Ban, RBAC & Audit (Sprint 1) | `TC-PB-01` → `TC-PB-37` (157 TC) | Đăng ký/Đăng nhập Session + Google OAuth `@st.vju.ac.vn`, Hồ sơ, CLB, Ban, RBAC 3 tầng, Audit bất biến — **157/157 Pass** |
-| Khám phá CLB, Tuyển quân & Thành viên (Sprint 2) | `TC01`–`TC04` / `TC-PB-55` → `TC-PB-35.1` (77 TC) | Tìm/xem CLB (Table \| Cards), Form động, xét duyệt đơn atomic, vòng đời SUSPENDED/LEFT, chuyển ban, thông báo — **77/77 Pass** |
-| Sự kiện, Cộng tác viên (CTV) & Nhiệm vụ / Subtask 1 cấp (Sprint 3) | `TC05`–`TC10` / `TC-PB-57` → `TC-PB-29` (127 TC) | Vòng đời sự kiện, cổng CTV khóa bi quan chống vượt chỗ, giao task/subtask 1 cấp `parentTaskId`, cờ quá hạn — **127/127 Pass** |
-| Mở rộng Thực tế & Sprint 4 (`PB-62` → `PB-80`) | `TC11`–`TC18` / `TC-PB-59` → `TC-PB-80` (150 TC) | Điểm danh 48h, Ẩn danh PII, Kho tài liệu 3 tầng, Chat STOMP V30/V31/V34 (Menu chuột trái/phải, sửa/xoá kiểm duyệt tin nhắn & xoá kênh `PB-80`), Đa ngữ AI VI/EN/JA, DataTable, Security, Quên mật khẩu OTP & Cấu hình SMTP/Gmail V33 (`PB-75`, `PB-79`) — **138 Pass, 12 Chưa chạy (`PB-76..78`)** |
+| Nhóm                                                               | Mã testcase                                       | Nội dung xác nhận & Trạng thái (`main @ 103f5c1`)                                                                                                                                                                                                                                                  |
+| ------------------------------------------------------------------ | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Nền tảng Xác thực, CLB, Ban, RBAC & Audit (Sprint 1)               | `TC-PB-01` → `TC-PB-37` (157 TC)                  | Đăng ký/Đăng nhập Session + Google OAuth `@st.vju.ac.vn`, Hồ sơ, CLB, Ban, RBAC 3 tầng, Audit bất biến — **157/157 Pass**                                                                                                                                                                          |
+| Khám phá CLB, Tuyển quân & Thành viên (Sprint 2)                   | `TC01`–`TC04` / `TC-PB-55` → `TC-PB-35.1` (77 TC) | Tìm/xem CLB (Table \| Cards), Form động, xét duyệt đơn atomic, vòng đời SUSPENDED/LEFT, chuyển ban, thông báo — **77/77 Pass**                                                                                                                                                                     |
+| Sự kiện, Cộng tác viên (CTV) & Nhiệm vụ / Subtask 1 cấp (Sprint 3) | `TC05`–`TC10` / `TC-PB-57` → `TC-PB-29` (127 TC)  | Vòng đời sự kiện, cổng CTV khóa bi quan chống vượt chỗ, giao task/subtask 1 cấp `parentTaskId`, cờ quá hạn — **127/127 Pass**                                                                                                                                                                      |
+| Mở rộng Thực tế & Sprint 4 (`PB-62` → `PB-80`)                     | `TC11`–`TC18` / `TC-PB-59` → `TC-PB-80` (150 TC)  | Điểm danh 48h, Ẩn danh PII, Kho tài liệu 3 tầng, Chat STOMP V30/V31/V34 (Menu chuột trái/phải, sửa/xoá kiểm duyệt tin nhắn & xoá kênh `PB-80`), Đa ngữ AI VI/EN/JA, DataTable, Security, Quên mật khẩu OTP & Cấu hình SMTP/Gmail V33 (`PB-75`, `PB-79`) — **138 Pass, 12 Chưa chạy (`PB-76..78`)** |
 
 Toàn bộ **35/35 bản ghi lỗi (`BUG-P1-01` → `BUG-P3-11`)** đã được khắc phục, kiểm thử xác nhận (retest) và đóng trạng thái trên cả `Product Backlog - Sprint 3.xlsx` và `bo_tai_lieu_testcase.md` (đạt **69/69 Frontend Unit Tests Pass** & **16/16 OpenAPI Contract Tests Pass**).
 
@@ -122,14 +122,14 @@ fix/* ─────────────────────┘        
                                              sửa trên nhánh đó rồi cập nhật lại QA
 ```
 
-| Nhánh | Phần việc đưa sang QA | Trách nhiệm khi phối hợp |
-|---|---|---|
-| `backend` | API, nghiệp vụ, phân quyền, migration và backend tests | Cung cấp hướng dẫn chạy, thay đổi contract/migration và dữ liệu cần thiết; sửa lỗi backend trên nhánh sở hữu rồi đưa commit mới để QA kiểm tra lại |
-| `feature/backend` | Tính năng backend đang phát triển | Nêu rõ phạm vi/tiêu chí nghiệm thu và phụ thuộc; chỉ yêu cầu kiểm thử tích hợp khi API và dữ liệu nền sẵn sàng |
-| `frontend` | Màn hình và luồng người dùng | Nêu cấu hình/API phụ thuộc; xác nhận luồng giao diện với API đã tích hợp; sửa lỗi frontend trên nhánh tương ứng |
-| `fix/backend-docs-and-db-backup` | Sửa lỗi/tài liệu/hạ tầng database theo phạm vi nhánh | QA xác nhận sửa đổi ảnh hưởng tới hướng dẫn chạy, backup/restore hoặc môi trường kiểm thử; không dùng dữ liệu production trong môi trường QA |
-| `draft` | Bản nháp/đề xuất chưa xác nhận | Chưa coi là nguồn triển khai ổn định cho kết quả QA cho đến khi được nhóm chọn và tích hợp |
-| `main` | Bản tích hợp chính | Nhận thay đổi sau khi review, CI và tiêu chí QA đạt; QA kiểm tra lại smoke test trên commit/release được chọn |
+| Nhánh                            | Phần việc đưa sang QA                                  | Trách nhiệm khi phối hợp                                                                                                                           |
+| -------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `backend`                        | API, nghiệp vụ, phân quyền, migration và backend tests | Cung cấp hướng dẫn chạy, thay đổi contract/migration và dữ liệu cần thiết; sửa lỗi backend trên nhánh sở hữu rồi đưa commit mới để QA kiểm tra lại |
+| `feature/backend`                | Tính năng backend đang phát triển                      | Nêu rõ phạm vi/tiêu chí nghiệm thu và phụ thuộc; chỉ yêu cầu kiểm thử tích hợp khi API và dữ liệu nền sẵn sàng                                     |
+| `frontend`                       | Màn hình và luồng người dùng                           | Nêu cấu hình/API phụ thuộc; xác nhận luồng giao diện với API đã tích hợp; sửa lỗi frontend trên nhánh tương ứng                                    |
+| `fix/backend-docs-and-db-backup` | Sửa lỗi/tài liệu/hạ tầng database theo phạm vi nhánh   | QA xác nhận sửa đổi ảnh hưởng tới hướng dẫn chạy, backup/restore hoặc môi trường kiểm thử; không dùng dữ liệu production trong môi trường QA       |
+| `draft`                          | Bản nháp/đề xuất chưa xác nhận                         | Chưa coi là nguồn triển khai ổn định cho kết quả QA cho đến khi được nhóm chọn và tích hợp                                                         |
+| `main`                           | Bản tích hợp chính                                     | Nhận thay đổi sau khi review, CI và tiêu chí QA đạt; QA kiểm tra lại smoke test trên commit/release được chọn                                      |
 
 ### Quy trình vòng đời một thay đổi
 
