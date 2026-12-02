@@ -114,6 +114,19 @@
   button:not(:disabled) {
     cursor: pointer;
   }
+  input[type='password']::-ms-reveal,
+  input[type='password']::-ms-clear,
+  .vju-password-input::-ms-reveal,
+  .vju-password-input::-ms-clear {
+    display: none !important;
+  }
+  .vju-password-input::-webkit-password-toggle-button,
+  .vju-password-input::-webkit-credentials-auto-fill-button,
+  .vju-password-input::-webkit-contacts-auto-fill-button {
+    display: none !important;
+    visibility: hidden;
+    pointer-events: none;
+  }
 }
 
 @layer utilities {

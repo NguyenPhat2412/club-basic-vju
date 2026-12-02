@@ -46,7 +46,13 @@ export const PasswordInput = forwardRef<HTMLInputElement, Omit<InputHTMLAttribut
   const [visible, setVisible] = useState(false);
   return (
     <span className="relative block">
-      <Input ref={ref} type={visible ? "text" : "password"} maxLength={maxLength} className={cn(className, "pr-10")} {...props} />
+      <Input
+        ref={ref}
+        type={visible ? "text" : "password"}
+        maxLength={maxLength}
+        className={cn("vju-password-input", className, "pr-10")}
+        {...props}
+      />
       <button
         type="button"
         onClick={() => setVisible((v) => !v)}
