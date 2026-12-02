@@ -181,8 +181,9 @@ export function HomeEventsSection({
   return (
     <section
       id="su-kien-ctv"
-      className="mx-auto max-w-[1380px] scroll-mt-[74px] px-5 pb-8 pt-6 sm:px-8 sm:pb-9 sm:pt-7 lg:px-12"
+      className="home-band-seigaiha scroll-mt-[74px] py-7 sm:py-9"
     >
+      <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
       <div className="flex flex-col justify-between gap-3.5 lg:flex-row lg:items-end">
         <div className="min-w-0">
           <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary sm:text-[13px]">
@@ -339,6 +340,7 @@ export function HomeEventsSection({
           {visibleEvents.map((ev, idx) => renderCard(ev, idx, false))}
         </div>
       )}
+      </div>
     </section>
   );
 }

@@ -27,7 +27,7 @@ export function HomeOnboardingFooter({ user, openAuthModal }: HomeOnboardingFoot
 
   return (
     <>
-      <section id="khoanh-khac" className="scroll-mt-[74px] border-t border-border/60 bg-secondary py-7 sm:py-9">
+      <section id="khoanh-khac" className="home-band-washi scroll-mt-[74px] border-b border-slate-200/80 py-8 sm:py-10">
         <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
           <div className="max-w-2xl">
             <p className="text-sm font-semibold text-primary">{m.galleryFaq.galleryKicker}</p>
@@ -124,7 +124,7 @@ export function HomeOnboardingFooter({ user, openAuthModal }: HomeOnboardingFoot
         </div>
       </section>
 
-      <section className="border-y border-border bg-secondary/70 py-8 sm:py-10">
+      <section className="home-band-washi border-y border-slate-200/80 py-8 sm:py-10">
         <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
           <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-border border-l-4 border-l-primary bg-card p-6 shadow-xs sm:p-10 lg:flex-row lg:items-center">
             <div className="max-w-2xl">
@@ -282,7 +282,7 @@ export function HomeOnboardingFooter({ user, openAuthModal }: HomeOnboardingFoot
           </div>
         </div>
 
-        <div className="bg-background">
+        <div className="home-band-washi border-t border-slate-200/70">
           <div className="mx-auto flex max-w-[1380px] flex-col gap-2 px-5 py-4 text-[13px] text-slate-600 sm:px-8 md:flex-row md:items-center md:justify-between lg:px-12">
             <span>{m.footer.copyright}</span>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">

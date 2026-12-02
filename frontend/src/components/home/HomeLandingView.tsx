@@ -154,7 +154,7 @@ function HomeLandingContent({ initialAuthMode }: { initialAuthMode?: AuthModalMo
     : null;
 
   return (
-    <main id="top" className="min-h-svh overflow-x-clip bg-background text-foreground">
+    <main id="top" className="min-h-svh overflow-x-clip bg-white text-foreground">
       <SystemGlobalBanner
         isAdmin={Boolean(session.user && session.can("system.settings.manage"))}
         showPublicMaintenance

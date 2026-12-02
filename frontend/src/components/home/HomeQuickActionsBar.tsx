@@ -131,8 +131,9 @@ export function HomeQuickActionsBar({
     <section
       aria-label={c.sectionAria}
       data-ui="home-quick-actions"
-      className="mx-auto max-w-[1380px] px-5 pt-5 sm:px-8 sm:pt-6 lg:px-12"
+      className="home-band-actions border-b border-slate-200/80"
     >
+      <div className="mx-auto max-w-[1380px] px-5 py-5 sm:px-8 sm:py-6 lg:px-12">
       <div className="grid gap-3 lg:grid-cols-12">
         <div className="grid gap-3 sm:grid-cols-3 lg:col-span-7">
           <a
@@ -280,6 +281,7 @@ export function HomeQuickActionsBar({
             )}
           </div>
         </form>
+      </div>
       </div>
     </section>
   );

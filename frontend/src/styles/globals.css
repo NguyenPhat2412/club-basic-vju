@@ -233,6 +233,31 @@
   .event-marquee-track[data-paused="true"] {
     animation-play-state: paused;
   }
+  .home-band-actions {
+    background-color: #ffffff;
+    background-image: radial-gradient(ellipse 70% 95% at 50% 0%, rgb(142 31 50 / 0.055), transparent 72%);
+  }
+  .home-band-seigaiha {
+    background-color: #ffffff;
+    background-image:
+      radial-gradient(circle at 92% 10%, rgb(142 31 50 / 0.045), transparent 30rem),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32' viewBox='0 0 64 32'%3E%3Cg fill='none' stroke='%238e1f32' stroke-opacity='0.055' stroke-width='1'%3E%3Cpath d='M0 32a16 16 0 0 1 32 0M8 32a8 8 0 0 1 16 0M32 32a16 16 0 0 1 32 0M40 32a8 8 0 0 1 16 0M-16 16a16 16 0 0 1 32 0M-8 16a8 8 0 0 1 16 0M16 16a16 16 0 0 1 32 0M24 16a8 8 0 0 1 16 0M48 16a16 16 0 0 1 32 0M56 16a8 8 0 0 1 16 0'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 100% 100%, 64px 32px;
+  }
+  .home-band-washi {
+    background-color: #f7f4ef;
+    background-image:
+      radial-gradient(circle at 8% 12%, rgb(142 31 50 / 0.04), transparent 30rem),
+      radial-gradient(circle at 90% 88%, rgb(148 163 184 / 0.08), transparent 28rem);
+  }
+  .home-band-dark {
+    background-color: #0b1120;
+    background-image:
+      radial-gradient(circle at 12% 18%, rgb(142 31 50 / 0.32), transparent 44%),
+      radial-gradient(circle at 88% 82%, rgb(142 31 50 / 0.18), transparent 42%),
+      radial-gradient(rgb(255 255 255 / 0.055) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 24px 24px;
+  }
 }
 
 @keyframes scroll-wheel {

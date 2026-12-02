@@ -89,7 +89,11 @@ export function HomeClubsEventsSections({
         onPreviewEvent={onPreviewEvent}
       />
 
-      <section className="mx-auto max-w-[1380px] scroll-mt-[74px] border-t border-border/60 px-5 pb-9 pt-6 sm:px-8 sm:pb-11 sm:pt-7 lg:px-12" id="cau-lac-bo">
+      <section
+        className="home-band-washi scroll-mt-[74px] border-t border-slate-200/80 py-8 sm:py-11"
+        id="cau-lac-bo"
+      >
+        <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <p className="text-sm font-semibold text-primary">{m.clubsSection.kicker}</p>
@@ -277,6 +281,7 @@ export function HomeClubsEventsSections({
             ))}
           </div>
         )}
+        </div>
       </section>
 
       {previewClub && (

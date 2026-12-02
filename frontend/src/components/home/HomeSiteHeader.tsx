@@ -12,6 +12,12 @@ import { shortDisplayName } from "@/lib/utils";
 import { useI18n } from "@/providers/I18nContext";
 import { SessionUser } from "@/types";
 
+const COMPACT_NAV = {
+  vi: { home: "Trang chủ", events: "Sự kiện", clubs: "CLB", workspace: "Nền tảng", faq: "Hỏi đáp" },
+  en: { home: "Home", events: "Events", clubs: "Clubs", workspace: "Platform", faq: "FAQ" },
+  ja: { home: "ホーム", events: "イベント", clubs: "クラブ", workspace: "機能", faq: "FAQ" },
+} as const;
+
 interface HomeSiteHeaderProps {
   user?: SessionUser;
   menuOpen: boolean;
@@ -23,9 +29,10 @@ interface HomeSiteHeaderProps {
 export function HomeSiteHeader({ user, menuOpen, setMenuOpen, openAuthModal, signOut }: HomeSiteHeaderProps) {
   const { locale } = useI18n();
   const m = HOME_MESSAGES[locale];
+  const navCopy = COMPACT_NAV[locale];
 
   return (
-    <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-xs">
+    <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/95 backdrop-blur-xs">
       <div className="mx-auto flex min-h-[68px] max-w-[1380px] items-center justify-between gap-2 px-3.5 sm:min-h-[74px] sm:gap-4 sm:px-6 lg:px-6 xl:gap-6 xl:px-12">
         <Link
           href="/home"
@@ -51,42 +58,40 @@ export function HomeSiteHeader({ user, menuOpen, setMenuOpen, openAuthModal, sig
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-4 lg:flex xl:gap-6" aria-label={m.nav.mainAria}>
-          <a className="whitespace-nowrap text-[13px] font-bold text-primary xl:text-sm" href="#top">
-            {m.nav.home}
+        <nav
+          className="hidden items-center gap-4 lg:flex xl:gap-6"
+          aria-label={m.nav.mainAria}
+        >
+          <a
+            className="whitespace-nowrap text-[13px] font-bold text-primary xl:text-sm"
+            href="#top"
+          >
+            {navCopy.home}
           </a>
           <a
             className="whitespace-nowrap text-[13px] font-semibold text-slate-700 transition-colors hover:text-primary xl:text-sm"
             href="#su-kien-ctv"
           >
-            {m.nav.events}
+            {navCopy.events}
           </a>
           <a
             className="whitespace-nowrap text-[13px] font-semibold text-slate-700 transition-colors hover:text-primary xl:text-sm"
             href="#cau-lac-bo"
           >
-            {m.nav.clubs}
+            {navCopy.clubs}
           </a>
           <a
             className="whitespace-nowrap text-[13px] font-semibold text-slate-700 transition-colors hover:text-primary xl:text-sm"
             href="#khong-gian-so"
           >
-            {m.nav.workspace}
+            {navCopy.workspace}
           </a>
           <a
             className="whitespace-nowrap text-[13px] font-semibold text-slate-700 transition-colors hover:text-primary xl:text-sm"
             href="#hoi-dap"
           >
-            {m.footer.opsFaqLink}
+            {navCopy.faq}
           </a>
-          {user && (
-            <Link
-              className="hidden whitespace-nowrap text-sm font-bold text-slate-800 transition-colors hover:text-primary xl:inline"
-              href="/dashboard"
-            >
-              {m.nav.dashboard}
-            </Link>
-          )}
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
@@ -97,7 +102,7 @@ export function HomeSiteHeader({ user, menuOpen, setMenuOpen, openAuthModal, sig
                 <NotificationBellDrawer size="md" />
                 <Link
                   href="/dashboard"
-                  title={user.fullName || user.email}
+                  title={`${m.nav.dashboard} · ${user.fullName || user.email}`}
                   className="max-w-[120px] shrink-0 truncate whitespace-nowrap rounded-xl bg-slate-100 px-3.5 py-2 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-200/80 hover:text-primary xl:max-w-[140px] xl:text-sm"
                 >
                   {shortDisplayName(user.fullName, user.email)}
