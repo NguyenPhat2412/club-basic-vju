@@ -1,6 +1,6 @@
 "use client";
 
-import { RefreshCw, RotateCw } from "lucide-react";
+import { History, RefreshCw, RotateCw } from "lucide-react";
 import type { EmailDeliveryLogPage, EmailTemplateItem, MailDeliveryStatus } from "@/lib/api";
 import { Badge, type Tone } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -65,13 +65,11 @@ export function MailDeliveryLogsTable({
   return (
     <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/70 px-4 py-2.5">
-        <div>
+        <div className="flex items-center gap-2">
+          <History size={14} className="text-primary" />
           <h3 className="text-[11px] font-bold uppercase tracking-wider text-primary">
             Nhật ký gửi Email ({total})
           </h3>
-          <p className="text-[11px] text-slate-500">
-            Theo dõi trạng thái gửi từng email, nguyên nhân lỗi SMTP và gửi lại nhanh.
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

@@ -39,11 +39,6 @@ export function MailTemplateList({
         <p className="text-[11px] font-bold uppercase tracking-wider text-primary">
           Danh mục mẫu email ({templates.length})
         </p>
-        <p className="mt-0.5 text-[11px] text-slate-500">
-          {scopeMode === "system"
-            ? "Chỉnh mẫu hệ thống & mẫu chuẩn mặc định cho các CLB."
-            : "Chọn từng mẫu để tùy biến nội dung và UI/UX riêng của CLB."}
-        </p>
       </div>
 
       <div className="max-h-[640px] divide-y divide-slate-100 overflow-y-auto">

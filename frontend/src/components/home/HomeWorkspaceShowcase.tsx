@@ -4,12 +4,15 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
   ArrowRight,
+  Award,
   CalendarCheck2,
   CheckCircle2,
-  FileText,
+  Kanban,
   MessageSquareText,
   Sparkles,
   Users,
+  Vote,
+  Wallet,
 } from "lucide-react";
 import { AuthModalMode } from "@/components/auth/AuthModal";
 import { VjuButtonOrnament } from "@/components/shared/VjuButtonOrnament";
@@ -20,6 +23,27 @@ import { ClubItem, EventItem, SessionUser } from "@/types";
 import { DbText, formatLocalizedCopy } from "./DbText";
 
 type WorkspaceTab = "recruitment" | "events" | "operations";
+
+const OPS_PILLARS = {
+  vi: [
+    { icon: Kanban, title: "Kanban Công việc & CTV", desc: "Kéo-thả tiến độ theo ban & sự kiện" },
+    { icon: Wallet, title: "Quỹ & Thu–Chi minh bạch", desc: "Sổ quỹ, chứng từ & số dư trực tuyến" },
+    { icon: Vote, title: "Biểu quyết nội bộ", desc: "Lấy ý kiến nhanh theo CLB & từng ban" },
+    { icon: Award, title: "Điểm danh QR & Minh chứng ĐRL", desc: "Cấp mã xác thực công khai & xuất A4" },
+  ],
+  en: [
+    { icon: Kanban, title: "Kanban Task Board", desc: "Assign by event & drag status live" },
+    { icon: Wallet, title: "Club Finance Ledger", desc: "Track budgets, receipts & balance" },
+    { icon: Vote, title: "Internal Club Polls", desc: "Fast consensus for board & teams" },
+    { icon: Award, title: "QR Attendance & DRL Proof", desc: "Verifiable codes & A4 export" },
+  ],
+  ja: [
+    { icon: Kanban, title: "カンバン業務管理", desc: "イベント別タスクと進捗管理" },
+    { icon: Wallet, title: "クラブ収支台帳", desc: "予算・領収書・残高を一元管理" },
+    { icon: Vote, title: "クラブ内投票", desc: "役員・部署の迅速な合意形成" },
+    { icon: Award, title: "QR出席・参加証明", desc: "照会コード付き証明書を発行" },
+  ],
+} as const;
 
 interface HomeWorkspaceShowcaseProps {
   clubs: ClubItem[];
@@ -126,7 +150,7 @@ export function HomeWorkspaceShowcase({
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-              <div className="rounded-2xl bg-white p-3.5 sm:p-4">
+              <div className="rounded-2xl border border-slate-200/85 bg-white p-3.5 shadow-2xs sm:p-4">
                 <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
                   <Users size={16} className="shrink-0 text-primary" />
                   <span>{w.studentTitle}</span>
@@ -140,7 +164,7 @@ export function HomeWorkspaceShowcase({
                 </p>
               </div>
 
-              <div className="rounded-2xl bg-white p-3.5 sm:p-4">
+              <div className="rounded-2xl border border-slate-200/85 bg-white p-3.5 shadow-2xs sm:p-4">
                 <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
                   <Sparkles size={16} className="shrink-0 text-primary" />
                   <span>{w.boardTitle}</span>
@@ -158,7 +182,7 @@ export function HomeWorkspaceShowcase({
 
           <div
             data-ui="clubhub-workspace"
-            className="flex flex-col justify-between rounded-2xl bg-white p-4 sm:p-5 lg:col-span-7"
+            className="flex flex-col justify-between rounded-2xl border border-slate-200/85 bg-white p-4 shadow-2xs sm:p-5 lg:col-span-7"
           >
             <div>
               <div
@@ -166,45 +190,28 @@ export function HomeWorkspaceShowcase({
                 role="tablist"
                 aria-label={w.tabsAria}
               >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === "recruitment"}
-                  onClick={() => setActiveTab("recruitment")}
-                  className={`flex min-h-9 items-center justify-center rounded-lg px-3 py-1.5 text-center text-xs font-semibold transition-colors sm:text-[13px] ${
-                    activeTab === "recruitment"
-                      ? "bg-primary text-white"
-                      : "text-slate-700 hover:bg-white/75 hover:text-slate-900"
-                  }`}
-                >
-                  {w.tabRecruitment}
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === "events"}
-                  onClick={() => setActiveTab("events")}
-                  className={`flex min-h-9 items-center justify-center rounded-lg px-3 py-1.5 text-center text-xs font-semibold transition-colors sm:text-[13px] ${
-                    activeTab === "events"
-                      ? "bg-primary text-white"
-                      : "text-slate-700 hover:bg-white/75 hover:text-slate-900"
-                  }`}
-                >
-                  {w.tabEvents}
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === "operations"}
-                  onClick={() => setActiveTab("operations")}
-                  className={`flex min-h-9 items-center justify-center rounded-lg px-3 py-1.5 text-center text-xs font-semibold transition-colors sm:text-[13px] ${
-                    activeTab === "operations"
-                      ? "bg-primary text-white"
-                      : "text-slate-700 hover:bg-white/75 hover:text-slate-900"
-                  }`}
-                >
-                  {w.tabOperations}
-                </button>
+                {(
+                  [
+                    ["recruitment", w.tabRecruitment],
+                    ["events", w.tabEvents],
+                    ["operations", w.tabOperations],
+                  ] as const
+                ).map(([tabKey, tabLabel]) => (
+                  <button
+                    key={tabKey}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === tabKey}
+                    onClick={() => setActiveTab(tabKey)}
+                    className={`flex min-h-9 items-center justify-center rounded-lg px-3 py-1.5 text-center text-xs font-semibold transition-colors sm:text-[13px] ${
+                      activeTab === tabKey
+                        ? "bg-primary text-white"
+                        : "text-slate-700 hover:bg-white/75 hover:text-slate-900"
+                    }`}
+                  >
+                    {tabLabel}
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -347,21 +354,16 @@ export function HomeWorkspaceShowcase({
                     </div>
                   </div>
 
-                  <div className="rounded-2xl bg-background p-4">
-                    <p className="inline-flex items-center gap-2 text-sm font-bold text-slate-900">
-                      <FileText size={16} className="shrink-0 text-primary" />
-                      {w.opsVaultTitle}
-                    </p>
-                    <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
-                      <div className="rounded-xl bg-white px-3 py-2.5 text-xs">
-                        <p className="font-semibold text-slate-900">Ke-hoach-Le-hoi-Viet-Nhat.pdf</p>
-                        <p className="mt-0.5 text-slate-500">{w.opsDoc1Scope}</p>
+                  <div className="grid gap-2.5 sm:grid-cols-2">
+                    {OPS_PILLARS[locale].map(({ icon: Icon, title, desc }) => (
+                      <div key={title} className="flex items-start gap-2.5 rounded-xl border border-slate-200/80 bg-background p-3">
+                        <Icon size={15} className="mt-0.5 shrink-0 text-primary" />
+                        <div className="text-xs">
+                          <p className="font-bold text-slate-900">{title}</p>
+                          <p className="mt-0.5 text-slate-600">{desc}</p>
+                        </div>
                       </div>
-                      <div className="rounded-xl bg-white px-3 py-2.5 text-xs">
-                        <p className="font-semibold text-slate-900">So-tay-Cong-tac-vien-VJU.docx</p>
-                        <p className="mt-0.5 text-slate-500">{w.opsDoc2Scope}</p>
-                      </div>
-                    </div>
+                    ))}
                   </div>
                 </div>
 

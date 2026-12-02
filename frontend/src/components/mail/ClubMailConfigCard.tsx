@@ -129,12 +129,7 @@ export function ClubMailConfigCard({
       <div className="grid gap-5 p-4 sm:p-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.85fr)]">
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 py-2.5">
-            <div>
-              <p className="text-xs font-semibold text-slate-900">Bật gửi email tự động cho CLB</p>
-              <p className="text-[11px] text-slate-500">
-                Tắt nếu bạn chỉ muốn gửi thông báo trong ứng dụng mà không gửi email ra ngoài.
-              </p>
-            </div>
+            <p className="text-xs font-semibold text-slate-900">Bật gửi email tự động cho CLB</p>
             <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-800">
               <input
                 type="checkbox"
@@ -198,7 +193,7 @@ export function ClubMailConfigCard({
             </div>
           </div>
 
-          <FormField label="Chữ ký cuối thư CLB" hint="Hiển thị cuối nội dung mọi email của CLB (VD: Ban Chủ nhiệm, Fanpage, Hotline)">
+          <FormField label="Chữ ký cuối thư CLB">
             <Textarea
               rows={3}
               maxLength={500}

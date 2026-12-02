@@ -7,12 +7,14 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useOptionalSession } from "@/hooks/useOptionalSession";
 import { apiModel } from "@/lib/api";
 import { isYouthUnionCode } from "@/lib/club/youth-union";
+import { resolveEffectiveEventStatus } from "@/forms/event/event-form";
 import { useI18n } from "@/providers/I18nContext";
 import { AuthModal, AuthModalMode } from "@/components/auth/AuthModal";
 import { SmartAuthPrompt } from "@/components/auth/SmartAuthPrompt";
 import { SystemGlobalBanner } from "@/components/layout/SystemGlobalBanner";
 import { EventItem } from "@/types";
 import { HomeHeaderHero } from "./HomeHeaderHero";
+import { HomeQuickActionsBar } from "./HomeQuickActionsBar";
 import { HomeClubsEventsSections } from "./HomeClubsEventsSections";
 import { HomeEventPreviewDialog } from "./HomeEventPreviewDialog";
 import { HomeWorkspaceShowcase } from "./HomeWorkspaceShowcase";
@@ -65,16 +67,22 @@ function HomeLandingContent({ initialAuthMode }: { initialAuthMode?: AuthModalMo
   const categories = categoriesQuery.data ?? [];
   const featuredEvents = useMemo(() => eventsQuery.data?.items ?? [], [eventsQuery.data?.items]);
 
+  const openEvents = useMemo(
+    () => featuredEvents.filter((ev) => resolveEffectiveEventStatus(ev) === "OPEN_REGISTRATION"),
+    [featuredEvents]
+  );
+
   const spotlightEvent = useMemo<EventItem | null>(() => {
-    if (!featuredEvents.length) return null;
+    const pool = openEvents.length > 0 ? openEvents : featuredEvents;
+    if (!pool.length) return null;
     return (
-      featuredEvents.find((ev) => isYouthUnionCode(ev.clubCode) && ev.allowCtv) ??
-      featuredEvents.find((ev) => isYouthUnionCode(ev.clubCode)) ??
-      featuredEvents.find((ev) => ev.allowCtv) ??
-      featuredEvents[0] ??
+      pool.find((ev) => isYouthUnionCode(ev.clubCode) && ev.allowCtv) ??
+      pool.find((ev) => isYouthUnionCode(ev.clubCode)) ??
+      pool.find((ev) => ev.allowCtv) ??
+      pool[0] ??
       null
     );
-  }, [featuredEvents]);
+  }, [featuredEvents, openEvents]);
 
   const featuredClubs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -96,8 +104,8 @@ function HomeLandingContent({ initialAuthMode }: { initialAuthMode?: AuthModalMo
   }, [allClubs, searchQuery, selectedCategory, tr]);
 
   const ctvEventsCount = useMemo(
-    () => featuredEvents.filter((ev) => ev.allowCtv).length,
-    [featuredEvents]
+    () => openEvents.filter((ev) => ev.allowCtv).length,
+    [openEvents]
   );
 
   const urlAuthMode: AuthModalMode | null =
@@ -156,6 +164,7 @@ function HomeLandingContent({ initialAuthMode }: { initialAuthMode?: AuthModalMo
           user={session.user}
           totalClubs={clubsQuery.data?.total}
           totalEvents={eventsQuery.data?.total}
+          openEventsCount={openEvents.length}
           ctvEventsCount={ctvEventsCount}
           spotlightEvent={spotlightEvent}
           onOpenSpotlightEvent={
@@ -167,6 +176,14 @@ function HomeLandingContent({ initialAuthMode }: { initialAuthMode?: AuthModalMo
           setMenuOpen={setMenuOpen}
           openAuthModal={openAuthModal}
           signOut={signOut}
+        />
+
+        <HomeQuickActionsBar
+          user={session.user}
+          totalClubs={clubsQuery.data?.total}
+          totalEvents={eventsQuery.data?.total ?? featuredEvents.length}
+          openEventsCount={openEvents.length}
+          openAuthModal={openAuthModal}
         />
 
         <HomeClubsEventsSections

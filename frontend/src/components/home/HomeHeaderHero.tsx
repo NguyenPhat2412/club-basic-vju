@@ -28,6 +28,7 @@ const STREAMLINED_HERO = {
     spotlightAction: "Xem nhanh",
     statClubsLabel: "CLB & Đoàn Thanh niên",
     statEventsLabel: "Sự kiện đang mở",
+    statPastEventsLabel: "Hoạt động đã tổ chức",
     statCtvTag: (n: number) => `${n} tuyển CTV`,
     statDeptsVal: "2 NV",
     statDeptsLabel: "Nguyện vọng ban trực tuyến",
@@ -48,6 +49,7 @@ const STREAMLINED_HERO = {
     spotlightAction: "Quick view",
     statClubsLabel: "Clubs & Youth Union",
     statEventsLabel: "Open Events",
+    statPastEventsLabel: "Campus Activities",
     statCtvTag: (n: number) => `${n} CTV open`,
     statDeptsVal: "2 Picks",
     statDeptsLabel: "Online Dept. Choices",
@@ -68,6 +70,7 @@ const STREAMLINED_HERO = {
     spotlightAction: "クイック表示",
     statClubsLabel: "クラブ・青年団",
     statEventsLabel: "開催中イベント",
+    statPastEventsLabel: "開催実績イベント",
     statCtvTag: (n: number) => `CTV募集 ${n}件`,
     statDeptsVal: "第2志望",
     statDeptsLabel: "オンライン部署応募",
@@ -80,6 +83,7 @@ interface HomeHeaderHeroProps {
   user?: SessionUser;
   totalClubs?: number;
   totalEvents?: number;
+  openEventsCount?: number;
   ctvEventsCount?: number;
   spotlightEvent?: EventItem | null;
   onOpenSpotlightEvent?: () => void;
@@ -93,6 +97,7 @@ export function HomeHeaderHero({
   user,
   totalClubs,
   totalEvents,
+  openEventsCount = 0,
   ctvEventsCount = 0,
   spotlightEvent,
   onOpenSpotlightEvent,
@@ -320,16 +325,16 @@ export function HomeHeaderHero({
           >
             <div className="flex items-center justify-center gap-1.5">
               <p className="font-serif text-2xl font-bold leading-none tracking-tight text-primary tabular-nums sm:text-[28px]">
-                {totalEvents ?? 0}
+                {openEventsCount > 0 ? openEventsCount : (totalEvents ?? 0)}
               </p>
-              {ctvEventsCount > 0 && (
+              {openEventsCount > 0 && ctvEventsCount > 0 && (
                 <span className="hidden rounded-full bg-accent px-2 py-0.5 text-[10.5px] font-bold text-primary tabular-nums sm:inline-flex">
                   {heroCopy.statCtvTag(ctvEventsCount)}
                 </span>
               )}
             </div>
             <p className="mt-1.5 w-full truncate text-[11px] font-medium text-muted-foreground group-hover:text-foreground sm:text-xs">
-              {heroCopy.statEventsLabel}
+              {openEventsCount > 0 ? heroCopy.statEventsLabel : heroCopy.statPastEventsLabel}
             </p>
           </a>
 

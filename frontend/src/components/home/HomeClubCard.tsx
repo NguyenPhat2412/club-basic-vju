@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { ClubAvatar, ClubCoverBanner, useClubMediaCatalog } from "@/components/shared/ClubMedia";
+import { resolveEffectiveEventStatus } from "@/forms/event/event-form";
 import { HOME_MESSAGES } from "@/i18n/home-messages";
 import { clubSlugFromCode } from "@/lib/media";
 import { useI18n } from "@/providers/I18nContext";
@@ -23,9 +24,19 @@ export function HomeClubCard({
   const localizedClubName = tr(club.name);
   const mediaCatalog = useClubMediaCatalog(true);
   const clubMedia = mediaCatalog.data?.clubs[clubSlugFromCode(club.code)];
+  const openClubEventsCount = clubEvents.filter(
+    (ev) => resolveEffectiveEventStatus(ev) === "OPEN_REGISTRATION"
+  ).length;
+  const pastActivitiesLabel =
+    locale === "en"
+      ? `${clubEvents.length} activities`
+      : locale === "ja"
+        ? `実績 ${clubEvents.length}件`
+        : `${clubEvents.length} hoạt động`;
+
   return (
     <article
-      className="group flex flex-col justify-between overflow-hidden rounded-2xl bg-white transition-transform duration-200 hover:-translate-y-0.5"
+      className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/85 bg-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-sm"
     >
       <div>
         <Link href={`/clubs/${club.id}`} className="block">
@@ -45,11 +56,15 @@ export function HomeClubCard({
                 )}
               </span>
             </div>
-            {clubEvents.length > 0 && (
-              <span className="absolute right-3.5 top-3.5 rounded-full bg-card/95 px-2.5 py-1 text-xs font-bold text-primary shadow-xs backdrop-blur-2xs tabular-nums">
-                {m.clubsSection.openEventsBadge(clubEvents.length)}
+            {openClubEventsCount > 0 ? (
+              <span className="absolute right-3.5 top-3.5 rounded-full bg-primary px-2.5 py-1 text-xs font-bold text-primary-foreground shadow-xs tabular-nums">
+                {m.clubsSection.openEventsBadge(openClubEventsCount)}
               </span>
-            )}
+            ) : clubEvents.length > 0 ? (
+              <span className="absolute right-3.5 top-3.5 rounded-full bg-card/95 px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-xs backdrop-blur-2xs tabular-nums">
+                {pastActivitiesLabel}
+              </span>
+            ) : null}
           </ClubCoverBanner>
         </Link>
 
@@ -82,11 +97,11 @@ export function HomeClubCard({
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-2 bg-background px-5 py-3.5">
+      <div className="flex items-center justify-between gap-2 border-t border-slate-100 bg-background px-5 py-3.5">
         <button
           type="button"
           onClick={() => setPreviewClub(club)}
-          className="rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-200/70 hover:text-slate-900 sm:text-[13px]"
+          className="rounded-lg border border-slate-200/80 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-200/70 hover:text-slate-900 sm:text-[13px]"
         >
           {m.clubsSection.quickView}
         </button>

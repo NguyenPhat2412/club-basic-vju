@@ -120,7 +120,7 @@ export function HomeClubsEventsSections({
           />
         )}
 
-        <div data-ui="club-finder" className="mt-6 rounded-2xl bg-white p-4 sm:p-5">
+        <div data-ui="club-finder" className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="relative flex-1">
               <Search
@@ -134,7 +134,7 @@ export function HomeClubsEventsSections({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={m.clubsSection.searchPlaceholder}
                 aria-label={m.clubsSection.searchAria}
-                className="h-11 w-full rounded-xl bg-background pl-10 pr-9 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-2 focus:outline-primary"
+                className="h-11 w-full rounded-xl border border-slate-300/90 bg-white pl-10 pr-9 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
               />
               {searchQuery && (
                 <button
@@ -170,7 +170,7 @@ export function HomeClubsEventsSections({
                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors sm:text-[13px] ${
                   selectedCategory === ""
                     ? "bg-primary text-white"
-                    : "bg-secondary text-slate-700 hover:bg-slate-200/80 hover:text-slate-900"
+                    : "border border-slate-200/80 bg-secondary text-slate-700 hover:bg-slate-200/80 hover:text-slate-900"
                 }`}
               >
                 {m.clubsSection.allCategories(allClubs.length)}
@@ -183,7 +183,7 @@ export function HomeClubsEventsSections({
                   className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors sm:text-[13px] ${
                     selectedCategory === cat
                       ? "bg-primary text-white"
-                      : "bg-secondary text-slate-700 hover:bg-slate-200/80 hover:text-slate-900"
+                      : "border border-slate-200/80 bg-secondary text-slate-700 hover:bg-slate-200/80 hover:text-slate-900"
                   }`}
                 >
                   <DbText value={cat} />

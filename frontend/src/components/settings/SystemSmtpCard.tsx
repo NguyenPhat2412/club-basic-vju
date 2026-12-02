@@ -112,7 +112,7 @@ export function SystemSmtpCard({
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <FormField label="Email tài khoản gửi SMTP" hint="Nhập địa chỉ email gửi thư (VD: ten-ban@gmail.com)">
+            <FormField label="Email tài khoản gửi SMTP">
               <Input
                 maxLength={255}
                 disabled={!canEdit}
