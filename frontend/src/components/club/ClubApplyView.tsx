@@ -23,12 +23,8 @@ import { Badge, StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { formatDateTime, validateApplicationFile } from "@/lib/utils";
-import {
-  buildApplicationSubmitPayload,
-  ClubApplicationDraft,
-  EMPTY_APPLICATION_DRAFT,
-  inferApplicantCategory,
-} from "@/forms/application/application-form";
+import { isValidPhoneNumber } from "@/forms/auth/auth-form";
+import { buildApplicationSubmitPayload, ClubApplicationDraft, EMPTY_APPLICATION_DRAFT, inferApplicantCategory } from "@/forms/application/application-form";
 
 export function ClubApplyView({ clubId }: { clubId: string }) {
   const router = useRouter();
@@ -40,6 +36,9 @@ export function ClubApplyView({ clubId }: { clubId: string }) {
   const [customAnswers, setCustomAnswers] = useState<Record<string, unknown>>({});
   const [attachments, setAttachments] = useState<PendingApplicationAttachment[]>([]);
   const [submittedAppId, setSubmittedAppId] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof ClubApplicationDraft, string>>>({});
+  const [customErrors, setCustomErrors] = useState<Record<string, string>>({});
+  const [attachmentError, setAttachmentError] = useState<string | null>(null);
 
   const mediaCatalog = useClubMediaCatalog(true);
   const clubQuery = useQuery({
@@ -71,6 +70,7 @@ export function ClubApplyView({ clubId }: { clubId: string }) {
   const onDraftChange = <K extends keyof ClubApplicationDraft>(key: K, value: ClubApplicationDraft[K]) => {
     if (key === "applicantPhone") setPhoneEdited(true);
     setDraft((prev) => ({ ...prev, [key]: value }));
+    setFieldErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev));
   };
 
   const handleSelectFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -93,20 +93,37 @@ export function ClubApplyView({ clubId }: { clubId: string }) {
     ]);
   };
 
+  const validateAndSubmit = () => {
+    const formInfo = formQuery.data;
+    const nextFieldErrors: Partial<Record<keyof ClubApplicationDraft, string>> = {};
+    const nextCustomErrors: Record<string, string> = {};
+    const phone = effectiveDraft.applicantPhone.trim();
+    if (!phone) nextFieldErrors.applicantPhone = "Vui lòng nhập số điện thoại liên hệ.";
+    else if (!isValidPhoneNumber(phone)) nextFieldErrors.applicantPhone = "Số điện thoại không hợp lệ (VD: 0901234567 hoặc +84901234567).";
+    if (!effectiveDraft.facultyMajor.trim()) nextFieldErrors.facultyMajor = "Vui lòng nhập Khoa / Ngành học.";
+    if (!effectiveDraft.academicYear.trim()) nextFieldErrors.academicYear = "Vui lòng nhập Khóa / Năm học.";
+    if (effectiveDraft.socialPortfolioUrl.trim() && !/^https?:\/\/.+/i.test(effectiveDraft.socialPortfolioUrl.trim())) {
+      nextFieldErrors.socialPortfolioUrl = "Đường dẫn phải bắt đầu bằng http:// hoặc https://.";
+    }
+    if (!effectiveDraft.message.trim()) nextFieldErrors.message = "Vui lòng chia sẻ lý do & động lực muốn gia nhập CLB.";
+    for (const field of formInfo?.fields ?? []) {
+      if (field.required && !String(customAnswers[field.key] ?? "").trim()) {
+        nextCustomErrors[field.key] = `Vui lòng trả lời câu hỏi bắt buộc: ${field.label || field.key}.`;
+      }
+    }
+    const nextAttachErr = formInfo?.requireAttachment && attachments.length === 0
+      ? "Biểu mẫu của CLB này yêu cầu đính kèm ít nhất 1 tệp hồ sơ (.docx, .pdf hoặc hình ảnh)."
+      : null;
+    setFieldErrors(nextFieldErrors);
+    setCustomErrors(nextCustomErrors);
+    setAttachmentError(nextAttachErr);
+    if (Object.keys(nextFieldErrors).length > 0 || Object.keys(nextCustomErrors).length > 0 || nextAttachErr) return;
+    applyMutation.mutate();
+  };
+
   const applyMutation = useMutation({
     mutationFn: async () => {
       const formInfo = formQuery.data;
-      if (!effectiveDraft.applicantPhone.trim() || !effectiveDraft.facultyMajor.trim() || !effectiveDraft.academicYear.trim()) {
-        throw new Error("Vui lòng điền đầy đủ Số điện thoại liên hệ, Khoa / Ngành học và Khóa / Năm học.");
-      }
-      for (const field of formInfo?.fields ?? []) {
-        if (field.required && !String(customAnswers[field.key] ?? "").trim()) {
-          throw new Error(`Vui lòng trả lời câu hỏi bắt buộc: ${field.label || field.key}.`);
-        }
-      }
-      if (formInfo?.requireAttachment && attachments.length === 0) {
-        throw new Error("Biểu mẫu của CLB này yêu cầu đính kèm ít nhất 1 tệp hồ sơ (.docx, .pdf hoặc hình ảnh).");
-      }
       const created = await apiModel.apply(clubId, buildApplicationSubmitPayload(effectiveDraft, customAnswers, formInfo?.id));
       for (const item of attachments) {
         await apiModel.uploadApplicationFile(created.id, item.file, item.category);
@@ -330,24 +347,32 @@ export function ClubApplyView({ clubId }: { clubId: string }) {
               }
               requireAcademic
               boxedSections
+              fieldErrors={fieldErrors}
             />
 
             {formInfo?.fields && formInfo.fields.length > 0 && (
               <CustomFieldsInputs
                 fields={formInfo.fields}
                 values={customAnswers}
-                onChange={(k, v) => setCustomAnswers((prev) => ({ ...prev, [k]: v }))}
+                errors={customErrors}
+                onChange={(k, v) => {
+                  setCustomAnswers((prev) => ({ ...prev, [k]: v }));
+                  setCustomErrors((prev) => { if (!prev[k]) return prev; const next = { ...prev }; delete next[k]; return next; });
+                }}
               />
             )}
 
             {(formInfo?.allowAttachments ?? true) && (
-              <ApplicationAttachmentPicker
-                attachments={attachments}
-                setAttachments={setAttachments}
-                maxAttachments={formInfo?.maxAttachments ?? 5}
-                requireAttachment={formInfo?.requireAttachment}
-                onSelectFiles={handleSelectFiles}
-              />
+              <div className="space-y-1.5">
+                <ApplicationAttachmentPicker
+                  attachments={attachments}
+                  setAttachments={(next) => { setAttachments(next); setAttachmentError(null); }}
+                  maxAttachments={formInfo?.maxAttachments ?? 5}
+                  requireAttachment={formInfo?.requireAttachment}
+                  onSelectFiles={(e) => { handleSelectFiles(e); setAttachmentError(null); }}
+                />
+                {attachmentError && <p role="alert" className="text-xs font-medium text-destructive">{attachmentError}</p>}
+              </div>
             )}
 
             {applyMutation.isError && (
@@ -360,7 +385,7 @@ export function ClubApplyView({ clubId }: { clubId: string }) {
               <Link href={`/clubs/${club.id}`} className="inline-flex h-10 items-center rounded-lg border border-border bg-card px-4 text-xs font-semibold text-foreground hover:bg-muted">
                 Huỷ
               </Link>
-              <Button className="h-10 px-5 text-xs font-extrabold" disabled={!effectiveDraft.message.trim() || applyMutation.isPending} onClick={() => applyMutation.mutate()}>
+              <Button className="h-10 px-5 text-xs font-extrabold" disabled={applyMutation.isPending} onClick={validateAndSubmit}>
                 <Send size={14} /> {applyMutation.isPending ? "Đang gửi đơn & tải tệp…" : isDtn ? applyCta : "Nộp đơn đăng ký"}
               </Button>
             </div>

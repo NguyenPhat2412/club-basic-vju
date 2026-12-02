@@ -15,7 +15,7 @@ import { TableRowActions } from "@/components/shared/TableRowActions";
 import { describeError, ListPage } from "@/components/shared/ListPage";
 import { Badge, StatusBadge } from "@/components/ui/badge";
 import { formatDateTime, formatDay } from "@/lib/utils";
-import { getEventScopeLabel, isEventPublic, resolveEventTypeLabel } from "@/forms/event/event-form";
+import { getEventScopeLabel, isEventPublic, resolveEffectiveEventStatus, resolveEventTypeLabel } from "@/forms/event/event-form";
 import { EventParticipationDrawers } from "./EventParticipationDrawers";
 import { EventsPortalToolbar } from "./EventsPortalToolbar";
 import { EventQrSelfCheckInModal } from "./EventQrModals";
@@ -194,8 +194,7 @@ function EventsPortalContent() {
   });
 
   const canRegisterNow = (ev: PublicEvent) => {
-    if (ev.status !== "OPEN_REGISTRATION") return false;
-    if (ev.registrationDeadline && new Date(ev.registrationDeadline).getTime() < now) return false;
+    if (resolveEffectiveEventStatus(ev, now) !== "OPEN_REGISTRATION") return false;
     return activeClubIds.has(ev.clubId) || isEventPublic(ev);
   };
 
@@ -308,12 +307,12 @@ function EventsPortalContent() {
                 {
                   key: "status",
                   header: "Trạng thái",
-                  sortValue: (ev) => ev.status,
+                  sortValue: (ev) => resolveEffectiveEventStatus(ev, now),
                   render: (ev) => {
                     const myReg = activeRegByEvent.get(ev.id);
                     return (
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <StatusBadge status={ev.status} />
+                        <StatusBadge status={resolveEffectiveEventStatus(ev, now)} />
                         {myReg && <Badge tone="primary">Đã ĐK ({participantRoleLabel(myReg.participantType)})</Badge>}
                       </div>
                     );

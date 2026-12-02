@@ -1,5 +1,6 @@
 package com.vju.club.service.impl;
 
+import com.vju.club.common.UserConstants;
 import com.vju.club.config.GoogleSignInProperties;
 import com.vju.club.dto.record.SignedIn;
 import com.vju.club.dto.request.ChangePasswordRequest;
@@ -149,6 +150,24 @@ public class AuthServiceImpl implements AuthService {
         }
         String email = normalizeEmail(request.email());
         String studentCode = blankToNull(request.studentCode());
+        String phone = blankToNull(request.phone());
+        if (phone != null && !UserConstants.isValidStrictPhone(phone)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_PHONE",
+                    "Số điện thoại không hợp lệ (chỉ gồm 10–11 chữ số bắt đầu bằng 0 hoặc định dạng quốc tế +84...)");
+        }
+        if (studentCode != null) {
+            if (!studentCode.matches(UserConstants.STUDENT_CODE_PATTERN)) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_STUDENT_CODE",
+                        "Mã số sinh viên chỉ gồm 6–12 chữ số (VD: 23110209)");
+            }
+            if (email.endsWith("@st.vju.ac.vn")) {
+                String prefix = email.substring(0, email.indexOf('@'));
+                if (prefix.matches(UserConstants.STUDENT_CODE_PATTERN) && !prefix.equals(studentCode)) {
+                    throw new ApiException(HttpStatus.BAD_REQUEST, "STUDENT_CODE_EMAIL_MISMATCH",
+                            "Mã số sinh viên phải trùng khớp với phần đầu email @st.vju.ac.vn");
+                }
+            }
+        }
         if (userRepository.existsByEmailIgnoreCase(email)) {
             throw new ApiException(HttpStatus.CONFLICT, "EMAIL_ALREADY_EXISTS", "Email is already registered");
         }

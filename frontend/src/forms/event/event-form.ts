@@ -42,6 +42,23 @@ export function resolveEventTypeLabel(
   return EVENT_TYPE_LABELS[ev.eventType] ?? ev.eventType;
 }
 
+export function resolveEffectiveEventStatus(
+  ev: { status: string; endTime?: string | null; registrationDeadline?: string | null },
+  nowMs = Date.now(),
+): string {
+  if (ev.status === 'OPEN_REGISTRATION') {
+    if (ev.endTime) {
+      const endMs = new Date(ev.endTime).getTime();
+      if (!Number.isNaN(endMs) && endMs <= nowMs) return 'COMPLETED';
+    }
+    if (ev.registrationDeadline) {
+      const dlMs = new Date(ev.registrationDeadline).getTime();
+      if (!Number.isNaN(dlMs) && dlMs <= nowMs) return 'CLOSED_REGISTRATION';
+    }
+  }
+  return ev.status;
+}
+
 export const EMPTY_EVENT_FORM: EventFormValues = {
   departmentId: '',
   title: '',

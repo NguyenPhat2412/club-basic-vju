@@ -331,13 +331,6 @@ export function DashboardView() {
 
         <StatKpiGrid items={kpiCards} />
 
-        <DashboardChartsSection
-          canViewTimeline={canViewTimeline}
-          primaryClub={visibleManagedClubs[0]}
-        />
-
-        {canViewTimeline && <ClubCertificatesOverviewSection mode="summary" />}
-
         <DashboardLatestNotifications
           notifications={notifList}
           loading={notifications.isPending}
@@ -348,6 +341,13 @@ export function DashboardView() {
         />
 
         <UpcomingInterviewsBanner applications={myAppsList} nowMs={now} />
+
+        <DashboardChartsSection
+          canViewTimeline={canViewTimeline}
+          primaryClub={visibleManagedClubs[0]}
+        />
+
+        {canViewTimeline && <ClubCertificatesOverviewSection mode="summary" />}
 
         <DashboardActivitySection
           activeFeedTab={activeFeedTab}

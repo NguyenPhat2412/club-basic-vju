@@ -23,6 +23,7 @@ import {
   EVENT_TYPE_LABELS,
   EventFormValues,
   getEventScopeLabel,
+  resolveEffectiveEventStatus,
   resolveEventTypeLabel,
   toEventFormValues,
 } from "@/forms/event/event-form";
@@ -314,8 +315,8 @@ export function EventsTab({
                 key: "status",
                 header: "Trạng thái",
                 className: "whitespace-nowrap",
-                sortValue: (ev) => ev.status,
-                render: (ev) => <StatusBadge status={ev.status} />,
+                sortValue: (ev) => resolveEffectiveEventStatus(ev),
+                render: (ev) => <StatusBadge status={resolveEffectiveEventStatus(ev)} />,
               },
               {
                 key: "actions",

@@ -34,12 +34,12 @@ class AuthApiTest extends ApiIntegrationTest {
 
     @Test
     void selfRegistrationCreatesAnActiveSessionAndRejectsDuplicates() throws Exception {
-        Map<String, Object> body = registration("Self.New@Test.Local", "SV-999");
+        Map<String, Object> body = registration("Self.New@Test.Local", "23110999");
         MockHttpServletResponse response = send(post("/api/v1/auth/register"), null, body);
         assertThat(response.getStatus()).isEqualTo(201);
         JsonNode created = json.readTree(response.getContentAsString()).path("user");
         assertThat(created.path("email").asText()).isEqualTo("self.new@test.local");
-        assertThat(created.path("studentCode").asText()).isEqualTo("SV-999");
+        assertThat(created.path("studentCode").asText()).isEqualTo("23110999");
         assertThat(created.path("status").asText()).isEqualTo("ACTIVE");
         assertThat(created.path("requiresPasswordChange").asBoolean()).isFalse();
 
@@ -47,9 +47,9 @@ class AuthApiTest extends ApiIntegrationTest {
         assertThat(call(get("/api/v1/auth/me"), session, null, 200).path("email").asText())
                 .isEqualTo("self.new@test.local");
 
-        problem(post("/api/v1/auth/register"), null, registration("self.new@test.local", "SV-888"),
+        problem(post("/api/v1/auth/register"), null, registration("self.new@test.local", "23110888"),
                 409, "EMAIL_ALREADY_EXISTS");
-        problem(post("/api/v1/auth/register"), null, registration("other@test.local", "sv-999"),
+        problem(post("/api/v1/auth/register"), null, registration("other@test.local", "23110999"),
                 409, "STUDENT_CODE_ALREADY_EXISTS");
     }
 

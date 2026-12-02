@@ -11,9 +11,11 @@ import com.vju.club.entity.Event;
 import com.vju.club.entity.EventAttendance;
 import com.vju.club.entity.EventFeedback;
 import com.vju.club.entity.EventRegistration;
+import com.vju.club.enums.EventStatus;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
+import java.time.OffsetDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
@@ -27,10 +29,27 @@ public interface EventMapper {
     @Mapping(target = "departmentName", source = "department.name")
     @Mapping(target = "parentEventId", source = "parentEvent.id")
     @Mapping(target = "parentEventTitle", source = "parentEvent.title")
+    @Mapping(target = "status", expression = "java(resolveEffectiveStatus(event))")
     @Mapping(target = "eventTypeLabel", expression = "java(resolveEventTypeLabel(event))")
     @Mapping(target = "childBoothCount", constant = "0")
     @Mapping(target = "coHosts", expression = "java(mapCoHosts(event.getCoHosts()))")
     EventResponse toResponse(Event event);
+
+    default String resolveEffectiveStatus(Event event) {
+        if (event == null || event.getStatus() == null) {
+            return null;
+        }
+        if (event.getStatus() == EventStatus.OPEN_REGISTRATION) {
+            OffsetDateTime now = OffsetDateTime.now();
+            if (event.getEndTime() != null && !event.getEndTime().isAfter(now)) {
+                return EventStatus.COMPLETED.name();
+            }
+            if (event.getRegistrationDeadline() != null && !event.getRegistrationDeadline().isAfter(now)) {
+                return EventStatus.CLOSED_REGISTRATION.name();
+            }
+        }
+        return event.getStatus().name();
+    }
 
     default String resolveEventTypeLabel(Event event) {
         if (event == null) {

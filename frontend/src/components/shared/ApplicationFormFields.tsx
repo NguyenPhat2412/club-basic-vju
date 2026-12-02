@@ -22,6 +22,7 @@ export interface ApplicationDraftFormFieldsProps {
   applicantIdentity?: { fullName?: string; email?: string; studentCode?: string };
   requireAcademic?: boolean;
   boxedSections?: boolean;
+  fieldErrors?: Partial<Record<keyof ClubApplicationDraft, string>>;
 }
 
 export function ApplicationDraftFormFields({
@@ -31,6 +32,7 @@ export function ApplicationDraftFormFields({
   applicantIdentity,
   requireAcademic = false,
   boxedSections = false,
+  fieldErrors,
 }: ApplicationDraftFormFieldsProps) {
   const sectionClass = boxedSections ? "grid gap-3 rounded-lg border border-border/70 p-3.5" : "grid gap-3";
 
@@ -53,7 +55,7 @@ export function ApplicationDraftFormFields({
           </div>
         )}
         <div className="grid gap-3 sm:grid-cols-2">
-          <FormField label="Số điện thoại liên hệ" required={requireAcademic}>
+          <FormField label="Số điện thoại liên hệ" required={requireAcademic} error={fieldErrors?.applicantPhone}>
             <Input
               type="tel"
               maxLength={32}
@@ -62,7 +64,7 @@ export function ApplicationDraftFormFields({
               placeholder="VD: 0912345678"
             />
           </FormField>
-          <FormField label="Khoa / Ngành học" required={requireAcademic}>
+          <FormField label="Khoa / Ngành học" required={requireAcademic} error={fieldErrors?.facultyMajor}>
             <Input
               maxLength={150}
               value={values.facultyMajor}
@@ -72,7 +74,7 @@ export function ApplicationDraftFormFields({
           </FormField>
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
-          <FormField label="Khóa / Năm học" required={requireAcademic}>
+          <FormField label="Khóa / Năm học" required={requireAcademic} error={fieldErrors?.academicYear}>
             <Input
               maxLength={50}
               value={values.academicYear}
@@ -88,7 +90,7 @@ export function ApplicationDraftFormFields({
               placeholder="VD: 3.5 / 4.0"
             />
           </FormField>
-          <FormField label="Link FB / Portfolio">
+          <FormField label="Link FB / Portfolio" error={fieldErrors?.socialPortfolioUrl}>
             <Input
               type="url"
               maxLength={500}
@@ -172,7 +174,7 @@ export function ApplicationDraftFormFields({
             placeholder="VD: Các buổi tối trong tuần và cuối tuần (8–10h/tuần)"
           />
         </FormField>
-        <FormField label="Lý do & Động lực muốn gia nhập CLB" required>
+        <FormField label="Lý do & Động lực muốn gia nhập CLB" required error={fieldErrors?.message}>
           <Textarea
             rows={3}
             maxLength={2000}

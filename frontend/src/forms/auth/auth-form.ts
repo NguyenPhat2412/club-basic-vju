@@ -106,6 +106,28 @@ export function validateLoginFields(draft: LoginDraft): LoginFieldErrors {
   return errors;
 }
 
+export const STUDENT_CODE_PATTERN = /^\d{6,12}$/;
+
+export function isValidPhoneNumber(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (!trimmed) return true;
+  if (trimmed.length > 32 || !PHONE_PATTERN.test(trimmed)) return false;
+  if (trimmed.indexOf('+', 1) >= 0) return false;
+  let depth = 0;
+  for (const ch of trimmed) {
+    if (ch === '(') {
+      depth += 1;
+      if (depth > 1) return false;
+    } else if (ch === ')') {
+      depth -= 1;
+      if (depth < 0) return false;
+    }
+  }
+  if (depth !== 0) return false;
+  const compact = trimmed.replace(/[\s.\-()]/g, '');
+  return /^(?:0\d{9,10}|\+[1-9]\d{8,14})$/.test(compact);
+}
+
 export function validateRegisterFields(draft: RegisterDraft): RegisterFieldErrors {
   const errors: RegisterFieldErrors = {};
   const fullName = draft.fullName.trim();
@@ -124,13 +146,21 @@ export function validateRegisterFields(draft: RegisterDraft): RegisterFieldError
     errors.email = 'Địa chỉ email không đúng định dạng.';
   }
 
-  if (draft.studentCode.trim().length > 50) {
-    errors.studentCode = 'Mã sinh viên tối đa 50 ký tự.';
+  const studentCode = draft.studentCode.trim();
+  if (studentCode) {
+    if (studentCode.length > 50 || !STUDENT_CODE_PATTERN.test(studentCode)) {
+      errors.studentCode = 'Mã sinh viên chỉ gồm 6–12 chữ số (VD: 23110209).';
+    } else if (email.toLowerCase().endsWith('@st.vju.ac.vn')) {
+      const emailPrefix = email.slice(0, email.indexOf('@'));
+      if (STUDENT_CODE_PATTERN.test(emailPrefix) && emailPrefix !== studentCode) {
+        errors.studentCode = 'Mã sinh viên phải trùng khớp với phần đầu email @st.vju.ac.vn.';
+      }
+    }
   }
 
   const phone = draft.phone.trim();
-  if (phone.length > 32 || !PHONE_PATTERN.test(phone)) {
-    errors.phone = 'Số điện thoại chỉ gồm chữ số, dấu +, ( ), - hoặc khoảng trắng.';
+  if (phone && !isValidPhoneNumber(phone)) {
+    errors.phone = 'Số điện thoại không hợp lệ (VD: 0901234567 hoặc +84901234567).';
   }
 
   const pwError = validateNewPasswordValue(draft.password);

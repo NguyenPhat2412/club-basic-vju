@@ -20,5 +20,36 @@ public final class UserConstants {
     public static final int MAX_PASSWORD_LENGTH = 100;
     public static final int MAX_PASSWORD_BYTES = 72;
     public static final String PHONE_PATTERN = "^[0-9+().\\- ]*$";
+    public static final String STUDENT_CODE_PATTERN = "^\\d{6,12}$";
     public static final String WEB_URL_PATTERN = "^(https?://.+)?$";
+
+    public static boolean isValidStrictPhone(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return true;
+        }
+        String trimmed = raw.trim();
+        if (!trimmed.matches("^[0-9+().\\- ]+$")) {
+            return false;
+        }
+        // Reject misplaced '+' anywhere after index 0 (e.g. "0951(54)+21") or unbalanced parentheses
+        if (trimmed.indexOf('+', 1) >= 0) {
+            return false;
+        }
+        int depth = 0;
+        for (int i = 0; i < trimmed.length(); i++) {
+            char ch = trimmed.charAt(i);
+            if (ch == '(') {
+                depth++;
+                if (depth > 1) return false;
+            } else if (ch == ')') {
+                depth--;
+                if (depth < 0) return false;
+            }
+        }
+        if (depth != 0) {
+            return false;
+        }
+        String compact = trimmed.replaceAll("[\\s.\\-()]", "");
+        return compact.matches("^(?:0\\d{9,10}|\\+[1-9]\\d{8,14})$");
+    }
 }

@@ -121,14 +121,16 @@ export function CustomFieldsInputs({
   fields,
   values,
   onChange,
+  errors,
 }: {
   fields: FormFieldDefinition[];
   values: Record<string, unknown>;
   onChange: (key: string, value: unknown) => void;
+  errors?: Record<string, string>;
 }) {
   if (!fields || fields.length === 0) return null;
   return (
-    <div className="grid gap-3 rounded-lg border border-primary/20 bg-primary/[0.03] p-3.5">
+    <div className="grid gap-3 rounded-lg border border-slate-200 bg-white p-3.5">
       <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary">
         <Paperclip size={13} /> Câu hỏi riêng của CLB
       </p>
@@ -136,7 +138,7 @@ export function CustomFieldsInputs({
         const val = String(values[field.key] ?? "");
         const options = field.options ?? [];
         return (
-          <FormField key={field.key} label={field.label || field.key} required={field.required}>
+          <FormField key={field.key} label={field.label || field.key} required={field.required} error={errors?.[field.key]}>
             {field.type === "TEXTAREA" ? (
               <Textarea
                 rows={3}

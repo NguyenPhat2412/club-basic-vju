@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 const tones = {
   // opaque 60/30/10 3-tone pills (White + Structural Slate + VJU Crimson): badges also sit on top of cover photos
   primary: { box: "bg-rose-50 text-primary border-primary/20", dot: "bg-primary" },
-  success: { box: "bg-white text-slate-900 border-slate-300 shadow-2xs", dot: "bg-primary" },
+  success: { box: "bg-white text-slate-900 border-slate-300 shadow-2xs", dot: "bg-slate-900" },
   pending: { box: "bg-slate-100 text-slate-800 border-slate-300", dot: "bg-slate-500" },
   danger: { box: "bg-rose-50 text-rose-700 border-rose-200", dot: "bg-rose-600" },
   neutral: { box: "bg-slate-100 text-slate-600 border-slate-200", dot: "bg-slate-400" },
