@@ -11,6 +11,7 @@ import com.vju.club.error.ApiException;
 import com.vju.club.repository.ClubRepository;
 import com.vju.club.repository.UserPermissionRepository;
 import com.vju.club.security.Actor;
+import com.vju.club.service.EventsTimelineService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Query;
 import lombok.RequiredArgsConstructor;
@@ -33,7 +34,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
-public class EventsTimelineServiceImpl {
+public class EventsTimelineServiceImpl implements EventsTimelineService {
     private static final String DOAN_VJU_CODE = "DOANVJU";
     private static final Set<String> OFFICER_KEYS = Set.of(
             EventConstants.PERMISSION_ATTENDANCE,
@@ -48,6 +49,7 @@ public class EventsTimelineServiceImpl {
     private final UserPermissionRepository userPermissionRepository;
     private final Clock clock;
 
+    @Override
     @Transactional(readOnly = true)
     public EventsTimelineResponse getTimeline(
             Actor actor,
