@@ -14,6 +14,7 @@ import com.vju.club.repository.EventRepository;
 import com.vju.club.security.Actor;
 import com.vju.club.security.PermissionAuthorizationService;
 import com.vju.club.service.AuditService;
+import com.vju.club.service.EventAttendanceLockService;
 import com.vju.club.service.TwoFactorOtpService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,7 +37,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
-public class EventAttendanceLockServiceImpl {
+public class EventAttendanceLockServiceImpl implements EventAttendanceLockService {
     private static final String LOCK_ACTION_PREFIX = "EVENT_ATTENDANCE_LOCK:";
 
     private final EventRepository eventRepository;
@@ -49,6 +50,7 @@ public class EventAttendanceLockServiceImpl {
     @Autowired(required = false)
     private TwoFactorOtpService twoFactorOtpService;
 
+    @Override
     @Transactional
     public EventResponse lockAttendance(Actor actor, UUID eventId, LockEventAttendanceRequest request) {
         Event event = eventRepository.lockById(eventId)
