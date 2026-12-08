@@ -232,8 +232,7 @@ export function ActivityTypesTab({
       {!items.length ? (
         <EmptyState
           icon={<Tags />}
-          title="CLB chưa có danh mục loại hoạt động nào"
-          description="Tạo danh sách các loại hoạt động (VD: Tập luyện định kỳ, Giải đấu, Workshop, Tình nguyện…) để chọn nhanh khi tạo sự kiện."
+          title="Chưa có loại hoạt động nào"
           actionLabel={canManage ? "Thêm loại hoạt động" : undefined}
           onAction={canManage ? openCreate : undefined}
         />

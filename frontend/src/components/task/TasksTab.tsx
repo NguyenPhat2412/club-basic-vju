@@ -220,7 +220,7 @@ export function TasksTab({
     <div className="flex flex-1 flex-col">
       <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-border bg-white px-3 py-1.5 sm:px-4">
         <div className="flex w-full min-w-0 flex-wrap items-center gap-1.5 sm:w-auto sm:flex-1">
-          <div className="relative min-w-0 flex-1 sm:max-w-[260px]">
+          <div className="relative w-full min-w-[170px] flex-1 sm:max-w-[260px]">
             <Search size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={search}
@@ -238,7 +238,7 @@ export function TasksTab({
             aria-label="Lọc theo sự kiện"
             value={eventFilter}
             onChange={(e) => { setEventFilter(e.target.value); setOffset(0); }}
-            className="h-8 w-full text-xs sm:w-48"
+            className="h-8 w-full text-xs sm:w-44"
           >
             <option value="">Tất cả sự kiện</option>
             {(clubEvents.data?.items ?? []).map((ev) => (

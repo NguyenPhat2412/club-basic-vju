@@ -31,6 +31,7 @@ import com.vju.club.enums.EventParticipantType;
 import com.vju.club.enums.EventRegistrationStatus;
 import com.vju.club.enums.MembershipStatus;
 import com.vju.club.error.ApiException;
+import com.vju.club.repository.ClubRepository;
 import com.vju.club.repository.EventAttendanceRepository;
 import com.vju.club.repository.EventCertificateRepository;
 import com.vju.club.repository.EventRegistrationRepository;
@@ -44,6 +45,7 @@ import com.vju.club.service.NotificationService;
 import com.vju.club.service.OtpMailService;
 import com.vju.club.storage.DocumentStorage;
 import com.vju.club.storage.ImageUploads;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.http.HttpStatus;
@@ -92,6 +94,9 @@ public class EventCertificateServiceImpl implements EventCertificateService {
     private final OtpMailService otpMailService;
     private final Clock clock;
     private final String publicApiBaseUrl;
+
+    @Autowired(required = false)
+    private ClubRepository clubRepository;
 
     public EventCertificateServiceImpl(
             EventRepository eventRepository,
@@ -551,9 +556,19 @@ public class EventCertificateServiceImpl implements EventCertificateService {
                 || authorizationService.hasGlobalPermission(actor, CertificateConstants.PERMISSION_REVOKE)
                 || authorizationService.hasGlobalPermission(actor, ClubConstants.PERMISSION_VIEW)
                 || authorizationService.hasGlobalPermission(actor, EventConstants.PERMISSION_VIEW);
+        boolean isDoanVjuOfficer = !hasGlobal && clubRepository != null
+                && clubRepository.findByCodeIgnoreCase("DOANVJU")
+                .map(dtn -> authorizationService.hasPermission(actor, CertificateConstants.PERMISSION_VIEW, dtn.getId(), null)
+                        || authorizationService.hasPermission(actor, CertificateConstants.PERMISSION_ISSUE, dtn.getId(), null)
+                        || authorizationService.hasPermission(actor, EventConstants.PERMISSION_VIEW, dtn.getId(), null)
+                        || authorizationService.hasPermission(actor, EventConstants.PERMISSION_UPDATE, dtn.getId(), null)
+                        || authorizationService.hasPermission(actor, EventConstants.PERMISSION_CREATE, dtn.getId(), null)
+                        || authorizationService.hasPermission(actor, "club.update", dtn.getId(), null))
+                .orElse(false);
+        boolean hasCrossUnitAccess = hasGlobal || isDoanVjuOfficer;
 
         if (clubId != null) {
-            boolean allowed = hasGlobal
+            boolean allowed = hasCrossUnitAccess
                     || authorizationService.hasPermission(actor, CertificateConstants.PERMISSION_VIEW, clubId, null)
                     || authorizationService.hasPermission(actor, CertificateConstants.PERMISSION_ISSUE, clubId, null)
                     || authorizationService.hasPermission(actor, CertificateConstants.PERMISSION_TEMPLATE, clubId, null)
@@ -563,7 +578,7 @@ public class EventCertificateServiceImpl implements EventCertificateService {
             if (!allowed) {
                 throw new ApiException(HttpStatus.FORBIDDEN, "PERMISSION_DENIED", "Permission denied");
             }
-        } else if (!hasGlobal) {
+        } else if (!hasCrossUnitAccess) {
             throw new ApiException(HttpStatus.FORBIDDEN, "PERMISSION_DENIED", "Permission denied");
         }
 

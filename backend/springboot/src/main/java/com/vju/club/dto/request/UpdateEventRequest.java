@@ -2,10 +2,13 @@ package com.vju.club.dto.request;
 
 import com.vju.club.enums.EventStatus;
 import com.vju.club.enums.EventType;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -33,7 +36,8 @@ public record UpdateEventRequest(
         @Size(max = 500) String facebookPostUrl,
         @Size(max = 500) String recapAlbumUrl,
         Boolean allowShuttleBus,
-        @Size(max = 20) List<UUID> coHostClubIds
+        @Size(max = 20) List<UUID> coHostClubIds,
+        @DecimalMin("0.0") @DecimalMax("100.0") BigDecimal trainingPoints
 ) {
     public UpdateEventRequest(UUID departmentId, String title, String description, EventType eventType,
                               String location, OffsetDateTime startTime, OffsetDateTime endTime,
@@ -41,7 +45,7 @@ public record UpdateEventRequest(
                               Boolean requiresSubmission, Integer maxParticipants, EventStatus status) {
         this(departmentId, title, description, eventType == null ? null : eventType.name(), location, startTime, endTime,
                 registrationDeadline, allowCtv, null, requiresSubmission, maxParticipants, status, null, null,
-                null, null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null, null);
     }
 
     public UpdateEventRequest(UUID departmentId, String title, String description, EventType eventType,
@@ -51,7 +55,7 @@ public record UpdateEventRequest(
                               String academicTerm) {
         this(departmentId, title, description, eventType == null ? null : eventType.name(), location, startTime, endTime,
                 registrationDeadline, allowCtv, null, requiresSubmission, maxParticipants, status, academicTerm, null,
-                null, null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null, null);
     }
 
     public UpdateEventRequest(UUID departmentId, String title, String description, EventType eventType,
@@ -61,6 +65,6 @@ public record UpdateEventRequest(
                               String academicTerm, String coverImageUrl) {
         this(departmentId, title, description, eventType == null ? null : eventType.name(), location, startTime, endTime,
                 registrationDeadline, allowCtv, allowPublicAttendees, requiresSubmission, maxParticipants, status,
-                academicTerm, coverImageUrl, null, null, null, null, null, null, null, null);
+                academicTerm, coverImageUrl, null, null, null, null, null, null, null, null, null);
     }
 }

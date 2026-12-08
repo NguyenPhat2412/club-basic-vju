@@ -38,6 +38,7 @@ export const qk = {
   document: key("document"),
   documents: key("documents"),
   eventAttendances: key("event-attendances"),
+  eventApprovalQueue: key("event-approval-queue"),
   eventCertificates: key("event-certificates"),
   managementCertificates: key("management-certificates"),
   eventFeedbacks: key("event-feedbacks"),

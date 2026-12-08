@@ -111,11 +111,11 @@ export function UnitSwitcher({
         aria-expanded={open}
         title={`${currentUnit.clubCode} · ${currentUnit.roleLabel}`}
         className={cn(
-          "flex items-center gap-1.5 rounded-lg border border-border bg-card text-left transition-colors hover:bg-secondary",
-          compact ? "h-8 max-w-[116px] px-2 sm:max-w-[230px]" : "h-9 max-w-[260px] px-2.5",
+          "flex items-center gap-1 rounded-lg border border-border bg-card text-left transition-colors hover:bg-secondary sm:gap-1.5",
+          compact ? "h-8 max-w-[82px] px-1.5 min-[380px]:max-w-[104px] sm:max-w-[230px] sm:px-2" : "h-9 max-w-[260px] px-2.5",
         )}
       >
-        <Building2 size={13} className="shrink-0 text-primary" />
+        <Building2 size={13} className="hidden shrink-0 text-primary min-[380px]:inline" />
         <span className="truncate text-xs font-bold text-foreground">{currentUnit.clubCode}</span>
         <span className="hidden truncate rounded bg-accent px-1.5 py-0.5 text-[10.5px] font-semibold text-primary sm:inline">
           {currentUnit.roleLabel}

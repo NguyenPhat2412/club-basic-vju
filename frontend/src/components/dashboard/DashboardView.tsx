@@ -9,6 +9,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { qk } from "@/lib/api/query-keys";
 import { apiModel, ApplicationSummary } from "@/lib/api";
+import { isYouthUnion } from "@/lib/club/youth-union";
 import { useOptionalSession } from "@/hooks/useOptionalSession";
 import { CLUB_MANAGEMENT_KEYS } from "@/hooks/useSession";
 import { useUnreadNotificationSummary } from "@/hooks/notification/useGlobalRealtimeNotifications";
@@ -27,6 +28,7 @@ import {
 } from "@/components/dashboard/StudentDashboardSidebar";
 import { DashboardAnalyticsCards, DashboardGuestPrompt } from "@/components/dashboard/DashboardAnalyticsCards";
 import { DashboardChartsSection } from "@/components/dashboard/DashboardChartsSection";
+import { DashboardApprovalQueueSection } from "@/components/dashboard/DashboardApprovalQueueSection";
 import { ClubCertificatesOverviewSection } from "@/components/management/ClubCertificatesOverviewSection";
 import { DashboardActivitySection } from "@/components/dashboard/DashboardActivitySection";
 import { DashboardSystemAuditSection } from "@/components/dashboard/DashboardSystemAuditSection";
@@ -145,7 +147,8 @@ export function DashboardView() {
   if (!canManageClubs && !canAdminUsers && !canAudit) return <StudentDashboard user={session.user} />;
 
   const allClubs = publicClubs.data?.items ?? [];
-  const totalClubsCount = publicClubs.data?.total ?? 0;
+  const subordinateClubs = allClubs.filter((c) => !isYouthUnion(c));
+  const totalClubsCount = subordinateClubs.length || (publicClubs.data?.total ?? 0);
   const myClubList = memberships.data?.items ?? [];
   const activeMembershipsCount =
     myClubList.filter((m) => m.status === "ACTIVE").length || (memberships.data?.total ?? 0);
@@ -180,7 +183,7 @@ export function DashboardView() {
   const unreadNotifCount =
     unreadSummary.data?.unreadNotifications ?? notifList.filter((n) => !n.read).length;
 
-  const categoryCounts = allClubs.reduce<Record<string, number>>((acc, club) => {
+  const categoryCounts = subordinateClubs.reduce<Record<string, number>>((acc, club) => {
     const cat = club.activityField?.trim() || "Khác";
     acc[cat] = (acc[cat] ?? 0) + 1;
     return acc;
@@ -223,7 +226,7 @@ export function DashboardView() {
         canManageClubs || canAdminUsers
           ? managedClubs.isPending
             ? "—"
-            : visibleManagedClubs.length
+            : visibleManagedClubs.filter((c) => !isYouthUnion(c)).length
           : memberships.isPending
             ? "—"
             : activeMembershipsCount,
@@ -342,10 +345,8 @@ export function DashboardView() {
 
         <UpcomingInterviewsBanner applications={myAppsList} nowMs={now} />
 
-        <DashboardChartsSection
-          canViewTimeline={canViewTimeline}
-          primaryClub={visibleManagedClubs[0]}
-        />
+        <DashboardApprovalQueueSection enabled={canViewTimeline} />
+        <DashboardChartsSection canViewTimeline={canViewTimeline} primaryClub={visibleManagedClubs[0]} />
 
         {canViewTimeline && <ClubCertificatesOverviewSection mode="summary" />}
 

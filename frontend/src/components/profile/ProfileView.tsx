@@ -34,7 +34,7 @@ function ProfileToggleRow({
 }: {
   id: string;
   label: string;
-  hint: string;
+  hint?: string;
   checked: boolean;
   onToggle: () => void;
 }) {
@@ -42,7 +42,7 @@ function ProfileToggleRow({
     <div className="flex items-center justify-between gap-3 rounded-lg bg-muted/40 px-3 py-2.5">
       <label htmlFor={id} className="min-w-0 flex-1 cursor-pointer break-words">
         <span className="block text-xs font-semibold text-foreground">{label}</span>
-        <span className="mt-0.5 block text-[11px] text-muted-foreground">{hint}</span>
+        {hint && <span className="mt-0.5 block text-[11px] text-muted-foreground">{hint}</span>}
       </label>
       <button
         id={id}
@@ -300,7 +300,6 @@ export function ProfileView() {
                       <ProfileToggleRow
                         id="email-notifications-toggle"
                         label="Nhận thông báo qua Email"
-                        hint="Thông báo sự kiện, đơn ứng tuyển và tin từ CLB."
                         checked={emailNotificationsEnabled}
                         onToggle={() => setEmailNotificationsDraft(!emailNotificationsEnabled)}
                       />
@@ -308,7 +307,6 @@ export function ProfileView() {
                         <ProfileToggleRow
                           id="two-factor-otp-toggle"
                           label="Xác thực 2 bước qua Email (OTP)"
-                          hint="Yêu cầu OTP email khi đăng nhập hoặc thao tác trọng yếu."
                           checked={twoFactorEnabled}
                           onToggle={() => setTwoFactorDraft(!twoFactorEnabled)}
                         />

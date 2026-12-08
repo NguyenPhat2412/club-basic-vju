@@ -22,7 +22,6 @@ import {
   EMPTY_EVENT_FORM,
   EVENT_TYPE_LABELS,
   EventFormValues,
-  getEventScopeLabel,
   resolveEffectiveEventStatus,
   resolveEventTypeLabel,
   toEventFormValues,
@@ -191,6 +190,12 @@ export function EventsTab({
   return (
     <div className="flex flex-1 flex-col">
       <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-border bg-white px-3 py-1.5 sm:px-4">
+        {viewMode === "gantt" ? (
+          <div className="min-w-0 flex-1 py-0.5">
+            <h3 className="text-xs font-bold text-foreground sm:text-sm">Lịch tổng hợp sự kiện toàn trường</h3>
+            <p className="text-[11px] text-muted-foreground">Theo dõi lịch trình Đoàn Thanh niên &amp; 12 CLB trực thuộc, phát hiện trùng khung giờ</p>
+          </div>
+        ) : (
         <div className="flex w-full min-w-0 flex-wrap items-center gap-1.5 sm:w-auto sm:flex-1">
           <div className="relative w-full min-w-0 sm:min-w-[140px] sm:max-w-[185px] sm:flex-1">
             <Search size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
@@ -218,6 +223,8 @@ export function EventsTab({
               <Select aria-label="Lọc theo trạng thái sự kiện" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setOffset(0); }} className="h-8 text-xs">
                 <option value="">Mọi trạng thái</option>
                 <option value="DRAFT">Bản nháp (DRAFT)</option>
+                <option value="PENDING_APPROVAL">Chờ Đoàn duyệt</option>
+                <option value="REVISION_REQUESTED">Yêu cầu sửa</option>
                 <option value="OPEN_REGISTRATION">Đang mở đăng ký</option>
                 <option value="CLOSED_REGISTRATION">Đã đóng đăng ký</option>
                 <option value="COMPLETED">Đã hoàn thành</option>
@@ -227,6 +234,7 @@ export function EventsTab({
           </FilterPopover>
           {hasFilters && <Button size="sm" variant="outline" onClick={resetFilters} className="h-8"><FilterX size={13} /> Xoá lọc</Button>}
         </div>
+        )}
         <div className="flex w-full max-w-full flex-wrap items-center justify-end gap-1.5 sm:w-auto sm:shrink-0">
           {canViewGantt && (
             <SegmentedTabs
@@ -234,7 +242,7 @@ export function EventsTab({
               onChange={setViewMode}
               options={[
                 { value: "list", label: "Danh sách" },
-                { value: "gantt", label: "GANTT 13 ĐV" },
+                { value: "gantt", label: "Lịch tổng hợp" },
               ]}
             />
           )}
@@ -242,7 +250,7 @@ export function EventsTab({
         </div>
       </div>
 
-      {allClubEvents.data && (
+      {viewMode !== "gantt" && allClubEvents.data && (
         <StatSummaryStrip
           columnsClassName="grid-cols-2 sm:grid-cols-3 lg:grid-cols-6"
           className="px-3 pt-2.5 sm:px-5"
@@ -285,8 +293,6 @@ export function EventsTab({
                     <p className="truncate text-[11px] text-muted-foreground">
                       {resolveEventTypeLabel(ev, typeLabelMap)}
                       {ev.departmentName ? ` · ${ev.departmentName}` : ""}
-                      {` · ${getEventScopeLabel(ev)}`}
-                      {ev.requiresSubmission ? " · Nộp hồ sơ" : ""}
                     </p>
                   </div>
                 ),
@@ -305,10 +311,10 @@ export function EventsTab({
                 render: (ev) =>
                   ev.maxParticipants ? (
                     <Badge tone="neutral" dot={false}>
-                      Tối đa {ev.maxParticipants}
+                      ≤ {ev.maxParticipants}
                     </Badge>
                   ) : (
-                    <span className="text-muted-foreground">Không giới hạn</span>
+                    <span className="text-muted-foreground">—</span>
                   ),
               },
               {

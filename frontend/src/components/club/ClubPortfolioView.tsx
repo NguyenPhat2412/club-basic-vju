@@ -152,7 +152,7 @@ export function ClubPortfolioView({ clubId }: { clubId: string }) {
               href="/management?tab=events"
               className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-primary/30 bg-rose-50 px-3 text-xs font-semibold text-primary hover:bg-rose-100/70"
             >
-              <CalendarRange size={14} /> GANTT 13 đơn vị
+              <CalendarRange size={14} /> Lịch tổng hợp sự kiện
             </Link>
           )}
           {canManage && (

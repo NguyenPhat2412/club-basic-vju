@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, BarChart3, CalendarRange, PieChart, TrendingUp } from "lucide-react";
 import { apiModel, type Club, type TimelineEventItem } from "@/lib/api";
+import { isYouthUnionCode } from "@/lib/club/youth-union";
 import { qk } from "@/lib/api/query-keys";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -71,9 +72,10 @@ export function DashboardChartsSection({
 
   const unitBarData = useMemo<VerticalBarDatum[]>(() => {
     if (canViewTimeline) {
-      return [...units]
+      return units
+        .filter((u) => !isYouthUnionCode(u.clubCode))
         .sort((a, b) => b.totalRegistrations - a.totalRegistrations || b.eventCount - a.eventCount)
-        .slice(0, 10)
+        .slice(0, 12)
         .map((u) => ({
           key: u.clubId,
           label: u.clubCode,
@@ -177,20 +179,13 @@ export function DashboardChartsSection({
             <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
               {barMode === "monthly" ? <TrendingUp size={15} /> : <BarChart3 size={15} />}
             </span>
-            <div className="min-w-0">
-              <h2 className="truncate text-xs font-bold uppercase tracking-wider text-slate-900">
-                {canViewTimeline
-                  ? barMode === "units"
-                    ? "Biểu đồ Mức độ tham gia theo 13 Đơn vị"
-                    : "Xu hướng Tham gia Sự kiện 6 tháng gần nhất"
-                  : `Biểu đồ Hiệu suất theo Ban · ${primaryClub?.code ?? ""}`}
-              </h2>
-              <p className="truncate text-[11px] text-slate-500">
-                {canViewTimeline
-                  ? `${totals.totalEvents} sự kiện · ${totals.totalPresent}/${totals.totalReg} lượt điểm danh thực tế (${totals.rate}%)`
-                  : `So sánh công việc hoàn thành trên tổng việc từng ban chuyên môn`}
-              </p>
-            </div>
+            <h2 className="truncate text-xs font-bold uppercase tracking-wider text-slate-900">
+              {canViewTimeline
+                ? barMode === "units"
+                  ? "Tham gia theo các CLB"
+                  : "Xu hướng Sự kiện 6 tháng"
+                : `Hiệu suất theo Ban · ${primaryClub?.code ?? ""}`}
+            </h2>
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
@@ -248,14 +243,9 @@ export function DashboardChartsSection({
             <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
               <PieChart size={15} />
             </span>
-            <div className="min-w-0">
-              <h2 className="truncate text-xs font-bold uppercase tracking-wider text-slate-900">
-                {donutMode === "attendance" ? "Tỷ lệ Điểm danh Sự kiện" : "Cơ cấu Trạng thái Sự kiện"}
-              </h2>
-              <p className="truncate text-[11px] text-slate-500">
-                {canViewTimeline ? `Tổng hợp toàn trường (${totals.totalUnits} đơn vị)` : primaryClub?.name}
-              </p>
-            </div>
+            <h2 className="truncate text-xs font-bold uppercase tracking-wider text-slate-900">
+              {donutMode === "attendance" ? "Tỷ lệ Điểm danh" : "Trạng thái Sự kiện"}
+            </h2>
           </div>
 
           <div className="inline-flex h-7 items-center rounded-lg border border-border bg-muted/40 p-0.5" role="group" aria-label="Chế độ biểu đồ tròn">

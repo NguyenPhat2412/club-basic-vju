@@ -44,3 +44,6 @@ next-env.d.ts
 # enforce single pnpm lockfile
 package-lock.json
 yarn.lock
+
+/playwright-report
+/test-results

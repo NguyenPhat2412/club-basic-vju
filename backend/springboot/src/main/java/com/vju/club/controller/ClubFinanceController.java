@@ -29,13 +29,13 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.UUID;
 
 @RestController
-@RequestMapping(ApiPaths.API_V1 + "/clubs/{clubId}/finance")
+@RequestMapping(ApiPaths.API_V1)
 @RequiredArgsConstructor
 @Tag(name = "Club Finance", description = "Sổ quỹ thu chi và tổng hợp tài chính câu lạc bộ")
 public class ClubFinanceController {
     private final ClubFinanceService financeService;
 
-    @GetMapping
+    @GetMapping(ApiPaths.CLUB_FINANCE)
     @Operation(summary = "Xem sổ quỹ thu chi và tổng hợp số dư câu lạc bộ")
     public ClubFinanceSummaryResponse list(
             Actor actor,
@@ -48,7 +48,7 @@ public class ClubFinanceController {
         return financeService.list(actor, clubId, txType, status, eventId, search);
     }
 
-    @PostMapping
+    @PostMapping(ApiPaths.CLUB_FINANCE)
     @Operation(summary = "Ghi nhận giao dịch thu hoặc chi mới cho câu lạc bộ")
     public ResponseEntity<ClubFinanceTransactionResponse> create(
             Actor actor,
@@ -59,7 +59,7 @@ public class ClubFinanceController {
                 .body(financeService.create(actor, clubId, request));
     }
 
-    @PatchMapping("/{txId}/status")
+    @PatchMapping(ApiPaths.CLUB_FINANCE_TX_STATUS)
     @Operation(summary = "Phê duyệt hoặc từ chối giao dịch thu chi")
     public ClubFinanceTransactionResponse updateStatus(
             Actor actor,
@@ -70,7 +70,7 @@ public class ClubFinanceController {
         return financeService.updateStatus(actor, clubId, txId, request);
     }
 
-    @DeleteMapping("/{txId}")
+    @DeleteMapping(ApiPaths.CLUB_FINANCE_TX_BY_ID)
     @Operation(summary = "Xoá giao dịch thu chi")
     public ResponseEntity<Void> delete(
             Actor actor,

@@ -101,7 +101,9 @@ public class EventServiceImpl implements EventService {
             EventStatus.COMPLETED,
             EventStatus.CANCELLED);
     private static final Map<EventStatus, Set<EventStatus>> ALLOWED_TRANSITIONS = Map.of(
-            EventStatus.DRAFT, Set.of(EventStatus.OPEN_REGISTRATION, EventStatus.CANCELLED),
+            EventStatus.DRAFT, Set.of(EventStatus.PENDING_APPROVAL, EventStatus.OPEN_REGISTRATION, EventStatus.CANCELLED),
+            EventStatus.PENDING_APPROVAL, Set.of(EventStatus.DRAFT, EventStatus.OPEN_REGISTRATION, EventStatus.REVISION_REQUESTED, EventStatus.CANCELLED),
+            EventStatus.REVISION_REQUESTED, Set.of(EventStatus.DRAFT, EventStatus.PENDING_APPROVAL, EventStatus.OPEN_REGISTRATION, EventStatus.CANCELLED),
             EventStatus.OPEN_REGISTRATION, Set.of(EventStatus.CLOSED_REGISTRATION, EventStatus.COMPLETED, EventStatus.CANCELLED),
             EventStatus.CLOSED_REGISTRATION, Set.of(EventStatus.OPEN_REGISTRATION, EventStatus.COMPLETED, EventStatus.CANCELLED));
     private static final Set<TaskStatus> OPEN_TASK_STATUSES = Set.of(TaskStatus.TODO, TaskStatus.IN_PROGRESS);
@@ -248,6 +250,7 @@ public class EventServiceImpl implements EventService {
         event.setAllowPublicAttendees(Boolean.TRUE.equals(request.allowPublicAttendees()));
         event.setRequiresSubmission(Boolean.TRUE.equals(request.requiresSubmission()));
         event.setMaxParticipants(request.maxParticipants());
+        event.setTrainingPoints(request.trainingPoints());
         if (request.coverImageUrl() != null) {
             event.setCoverImageUrl(normalizeCoverImageUrl(request.coverImageUrl()));
         }
@@ -255,11 +258,17 @@ public class EventServiceImpl implements EventService {
             festivalSupport.applyOnCreate(event, request);
         }
         EventStatus initialStatus = request.status() == null ? EventStatus.OPEN_REGISTRATION : request.status();
-        if (initialStatus != EventStatus.DRAFT && initialStatus != EventStatus.OPEN_REGISTRATION) {
+        if (initialStatus != EventStatus.DRAFT
+                && initialStatus != EventStatus.PENDING_APPROVAL
+                && initialStatus != EventStatus.OPEN_REGISTRATION) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_EVENT_STATUS",
-                    "New events must start in DRAFT or OPEN_REGISTRATION status");
+                    "New events must start in DRAFT, PENDING_APPROVAL, or OPEN_REGISTRATION status");
         }
         event.setStatus(initialStatus);
+        if (initialStatus == EventStatus.PENDING_APPROVAL) {
+            event.setSubmittedForApprovalAt(createdAt);
+            event.setSubmittedForApprovalBy(actor.id());
+        }
 
         Event saved = eventRepository.save(event);
         if (saved.getStatus() == EventStatus.OPEN_REGISTRATION) {
@@ -346,6 +355,9 @@ public class EventServiceImpl implements EventService {
         }
         if (request.requiresSubmission() != null) {
             event.setRequiresSubmission(request.requiresSubmission());
+        }
+        if (request.trainingPoints() != null) {
+            event.setTrainingPoints(request.trainingPoints());
         }
         if (request.coverImageUrl() != null) {
             event.setCoverImageUrl(normalizeCoverImageUrl(request.coverImageUrl()));

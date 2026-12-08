@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { qk } from "@/lib/api/query-keys";
-import { Bell, Calendar, CheckCheck, MapPin, Pencil, QrCode, UserCheck } from "lucide-react";
+import { Bell, Calendar, CheckCheck, FileSpreadsheet, MapPin, Pencil, QrCode, UserCheck } from "lucide-react";
 import { apiModel, AttendanceStatus, ClubEvent, EventRegistration } from "@/lib/api";
 import { useSession } from "@/hooks/useSession";
 import { ExportReportMenu } from "@/components/shared/ExportReportMenu";
@@ -25,6 +25,8 @@ import { UserAvatar } from "@/components/user/UserAvatar";
 import { EventAttendanceLockPanel } from "@/components/event/EventAttendanceLockPanel";
 import { EventCertificatesSection } from "@/components/event/EventCertificatesSection";
 import { EventFeedbackSection } from "@/components/event/EventFeedbackSection";
+import { EventApprovalBanner } from "@/components/event/EventApprovalBanner";
+import { AttendanceCsvImportModal } from "@/components/event/AttendanceCsvImportModal";
 
 type EventAttendanceDrawerProps = {
   clubId: string;
@@ -47,6 +49,7 @@ export function EventAttendanceDrawer({
   const [attendanceDraft, setAttendanceDraft] = useState<Record<string, AttendanceStatus>>({});
   const [attendanceReason, setAttendanceReason] = useState("");
   const [qrModalOpen, setQrModalOpen] = useState(false);
+  const [csvModalOpen, setCsvModalOpen] = useState(false);
   const [lockedSnapshot, setLockedSnapshot] = useState<ClubEvent | null>(null);
   const [filterState, setFilterState] = useState<{ eventId?: string; query: string; status: ParticipantStatusFilter }>({
     eventId: selected?.id,
@@ -161,10 +164,11 @@ export function EventAttendanceDrawer({
       footer={
         effectiveSelected ? (
           <div className="flex flex-wrap items-center gap-2">
-            {canAttend && !isAttendanceLocked && effectiveSelected.status !== "DRAFT" && effectiveSelected.status !== "CANCELLED" && (
-              <Button size="sm" onClick={() => setQrModalOpen(true)}>
-                <QrCode size={14} /> Mã QR điểm danh
-              </Button>
+            {canAttend && !isAttendanceLocked && !["DRAFT", "PENDING_APPROVAL", "REVISION_REQUESTED", "CANCELLED"].includes(effectiveSelected.status) && (
+              <>
+                <Button size="sm" onClick={() => setQrModalOpen(true)}><QrCode size={14} /> Mã QR điểm danh</Button>
+                <Button size="sm" variant="outline" onClick={() => setCsvModalOpen(true)}><FileSpreadsheet size={14} /> Nhập .CSV</Button>
+              </>
             )}
             {registrations.isSuccess && allRegistrations.length > 0 && (
               <ExportReportMenu
@@ -210,27 +214,25 @@ export function EventAttendanceDrawer({
               <img src={resolveMediaUrl(effectiveSelected.coverImageUrl)!} alt={effectiveSelected.title} className="h-44 w-full object-cover" />
             </div>
           )}
+          <EventApprovalBanner
+            clubId={clubId}
+            event={effectiveSelected}
+            canUpdate={canUpdate}
+            onUpdated={(updated) => { setLockedSnapshot(updated); onRefresh(); }}
+            onNotice={onNotice}
+            onError={onError}
+          />
           <DetailList
             rows={[
               ["Trạng thái", <StatusBadge key="s" status={effectiveSelected.status} />],
               ["Ban phụ trách", effectiveSelected.departmentName || "Toàn câu lạc bộ"],
               ...(effectiveSelected.academicTerm ? ([["Học kỳ ĐRL", effectiveSelected.academicTerm]] as [string, React.ReactNode][]) : []),
-              [
-                "Địa điểm",
-                effectiveSelected.location ? (
-                  <span key="l" className="inline-flex items-center gap-1">
-                    <MapPin size={13} /> {effectiveSelected.location}
-                  </span>
-                ) : (
-                  "—"
-                ),
-              ],
+              ...(effectiveSelected.trainingPoints != null ? ([["Định mức ĐRL", `+${effectiveSelected.trainingPoints} điểm`]] as [string, React.ReactNode][]) : []),
+              ["Địa điểm", effectiveSelected.location ? <span key="l" className="inline-flex items-center gap-1"><MapPin size={13} /> {effectiveSelected.location}</span> : "—"],
               ["Bắt đầu", formatDateTime(effectiveSelected.startTime)],
               ["Kết thúc", formatDateTime(effectiveSelected.endTime)],
               ["Hạn đăng ký", formatDateTime(effectiveSelected.registrationDeadline)],
-              ...(effectiveSelected.completedAt
-                ? ([["Hoàn thành lúc", formatDateTime(effectiveSelected.completedAt)]] as [string, React.ReactNode][])
-                : []),
+              ...(effectiveSelected.completedAt ? ([["Hoàn thành lúc", formatDateTime(effectiveSelected.completedAt)]] as [string, React.ReactNode][]) : []),
               ["Giới hạn", effectiveSelected.maxParticipants ? `${effectiveSelected.maxParticipants} người` : "Không giới hạn"],
               ["Phạm vi", effectiveSelected.allowCtv ? "Công khai toàn trường (SV & CTV)" : "Nội bộ thành viên CLB"],
               ["Hồ sơ xét tuyển", effectiveSelected.requiresSubmission ? "Yêu cầu nộp tệp (tự khoá khi hết hạn)" : "Không yêu cầu"],
@@ -287,10 +289,8 @@ export function EventAttendanceDrawer({
           <EventAttendanceLockPanel
             event={effectiveSelected}
             canLock={canLockAttendance}
-            onLocked={(updated) => {
-              setLockedSnapshot(updated);
-              onRefresh();
-            }}
+            canIssueCertificates={session.canInDepartment("certificate.issue", clubId, effectiveSelected.departmentId)}
+            onLocked={(updated) => { setLockedSnapshot(updated); onRefresh(); }}
             onNotice={onNotice}
             onError={onError}
           />
@@ -304,7 +304,7 @@ export function EventAttendanceDrawer({
             onError={onError}
           />
 
-          {canAttend && !isAttendanceLocked && activeRegistrations.length > 0 && effectiveSelected.status !== "DRAFT" && effectiveSelected.status !== "CANCELLED" && (
+          {canAttend && !isAttendanceLocked && activeRegistrations.length > 0 && !["DRAFT", "PENDING_APPROVAL", "REVISION_REQUESTED", "CANCELLED"].includes(effectiveSelected.status) && (
             <Section title="Điểm danh & Hậu kiểm sự kiện" icon={<CheckCheck />}>
               <div className="space-y-2.5">
                 <div className="max-h-64 space-y-2 overflow-y-auto pr-0.5">
@@ -378,13 +378,8 @@ export function EventAttendanceDrawer({
             canSubmit={false}
           />
 
-          <EventQrOrganizerModal
-            open={qrModalOpen && !isAttendanceLocked}
-            event={effectiveSelected}
-            activeRegistrationsCount={activeRegistrations.length}
-            onClose={() => setQrModalOpen(false)}
-            onAttendanceUpdated={onRefresh}
-          />
+          <EventQrOrganizerModal open={qrModalOpen && !isAttendanceLocked} event={effectiveSelected} activeRegistrationsCount={activeRegistrations.length} onClose={() => setQrModalOpen(false)} onAttendanceUpdated={onRefresh} />
+          <AttendanceCsvImportModal open={csvModalOpen && !isAttendanceLocked} eventId={effectiveSelected.id} eventTitle={effectiveSelected.title} onClose={() => setCsvModalOpen(false)} onImported={(res) => { onNotice(`Đã đồng bộ ${res.importedCount + res.updatedCount}/${res.totalRows} lượt điểm danh từ CSV.`); onRefresh(); }} onError={onError} />
         </>
       )}
     </EntityDrawer>

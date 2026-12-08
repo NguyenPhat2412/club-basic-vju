@@ -300,10 +300,7 @@ export function DashboardActivitySection({
             <span className="grid size-7 place-items-center rounded-lg bg-primary/10 text-primary">
               <Calendar size={15} />
             </span>
-            <div>
-              <h2 className="text-xs font-bold uppercase tracking-wider text-foreground">Sự kiện & Lịch sinh hoạt</h2>
-              <p className="text-[11px] text-muted-foreground">Hoạt động CLB sắp diễn ra</p>
-            </div>
+            <h2 className="text-xs font-bold uppercase tracking-wider text-foreground">Sự kiện sắp diễn ra</h2>
           </div>
           <Link href="/events" className="text-[11px] font-semibold text-primary hover:underline">Sự kiện & CTV</Link>
         </div>

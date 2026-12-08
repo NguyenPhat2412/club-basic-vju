@@ -67,7 +67,7 @@ abstract class ApiIntegrationTest {
             var cache = cacheManager.getCache(name);
             if (cache != null) cache.clear();
         });
-        db.execute("TRUNCATE users, clubs, spring_session CASCADE");
+        db.execute("TRUNCATE users, clubs, spring_session, audit_logs, permission_audit_logs CASCADE");
         db.update("UPDATE permissions SET active = true");
         db.update("DELETE FROM roles WHERE NOT system");
         db.update("UPDATE roles SET active = true");

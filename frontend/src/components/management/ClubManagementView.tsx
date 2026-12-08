@@ -17,8 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { CLUB_MANAGEMENT_TAB_KEYS, ClubManagementTabKey, computeVisibleClubTabs } from "@/forms/club/club-form";
 import { DepartmentsTab } from "@/components/department/DepartmentsTab";
 import { DocumentsView } from "@/components/document/DocumentsView";
-import { ActivityTypesTab } from "@/components/event/ActivityTypesTab";
-import { EventsTab } from "@/components/event/EventsTab";
+import { ClubEventsWorkspaceTab } from "@/components/event/ClubEventsWorkspaceTab";
 import { ClubFinanceTab } from "@/components/finance/ClubFinanceTab";
 import { ClubPollsTab } from "@/components/poll/ClubPollsTab";
 import { TasksTab } from "@/components/task/TasksTab";
@@ -27,7 +26,6 @@ import { ClubSettingsTab } from "@/components/management/ClubSettingsTab";
 import { ClubsDirectoryTab } from "@/components/management/ClubsDirectoryTab";
 import { ClubRecruitmentTab } from "@/components/application/ClubRecruitmentTab";
 import { OverviewTab } from "@/components/management/OverviewTab";
-import { ClubCertificatesOverviewSection } from "@/components/management/ClubCertificatesOverviewSection";
 import { ClubMembersTab } from "@/components/management/ClubMembersTab";
 import { AddClubMemberModal, ClubMemberDetailDrawer, ConfirmLeaveClubModal, CreateClubModal } from "@/components/management/ClubMemberModals";
 
@@ -84,6 +82,11 @@ function ClubManagementViewContent() {
     () => (clubs.data?.items ?? []).filter((c) => scope.global || scope.ids.has(c.id)),
     [clubs.data?.items, scope.global, scope.ids],
   );
+  const isYouthUnionOfficer = useMemo(
+    () => !scope.global && manageable.some((c) => c.code?.toUpperCase() === "DOANVJU"),
+    [scope.global, manageable],
+  );
+  const directoryClubs = isYouthUnionOfficer ? (clubs.data?.items ?? []) : manageable;
   const requestedClubId = urlClubId || unitCtx.activeClubId || clubId || "";
   const explicitClub = manageable.find((c) => c.id === requestedClubId);
   const currentClub =
@@ -267,7 +270,7 @@ function ClubManagementViewContent() {
           onAction={canCreateClub ? () => setCreatingClub(true) : undefined}
         />
       ) : activeTab === "clubs" ? (
-        <ClubsDirectoryTab clubs={manageable} activeClubId={activeClubId} canCreateClub={canCreateClub} canInClub={session.canInClub} onSelectClubAndTab={(nextClubId, nextTab) => navigateClubAndTab(nextClubId, nextTab)} onOpenCreateClub={() => setCreatingClub(true)} onNotice={setNotice} onError={setErrorMsg} />
+        <ClubsDirectoryTab clubs={directoryClubs} activeClubId={activeClubId} canCreateClub={canCreateClub} canInClub={session.canInClub} onSelectClubAndTab={(nextClubId, nextTab) => navigateClubAndTab(nextClubId, nextTab)} onOpenCreateClub={() => setCreatingClub(true)} onNotice={setNotice} onError={setErrorMsg} />
       ) : activeTab === "overview" ? (
         <OverviewTab
           clubId={activeClubId}
@@ -327,24 +330,24 @@ function ClubManagementViewContent() {
         />
       ) : activeTab === "departments" ? (
         <DepartmentsTab clubId={activeClubId} onNotice={setNotice} onError={setErrorMsg} />
-      ) : activeTab === "events" ? (
-        <EventsTab clubId={activeClubId} departments={activeDepartments} onNotice={setNotice} onError={setErrorMsg} />
-      ) : activeTab === "activity-types" ? (
-        <ActivityTypesTab clubId={activeClubId} onNotice={setNotice} onError={setErrorMsg} />
-      ) : activeTab === "certificates" ? (
-        <ClubCertificatesOverviewSection
-          key={`${activeClubId}:${searchParams.get("search") ?? ""}`}
+      ) : activeTab === "events" || activeTab === "activity-types" || activeTab === "certificates" ? (
+        <ClubEventsWorkspaceTab
           clubId={activeClubId}
           clubCode={currentClub?.code}
-          mode="page"
-          initialSearch={searchParams.get("search") ?? ""}
-          canViewAllUnits={
+          subTab={activeTab}
+          departments={activeDepartments}
+          canViewCertificates={visibleTabs.some((t) => t.value === "certificates")}
+          canViewAllUnitsCertificates={
             session.hasGlobal("certificate.view") ||
             session.hasGlobal("certificate.issue") ||
             session.hasGlobal("certificate.revoke") ||
             session.hasGlobal("event.view") ||
             session.hasGlobal("club.view")
           }
+          initialCertSearch={searchParams.get("search") ?? ""}
+          onChangeSubTab={(next) => navigateClubAndTab(activeClubId, next)}
+          onNotice={setNotice}
+          onError={setErrorMsg}
         />
       ) : activeTab === "tasks" ? (
         <TasksTab clubId={activeClubId} departments={activeDepartments} members={activeMembersForTasks.data?.items ?? []} onNotice={setNotice} onError={setErrorMsg} />

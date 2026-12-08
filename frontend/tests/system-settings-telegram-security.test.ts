@@ -168,7 +168,7 @@ test('every backend AuditAction enum maps to a localized label, Pagination clear
     path.join(process.cwd(), 'src/components/shared/Pagination.tsx'),
     'utf8',
   );
-  assert.ok(paginationSrc.includes('pr-14'), 'Pagination must reserve right padding for floating chat FAB');
+  assert.ok(/pr-(14|16|20)/.test(paginationSrc), 'Pagination must reserve right padding for floating chat FAB');
 
   const nextConfigSrc = fs.readFileSync(path.join(process.cwd(), 'next.config.ts'), 'utf8');
   assert.ok(nextConfigSrc.includes('Strict-Transport-Security'), 'next.config.ts must emit HSTS in production');

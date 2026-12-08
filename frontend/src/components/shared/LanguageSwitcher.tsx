@@ -138,15 +138,21 @@ export function LanguageSwitcher({
           aria-expanded={open}
           title={`${localeMeta.nativeName} (${localeMeta.displayCode})`}
           className={cn(
-            'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white font-semibold text-slate-800 shadow-2xs transition-colors hover:border-primary/40 hover:bg-slate-50',
-            size === 'sm' ? 'h-8 px-2.5 text-xs' : 'h-9 px-3 text-xs sm:text-sm',
+            'inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-slate-200 bg-white font-semibold text-slate-800 shadow-2xs transition-colors hover:border-primary/40 hover:bg-slate-50 sm:gap-1.5',
+            size === 'sm' ? 'h-8 px-1.5 text-xs min-[400px]:px-2 sm:px-2.5' : 'h-9 px-3 text-xs sm:text-sm',
           )}
         >
           <LocaleFlag locale={locale} className="h-3.5 w-5" />
-          <span>{showNativeName ? localeMeta.nativeName : localeMeta.displayCode}</span>
+          <span className={cn(!showNativeName && 'hidden sm:inline')}>
+            {showNativeName ? localeMeta.nativeName : localeMeta.displayCode}
+          </span>
           <ChevronDown
             size={13}
-            className={cn('text-slate-500 transition-transform duration-150', open && 'rotate-180 text-primary')}
+            className={cn(
+              'text-slate-500 transition-transform duration-150',
+              size === 'sm' && !showNativeName && 'hidden min-[400px]:inline',
+              open && 'rotate-180 text-primary',
+            )}
           />
         </button>
 

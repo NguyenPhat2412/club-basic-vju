@@ -149,6 +149,10 @@ public final class ApiPaths {
     public static final String PUBLIC_EVENT_BOOTHS = "/public/events/{eventId}/booths";
     public static final String EVENTS_DISCOVER = "/events/discover";
     public static final String EVENTS_TIMELINE = "/events/timeline";
+    public static final String EVENTS_APPROVAL_QUEUE = "/events/approval-queue";
+    public static final String CLUB_EVENT_SUBMIT_APPROVAL = "/clubs/{clubId}/events/{eventId}/submit-approval";
+    public static final String EVENT_APPROVE = "/events/{eventId}/approve";
+    public static final String EVENT_REQUEST_REVISION = "/events/{eventId}/request-revision";
     public static final String PUBLIC_I18N_TRANSLATIONS = "/public/i18n/translations";
     public static final String PUBLIC_I18N_TRANSLATE_BATCH = "/public/i18n/translate-batch";
     public static final String CLUB_EVENTS = "/clubs/{clubId}/events";
@@ -168,6 +172,7 @@ public final class ApiPaths {
     public static final String EVENT_ATTENDANCE_QR_TOKEN = EVENT_ATTENDANCES + "/qr-token";
     public static final String EVENT_ATTENDANCE_QR_CHECK_IN = EVENT_ATTENDANCES + "/qr-check-in";
     public static final String EVENT_ATTENDANCES_LOCK = EVENT_ATTENDANCES + "/lock";
+    public static final String EVENT_ATTENDANCES_IMPORT = EVENT_ATTENDANCES + "/import";
     public static final String EVENT_FEEDBACKS = "/events/{eventId}/feedbacks";
     public static final String EVENT_CERTIFICATES = "/events/{eventId}/certificates";
     public static final String EVENT_CERTIFICATES_ISSUE = "/events/{eventId}/certificates/issue";
@@ -242,6 +247,15 @@ public final class ApiPaths {
     public static final String CLUB_MAIL_TEMPLATE_TEST = "/clubs/{clubId}/mail/templates/{templateKey}/test";
     public static final String CLUB_MAIL_LOGS = "/clubs/{clubId}/mail/logs";
     public static final String CLUB_MAIL_LOG_RETRY = "/clubs/{clubId}/mail/logs/{logId}/retry";
+
+    public static final String CLUB_POLLS = "/clubs/{clubId}/polls";
+    public static final String CLUB_POLL_BY_ID = "/clubs/{clubId}/polls/{pollId}";
+    public static final String CLUB_POLL_VOTE = "/clubs/{clubId}/polls/{pollId}/vote";
+    public static final String CLUB_POLL_STATUS = "/clubs/{clubId}/polls/{pollId}/status";
+
+    public static final String CLUB_FINANCE = "/clubs/{clubId}/finance";
+    public static final String CLUB_FINANCE_TX_BY_ID = "/clubs/{clubId}/finance/{txId}";
+    public static final String CLUB_FINANCE_TX_STATUS = "/clubs/{clubId}/finance/{txId}/status";
 
     // Support Channel & Bug Report Tickets
     public static final String SUPPORT_TICKETS = "/support/tickets";

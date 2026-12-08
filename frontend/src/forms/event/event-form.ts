@@ -21,6 +21,7 @@ export interface EventFormValues {
   recapAlbumUrl: string;
   allowShuttleBus: boolean;
   coHostClubIds: string[];
+  trainingPoints: string;
 }
 
 export type EventFormState = EventFormValues;
@@ -80,6 +81,7 @@ export const EMPTY_EVENT_FORM: EventFormValues = {
   recapAlbumUrl: '',
   allowShuttleBus: false,
   coHostClubIds: [],
+  trainingPoints: '',
 };
 
 export function isEventPublic(ev: { allowPublicAttendees?: boolean; allowCtv: boolean }): boolean {
@@ -129,6 +131,7 @@ export function toEventFormValues(ev: ClubEvent): EventFormValues {
     recapAlbumUrl: ev.recapAlbumUrl ?? '',
     allowShuttleBus: Boolean(ev.allowShuttleBus),
     coHostClubIds: (ev.coHosts ?? []).map((c) => c.clubId),
+    trainingPoints: ev.trainingPoints != null ? String(ev.trainingPoints) : '',
   };
 }
 
@@ -187,5 +190,6 @@ export function toCreateEventPayload(
     recapAlbumUrl: draft.recapAlbumUrl.trim(),
     allowShuttleBus: draft.allowShuttleBus,
     coHostClubIds: draft.coHostClubIds,
+    trainingPoints: draft.trainingPoints.trim() ? Number(draft.trainingPoints) : undefined,
   };
 }

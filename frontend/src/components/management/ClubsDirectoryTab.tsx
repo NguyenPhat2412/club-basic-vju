@@ -27,6 +27,7 @@ import { clubSlugFromCode } from "@/lib/media";
 import { ClubAvatar, useClubMediaCatalog } from "@/components/shared/ClubMedia";
 import { ClubDeleteModal } from "@/components/management/ClubDeleteModal";
 import { ClubsDirectoryCards } from "@/components/management/ClubsDirectoryCards";
+import { YouthUnionParentBanner } from "@/components/management/YouthUnionParentBanner";
 import { DataTable } from "@/components/shared/DataTable";
 import { FilterPopover } from "@/components/shared/FilterPopover";
 import { describeError } from "@/components/shared/ListPage";
@@ -71,39 +72,40 @@ export function ClubsDirectoryTab({
   const [limit, setLimit] = useState(20);
   const [deletingClub, setDeletingClub] = useState<Club | null>(null);
 
+  const youthUnionClub = useMemo(() => clubs.find((c) => isYouthUnion(c)) ?? null, [clubs]);
+  const subordinateClubs = useMemo(() => clubs.filter((c) => !isYouthUnion(c)), [clubs]);
+
   const activityFields = useMemo(() => {
     const set = new Set<string>();
-    clubs.forEach((c) => {
+    subordinateClubs.forEach((c) => {
       if (c.activityField?.trim()) set.add(c.activityField.trim());
     });
     return Array.from(set).sort((a, b) => a.localeCompare(b, "vi"));
-  }, [clubs]);
+  }, [subordinateClubs]);
 
   const filteredClubs = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return clubs
-      .filter((club) => {
-        if (statusFilter && club.status !== statusFilter) return false;
-        if (fieldFilter && (club.activityField ?? "").trim() !== fieldFilter) return false;
-        if (!q) return true;
-        return (
-          club.name.toLowerCase().includes(q) ||
-          club.code.toLowerCase().includes(q) ||
-          (club.activityField ?? "").toLowerCase().includes(q) ||
-          (club.contactEmail ?? "").toLowerCase().includes(q) ||
-          (club.description ?? "").toLowerCase().includes(q)
-        );
-      })
-      .sort((a, b) => Number(isYouthUnion(b)) - Number(isYouthUnion(a)));
-  }, [clubs, search, fieldFilter, statusFilter]);
+    return subordinateClubs.filter((club) => {
+      if (statusFilter && club.status !== statusFilter) return false;
+      if (fieldFilter && (club.activityField ?? "").trim() !== fieldFilter) return false;
+      if (!q) return true;
+      return (
+        club.name.toLowerCase().includes(q) ||
+        club.code.toLowerCase().includes(q) ||
+        (club.activityField ?? "").toLowerCase().includes(q) ||
+        (club.contactEmail ?? "").toLowerCase().includes(q) ||
+        (club.description ?? "").toLowerCase().includes(q)
+      );
+    });
+  }, [subordinateClubs, search, fieldFilter, statusFilter]);
 
   const pagedClubs = useMemo(
     () => filteredClubs.slice(offset, offset + limit),
     [filteredClubs, offset, limit]
   );
 
-  const activeCount = useMemo(() => clubs.filter((c) => c.status === "ACTIVE").length, [clubs]);
-  const inactiveCount = clubs.length - activeCount;
+  const activeCount = useMemo(() => subordinateClubs.filter((c) => c.status === "ACTIVE").length, [subordinateClubs]);
+  const inactiveCount = subordinateClubs.length - activeCount;
   const hasFilters = Boolean(search.trim() || fieldFilter || statusFilter);
 
   const resetFilters = () => {
@@ -152,7 +154,7 @@ export function ClubsDirectoryTab({
             </FormField>
             <FormField label="Trạng thái" hideIndicator>
               <Select aria-label="Lọc trạng thái CLB" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value as "" | "ACTIVE" | "INACTIVE"); setOffset(0); }} className="h-8 text-xs">
-                <option value="">Mọi trạng thái ({clubs.length})</option>
+                <option value="">Mọi trạng thái ({subordinateClubs.length})</option>
                 <option value="ACTIVE">Đang hoạt động ({activeCount})</option>
                 <option value="INACTIVE">Ngừng hoạt động ({inactiveCount})</option>
               </Select>
@@ -163,7 +165,7 @@ export function ClubsDirectoryTab({
 
         <div className="flex w-full max-w-full flex-wrap items-center justify-end gap-1.5 sm:w-auto sm:shrink-0">
           <span className="hidden items-center gap-1 rounded-md border border-primary/20 bg-primary/8 px-2 py-1 text-[11px] font-semibold text-primary xl:inline-flex">
-            <strong className="tabular-nums">{activeCount}/{clubs.length}</strong> hoạt động
+            <strong className="tabular-nums">{activeCount}/{subordinateClubs.length}</strong> CLB hoạt động
           </span>
           <div className="inline-flex rounded-lg border border-border bg-muted/40 p-0.5" role="group" aria-label="Chế độ hiển thị">
             <button type="button" onClick={() => setViewMode("table")} className={cn("inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition-colors", viewMode === "table" ? "bg-card text-primary shadow-2xs" : "text-muted-foreground hover:text-foreground")}><Table2 size={13} /> Bảng</button>
@@ -176,6 +178,14 @@ export function ClubsDirectoryTab({
           )}
         </div>
       </div>
+
+      {youthUnionClub && !hasFilters && (
+        <YouthUnionParentBanner
+          club={youthUnionClub}
+          fallbackLogo={mediaCatalog.data?.clubs[clubSlugFromCode(youthUnionClub.code)]?.logo}
+          onSelectTab={onSelectClubAndTab}
+        />
+      )}
 
       {filteredClubs.length === 0 ? (
         <EmptyState
