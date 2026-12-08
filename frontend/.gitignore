@@ -47,3 +47,4 @@ yarn.lock
 
 /playwright-report
 /test-results
+/.scannerwork

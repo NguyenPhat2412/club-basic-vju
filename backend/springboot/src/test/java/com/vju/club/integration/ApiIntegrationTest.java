@@ -166,6 +166,12 @@ abstract class ApiIntegrationTest {
         return body;
     }
 
+    /** Shifts an event one hour back so it has started: attendance can only be locked once the event is under way. */
+    void markEventStarted(UUID eventId) {
+        db.update("UPDATE events SET start_time = start_time - interval '1 hour', end_time = end_time - interval '1 hour', "
+                + "registration_deadline = registration_deadline - interval '1 hour' WHERE id = ?", eventId);
+    }
+
     int count(String sql, Object... args) {
         return db.queryForObject(sql, Integer.class, args);
     }

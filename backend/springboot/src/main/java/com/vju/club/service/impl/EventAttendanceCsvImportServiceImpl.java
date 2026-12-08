@@ -76,6 +76,10 @@ public class EventAttendanceCsvImportServiceImpl {
             throw new ApiException(HttpStatus.CONFLICT, "ATTENDANCE_LOCKED",
                     "Bảng điểm danh sự kiện đã được chốt sổ SHA-256, không thể nhập thêm");
         }
+        if (OffsetDateTime.now(clock).isBefore(loaded.getStartTime())) {
+            throw new ApiException(HttpStatus.CONFLICT, "EVENT_NOT_STARTED",
+                    "Chỉ nhập điểm danh sau khi sự kiện đã bắt đầu");
+        }
 
         User checker = userRepository.findById(actor.id())
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "USER_NOT_FOUND", "Actor not found"));

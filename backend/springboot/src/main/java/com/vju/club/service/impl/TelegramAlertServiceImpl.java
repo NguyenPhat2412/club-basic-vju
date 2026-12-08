@@ -127,6 +127,13 @@ public class TelegramAlertServiceImpl implements TelegramAlertService {
             }
         } catch (ApiException e) {
             throw e;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            log.warn("Telegram alert delivery interrupted: {}", e.getMessage());
+            if (throwOnError) {
+                throw new ApiException(HttpStatus.BAD_GATEWAY, "TELEGRAM_DELIVERY_FAILED",
+                        "Could not reach Telegram API: " + e.getMessage());
+            }
         } catch (Exception e) {
             log.warn("Failed to deliver Telegram alert: {}", e.getMessage());
             if (throwOnError) {

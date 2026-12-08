@@ -354,6 +354,9 @@ public class AiTranslationServiceImpl implements AiTranslationService {
                 }
             }
             return sb.toString().strip();
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            return null;
         } catch (Exception ex) {
             return null;
         }

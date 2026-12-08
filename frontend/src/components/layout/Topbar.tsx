@@ -68,10 +68,10 @@ export function Topbar({
         </button>
         {groupLabel && (
           <>
-            <span className="hidden truncate text-xs font-medium text-slate-400 xl:inline">
+            <span className="hidden truncate text-xs font-medium text-slate-500 xl:inline">
               {groupLabel}
             </span>
-            <span className="hidden text-xs text-slate-300 xl:inline">/</span>
+            <span aria-hidden="true" className="hidden text-xs text-slate-400 xl:inline">/</span>
           </>
         )}
         <h2 className="hidden truncate text-[13px] font-bold tracking-tight text-slate-900 sm:block">

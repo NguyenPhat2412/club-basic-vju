@@ -217,11 +217,11 @@ export function HomeWorkspaceShowcase({
 
                   <div className="grid gap-2.5 sm:grid-cols-2">
                     <div className="rounded-xl bg-background p-3.5">
-                      <p className="text-xs font-medium text-slate-500">{w.recChoice1Label}</p>
+                      <p className="text-xs font-medium text-slate-600">{w.recChoice1Label}</p>
                       <p className="mt-0.5 text-sm font-bold text-slate-900">{w.recChoice1Title}</p>
                     </div>
                     <div className="rounded-xl bg-background p-3.5">
-                      <p className="text-xs font-medium text-slate-500">{w.recChoice2Label}</p>
+                      <p className="text-xs font-medium text-slate-600">{w.recChoice2Label}</p>
                       <p className="mt-0.5 text-sm font-bold text-slate-900">{w.recChoice2Title}</p>
                     </div>
                   </div>

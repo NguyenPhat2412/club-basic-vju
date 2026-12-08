@@ -36,6 +36,8 @@ function deriveAcademicTermFromLocal(startTimeStr: string): string {
 
 type UpsertEventModalProps = {
   clubId: string;
+  /** False for club officers: their events must go through the Youth Union approval queue. */
+  canOpenDirectly: boolean;
   creating: boolean;
   editing: ClubEvent | null;
   form: EventFormValues;
@@ -55,6 +57,7 @@ export function UpsertEventModal(props: UpsertEventModalProps) {
 
 function UpsertEventModalForm({
   clubId,
+  canOpenDirectly,
   editing,
   form,
   setForm,
@@ -136,6 +139,8 @@ function UpsertEventModalForm({
     !Number.isNaN(startMs) && !Number.isNaN(deadlineMs) && deadlineMs > startMs
       ? "Hạn đăng ký không được muộn hơn thời gian bắt đầu."
       : undefined;
+  const pointsValue = form.trainingPoints.trim() ? Number(form.trainingPoints) : 0;
+  const pointsError = pointsValue < 0 || pointsValue > 100 ? "Định mức ĐRL phải từ 0 đến 100 điểm." : undefined;
 
   return (
     <ModalShell
@@ -146,7 +151,7 @@ function UpsertEventModalForm({
       onSubmit={() => (editing ? update.mutate() : create.mutate())}
       submitLabel={editing ? "Lưu thay đổi" : "Tạo sự kiện"}
       submitLoading={create.isPending || update.isPending}
-      submitDisabled={!form.title.trim() || !form.startTime || !form.endTime || termInvalid || Boolean(endTimeError || deadlineError)}
+      submitDisabled={!form.title.trim() || !form.startTime || !form.endTime || termInvalid || Boolean(endTimeError || deadlineError || pointsError)}
     >
       {modalError && (
         <div role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
@@ -280,6 +285,8 @@ function UpsertEventModalForm({
               { value: "CANCELLED", label: "Đã huỷ" },
             ]
               .filter((opt) => {
+                const awaitingApproval = !editing || ["DRAFT", "PENDING_APPROVAL", "REVISION_REQUESTED"].includes(editing.status);
+                if (opt.value === "OPEN_REGISTRATION" && awaitingApproval && !canOpenDirectly) return false;
                 if (!editing) return ["DRAFT", "PENDING_APPROVAL", "OPEN_REGISTRATION"].includes(opt.value);
                 const cur = editing.status;
                 if (cur === "DRAFT") return ["DRAFT", "PENDING_APPROVAL", "OPEN_REGISTRATION", "CANCELLED"].includes(opt.value);
@@ -312,12 +319,13 @@ function UpsertEventModalForm({
             placeholder={derivedTerm || "Ví dụ: 2026-1"}
           />
         </FormField>
-        <FormField label="Định mức điểm ĐRL" optional>
+        <FormField label="Định mức điểm ĐRL" optional error={pointsError}>
           <Input
             type="number"
             min={0}
             max={100}
             step={0.5}
+            disabled={!canOpenDirectly && !!editing && !["DRAFT", "PENDING_APPROVAL", "REVISION_REQUESTED"].includes(editing.status)}
             value={form.trainingPoints}
             onChange={(e) => setForm((f) => ({ ...f, trainingPoints: e.target.value }))}
             placeholder="Ví dụ: 2, 3, 5…"

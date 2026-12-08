@@ -168,7 +168,7 @@ public class FacebookGraphClientImpl implements FacebookGraphClient {
     private JsonNode getJson(String pathAndQuery) {
         var fb = effectiveFacebook();
         String base = fb.graphBaseUrl().replaceAll("/+$", "");
-        String version = fb.graphVersion().replaceAll("^/+|/+$", "");
+        String version = fb.graphVersion().replaceAll("(^/+)|(/+$)", "");
         String url = base + "/" + version + pathAndQuery;
         try {
             HttpRequest request = HttpRequest.newBuilder()
@@ -185,6 +185,11 @@ public class FacebookGraphClientImpl implements FacebookGraphClient {
             return body;
         } catch (ApiException e) {
             throw e;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            log.warn("Facebook Graph API request interrupted: {}", e.getMessage());
+            throw new ApiException(HttpStatus.BAD_GATEWAY, "FACEBOOK_GRAPH_UNREACHABLE",
+                    "Không thể kết nối tới Facebook Graph API. Vui lòng thử lại sau.");
         } catch (Exception e) {
             log.warn("Facebook Graph API request failed: {}", e.getMessage());
             throw new ApiException(HttpStatus.BAD_GATEWAY, "FACEBOOK_GRAPH_UNREACHABLE",

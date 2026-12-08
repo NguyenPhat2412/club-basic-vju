@@ -207,6 +207,7 @@ class EventCertificateApiTest extends ApiIntegrationTest {
         problem(post("/api/v1/events/" + eventId + "/certificates/issue"), ctvToken, null, 403, "PERMISSION_DENIED");
 
         // Lock attendance
+        markEventStarted(eventId);
         call(post("/api/v1/events/" + eventId + "/attendances/lock"), adminToken, Map.of(), 200);
 
         // First issuance succeeds for PRESENT and LATE only (not ABSENT)
@@ -336,6 +337,7 @@ class EventCertificateApiTest extends ApiIntegrationTest {
                         Map.of("userId", student3.toString(), "status", "PRESENT")
                 )
         ), 200);
+        markEventStarted(eventId);
         call(post("/api/v1/events/" + eventId + "/attendances/lock"), adminToken, Map.of(), 200);
 
         // Issue certificates for 3 students

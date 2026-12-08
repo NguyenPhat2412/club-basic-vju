@@ -106,6 +106,9 @@ public class EventServiceImpl implements EventService {
             EventStatus.REVISION_REQUESTED, Set.of(EventStatus.DRAFT, EventStatus.PENDING_APPROVAL, EventStatus.OPEN_REGISTRATION, EventStatus.CANCELLED),
             EventStatus.OPEN_REGISTRATION, Set.of(EventStatus.CLOSED_REGISTRATION, EventStatus.COMPLETED, EventStatus.CANCELLED),
             EventStatus.CLOSED_REGISTRATION, Set.of(EventStatus.OPEN_REGISTRATION, EventStatus.COMPLETED, EventStatus.CANCELLED));
+    /** Statuses before Youth Union approval: leaving them for OPEN_REGISTRATION needs an approver. */
+    private static final Set<EventStatus> AWAITING_APPROVAL_STATUSES = Set.of(
+            EventStatus.DRAFT, EventStatus.PENDING_APPROVAL, EventStatus.REVISION_REQUESTED);
     private static final Set<TaskStatus> OPEN_TASK_STATUSES = Set.of(TaskStatus.TODO, TaskStatus.IN_PROGRESS);
     private static final Duration MAX_CALENDAR_RANGE = Duration.ofDays(366);
     private static final String COVER_KEY_PREFIX = "event-covers/";
@@ -151,6 +154,9 @@ public class EventServiceImpl implements EventService {
 
     @Autowired(required = false)
     private com.vju.club.repository.EventCertificateRepository eventCertificateRepository;
+
+    @Autowired(required = false)
+    private EventApprovalServiceImpl approvalService;
 
     @Value("${app.public-api-base-url:http://localhost:${server.port:8080}}")
     private String publicApiBaseUrl = "http://localhost:8080";
@@ -250,6 +256,7 @@ public class EventServiceImpl implements EventService {
         event.setAllowPublicAttendees(Boolean.TRUE.equals(request.allowPublicAttendees()));
         event.setRequiresSubmission(Boolean.TRUE.equals(request.requiresSubmission()));
         event.setMaxParticipants(request.maxParticipants());
+        boolean approver = isEventApprover(actor);
         event.setTrainingPoints(request.trainingPoints());
         if (request.coverImageUrl() != null) {
             event.setCoverImageUrl(normalizeCoverImageUrl(request.coverImageUrl()));
@@ -257,7 +264,12 @@ public class EventServiceImpl implements EventService {
         if (festivalSupport != null) {
             festivalSupport.applyOnCreate(event, request);
         }
-        EventStatus initialStatus = request.status() == null ? EventStatus.OPEN_REGISTRATION : request.status();
+        EventStatus initialStatus = request.status() != null ? request.status()
+                : approver ? EventStatus.OPEN_REGISTRATION : EventStatus.PENDING_APPROVAL;
+        if (initialStatus == EventStatus.OPEN_REGISTRATION && !approver) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "EVENT_APPROVAL_REQUIRED",
+                    "Sự kiện CLB phải được Đoàn Thanh niên phê duyệt trước khi mở đăng ký");
+        }
         if (initialStatus != EventStatus.DRAFT
                 && initialStatus != EventStatus.PENDING_APPROVAL
                 && initialStatus != EventStatus.OPEN_REGISTRATION) {
@@ -273,11 +285,17 @@ public class EventServiceImpl implements EventService {
         Event saved = eventRepository.save(event);
         if (saved.getStatus() == EventStatus.OPEN_REGISTRATION) {
             notifyClubMembers(club, department, saved);
+        } else if (saved.getStatus() == EventStatus.PENDING_APPROVAL && approvalService != null) {
+            approvalService.notifyYouthUnionApprovers(saved);
         }
 
         auditService.record(actor.id(), AuditAction.EVENT_CREATED, saved.getId(), club.getId(), null, snapshot(saved));
         warmTranslateEvent(saved);
         return eventMapper.toResponse(saved);
+    }
+
+    private boolean isEventApprover(Actor actor) {
+        return approvalService == null || approvalService.isApprover(actor);
     }
 
     @Override
@@ -356,7 +374,12 @@ public class EventServiceImpl implements EventService {
         if (request.requiresSubmission() != null) {
             event.setRequiresSubmission(request.requiresSubmission());
         }
-        if (request.trainingPoints() != null) {
+        if (request.trainingPoints() != null
+                && (event.getTrainingPoints() == null || request.trainingPoints().compareTo(event.getTrainingPoints()) != 0)) {
+            if (!AWAITING_APPROVAL_STATUSES.contains(previousStatus) && !isEventApprover(actor)) {
+                throw new ApiException(HttpStatus.FORBIDDEN, "TRAINING_POINTS_LOCKED",
+                        "Điểm rèn luyện đã được Đoàn Thanh niên duyệt, CLB không thể tự thay đổi");
+            }
             event.setTrainingPoints(request.trainingPoints());
         }
         if (request.coverImageUrl() != null) {
@@ -378,6 +401,15 @@ public class EventServiceImpl implements EventService {
                 throw new ApiException(HttpStatus.CONFLICT, "INVALID_EVENT_STATUS_TRANSITION",
                         "An event cannot move from " + previousStatus + " to " + request.status());
             }
+            if (request.status() == EventStatus.OPEN_REGISTRATION && AWAITING_APPROVAL_STATUSES.contains(previousStatus)
+                    && !isEventApprover(actor)) {
+                throw new ApiException(HttpStatus.FORBIDDEN, "EVENT_APPROVAL_REQUIRED",
+                        "Sự kiện CLB phải được Đoàn Thanh niên phê duyệt trước khi mở đăng ký");
+            }
+            if (request.status() == EventStatus.PENDING_APPROVAL) {
+                event.setSubmittedForApprovalAt(now);
+                event.setSubmittedForApprovalBy(actor.id());
+            }
             event.setStatus(request.status());
             if (request.status() == EventStatus.COMPLETED) {
                 event.setCompletedAt(now);
@@ -385,8 +417,11 @@ public class EventServiceImpl implements EventService {
         }
 
         Event saved = eventRepository.save(event);
-        if (previousStatus == EventStatus.DRAFT && saved.getStatus() == EventStatus.OPEN_REGISTRATION) {
+        if (AWAITING_APPROVAL_STATUSES.contains(previousStatus) && saved.getStatus() == EventStatus.OPEN_REGISTRATION) {
             notifyClubMembers(saved.getClub(), saved.getDepartment(), saved);
+        } else if (previousStatus != EventStatus.PENDING_APPROVAL && saved.getStatus() == EventStatus.PENDING_APPROVAL
+                && approvalService != null) {
+            approvalService.notifyYouthUnionApprovers(saved);
         }
         if (previousStatus != EventStatus.CANCELLED && saved.getStatus() == EventStatus.CANCELLED) {
             for (UUID userId : registrationRepository.findRegisteredUserIds(saved.getId())) {

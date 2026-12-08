@@ -133,7 +133,7 @@ export function LanguageSwitcher({
         <button
           type="button"
           onClick={() => setOpen((prev) => !prev)}
-          aria-label={t('topbar.switchLanguage')}
+          aria-label={`${t('topbar.switchLanguage')} (${showNativeName ? localeMeta.nativeName : localeMeta.displayCode})`}
           aria-haspopup="listbox"
           aria-expanded={open}
           title={`${localeMeta.nativeName} (${localeMeta.displayCode})`}

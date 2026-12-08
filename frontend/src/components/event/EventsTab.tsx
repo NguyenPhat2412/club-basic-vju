@@ -6,6 +6,7 @@ import { qk } from "@/lib/api/query-keys";
 import { Calendar, FilterX, Plus, Search, X } from "lucide-react";
 import { apiModel, ClubActivityType, ClubEvent, Department, EventRegistration } from "@/lib/api";
 import { useSession } from "@/hooks/useSession";
+import { useCanApproveEvents } from "@/hooks/useCanApproveEvents";
 import { DataTable } from "@/components/shared/DataTable";
 import { FilterPopover } from "@/components/shared/FilterPopover";
 import { Pagination } from "@/components/shared/Pagination";
@@ -47,6 +48,7 @@ export function EventsTab({
   onError: (msg: string) => void;
 }) {
   const session = useSession();
+  const canOpenDirectly = useCanApproveEvents();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [deptFilter, setDeptFilter] = useState("");
@@ -121,7 +123,7 @@ export function EventsTab({
     if (!seen.size) Object.entries(EVENT_TYPE_LABELS).forEach(([k, v]) => seen.set(k, v));
     return Array.from(seen.entries());
   }, [activityTypes, allClubEvents.data?.items, typeLabelMap]);
-  const defaultNewEventForm = () => ({ ...EMPTY_EVENT_FORM, eventType: activityTypes.find((t) => t.status === "ACTIVE")?.code ?? "CLUB_EVENT" });
+  const defaultNewEventForm = () => ({ ...EMPTY_EVENT_FORM, status: canOpenDirectly ? "OPEN_REGISTRATION" : "PENDING_APPROVAL", eventType: activityTypes.find((t) => t.status === "ACTIVE")?.code ?? "CLUB_EVENT" });
 
   const summaryCounts = useMemo(() => {
     const list = allClubEvents.data?.items ?? [];
@@ -351,7 +353,7 @@ export function EventsTab({
       )}
 
       <UpsertEventModal
-        clubId={clubId} creating={creating} editing={editing} form={form} setForm={setForm} departments={departments} activityTypes={activityTypes}
+        clubId={clubId} canOpenDirectly={canOpenDirectly} creating={creating} editing={editing} form={form} setForm={setForm} departments={departments} activityTypes={activityTypes}
         onClose={() => { setCreating(false); setEditing(null); }}
         onSaved={(ev, isEdit) => {
           onNotice(isEdit ? `Đã cập nhật sự kiện "${ev.title}".` : `Đã tạo sự kiện "${ev.title}".`);

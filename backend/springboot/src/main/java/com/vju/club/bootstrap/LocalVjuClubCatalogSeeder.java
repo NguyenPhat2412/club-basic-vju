@@ -473,15 +473,14 @@ public class LocalVjuClubCatalogSeeder implements CommandLineRunner {
         if (user == null || club == null) {
             return;
         }
-        membershipRepository.findFirstByUser_IdAndClub_IdAndStatusNot(user.getId(), club.getId(), MembershipStatus.LEFT)
-                .orElseGet(() -> {
-                    Membership m = new Membership();
-                    m.setUser(user);
-                    m.setClub(club);
-                    m.setStatus(MembershipStatus.SUSPENDED);
-                    m.setJoinedAt(joinedAt);
-                    return membershipRepository.save(m);
-                });
+        if (membershipRepository.findFirstByUser_IdAndClub_IdAndStatusNot(user.getId(), club.getId(), MembershipStatus.LEFT).isEmpty()) {
+            Membership m = new Membership();
+            m.setUser(user);
+            m.setClub(club);
+            m.setStatus(MembershipStatus.SUSPENDED);
+            m.setJoinedAt(joinedAt);
+            membershipRepository.save(m);
+        }
     }
 
     private void seedRichEventsAndAttendances(
@@ -577,73 +576,64 @@ public class LocalVjuClubCatalogSeeder implements CommandLineRunner {
             // 3. CLOSED_REGISTRATION event showcase (PB-23: registration closed prior to event start; can reopen, complete, or cancel)
             if (closedRegClubs.contains(club.getCode())) {
                 String closedTitle = "Tổng duyệt & Chốt danh sách Nhân sự Sự kiện " + club.getCode();
-                existingEvents.stream()
-                        .filter(e -> closedTitle.equalsIgnoreCase(e.getTitle()))
-                        .findFirst()
-                        .orElseGet(() -> {
-                            Event ev = new Event();
-                            ev.setClub(club);
-                            ev.setDepartment(thirdDept);
-                            ev.setTitle(closedTitle);
-                            ev.setDescription("Buổi tổng duyệt sân khấu, âm thanh ánh sáng và phân công vị trí trực sự kiện sau khi chốt danh sách đăng ký của " + club.getName() + ".");
-                            ev.setEventType(EventType.CLUB_EVENT);
-                            ev.setLocation("Hội trường tầng 2 — Cơ sở Hòa Lạc");
-                            ev.setStartTime(now.plusDays(2).withHour(15).withMinute(0).withSecond(0).withNano(0));
-                            ev.setEndTime(now.plusDays(2).withHour(18).withMinute(0).withSecond(0).withNano(0));
-                            ev.setRegistrationDeadline(now.minusHours(4).withSecond(0).withNano(0));
-                            ev.setAllowCtv(true);
-                            ev.setMaxParticipants(45);
-                            ev.setStatus(EventStatus.CLOSED_REGISTRATION);
-                            return eventRepository.save(ev);
-                        });
+                if (existingEvents.stream().noneMatch(e -> closedTitle.equalsIgnoreCase(e.getTitle()))) {
+                    Event ev = new Event();
+                    ev.setClub(club);
+                    ev.setDepartment(thirdDept);
+                    ev.setTitle(closedTitle);
+                    ev.setDescription("Buổi tổng duyệt sân khấu, âm thanh ánh sáng và phân công vị trí trực sự kiện sau khi chốt danh sách đăng ký của " + club.getName() + ".");
+                    ev.setEventType(EventType.CLUB_EVENT);
+                    ev.setLocation("Hội trường tầng 2 — Cơ sở Hòa Lạc");
+                    ev.setStartTime(now.plusDays(2).withHour(15).withMinute(0).withSecond(0).withNano(0));
+                    ev.setEndTime(now.plusDays(2).withHour(18).withMinute(0).withSecond(0).withNano(0));
+                    ev.setRegistrationDeadline(now.minusHours(4).withSecond(0).withNano(0));
+                    ev.setAllowCtv(true);
+                    ev.setMaxParticipants(45);
+                    ev.setStatus(EventStatus.CLOSED_REGISTRATION);
+                    eventRepository.save(ev);
+                }
             }
 
             // 4. DRAFT event showcase (PB-21.1 / PB-23: internal draft hidden from public portal, ready to publish -> OPEN_REGISTRATION)
             if (draftClubs.contains(club.getCode())) {
                 String draftTitle = "[Bản nháp] Đề xuất Ngày hội Tuyển CTV Chuyên đề " + club.getCode();
-                existingEvents.stream()
-                        .filter(e -> draftTitle.equalsIgnoreCase(e.getTitle()))
-                        .findFirst()
-                        .orElseGet(() -> {
-                            Event ev = new Event();
-                            ev.setClub(club);
-                            ev.setDepartment(leadDept);
-                            ev.setTitle(draftTitle);
-                            ev.setDescription("Bản nháp kế hoạch tổ chức ngày hội giới thiệu các ban chuyên môn và tuyển cộng tác viên sự kiện học kỳ tới của " + club.getName() + ".");
-                            ev.setEventType(EventType.RECRUITMENT);
-                            ev.setLocation("Sảnh Tòa nhà VJU — Hòa Lạc");
-                            ev.setStartTime(now.plusDays(18).withHour(9).withMinute(0).withSecond(0).withNano(0));
-                            ev.setEndTime(now.plusDays(18).withHour(16).withMinute(0).withSecond(0).withNano(0));
-                            ev.setRegistrationDeadline(now.plusDays(15).withHour(23).withMinute(59).withSecond(0).withNano(0));
-                            ev.setAllowCtv(true);
-                            ev.setMaxParticipants(120);
-                            ev.setStatus(EventStatus.DRAFT);
-                            return eventRepository.save(ev);
-                        });
+                if (existingEvents.stream().noneMatch(e -> draftTitle.equalsIgnoreCase(e.getTitle()))) {
+                    Event ev = new Event();
+                    ev.setClub(club);
+                    ev.setDepartment(leadDept);
+                    ev.setTitle(draftTitle);
+                    ev.setDescription("Bản nháp kế hoạch tổ chức ngày hội giới thiệu các ban chuyên môn và tuyển cộng tác viên sự kiện học kỳ tới của " + club.getName() + ".");
+                    ev.setEventType(EventType.RECRUITMENT);
+                    ev.setLocation("Sảnh Tòa nhà VJU — Hòa Lạc");
+                    ev.setStartTime(now.plusDays(18).withHour(9).withMinute(0).withSecond(0).withNano(0));
+                    ev.setEndTime(now.plusDays(18).withHour(16).withMinute(0).withSecond(0).withNano(0));
+                    ev.setRegistrationDeadline(now.plusDays(15).withHour(23).withMinute(59).withSecond(0).withNano(0));
+                    ev.setAllowCtv(true);
+                    ev.setMaxParticipants(120);
+                    ev.setStatus(EventStatus.DRAFT);
+                    eventRepository.save(ev);
+                }
             }
 
             // 5. CANCELLED event showcase (PB-23: terminal cancelled state preserving historical registration records)
             if (cancelledClubs.contains(club.getCode())) {
                 String cancelledTitle = "[Đã huỷ] Giao lưu Ngoài trời (Dời lịch do thời tiết) " + club.getCode();
-                existingEvents.stream()
-                        .filter(e -> cancelledTitle.equalsIgnoreCase(e.getTitle()))
-                        .findFirst()
-                        .orElseGet(() -> {
-                            Event ev = new Event();
-                            ev.setClub(club);
-                            ev.setDepartment(secondDept);
-                            ev.setTitle(cancelledTitle);
-                            ev.setDescription("Hoạt động dã ngoại & giao lưu ngoài trời tạm huỷ do dự báo mưa lớn tại Hòa Lạc, giữ nguyên lịch sử đăng ký để thông báo lịch bù.");
-                            ev.setEventType(EventType.CLUB_EVENT);
-                            ev.setLocation("Khuôn viên Hồ trung tâm ĐHQGHN Hòa Lạc");
-                            ev.setStartTime(now.plusDays(5).withHour(8).withMinute(30).withSecond(0).withNano(0));
-                            ev.setEndTime(now.plusDays(5).withHour(11).withMinute(30).withSecond(0).withNano(0));
-                            ev.setRegistrationDeadline(now.plusDays(3).withHour(23).withMinute(59).withSecond(0).withNano(0));
-                            ev.setAllowCtv(true);
-                            ev.setMaxParticipants(80);
-                            ev.setStatus(EventStatus.CANCELLED);
-                            return eventRepository.save(ev);
-                        });
+                if (existingEvents.stream().noneMatch(e -> cancelledTitle.equalsIgnoreCase(e.getTitle()))) {
+                    Event ev = new Event();
+                    ev.setClub(club);
+                    ev.setDepartment(secondDept);
+                    ev.setTitle(cancelledTitle);
+                    ev.setDescription("Hoạt động dã ngoại & giao lưu ngoài trời tạm huỷ do dự báo mưa lớn tại Hòa Lạc, giữ nguyên lịch sử đăng ký để thông báo lịch bù.");
+                    ev.setEventType(EventType.CLUB_EVENT);
+                    ev.setLocation("Khuôn viên Hồ trung tâm ĐHQGHN Hòa Lạc");
+                    ev.setStartTime(now.plusDays(5).withHour(8).withMinute(30).withSecond(0).withNano(0));
+                    ev.setEndTime(now.plusDays(5).withHour(11).withMinute(30).withSecond(0).withNano(0));
+                    ev.setRegistrationDeadline(now.plusDays(3).withHour(23).withMinute(59).withSecond(0).withNano(0));
+                    ev.setAllowCtv(true);
+                    ev.setMaxParticipants(80);
+                    ev.setStatus(EventStatus.CANCELLED);
+                    eventRepository.save(ev);
+                }
             }
 
             // Register active club members & CTVs into club events (skipping DRAFT)

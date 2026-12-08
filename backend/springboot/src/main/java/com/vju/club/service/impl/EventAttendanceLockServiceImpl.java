@@ -72,6 +72,11 @@ public class EventAttendanceLockServiceImpl {
             throw new ApiException(HttpStatus.CONFLICT, "ATTENDANCE_LOCKED",
                     "Bảng điểm danh sự kiện đã được chốt và ký xác nhận trước đó");
         }
+        // Certificates are issued from this ledger, so it cannot be signed before the event takes place.
+        if (OffsetDateTime.now(clock).isBefore(event.getStartTime())) {
+            throw new ApiException(HttpStatus.CONFLICT, "EVENT_NOT_STARTED",
+                    "Chỉ chốt sổ & phát hành chứng nhận sau khi sự kiện đã bắt đầu");
+        }
 
         if (twoFactorOtpService != null) {
             twoFactorOtpService.requireCriticalActionOtpIfEnabled(

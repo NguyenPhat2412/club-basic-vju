@@ -106,7 +106,7 @@ export function UnitSwitcher({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-label={copy.ariaLabel}
+        aria-label={`${copy.ariaLabel}: ${currentUnit.clubCode} ${currentUnit.roleLabel}`}
         aria-haspopup="listbox"
         aria-expanded={open}
         title={`${currentUnit.clubCode} · ${currentUnit.roleLabel}`}
@@ -126,7 +126,7 @@ export function UnitSwitcher({
       {open && (
         <div
           role="listbox"
-          aria-label={copy.ariaLabel}
+          aria-label={`${copy.ariaLabel}: ${currentUnit.clubCode} ${currentUnit.roleLabel}`}
           className="fixed inset-x-3 top-14 z-50 rounded-xl border border-border bg-card p-1.5 shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:top-10 sm:w-80"
         >
           <div className="border-b border-border/70 px-2.5 py-2">

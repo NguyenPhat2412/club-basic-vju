@@ -160,24 +160,31 @@ public class EventApprovalServiceImpl {
         if (actor == null) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Authentication required");
         }
-        boolean isGlobal = authorizationService.hasGlobalPermission(actor, EventConstants.PERMISSION_UPDATE)
-                || authorizationService.hasGlobalPermission(actor, "club.update")
-                || authorizationService.hasGlobalPermission(actor, "user.view");
-        if (isGlobal) {
-            return;
-        }
-        boolean isDoanVjuOfficer = clubRepository.findByCodeIgnoreCase(DOAN_VJU_CODE)
-                .map(dtn -> authorizationService.hasPermission(actor, EventConstants.PERMISSION_UPDATE, dtn.getId(), null)
-                        || authorizationService.hasPermission(actor, EventConstants.PERMISSION_CREATE, dtn.getId(), null)
-                        || authorizationService.hasPermission(actor, "club.update", dtn.getId(), null))
-                .orElse(false);
-        if (!isDoanVjuOfficer) {
+        if (!isApprover(actor)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "PERMISSION_DENIED",
                     "Chỉ cán bộ Đoàn Thanh niên hoặc Quản trị hệ thống mới có quyền phê duyệt sự kiện");
         }
     }
 
-    private void notifyYouthUnionApprovers(Event event) {
+    /** Youth Union officers and global event/club managers may open events and set training points directly. */
+    public boolean isApprover(Actor actor) {
+        if (actor == null) {
+            return false;
+        }
+        boolean isGlobal = authorizationService.hasGlobalPermission(actor, EventConstants.PERMISSION_UPDATE)
+                || authorizationService.hasGlobalPermission(actor, "club.update")
+                || authorizationService.hasGlobalPermission(actor, "user.view");
+        if (isGlobal) {
+            return true;
+        }
+        return clubRepository.findByCodeIgnoreCase(DOAN_VJU_CODE)
+                .map(dtn -> authorizationService.hasPermission(actor, EventConstants.PERMISSION_UPDATE, dtn.getId(), null)
+                        || authorizationService.hasPermission(actor, EventConstants.PERMISSION_CREATE, dtn.getId(), null)
+                        || authorizationService.hasPermission(actor, "club.update", dtn.getId(), null))
+                .orElse(false);
+    }
+
+    public void notifyYouthUnionApprovers(Event event) {
         Club dtn = clubRepository.findByCodeIgnoreCase(DOAN_VJU_CODE).orElse(null);
         if (dtn == null) {
             return;

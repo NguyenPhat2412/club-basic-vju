@@ -181,7 +181,10 @@ class EventApprovalAndCsvImportTest {
         sv2.setStudentCode("23110002");
         sv2.setEmail("sv2@vju.ac.vn");
 
-        draftEvent.setStatus(EventStatus.OPEN_REGISTRATION);
+        draftEvent.setStatus(EventStatus.CLOSED_REGISTRATION);
+        draftEvent.setStartTime(OffsetDateTime.parse("2026-12-06T12:00:00Z"));
+        draftEvent.setEndTime(OffsetDateTime.parse("2026-12-06T15:00:00Z"));
+        draftEvent.setRegistrationDeadline(OffsetDateTime.parse("2026-12-05T12:00:00Z"));
         when(eventRepository.lockById(draftEvent.getId())).thenReturn(Optional.of(draftEvent));
         when(eventRepository.findWithRelationsById(draftEvent.getId())).thenReturn(Optional.of(draftEvent));
         when(authorizationService.hasPermission(officer, EventConstants.PERMISSION_ATTENDANCE, club.getId(), null)).thenReturn(true);
@@ -206,6 +209,20 @@ class EventApprovalAndCsvImportTest {
         assertEquals(2, res.createdRegistrationsCount());
         assertEquals(2, res.skippedCount());
         assertEquals(2, res.errors().size());
+    }
+
+    @Test
+    void importAttendance_rejectsEventThatHasNotStarted() {
+        Actor officer = new Actor(UUID.randomUUID());
+        draftEvent.setStatus(EventStatus.OPEN_REGISTRATION);
+        when(eventRepository.lockById(draftEvent.getId())).thenReturn(Optional.of(draftEvent));
+        when(eventRepository.findWithRelationsById(draftEvent.getId())).thenReturn(Optional.of(draftEvent));
+        when(authorizationService.hasPermission(officer, EventConstants.PERMISSION_ATTENDANCE, club.getId(), null)).thenReturn(true);
+
+        ApiException ex = assertThrows(ApiException.class, () -> csvImportService.importAttendance(
+                officer, draftEvent.getId(),
+                new ImportAttendanceRequest(List.of(new AttendanceImportRow("23110001", null, null, AttendanceStatus.PRESENT)), true, null)));
+        assertEquals("EVENT_NOT_STARTED", ex.getCode());
     }
 
     @Test

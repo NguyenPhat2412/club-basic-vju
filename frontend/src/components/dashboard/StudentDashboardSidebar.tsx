@@ -157,7 +157,7 @@ export function DashboardLatestNotifications({
                         {item.title}
                       </p>
                     </div>
-                    <span className="shrink-0 text-[10.5px] text-slate-400 tabular-nums">
+                    <span className="shrink-0 text-[10.5px] text-slate-600 tabular-nums">
                       {formatDateTime(item.createdAt)}
                     </span>
                   </div>
