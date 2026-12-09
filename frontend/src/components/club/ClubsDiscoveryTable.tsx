@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Clock3, Compass, Eye, LogIn, Send, Settings2, Sparkles, UserPlus } from "lucide-react";
+import { CheckCircle2, Clock3, Compass, Eye, LogIn, Send, Settings2, Sparkles, UserPlus, Users } from "lucide-react";
 import { ApplicationSummary, Club, Membership } from "@/lib/api";
 import { ClubMediaItem } from "@/lib/media";
 import { ClubAvatar } from "@/components/shared/ClubMedia";
@@ -166,6 +166,18 @@ export function ClubsDiscoveryTable({
             <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
               {c.description || "Chưa có mô tả chi tiết."}
             </p>
+          ),
+        },
+        {
+          key: "followers",
+          header: "Theo dõi",
+          className: "whitespace-nowrap text-right",
+          sortValue: (c) => c.followersCount ?? 0,
+          render: (c) => (
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-foreground tabular-nums">
+              <Users size={12} className="text-primary" />
+              {c.followersCount ?? 0}
+            </span>
           ),
         },
         {

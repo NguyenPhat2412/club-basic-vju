@@ -9,6 +9,7 @@ import org.mapstruct.Mapping;
 @Mapper
 public interface ClubMapper {
     @Mapping(target = "overviewConfig", expression = "java(com.vju.club.dto.record.ClubOverviewConfig.fromJson(club.getOverviewConfig()))")
+    @Mapping(target = "followersCount", constant = "0L")
     ClubResponse toResponse(Club club);
 
     @Mapping(target = "overviewConfig", expression = "java(com.vju.club.dto.record.ClubOverviewConfig.fromJson(club.getOverviewConfig()))")

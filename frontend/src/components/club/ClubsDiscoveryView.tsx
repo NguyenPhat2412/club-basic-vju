@@ -4,7 +4,7 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { qk } from "@/lib/api/query-keys";
-import { CheckCircle2, Clock3, Compass, FilterX, LayoutGrid, Search, Send, Settings2, ShieldCheck, Table2, X } from "lucide-react";
+import { CheckCircle2, Clock3, Compass, FilterX, LayoutGrid, Search, Send, Settings2, ShieldCheck, Table2, Users, X } from "lucide-react";
 import { apiModel, ApplicationSummary, Club, Membership } from "@/lib/api";
 import { isYouthUnion, unitApplyCtaLabel } from "@/lib/club/youth-union";
 import { ClubMediaItem, clubSlugFromCode } from "@/lib/media";
@@ -128,6 +128,10 @@ function ClubsDiscoveryContent() {
     () => (youthUnion ? items.filter((c) => c.id !== youthUnion.id) : items),
     [items, youthUnion]
   );
+  const totalFollowers = useMemo(
+    () => (clubs.data?.items ?? []).reduce((sum, c) => sum + (c.followersCount ?? 0), 0),
+    [clubs.data?.items]
+  );
   const youthUnionMember = youthUnion ? currentMembershipByClub.get(youthUnion.id) : undefined;
   const youthUnionPending = youthUnion ? pendingAppByClub.get(youthUnion.id) : undefined;
   const hasActiveFilter = search.trim() !== "" || category !== "" || relationFilter !== "";
@@ -190,6 +194,11 @@ function ClubsDiscoveryContent() {
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           <CountBadge>
+            <span className="inline-flex items-center gap-1 tabular-nums">
+              <Users size={11} className="text-primary" /> {totalFollowers} lượt theo dõi
+            </span>
+          </CountBadge>
+          <CountBadge>
             {youthUnion ? `${clubItems.length} CLB · 1 ĐTN` : `${clubs.data?.total ?? items.length} CLB`}
           </CountBadge>
           <div className="inline-flex h-8 items-center rounded-lg border border-border bg-muted/40 p-0.5" role="group" aria-label="Chế độ hiển thị">
@@ -228,6 +237,9 @@ function ClubsDiscoveryContent() {
                     <code className="rounded-md bg-primary/10 px-2 py-0.5 font-mono text-[11px] font-bold text-primary">
                       {youthUnion.code}
                     </code>
+                    <Badge tone="neutral" dot={false}>
+                      <Users size={11} className="text-primary" /> {youthUnion.followersCount ?? 0} theo dõi
+                    </Badge>
                     {youthUnionMember && (
                       <Badge tone={youthUnionMember.status === "SUSPENDED" ? "pending" : "success"} dot={false}>
                         <CheckCircle2 size={11} /> {youthUnionMember.status === "SUSPENDED" ? "Tạm đình chỉ" : "Thành viên / Ban ĐTN"}

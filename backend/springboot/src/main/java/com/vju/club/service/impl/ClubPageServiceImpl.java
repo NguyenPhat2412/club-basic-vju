@@ -3,6 +3,7 @@ package com.vju.club.service.impl;
 import com.vju.club.common.CertificateConstants;
 import com.vju.club.common.ClubConstants;
 import com.vju.club.common.OffsetLimitRequest;
+import com.vju.club.config.CacheConfig;
 import com.vju.club.dto.request.CreateClubPostRequest;
 import com.vju.club.dto.request.UpdateClubPostRequest;
 import com.vju.club.dto.response.ClubFollowStatusResponse;
@@ -26,6 +27,8 @@ import com.vju.club.security.PermissionAuthorizationService;
 import com.vju.club.service.AuditService;
 import com.vju.club.service.ClubPageService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
@@ -195,6 +198,7 @@ public class ClubPageServiceImpl implements ClubPageService {
 
     @Override
     @Transactional
+    @CacheEvict(cacheNames = {CacheConfig.CACHE_PUBLIC_CLUBS, CacheConfig.CACHE_PUBLIC_CLUB_DETAIL}, allEntries = true)
     public ClubFollowStatusResponse toggleFollow(Actor actor, UUID clubId) {
         requireClub(clubId);
         boolean following;
@@ -203,8 +207,12 @@ public class ClubPageServiceImpl implements ClubPageService {
             followerRepository.flush();
             following = false;
         } else {
-            followerRepository.saveAndFlush(new ClubFollower(clubId, actor.id()));
-            following = true;
+            try {
+                followerRepository.saveAndFlush(new ClubFollower(clubId, actor.id()));
+                following = true;
+            } catch (DataIntegrityViolationException ignored) {
+                following = true;
+            }
         }
         long count = followerRepository.countByClubId(clubId);
         return new ClubFollowStatusResponse(clubId, following, count);

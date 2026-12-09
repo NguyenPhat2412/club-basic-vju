@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, CheckCircle2, Clock3, Images, Mail } from "lucide-react";
+import { Building2, CheckCircle2, Clock3, Images, Mail, Users } from "lucide-react";
 import { ClubMediaItem } from "@/lib/media";
 import { ClubAvatar, ClubCoverBanner } from "@/components/shared/ClubMedia";
 import { Badge, StatusBadge } from "@/components/ui/badge";
@@ -54,6 +54,9 @@ export function ClubDiscoveryCard({
                 {club.activityField}
               </span>
             )}
+            <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 text-[10px] font-bold text-slate-800 shadow-xs tabular-nums">
+              <Users size={10} className="text-primary" /> {club.followersCount ?? 0} theo dõi
+            </span>
           </div>
           <div className="absolute right-3 top-3">
             <StatusBadge status={club.status} />

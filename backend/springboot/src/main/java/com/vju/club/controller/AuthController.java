@@ -104,8 +104,10 @@ public class AuthController {
     @PublicEndpoint(reason = "Handing the browser its CSRF cookie before the first POST")
     @GetMapping(ApiPaths.AUTH_CSRF)
     public ResponseEntity<Void> csrf(CsrfToken token) {
-        token.getToken();
-        return ResponseEntity.noContent().build();
+        String value = token.getToken();
+        return ResponseEntity.noContent()
+                .header("X-XSRF-TOKEN", value != null ? value : "")
+                .build();
     }
 
     @PublicEndpoint(reason = "Starting a session")

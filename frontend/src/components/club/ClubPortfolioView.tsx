@@ -4,21 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import {
-  ArrowLeft,
-  Building2,
-  CalendarRange,
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  Clock3,
-  ExternalLink,
-  Images,
-  Mail,
-  Send,
-  Settings2,
-  Share2,
-  Users,
-  X,
+  ArrowLeft, Building2, CalendarRange, CheckCircle2, ChevronLeft, ChevronRight,
+  Clock3, ExternalLink, Images, Mail, Send, Settings2, Share2, Users, X,
 } from "lucide-react";
 import { apiModel } from "@/lib/api";
 import { UserAvatar } from "@/components/user/UserAvatar";
@@ -74,6 +61,11 @@ export function ClubPortfolioView({ clubId }: { clubId: string }) {
     queryFn: () => apiModel.publicClubFacebookPosts(clubId, 4),
     enabled: Boolean(clubId),
   });
+  const followSummary = useQuery({
+    queryKey: qk.publicClubFollowStatus(clubId, session.user?.id ?? (session.user ? "auth" : "anon")),
+    queryFn: () => apiModel.publicClubFollowStatus(clubId),
+    enabled: Boolean(clubId) && session.settled,
+  });
 
   if (clubQuery.isPending) {
     return (
@@ -103,6 +95,7 @@ export function ClubPortfolioView({ clubId }: { clubId: string }) {
   }
 
   const club = clubQuery.data;
+  const liveFollowersCount = followSummary.data?.followersCount ?? club.followersCount ?? 0;
   const isDtn = isYouthUnion(club);
   const applyCta = unitApplyCtaLabel(club.code);
   const media = mediaCatalog.data?.clubs[clubSlugFromCode(club.code)];
@@ -177,7 +170,10 @@ export function ClubPortfolioView({ clubId }: { clubId: string }) {
           fallbackUrl={media?.cover}
           className="h-44 w-full sm:h-52"
         >
-          <div className="absolute right-3.5 top-3.5 flex items-center gap-2">
+          <div className="absolute right-3.5 top-3.5 flex flex-wrap items-center justify-end gap-2">
+            <span className="inline-flex items-center gap-1 rounded-full bg-card/95 px-3 py-0.5 text-[11px] font-bold text-foreground shadow-xs tabular-nums">
+              <Users size={11} className="text-primary" /> {liveFollowersCount} người theo dõi
+            </span>
             {club.activityField && (
               <span className="rounded-full bg-card/95 px-3 py-0.5 text-[11px] font-bold text-primary shadow-xs">
                 {club.activityField}

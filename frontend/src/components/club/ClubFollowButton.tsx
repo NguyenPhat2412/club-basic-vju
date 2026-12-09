@@ -35,6 +35,10 @@ export function ClubFollowButton({
     onSuccess: (updated) => {
       queryClient.setQueryData(qk.publicClubFollowStatus(clubId, viewerScope), updated);
       void queryClient.invalidateQueries({ queryKey: qk.publicClubFollowStatus(clubId) });
+      void queryClient.invalidateQueries({ queryKey: qk.publicClubDetail(clubId) });
+      void queryClient.invalidateQueries({ queryKey: qk.publicClubs() });
+      void queryClient.invalidateQueries({ queryKey: qk.clubs() });
+      void queryClient.invalidateQueries({ queryKey: qk.home("public-clubs") });
       toast.success(
         updated.following
           ? "Đã theo dõi câu lạc bộ."

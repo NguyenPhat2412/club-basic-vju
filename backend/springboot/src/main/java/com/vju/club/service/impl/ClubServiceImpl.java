@@ -74,6 +74,9 @@ public class ClubServiceImpl implements ClubService {
     @Autowired(required = false)
     private AiTranslationService aiTranslationService;
 
+    @Autowired(required = false)
+    private com.vju.club.repository.ClubFollowerRepository clubFollowerRepository;
+
     public ClubServiceImpl(
             ClubRepository clubRepository,
             PermissionAuthorizationService authorizationService,
@@ -122,7 +125,7 @@ public class ClubServiceImpl implements ClubService {
         Sort sort = Sort.by(Sort.Order.asc("name"), Sort.Order.asc("id"));
         OffsetLimitRequest page = new OffsetLimitRequest(offset, limit, sort);
         Page<Club> clubPage = clubRepository.findAll(spec, page);
-        List<ClubResponse> clubs = clubPage.getContent().stream().map(clubMapper::toResponse).toList();
+        List<ClubResponse> clubs = attachFollowerCounts(clubPage.getContent().stream().map(clubMapper::toResponse).toList());
         return new PageResponse<>(clubs, clubPage.getTotalElements(), offset, limit);
     }
 
@@ -137,8 +140,8 @@ public class ClubServiceImpl implements ClubService {
     @Transactional(readOnly = true)
     @Cacheable(cacheNames = CacheConfig.CACHE_PUBLIC_CLUB_DETAIL, key = "#clubId")
     public ClubResponse getPublic(UUID clubId) {
-        return clubMapper.toResponse(clubRepository.findByIdAndStatus(clubId, ClubStatus.ACTIVE)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "CLUB_NOT_FOUND", "Club not found")));
+        return attachFollowerCount(clubMapper.toResponse(clubRepository.findByIdAndStatus(clubId, ClubStatus.ACTIVE)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "CLUB_NOT_FOUND", "Club not found"))));
     }
 
     @Override
@@ -168,7 +171,7 @@ public class ClubServiceImpl implements ClubService {
         Sort sort = Sort.by(Sort.Order.asc("name"), Sort.Order.asc("id"));
         OffsetLimitRequest page = new OffsetLimitRequest(offset, limit, sort);
         Page<Club> clubPage = clubRepository.findAll(spec, page);
-        List<ClubResponse> clubs = clubPage.getContent().stream().map(clubMapper::toResponse).toList();
+        List<ClubResponse> clubs = attachFollowerCounts(clubPage.getContent().stream().map(clubMapper::toResponse).toList());
         return new PageResponse<>(clubs, clubPage.getTotalElements(), offset, limit);
     }
 
@@ -176,9 +179,26 @@ public class ClubServiceImpl implements ClubService {
     @Transactional(readOnly = true)
     public ClubResponse get(Actor actor, UUID clubId) {
         if (authorizationService.hasPermission(actor, ClubConstants.PERMISSION_VIEW, clubId, null)) {
-            return clubMapper.toResponse(findClub(clubId));
+            return attachFollowerCount(clubMapper.toResponse(findClub(clubId)));
         }
         return getPublic(clubId);
+    }
+
+    private List<ClubResponse> attachFollowerCounts(List<ClubResponse> clubs) {
+        if (clubFollowerRepository == null || clubs.isEmpty()) return clubs;
+        List<UUID> ids = clubs.stream().map(ClubResponse::id).toList();
+        Map<UUID, Long> counts = new LinkedHashMap<>();
+        for (Object[] row : clubFollowerRepository.countGroupedByClubIds(ids)) {
+            if (row != null && row.length >= 2 && row[0] instanceof UUID id && row[1] instanceof Number num) {
+                counts.put(id, num.longValue());
+            }
+        }
+        return clubs.stream().map(c -> ClubResponse.copyWithFollowersCount(c, counts.getOrDefault(c.id(), 0L))).toList();
+    }
+
+    private ClubResponse attachFollowerCount(ClubResponse club) {
+        if (clubFollowerRepository == null || club == null) return club;
+        return ClubResponse.copyWithFollowersCount(club, clubFollowerRepository.countByClubId(club.id()));
     }
 
     @Override
