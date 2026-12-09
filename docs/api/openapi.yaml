@@ -9358,6 +9358,11 @@ components:
           type:
           - integer
           - 'null'
+        followersCount:
+          type: integer
+          format: int64
+          minimum: 0
+          readOnly: true
         id:
           type: string
           format: uuid
