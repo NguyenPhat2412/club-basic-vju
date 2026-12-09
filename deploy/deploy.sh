@@ -17,8 +17,11 @@ ssh "$HOST" "flock /var/lock/vju-club-deploy.lock bash -c 'set -e
   install -m 644 $APP/releases/next/deploy/backup/vju-club-backup.cron /etc/cron.d/vju-club-backup
   BACKUP_TAG=predeploy $APP/bin/backup-db.sh || echo \"INFO: skipping pre-deploy DB dump (postgres not yet initialized)\"
   cd $APP/releases/next/deploy
-  docker compose -f compose.prod.yml --env-file .env build
-  docker compose -f compose.prod.yml --env-file .env up -d --remove-orphans
+  # Build sequentially with explicit RAM caps so the shared 8GB VPS never thrashes swap.
+  COMPOSE_PARALLEL_LIMIT=1 docker compose -f compose.prod.yml --env-file .env build --memory 1536m backend
+  COMPOSE_PARALLEL_LIMIT=1 docker compose -f compose.prod.yml --env-file .env build --memory 1792m frontend
+  docker compose -f compose.prod.yml --env-file .env up -d --no-build --remove-orphans
+  docker image prune -f >/dev/null 2>&1 || true
   cd $APP/releases && rm -rf previous && { [ -d current ] && mv current previous || true; } && mv next current
   grep -q \"api/v1/ws\" /etc/nginx/sites-available/vju-club 2>/dev/null || echo \"WARNING: /etc/nginx/sites-available/vju-club is missing api/v1/ws WebSocket Upgrade block\" >&2
   docker compose -f $APP/releases/current/deploy/compose.prod.yml --env-file $APP/deploy/.env ps'"

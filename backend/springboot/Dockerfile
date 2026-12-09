@@ -1,6 +1,7 @@
 # syntax=docker/dockerfile:1
 FROM eclipse-temurin:21-jdk AS build
 WORKDIR /app
+ENV MAVEN_OPTS="-Xmx768m -XX:MaxMetaspaceSize=256m"
 COPY .mvn .mvn
 COPY mvnw pom.xml ./
 RUN ./mvnw -q dependency:go-offline
