@@ -216,7 +216,7 @@ export function ProfileCertificatesCard() {
                   </button>
                 ))}
               </div>
-              <div className="relative min-w-0 flex-1 sm:max-w-[230px]">
+              <div className="relative w-full min-w-[170px] flex-1 sm:max-w-[230px]">
                 <Search
                   size={13}
                   className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-muted-foreground"

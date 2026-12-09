@@ -1,15 +1,17 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ReactNode, Suspense, useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { ReactNode, Suspense, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { qk } from "@/lib/api/query-keys";
 import { authApi } from "@/api/auth/auth.api";
 import { buildNavigationSections, resolveActiveNavMeta } from "@/config/navigation";
+import { isYouthUnionCode } from "@/lib/club/youth-union";
 import {
   useGlobalRealtimeNotifications,
   useUnreadNotificationSummary,
 } from "@/hooks/notification/useGlobalRealtimeNotifications";
+import { useActiveUnit } from "@/hooks/useActiveUnit";
 import { useOptionalSession } from "@/hooks/useOptionalSession";
 import { useI18n } from "@/providers/I18nContext";
 import { ChatDockProvider } from "@/providers/ChatDockProvider";
@@ -22,16 +24,6 @@ import { FirstLoginPassword } from "./FirstLoginPassword";
 import { SidebarNav } from "./SidebarNav";
 import { MaintenanceNoticeScreen, SystemGlobalBanner, usePublicSystemStatus } from "./SystemGlobalBanner";
 import { Topbar } from "./Topbar";
-import { WorkspaceEmptyState } from "./WorkspaceEmptyState";
-import { WorkspaceTabBar } from "./WorkspaceTabBar";
-import {
-  ensureWorkspaceTabOpen,
-  parseStoredTabIds,
-  resolveTabId,
-  resolveTabIdFromHref,
-  subscribeWorkspaceTabs,
-  workspaceTabsStorageKey,
-} from "./WorkspaceTabSpecs";
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
@@ -50,41 +42,12 @@ function AppShellInner({ children }: { children: ReactNode }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const session = useOptionalSession();
-  const { locale, tr } = useI18n();
-  const tabsStorageKey = workspaceTabsStorageKey(session.user?.id);
-  const rawStoredTabs = useSyncExternalStore(
-    subscribeWorkspaceTabs,
-    () => {
-      try {
-        return window.localStorage.getItem(tabsStorageKey);
-      } catch {
-        return null;
-      }
-    },
-    () => null
-  );
-  const parsedStoredTabs = parseStoredTabIds(rawStoredTabs);
-  const isWorkspaceEmpty = Boolean(
-    session.user && !session.mustChangePassword && parsedStoredTabs !== null && parsedStoredTabs.length === 0
-  );
-
-  const handleOpenHref = useCallback(
-    (href: string) => {
-      const tabId = resolveTabIdFromHref(href);
-      if (tabId) {
-        const currentRouteTabId = resolveTabId(pathname, currentTab, currentTier);
-        ensureWorkspaceTabOpen(tabsStorageKey, tabId, currentRouteTabId);
-      }
-    },
-    [currentTab, currentTier, pathname, tabsStorageKey]
-  );
+  const { activeUnit, units } = useActiveUnit();
+  const { locale } = useI18n();
 
   const publicClubRoute =
     pathname === "/clubs" || pathname.startsWith("/clubs/") || pathname === "/events";
-  const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [closedSections, setClosedSections] = useState<Set<string>>(new Set());
-  const [closedGroups, setClosedGroups] = useState<Set<string>>(new Set());
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<AuthModalMode>("login");
@@ -127,21 +90,26 @@ function AppShellInner({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
-        e.preventDefault();
-        setCollapsed((v) => !v);
-      }
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
     };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, []);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen]);
+
+  const isSystemAdmin = session.can("setting.update") || session.hasGlobal("role.manage");
+  const isYouthUnionOfficer =
+    !isSystemAdmin &&
+    (units.some((u) => isYouthUnionCode(u.clubCode) && u.isLeadership) ||
+      isYouthUnionCode(activeUnit?.clubCode));
 
   const sections = buildNavigationSections({
     authenticated: Boolean(session.user),
     mustChangePassword: Boolean(session.mustChangePassword),
     can: session.can,
     hasGlobal: session.hasGlobal,
+    isYouthUnionOfficer,
   });
 
   const activeNavMeta = resolveActiveNavMeta(sections, pathname, currentTab, currentTier);
@@ -150,7 +118,6 @@ function AppShellInner({ children }: { children: ReactNode }) {
   );
   const realtimeReady = Boolean(session.user && !session.mustChangePassword);
   const publicSystemStatus = usePublicSystemStatus();
-  const isSystemAdmin = session.can("setting.update");
   const maintenanceBlocked = Boolean(publicSystemStatus.data?.maintenanceMode && !isSystemAdmin);
   useGlobalRealtimeNotifications({
     enabled: realtimeReady,
@@ -171,70 +138,40 @@ function AppShellInner({ children }: { children: ReactNode }) {
     router.replace("/home");
   };
 
-  const toggleSection = (id: string) =>
-    setClosedSections((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-
-  const toggleGroup = (id: string) =>
-    setClosedGroups((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-
   return (
     <ChatDockProvider key={session.user?.id ?? "guest"} userId={session.user?.id}>
     <div className="flex h-svh min-h-0 w-full overflow-hidden bg-background text-foreground">
-      <div className="hidden h-full shrink-0 lg:block">
+      <div className="hidden h-full shrink-0 md:block">
         <SidebarNav
-          collapsed={collapsed}
-          onToggleCollapsed={() => setCollapsed((v) => !v)}
           onCloseMobile={() => setMobileOpen(false)}
           sections={sections}
-          closedSections={closedSections}
-          closedGroups={closedGroups}
-          onToggleSection={toggleSection}
-          onToggleGroup={toggleGroup}
-          pathname={isWorkspaceEmpty ? "" : pathname}
-          currentTab={isWorkspaceEmpty ? null : currentTab}
-          currentTier={isWorkspaceEmpty ? null : currentTier}
+          pathname={pathname}
+          currentTab={currentTab}
+          currentTier={currentTier}
           user={session.user}
           mustChangePassword={session.mustChangePassword}
           unreadSummary={unreadSummary.data}
           onSignOut={signOut}
-          onOpenHref={handleOpenHref}
         />
       </div>
 
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-50 flex bg-black/50 backdrop-blur-2xs lg:hidden"
+          className="fixed inset-0 z-[60] flex bg-black/50 backdrop-blur-2xs md:hidden"
           onClick={() => setMobileOpen(false)}
         >
           <div className="h-full" onClick={(e) => e.stopPropagation()}>
             <SidebarNav
               isMobile
-              collapsed={collapsed}
-              onToggleCollapsed={() => setCollapsed((v) => !v)}
               onCloseMobile={() => setMobileOpen(false)}
               sections={sections}
-              closedSections={closedSections}
-              closedGroups={closedGroups}
-              onToggleSection={toggleSection}
-              onToggleGroup={toggleGroup}
-              pathname={isWorkspaceEmpty ? "" : pathname}
-              currentTab={isWorkspaceEmpty ? null : currentTab}
-              currentTier={isWorkspaceEmpty ? null : currentTier}
+              pathname={pathname}
+              currentTab={currentTab}
+              currentTier={currentTier}
               user={session.user}
               mustChangePassword={session.mustChangePassword}
               unreadSummary={unreadSummary.data}
               onSignOut={signOut}
-              onOpenHref={handleOpenHref}
             />
           </div>
         </div>
@@ -242,9 +179,9 @@ function AppShellInner({ children }: { children: ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <Topbar
-          groupLabel={isWorkspaceEmpty ? tr("Không gian làm việc") : activeNavMeta.groupLabel}
-          pageTitle={isWorkspaceEmpty ? tr("Bắt đầu nhanh") : activeNavMeta.pageTitle}
-          pathname={isWorkspaceEmpty ? "" : pathname}
+          groupLabel={activeNavMeta.groupLabel}
+          pageTitle={activeNavMeta.pageTitle}
+          pathname={pathname}
           sections={sections}
           canManageWorkspace={canManageWorkspace}
           onMenu={() => setMobileOpen(true)}
@@ -253,27 +190,12 @@ function AppShellInner({ children }: { children: ReactNode }) {
           subtitle={session.user?.studentCode || session.user?.email}
           avatarUrl={session.user?.avatarUrl}
           onPassword={() => setPasswordOpen(true)}
-          onProfile={() => {
-            handleOpenHref("/profile");
-            router.push("/profile");
-          }}
+          onProfile={() => router.push("/profile")}
           onSignOut={signOut}
           onLogin={() => openAuthModal("login")}
           onRegister={() => openAuthModal("register")}
-          notificationsActive={!isWorkspaceEmpty && pathname === "/notifications"}
-          onOpenHref={handleOpenHref}
+          notificationsActive={pathname === "/notifications"}
         />
-
-        {!session.mustChangePassword && (session.user || publicClubRoute) && (
-          <WorkspaceTabBar
-            sections={sections}
-            pathname={pathname}
-            currentTab={currentTab}
-            currentTier={currentTier}
-            authenticated={Boolean(session.user)}
-            userId={session.user?.id}
-          />
-        )}
 
         <SystemGlobalBanner isAdmin={isSystemAdmin} />
 
@@ -286,15 +208,6 @@ function AppShellInner({ children }: { children: ReactNode }) {
             <MaintenanceNoticeScreen message={publicSystemStatus.data?.maintenanceMessage} />
           ) : session.user && session.mustChangePassword ? (
             <FirstLoginPassword email={session.user.email} />
-          ) : isWorkspaceEmpty ? (
-            <WorkspaceEmptyState
-              sections={sections}
-              userName={session.user?.fullName || session.user?.email}
-              onOpenShortcut={(href) => {
-                handleOpenHref(href);
-                router.push(href);
-              }}
-            />
           ) : session.user || publicClubRoute ? (
             children
           ) : null}

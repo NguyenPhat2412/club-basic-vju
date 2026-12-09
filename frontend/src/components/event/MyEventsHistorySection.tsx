@@ -135,7 +135,6 @@ export function MyEventsHistorySection({
         <EmptyState
           icon={<Calendar />}
           title={hasFilters ? "Không có sự kiện khớp bộ lọc" : "Bạn chưa đăng ký sự kiện nào"}
-          description="Hãy chuyển sang tab Khám phá sự kiện để đăng ký tham gia hoạt động hoặc làm Cộng tác viên."
           actionLabel={hasFilters ? "Xoá bộ lọc" : "Khám phá sự kiện"}
           onAction={hasFilters ? () => { setSearch(""); setRegStatusFilter(""); setRoleFilter(""); setAttFilter(""); setHistoryOffset(0); } : onDiscoverTab}
         />

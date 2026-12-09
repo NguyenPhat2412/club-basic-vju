@@ -1,8 +1,8 @@
 import { ReactNode } from "react";
 import { Building2, CalendarCheck2, ShieldCheck, UserRound, UsersRound } from "lucide-react";
 import { getPresentationLocale } from "@/i18n/config";
-import { translateUiText } from "@/i18n/translator";
 import { CLUB_MANAGEMENT_KEYS } from "@/hooks/useSession";
+import { translateNavLabel } from "./navigation-labels";
 
 export type SubNavItem = {
   href: string;
@@ -26,49 +26,14 @@ export type NavSection = {
   groups: NavParentGroup[];
 };
 
-const NAV_LABEL_FALLBACKS: Record<string, { en: string; ja: string }> = {
-  "Sự kiện các CLB": { en: "Club Events", ja: "クラブイベント" },
-  "Loại hoạt động": { en: "Activity Types", ja: "活動カテゴリ" },
-  "Danh mục loại hoạt động": { en: "Activity Type Catalog", ja: "活動カテゴリ一覧" },
-  "Chứng nhận": { en: "Certificates", ja: "証明書管理" },
-  "Quản lý & Thống kê Chứng nhận": { en: "Certificate Management & Stats", ja: "証明書管理・統計" },
-  "Công việc & Lịch cá nhân": { en: "Tasks & Personal Schedule", ja: "タスク・個人スケジュール" },
-  "Thành viên & Tuyển quân": { en: "Members & Recruitment", ja: "メンバー・募集" },
-  "Các ban hoạt động": { en: "Departments", ja: "専門部署" },
-  "Tuyển thành viên": { en: "Member Recruitment", ja: "部員募集" },
-  "Tuyển thành viên & Hồ sơ": { en: "Member Recruitment & Applications", ja: "部員募集・入部申請" },
-  "Tuyển thành viên & Đợt tuyển": { en: "Member Recruitment Rounds", ja: "部員募集期設定" },
-  "Kho tài liệu & Văn bản": { en: "Club Documents & Templates", ja: "クラブ資料・申請書類" },
-  "Quỹ & Thu – Chi": { en: "Finance & Ledger", ja: "会計・収支" },
-  "Quỹ & Thu – Chi CLB": { en: "Club Finance & Ledger", ja: "クラブ会計・収支管理" },
-  "Biểu quyết": { en: "Internal Polls", ja: "内部投票" },
-  "Biểu quyết nội bộ": { en: "Club Internal Polls", ja: "クラブ内部投票" },
-  "Không gian & Chat CLB": { en: "Club Workspace & Chat", ja: "クラブスペース・チャット" },
-  "Đơn ứng tuyển của tôi": { en: "My Applications", ja: "入部申請履歴" },
-  "Hoạt động & Tài liệu": { en: "Activities & Documents", ja: "活動・資料" },
-  "Cổng thông tin": { en: "Information Portal", ja: "情報ポータル" },
-  "Hệ thống CLB sinh viên": { en: "Student Club System", ja: "学生クラブ管理システム" },
-  "Không gian quản lý CLB": { en: "Club Management Workspace", ja: "クラブ管理ワークスペース" },
-  "Phát thông báo": { en: "Broadcast Center", ja: "一斉通知配信" },
-  "Tài liệu hệ thống": { en: "System Documents", ja: "システム文書" },
-  "Hỗ trợ & Báo lỗi": { en: "Support & Bug Report", ja: "サポート・不具合報告" },
-  "Quản lý Báo lỗi & Hỗ trợ": { en: "Support & Bug Reports", ja: "不具合報告・サポート管理" },
-};
-
-function translateNavLabel(text: string, locale: ReturnType<typeof getPresentationLocale>): string {
-  if (locale === "vi") return text;
-  const fallback = NAV_LABEL_FALLBACKS[text]?.[locale];
-  if (fallback) return fallback;
-  return translateUiText(text, locale);
-}
-
 export function buildNavigationSections(params: {
   authenticated: boolean;
   mustChangePassword: boolean;
   can: (permissionKey: string) => boolean;
   hasGlobal?: (permissionKey: string) => boolean;
+  isYouthUnionOfficer?: boolean;
 }): NavSection[] {
-  const { authenticated, mustChangePassword, can, hasGlobal } = params;
+  const { authenticated, mustChangePassword, can, hasGlobal, isYouthUnionOfficer = false } = params;
   const hasAnyPerm = (keys: string[]) => keys.some(can);
   const canGlobalRoleView = can("role.manage") || (hasGlobal ? hasGlobal("role.view") : can("role.view"));
   const canGlobalBroadcast = hasGlobal ? hasGlobal("notification.send") : can("notification.send");
@@ -104,7 +69,60 @@ export function buildNavigationSections(params: {
   });
 
   const rawSections: NavSection[] =
-    canManageClub || canSystemAdmin
+    isYouthUnionOfficer
+      ? [
+          {
+            id: "sec-youth-union",
+            groups: [
+              {
+                id: "grp-club",
+                label: "Quản lý 12 CLB",
+                icon: <Building2 size={15} />,
+                items: [
+                  mgmt("clubs", "Danh sách CLB", canClubOrg),
+                  mgmt("overview", "Thống kê CLB", canClubOrg),
+                ],
+              },
+              {
+                id: "grp-activities",
+                label: "Sự kiện & Chứng nhận",
+                icon: <CalendarCheck2 size={15} />,
+                items: [
+                  {
+                    href: "/management?tab=events",
+                    tab: "events",
+                    tabs: ["events", "activity-types"],
+                    label: "Sự kiện",
+                    visible: canClubOps,
+                  },
+                  mgmt("certificates", "Chứng nhận", canClubOps || hasAnyPerm(["certificate.view", "certificate.issue"])),
+                ],
+              },
+              {
+                id: "grp-members",
+                label: "Văn bản & Điều phối",
+                icon: <UsersRound size={15} />,
+                items: [
+                  mgmt("tasks", "Công việc", canClubOps),
+                  mgmt("documents", "Tài liệu CLB", canManageClub && canClubDocs),
+                  mgmt("departments", "Ban chuyên môn", canClubOrg || canClubMembers),
+                ],
+              },
+              {
+                id: "grp-personal",
+                label: "Cá nhân",
+                icon: <UserRound size={15} />,
+                items: [
+                  { href: "/profile", label: "Hồ sơ", visible: authenticated },
+                  { href: "/schedule", label: "Lịch & Việc", visible: authenticated },
+                  { href: "/notifications", label: "Thông báo", visible: authenticated },
+                  { href: "/support", label: "Hỗ trợ", visible: authenticated },
+                ],
+              },
+            ],
+          },
+        ]
+      : canManageClub || canSystemAdmin
       ? [
           {
             id: "sec-admin",
@@ -121,11 +139,11 @@ export function buildNavigationSections(params: {
               },
               {
                 id: "grp-members",
-                label: "Thành viên & Tuyển quân",
+                label: "Nhân sự & Tuyển quân",
                 icon: <UsersRound size={15} />,
                 items: [
                   mgmt("members", "Thành viên", canClubMembers),
-                  mgmt("departments", "Các ban hoạt động", canClubOrg || canClubMembers),
+                  mgmt("departments", "Ban chuyên môn", canClubOrg || canClubMembers),
                   {
                     href: "/management?tab=applications",
                     tab: "applications",
@@ -140,27 +158,31 @@ export function buildNavigationSections(params: {
                 label: "Hoạt động CLB",
                 icon: <CalendarCheck2 size={15} />,
                 items: [
-                  mgmt("events", "Sự kiện", canClubOps),
-                  mgmt("activity-types", "Loại hoạt động", canClubOps),
-                  mgmt("certificates", "Chứng nhận", canClubOps),
+                  {
+                    href: "/management?tab=events",
+                    tab: "events",
+                    tabs: ["events", "certificates", "activity-types"],
+                    label: "Sự kiện",
+                    visible: canClubOps,
+                  },
                   mgmt("tasks", "Công việc", canClubOps),
-                  mgmt("finance", "Quỹ & Thu – Chi", canClubFinance),
+                  mgmt("finance", "Quỹ CLB", canClubFinance),
                   mgmt("polls", "Biểu quyết", canClubPolls),
-                  mgmt("documents", "Kho tài liệu & Văn bản", canManageClub && canClubDocs),
+                  mgmt("documents", "Tài liệu CLB", canManageClub && canClubDocs),
                   mgmt("chat", "Chat & AI", canClubOps),
                 ],
               },
               {
                 id: "grp-sys",
-                label: "Quản trị hệ thống",
+                label: "Hệ thống",
                 icon: <ShieldCheck size={15} />,
                 items: [
-                  { href: "/users", label: "Tài khoản người dùng", visible: can("user.view") },
-                  { href: "/roles", label: "Vai trò & Phân quyền", visible: canGlobalRoleView },
+                  { href: "/users", label: "Người dùng", visible: can("user.view") },
+                  { href: "/roles", label: "Phân quyền", visible: canGlobalRoleView },
                   { href: "/notifications?tab=campaigns", label: "Phát thông báo", visible: canGlobalBroadcast },
                   { href: "/documents?tier=system", tier: "system", label: "Tài liệu hệ thống", visible: canSystemDocuments },
                   { href: "/audit-logs", label: "Nhật ký hệ thống", visible: can("audit.view") },
-                  { href: "/support/admin", label: "Quản lý Báo lỗi & Hỗ trợ", visible: can("support.ticket.view") },
+                  { href: "/support/admin", label: "Phiếu hỗ trợ", visible: can("support.ticket.view") },
                   { href: "/settings", label: "Cài đặt hệ thống", visible: can("setting.view") },
                 ],
               },
@@ -169,12 +191,12 @@ export function buildNavigationSections(params: {
                 label: "Cá nhân",
                 icon: <UserRound size={15} />,
                 items: [
-                  { href: "/profile", label: "Hồ sơ cá nhân", visible: authenticated },
-                  { href: "/clubs", label: "Khám phá câu lạc bộ", visible: !canSystemAdmin },
-                  { href: "/applications", label: "Đơn đăng ký của tôi", visible: authenticated },
-                  { href: "/schedule", label: "Công việc & Lịch cá nhân", visible: authenticated },
-                  { href: "/notifications", label: "Thông báo của tôi", visible: authenticated },
-                  { href: "/support", label: "Hỗ trợ & Báo lỗi", visible: authenticated },
+                  { href: "/profile", label: "Hồ sơ", visible: authenticated },
+                  { href: "/clubs", label: "Khám phá CLB", visible: !canSystemAdmin },
+                  { href: "/applications", label: "Đơn của tôi", visible: authenticated },
+                  { href: "/schedule", label: "Lịch & Việc", visible: authenticated },
+                  { href: "/notifications", label: "Thông báo", visible: authenticated },
+                  { href: "/support", label: "Hỗ trợ", visible: authenticated },
                 ],
               },
             ],

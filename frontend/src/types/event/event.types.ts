@@ -42,6 +42,12 @@ export type PublicEvent = {
   allowShuttleBus?: boolean;
   childBoothCount?: number;
   coHosts?: EventCoHostItem[];
+  approvalNote?: string | null;
+  submittedForApprovalAt?: string | null;
+  submittedForApprovalBy?: string | null;
+  approvedBy?: string | null;
+  approvedAt?: string | null;
+  trainingPoints?: number | null;
 };
 
 export type ClubEvent = PublicEvent & {
@@ -104,6 +110,7 @@ export type CreateEventInput = {
   recapAlbumUrl?: string;
   allowShuttleBus?: boolean;
   coHostClubIds?: string[];
+  trainingPoints?: number | null;
 };
 
 export type EventRegistration = {
@@ -132,6 +139,34 @@ export type AttendanceItemInput = {
   status: AttendanceStatus;
   note?: string;
   expectedVersion?: number;
+};
+
+export type AttendanceImportRowInput = {
+  studentCode?: string;
+  email?: string;
+  fullName?: string;
+  status?: AttendanceStatus;
+};
+
+export type ImportAttendanceRequest = {
+  rows: AttendanceImportRowInput[];
+  autoRegisterMissing?: boolean;
+  reason?: string;
+};
+
+export type ImportAttendanceErrorItem = {
+  rowNumber: number;
+  identifier: string;
+  reason: string;
+};
+
+export type ImportAttendanceResponse = {
+  totalRows: number;
+  importedCount: number;
+  createdRegistrationsCount: number;
+  updatedCount: number;
+  skippedCount: number;
+  errors: ImportAttendanceErrorItem[];
 };
 
 export type EventAttendance = {

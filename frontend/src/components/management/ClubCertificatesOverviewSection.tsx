@@ -134,7 +134,7 @@ export function ClubCertificatesOverviewSection({
               <Award size={15} />
             </span>
             <h3 className="truncate text-xs font-bold uppercase tracking-wider text-foreground">
-              {clubId ? "Thống kê Chứng nhận CLB" : "Thống kê Chứng nhận toàn hệ thống (13 đơn vị)"}
+              {clubId ? "Thống kê Chứng nhận CLB" : "Thống kê Chứng nhận toàn hệ thống"}
             </h3>
             {summary && <CountBadge>{summary.totalCertificates}</CountBadge>}
           </div>
@@ -289,7 +289,7 @@ export function ClubCertificatesOverviewSection({
               </button>
             </div>
           )}
-          <div className="relative min-w-0 flex-1 sm:max-w-[260px]">
+          <div className="relative w-full min-w-[170px] flex-1 sm:max-w-[260px]">
             <Search size={13} className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-muted-foreground" />
             <Input value={search} maxLength={80} onChange={(e) => { setSearch(e.target.value); setOffset(0); }} placeholder="Tìm tên, MSSV, mã cert, sự kiện…" className="h-8 pl-8 text-xs" />
           </div>

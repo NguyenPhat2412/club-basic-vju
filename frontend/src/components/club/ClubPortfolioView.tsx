@@ -152,7 +152,7 @@ export function ClubPortfolioView({ clubId }: { clubId: string }) {
               href="/management?tab=events"
               className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-primary/30 bg-rose-50 px-3 text-xs font-semibold text-primary hover:bg-rose-100/70"
             >
-              <CalendarRange size={14} /> GANTT 13 đơn vị
+              <CalendarRange size={14} /> Lịch tổng hợp sự kiện
             </Link>
           )}
           {canManage && (
@@ -233,7 +233,12 @@ export function ClubPortfolioView({ clubId }: { clubId: string }) {
             data-ui="club-portfolio-actions"
             className="flex flex-wrap items-center justify-between gap-2.5 border-t border-border/60 pt-3.5"
           >
-            <ClubFollowButton clubId={club.id} isAuthenticated={Boolean(session.user)} />
+            <ClubFollowButton
+              clubId={club.id}
+              isAuthenticated={Boolean(session.user)}
+              userId={session.user?.id ?? null}
+              sessionSettled={session.settled}
+            />
             <div className="flex flex-wrap items-center gap-2">
               {membership ? (
                 <Link

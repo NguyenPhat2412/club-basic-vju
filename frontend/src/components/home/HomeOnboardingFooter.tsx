@@ -67,43 +67,14 @@ export function HomeOnboardingFooter({ user, openAuthModal }: HomeOnboardingFoot
 
       <section id="hoi-dap" className="scroll-mt-[74px] bg-white py-7 sm:py-10">
         <div className="mx-auto grid max-w-[1380px] gap-6 px-5 sm:px-8 lg:grid-cols-12 lg:items-start lg:gap-10 lg:px-12">
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-4">
             <p className="text-xs font-bold uppercase tracking-wider text-primary sm:text-[13px]">{m.galleryFaq.faqKicker}</p>
             <h2 className="mt-1 font-serif text-2xl font-semibold leading-[1.15] text-slate-900 sm:text-[32px]">
               {m.galleryFaq.faqTitle}
             </h2>
-            <p className="mt-2 text-sm leading-6 text-slate-700">
-              {formatLocalizedCopy(m.galleryFaq.faqLead, locale)}
-            </p>
-
-            <div className="mt-4 overflow-hidden rounded-2xl bg-background">
-              <div className="relative h-36 w-full overflow-hidden bg-slate-900">
-                <div
-                  className="absolute inset-0 bg-cover"
-                  style={{
-                    backgroundImage: "url('/images/clubs/vjub/cover.jpg')",
-                    backgroundPosition: "center 38%",
-                  }}
-                />
-                <div className="absolute inset-0 bg-slate-950/28" />
-                <span className="absolute left-4 top-4 rounded-full bg-card/95 px-3 py-1 text-xs font-bold text-foreground shadow-xs backdrop-blur-2xs">
-                  {m.galleryFaq.faqCardBadge}
-                </span>
-              </div>
-              <div className="p-5">
-                <p className="text-base font-bold text-slate-900">{m.galleryFaq.faqCardTitle}</p>
-                <p className="mt-2 text-sm leading-6 text-slate-700">
-                  {m.galleryFaq.faqCardDescPrefix}
-                  <mark className="rounded bg-accent px-1.5 py-0.5 font-semibold text-primary">
-                    {m.galleryFaq.faqCardEmailHighlight}
-                  </mark>
-                  {m.galleryFaq.faqCardDescSuffix}
-                </p>
-              </div>
-            </div>
           </div>
 
-          <div className="space-y-3 lg:col-span-7">
+          <div className="space-y-3 lg:col-span-8">
             {m.galleryFaq.faqs.map((faq, idx) => (
               <details
                 key={faq.q}
@@ -129,14 +100,11 @@ export function HomeOnboardingFooter({ user, openAuthModal }: HomeOnboardingFoot
           <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-border border-l-4 border-l-primary bg-card p-6 shadow-xs sm:p-10 lg:flex-row lg:items-center">
             <div className="max-w-2xl">
               <p className="text-sm font-semibold text-primary">{m.closing.kicker}</p>
-              <h2 className="mt-2 font-serif text-2xl font-semibold leading-[1.16] text-foreground sm:text-[36px]">
+              <h2 className="mt-1.5 font-serif text-2xl font-semibold leading-[1.16] text-foreground sm:text-[34px]">
                 {m.closing.titlePrefix}
                 <span className="italic text-primary">{m.closing.titleHighlight}</span>
                 {m.closing.titleSuffix}
               </h2>
-              <p className="mt-3 text-base leading-7 text-muted-foreground">
-                {formatLocalizedCopy(m.closing.lead, locale)}
-              </p>
             </div>
 
             <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
@@ -184,19 +152,6 @@ export function HomeOnboardingFooter({ user, openAuthModal }: HomeOnboardingFoot
                   {m.topBar.logoSubFull}
                 </span>
               </div>
-            </div>
-            <p className="mt-4 max-w-sm text-sm leading-6 text-slate-600">
-              {formatLocalizedCopy(m.footer.desc, locale)}
-            </p>
-            <div className="mt-4 flex flex-wrap gap-1.5">
-              {m.footer.pillars.map((pillar) => (
-                <span
-                  key={pillar}
-                  className="rounded-full bg-background px-2.5 py-1 text-xs font-semibold text-slate-700"
-                >
-                  {pillar}
-                </span>
-              ))}
             </div>
           </div>
 

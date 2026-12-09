@@ -139,7 +139,7 @@ public class ChatQuickReplyService {
         if (ascii.startsWith("/")) {
             ascii = ascii.substring(1);
         }
-        ascii = ascii.replaceAll("[^a-z0-9_-]+", "-").replaceAll("^-+|-+$", "");
+        ascii = ascii.replaceAll("[^a-z0-9_-]+", "-").replaceAll("(^-+)|(-+$)", "");
         if (ascii.isEmpty() || ascii.length() > 38) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Invalid quick reply shortcut");
         }

@@ -122,6 +122,24 @@ public class Event extends TimestampedEntity {
     @Column(name = "allow_shuttle_bus", nullable = false)
     private boolean allowShuttleBus;
 
+    @Column(name = "approval_note", length = 1000)
+    private String approvalNote;
+
+    @Column(name = "submitted_for_approval_at")
+    private OffsetDateTime submittedForApprovalAt;
+
+    @Column(name = "submitted_for_approval_by")
+    private UUID submittedForApprovalBy;
+
+    @Column(name = "approved_by")
+    private UUID approvedBy;
+
+    @Column(name = "approved_at")
+    private OffsetDateTime approvedAt;
+
+    @Column(name = "training_points", precision = 4, scale = 1)
+    private java.math.BigDecimal trainingPoints;
+
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "event_co_hosts",

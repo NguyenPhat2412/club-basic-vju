@@ -67,7 +67,7 @@ abstract class ApiIntegrationTest {
             var cache = cacheManager.getCache(name);
             if (cache != null) cache.clear();
         });
-        db.execute("TRUNCATE users, clubs, spring_session CASCADE");
+        db.execute("TRUNCATE users, clubs, spring_session, audit_logs, permission_audit_logs CASCADE");
         db.update("UPDATE permissions SET active = true");
         db.update("DELETE FROM roles WHERE NOT system");
         db.update("UPDATE roles SET active = true");
@@ -164,6 +164,12 @@ abstract class ApiIntegrationTest {
         if (clubId != null) body.put("clubId", clubId);
         if (departmentId != null) body.put("departmentId", departmentId);
         return body;
+    }
+
+    /** Shifts an event one hour back so it has started: attendance can only be locked once the event is under way. */
+    void markEventStarted(UUID eventId) {
+        db.update("UPDATE events SET start_time = start_time - interval '1 hour', end_time = end_time - interval '1 hour', "
+                + "registration_deadline = registration_deadline - interval '1 hour' WHERE id = ?", eventId);
     }
 
     int count(String sql, Object... args) {

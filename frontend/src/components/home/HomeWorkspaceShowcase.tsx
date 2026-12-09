@@ -6,7 +6,6 @@ import {
   ArrowRight,
   Award,
   CalendarCheck2,
-  CheckCircle2,
   Kanban,
   MessageSquareText,
   Sparkles,
@@ -101,9 +100,6 @@ export function HomeWorkspaceShowcase({
             <h2 className="mt-1 font-serif text-2xl font-semibold leading-[1.15] text-white sm:text-[32px]">
               {formatLocalizedCopy(w.title, locale)}
             </h2>
-            <p className="mt-1.5 text-sm leading-6 text-slate-300">
-              {formatLocalizedCopy(w.lead, locale)}
-            </p>
           </div>
 
           <div className="flex shrink-0 flex-wrap items-center gap-3">
@@ -144,38 +140,27 @@ export function HomeWorkspaceShowcase({
               <span className="absolute left-3.5 top-3.5 rounded-full bg-card/95 px-2.5 py-0.5 text-[11.5px] font-bold text-foreground shadow-xs backdrop-blur-2xs">
                 {w.photoBadge}
               </span>
-              <div className="absolute inset-x-3 bottom-3 rounded-xl bg-slate-950/75 px-3.5 py-2">
-                <p className="text-[11.5px] font-medium leading-4.5 text-white/95">{w.photoCaption}</p>
-              </div>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-              <div className="rounded-2xl border border-white/12 bg-white/[0.06] p-3.5 backdrop-blur-xs sm:p-4">
-                <div className="flex items-center gap-2 text-sm font-bold text-white">
+              <div className="flex items-center justify-between gap-2 rounded-2xl border border-white/12 bg-white/[0.06] px-4 py-3 backdrop-blur-xs">
+                <div className="flex items-center gap-2.5 text-sm font-bold text-white">
                   <Users size={16} className="shrink-0 text-primary-on-dark" />
                   <span>{w.studentTitle}</span>
                 </div>
-                <p className="mt-1 text-[13px] leading-5 text-slate-300">
-                  {w.studentPart1}
-                  <mark className="rounded bg-primary/35 px-1.5 py-0.5 font-semibold text-primary-on-dark">
-                    {w.studentHighlight}
-                  </mark>
-                  {w.studentPart2}
-                </p>
+                <span className="shrink-0 rounded-full bg-primary/35 px-2.5 py-0.5 text-[11px] font-semibold text-primary-on-dark">
+                  {w.studentHighlight}
+                </span>
               </div>
 
-              <div className="rounded-2xl border border-white/12 bg-white/[0.06] p-3.5 backdrop-blur-xs sm:p-4">
-                <div className="flex items-center gap-2 text-sm font-bold text-white">
+              <div className="flex items-center justify-between gap-2 rounded-2xl border border-white/12 bg-white/[0.06] px-4 py-3 backdrop-blur-xs">
+                <div className="flex items-center gap-2.5 text-sm font-bold text-white">
                   <Sparkles size={16} className="shrink-0 text-primary-on-dark" />
                   <span>{w.boardTitle}</span>
                 </div>
-                <p className="mt-1 text-[13px] leading-5 text-slate-300">
-                  {w.boardPart1}
-                  <mark className="rounded bg-primary/35 px-1.5 py-0.5 font-semibold text-primary-on-dark">
-                    {w.boardHighlight}
-                  </mark>
-                  {w.boardPart2}
-                </p>
+                <span className="shrink-0 rounded-full bg-primary/35 px-2.5 py-0.5 text-[11px] font-semibold text-primary-on-dark">
+                  {w.boardHighlight}
+                </span>
               </div>
             </div>
           </div>
@@ -232,14 +217,12 @@ export function HomeWorkspaceShowcase({
 
                   <div className="grid gap-2.5 sm:grid-cols-2">
                     <div className="rounded-xl bg-background p-3.5">
-                      <p className="text-xs font-medium text-slate-500">{w.recChoice1Label}</p>
+                      <p className="text-xs font-medium text-slate-600">{w.recChoice1Label}</p>
                       <p className="mt-0.5 text-sm font-bold text-slate-900">{w.recChoice1Title}</p>
-                      <p className="mt-0.5 text-xs leading-5 text-slate-600">{w.recChoice1Desc}</p>
                     </div>
                     <div className="rounded-xl bg-background p-3.5">
-                      <p className="text-xs font-medium text-slate-500">{w.recChoice2Label}</p>
+                      <p className="text-xs font-medium text-slate-600">{w.recChoice2Label}</p>
                       <p className="mt-0.5 text-sm font-bold text-slate-900">{w.recChoice2Title}</p>
-                      <p className="mt-0.5 text-xs leading-5 text-slate-600">{w.recChoice2Desc}</p>
                     </div>
                   </div>
 
@@ -253,8 +236,7 @@ export function HomeWorkspaceShowcase({
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs sm:text-sm">
-                  <span className="text-slate-600">{w.recFooterNote}</span>
+                <div className="flex justify-end pt-0.5 text-xs sm:text-sm">
                   <Link
                     href={sampleClub ? `/clubs?clubId=${sampleClub.id}` : "/clubs"}
                     className="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline"
@@ -318,11 +300,7 @@ export function HomeWorkspaceShowcase({
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-sm">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600">
-                    <CheckCircle2 size={14} className="shrink-0 text-primary" />
-                    {w.evFooterNote}
-                  </span>
+                <div className="flex justify-end pt-1 text-sm">
                   <Link
                     href="/events"
                     className="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline"
@@ -355,13 +333,10 @@ export function HomeWorkspaceShowcase({
                   </div>
 
                   <div className="grid gap-2.5 sm:grid-cols-2">
-                    {OPS_PILLARS[locale].map(({ icon: Icon, title, desc }) => (
-                      <div key={title} className="flex items-start gap-2.5 rounded-xl border border-slate-200/80 bg-background p-3">
-                        <Icon size={15} className="mt-0.5 shrink-0 text-primary" />
-                        <div className="text-xs">
-                          <p className="font-bold text-slate-900">{title}</p>
-                          <p className="mt-0.5 text-slate-600">{desc}</p>
-                        </div>
+                    {OPS_PILLARS[locale].map(({ icon: Icon, title }) => (
+                      <div key={title} className="flex items-center gap-2.5 rounded-xl border border-slate-200/80 bg-background px-3 py-2.5">
+                        <Icon size={15} className="shrink-0 text-primary" />
+                        <p className="text-xs font-bold text-slate-900">{title}</p>
                       </div>
                     ))}
                   </div>

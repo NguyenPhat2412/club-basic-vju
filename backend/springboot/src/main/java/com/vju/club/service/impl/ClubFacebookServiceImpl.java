@@ -326,7 +326,7 @@ public class ClubFacebookServiceImpl implements ClubFacebookService {
         String state = randomToken();
         pendingStates.put(state, new PendingOAuthState(actor.id(), clubId, Instant.now().plusSeconds(OAUTH_TTL_SECONDS)));
 
-        String version = fb.graphVersion().replaceAll("^/+|/+$", "");
+        String version = fb.graphVersion().replaceAll("(^/+)|(/+$)", "");
         String authUrl = "https://www.facebook.com/" + version + "/dialog/oauth"
                 + "?client_id=" + encode(fb.appId())
                 + "&redirect_uri=" + encode(fb.oauthRedirectUri())

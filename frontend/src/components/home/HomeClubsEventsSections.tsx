@@ -10,7 +10,7 @@ import { HOME_MESSAGES } from "@/i18n/home-messages";
 import { useI18n } from "@/providers/I18nContext";
 import { isYouthUnion } from "@/lib/club/youth-union";
 import { ClubItem, EventItem } from "@/types";
-import { DbText, formatLocalizedCopy } from "./DbText";
+import { DbText } from "./DbText";
 import { HomeClubCard } from "./HomeClubCard";
 import { HomeClubPreviewDialog } from "./HomeClubPreviewDialog";
 import { HomeEventsSection } from "./HomeEventsSection";
@@ -112,10 +112,6 @@ export function HomeClubsEventsSections({
             <ArrowRight size={15} />
           </Link>
         </div>
-
-        <p className="mt-2.5 max-w-[60ch] text-sm leading-6 text-slate-700 sm:text-[15px]">
-          {formatLocalizedCopy(m.clubsSection.lead, locale)}
-        </p>
 
         {!clubsPending && !hasClubFilter && youthUnionClub && (
           <HomeYouthUnionSpotlight

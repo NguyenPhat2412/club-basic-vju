@@ -2,6 +2,11 @@ package com.vju.club.controller;
 
 import com.vju.club.annotation.PublicEndpoint;
 import com.vju.club.common.ApiPaths;
+import com.vju.club.dto.AttendanceImportDtos.ImportAttendanceRequest;
+import com.vju.club.dto.AttendanceImportDtos.ImportAttendanceResponse;
+import com.vju.club.dto.EventApprovalDtos.ApproveEventRequest;
+import com.vju.club.dto.EventApprovalDtos.RequestRevisionRequest;
+import com.vju.club.dto.EventApprovalDtos.SubmitApprovalRequest;
 import com.vju.club.dto.record.ClubMediaContent;
 import com.vju.club.dto.record.UploadedFile;
 import com.vju.club.dto.request.CreateEventFeedbackRequest;
@@ -29,6 +34,8 @@ import com.vju.club.service.EventAttendanceLockService;
 import com.vju.club.service.EventAttendanceQrService;
 import com.vju.club.service.EventFeedbackService;
 import com.vju.club.service.EventService;
+import com.vju.club.service.impl.EventApprovalServiceImpl;
+import com.vju.club.service.impl.EventAttendanceCsvImportServiceImpl;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -69,6 +76,8 @@ public class EventController {
     private final EventService eventService;
     private final EventAttendanceQrService eventAttendanceQrService;
     private final EventAttendanceLockService eventAttendanceLockService;
+    private final EventApprovalServiceImpl eventApprovalService;
+    private final EventAttendanceCsvImportServiceImpl eventAttendanceCsvImportService;
     private final EventFeedbackService eventFeedbackService;
 
     @PublicEndpoint(reason = "Public events discovery on landing page")
@@ -280,6 +289,43 @@ public class EventController {
                 .body(eventAttendanceQrService.checkInWithQr(actor, eventId, request));
     }
 
+    @PostMapping(ApiPaths.CLUB_EVENT_SUBMIT_APPROVAL)
+    @Operation(summary = "CLB gửi kế hoạch sự kiện lên Hàng đợi phê duyệt của Đoàn Thanh niên")
+    public EventResponse submitForApproval(
+            Actor actor,
+            @PathVariable UUID clubId,
+            @PathVariable UUID eventId,
+            @Valid @RequestBody(required = false) SubmitApprovalRequest request) {
+        return eventApprovalService.submitForApproval(actor, clubId, eventId, request);
+    }
+
+    @GetMapping(ApiPaths.EVENTS_APPROVAL_QUEUE)
+    @Operation(summary = "Hàng đợi sự kiện đang chờ Đoàn Thanh niên phê duyệt toàn hệ thống")
+    public PageResponse<EventResponse> listApprovalQueue(
+            Actor actor,
+            @RequestParam(defaultValue = "0") @Min(0) int offset,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int limit) {
+        return eventApprovalService.listApprovalQueue(actor, offset, limit);
+    }
+
+    @PostMapping(ApiPaths.EVENT_APPROVE)
+    @Operation(summary = "Đoàn Thanh niên / Quản trị hệ thống phê duyệt sự kiện và mở đăng ký")
+    public EventResponse approveEvent(
+            Actor actor,
+            @PathVariable UUID eventId,
+            @Valid @RequestBody(required = false) ApproveEventRequest request) {
+        return eventApprovalService.approve(actor, eventId, request);
+    }
+
+    @PostMapping(ApiPaths.EVENT_REQUEST_REVISION)
+    @Operation(summary = "Đoàn Thanh niên yêu cầu CLB chỉnh sửa kế hoạch sự kiện kèm ghi chú")
+    public EventResponse requestRevision(
+            Actor actor,
+            @PathVariable UUID eventId,
+            @Valid @RequestBody RequestRevisionRequest request) {
+        return eventApprovalService.requestRevision(actor, eventId, request);
+    }
+
     @PostMapping(ApiPaths.EVENT_ATTENDANCES_LOCK)
     @Operation(summary = "Chốt & ký xác nhận điện tử SHA-256 bảng điểm danh sự kiện")
     public EventResponse lockAttendance(
@@ -287,6 +333,15 @@ public class EventController {
             @PathVariable UUID eventId,
             @Valid @RequestBody(required = false) LockEventAttendanceRequest request) {
         return eventAttendanceLockService.lockAttendance(actor, eventId, request);
+    }
+
+    @PostMapping(ApiPaths.EVENT_ATTENDANCES_IMPORT)
+    @Operation(summary = "Nhập hàng loạt danh sách điểm danh từ file CSV (Google Forms / ngoài hệ thống)")
+    public ImportAttendanceResponse importAttendance(
+            Actor actor,
+            @PathVariable UUID eventId,
+            @Valid @RequestBody ImportAttendanceRequest request) {
+        return eventAttendanceCsvImportService.importAttendance(actor, eventId, request);
     }
 
     @PostMapping(ApiPaths.EVENT_FEEDBACKS)

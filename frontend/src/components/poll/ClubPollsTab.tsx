@@ -158,7 +158,6 @@ export function ClubPollsTab({
         <EmptyState
           icon={<BarChart3 />}
           title="Chưa có biểu quyết nội bộ"
-          description="Tạo biểu quyết để thống nhất lịch họp, địa điểm hoặc kế hoạch hoạt động CLB."
           actionLabel={canCreate ? "Tạo biểu quyết" : undefined}
           onAction={canCreate ? () => setModalOpen(true) : undefined}
         />

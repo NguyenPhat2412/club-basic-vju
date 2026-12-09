@@ -111,4 +111,8 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
             + "WHERE e.activityType.id IN :activityTypeIds "
             + "GROUP BY e.activityType.id")
     List<Object[]> countByActivityTypeIds(@Param("activityTypeIds") Collection<UUID> activityTypeIds);
+
+    @EntityGraph(attributePaths = {"club", "department", "parentEvent", "coHosts", "activityType"})
+    @Query("SELECT e FROM Event e WHERE e.status = :status ORDER BY e.submittedForApprovalAt DESC, e.createdAt DESC")
+    Page<Event> findByStatusOrderByApprovalQueue(@Param("status") EventStatus status, Pageable pageable);
 }

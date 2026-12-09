@@ -237,6 +237,20 @@ The backend assigned to this system is `backend/springboot` (Spring Boot 4.1.1 /
 | 204 | `mail` | `testClubMailTemplate` | **PUT** | `/api/v1/clubs/{clubId}/mail/templates/{templateKey}/test` | `club.email.manage \| club.update` | Send a test email for a club template | `IMPLEMENTED` |
 | 205 | `mail` | `listClubMailLogs` | **GET** | `/api/v1/clubs/{clubId}/mail/logs` | `club.email.view \| club.update` | List email delivery logs for a specific club | `IMPLEMENTED` |
 | 206 | `mail` | `retryClubMailLog` | **PUT** | `/api/v1/clubs/{clubId}/mail/logs/{logId}/retry` | `club.email.manage \| club.update` | Retry sending a failed or skipped club email | `IMPLEMENTED` |
+| 207 | `poll` | `listClubPolls` | **GET** | `/api/v1/clubs/{clubId}/polls` | `poll.view` | List internal club polls | `IMPLEMENTED` |
+| 208 | `poll` | `createClubPoll` | **POST** | `/api/v1/clubs/{clubId}/polls` | `poll.create` | Create an internal club poll | `IMPLEMENTED` |
+| 209 | `poll` | `deleteClubPoll` | **DELETE** | `/api/v1/clubs/{clubId}/polls/{pollId}` | `poll.create` | Delete an internal club poll | `IMPLEMENTED` |
+| 210 | `poll` | `voteClubPoll` | **POST** | `/api/v1/clubs/{clubId}/polls/{pollId}/vote` | `poll.vote` | Cast or update a vote on a club poll | `IMPLEMENTED` |
+| 211 | `poll` | `updateClubPollStatus` | **PATCH** | `/api/v1/clubs/{clubId}/polls/{pollId}/status` | `poll.create` | Close or reopen a club poll | `IMPLEMENTED` |
+| 212 | `finance` | `listClubFinance` | **GET** | `/api/v1/clubs/{clubId}/finance` | `finance.view` | List club finance ledger with balance summary | `IMPLEMENTED` |
+| 213 | `finance` | `createClubFinanceTransaction` | **POST** | `/api/v1/clubs/{clubId}/finance` | `finance.manage` | Record a club income or expense transaction | `IMPLEMENTED` |
+| 214 | `finance` | `deleteClubFinanceTransaction` | **DELETE** | `/api/v1/clubs/{clubId}/finance/{txId}` | `finance.manage` | Delete a club finance transaction | `IMPLEMENTED` |
+| 215 | `finance` | `updateClubFinanceTransactionStatus` | **PATCH** | `/api/v1/clubs/{clubId}/finance/{txId}/status` | `finance.manage` | Approve or reject a club finance transaction | `IMPLEMENTED` |
+| 216 | `event` | `event.submitApproval` | **POST** | `/api/v1/clubs/{clubId}/events/{eventId}/submit-approval` | `event.update \| event.create` | Submit a club event plan to the Youth Union approval queue | `IMPLEMENTED` |
+| 217 | `event` | `event.listApprovalQueue` | **GET** | `/api/v1/events/approval-queue` | `event.update \| event.create \| club.update` | List events pending Youth Union approval | `IMPLEMENTED` |
+| 218 | `event` | `event.approve` | **POST** | `/api/v1/events/{eventId}/approve` | `event.update \| event.create \| club.update` | Approve a pending club event and open registration | `IMPLEMENTED` |
+| 219 | `event` | `event.requestRevision` | **POST** | `/api/v1/events/{eventId}/request-revision` | `event.update \| event.create \| club.update` | Request revisions on a pending club event with a note | `IMPLEMENTED` |
+| 220 | `event` | `event.importAttendance` | **POST** | `/api/v1/events/{eventId}/attendances/import` | `event.attendance \| event.attendance_edit` | Bulk import event attendance from CSV rows | `IMPLEMENTED` |
 
 ---
 

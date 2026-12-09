@@ -331,9 +331,6 @@ export function HomeEventsSection({
               </div>
             </div>
           )}
-          <p className="mt-2.5 text-center text-[11.5px] font-medium text-muted-foreground">
-            {copy.streamHint}
-          </p>
         </div>
       ) : (
         <div className="mt-5 flex flex-wrap gap-5">

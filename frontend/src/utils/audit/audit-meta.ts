@@ -93,6 +93,9 @@ export const ACTION_LABELS: Record<string, string> = {
   ATTENDANCE: "Điểm danh sự kiện",
   VERIFY: "Nghiệm thu công việc",
   SEND: "Gửi thông báo",
+  EVENT_SUBMITTED_FOR_APPROVAL: "Gửi duyệt sự kiện",
+  EVENT_APPROVED: "Phê duyệt sự kiện",
+  EVENT_REVISION_REQUESTED: "Yêu cầu sửa sự kiện",
 };
 
 const SCOPE_LABELS: Record<string, string> = {

@@ -102,8 +102,7 @@ export function SupportUserView() {
           ) : (tickets.data?.items.length ?? 0) === 0 ? (
             <EmptyState
               icon={<LifeBuoy />}
-              title="Bạn chưa gửi phiếu hỗ trợ nào"
-              description="Nếu gặp lỗi giao diện, sự cố đăng nhập hoặc muốn góp ý cải thiện, hãy bấm “Gửi báo lỗi mới”."
+              title="Chưa có phiếu hỗ trợ nào"
             />
           ) : (
             <div className="space-y-3">

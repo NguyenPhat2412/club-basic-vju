@@ -128,6 +128,7 @@ public class SecurityBeansConfig {
     }
 
     @Bean
+    @SuppressWarnings("java:S3330") // Double-submit SPA CSRF cookie (XSRF-TOKEN) must be readable by frontend JS to send X-XSRF-TOKEN header.
     CsrfTokenRepository csrfTokenRepository(@Value("${app.security.cookie-domain:}") String cookieDomain,
                                             @Value("${app.session.cookie-secure:true}") boolean secure) {
         CookieCsrfTokenRepository repository = CookieCsrfTokenRepository.withHttpOnlyFalse();

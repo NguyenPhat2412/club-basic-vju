@@ -73,10 +73,7 @@ export function HomeYouthUnionSpotlight({
             {copy.topBadge}
           </div>
           <div className="absolute bottom-4 left-4 right-4 text-white">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-white/80">
-              {copy.coverSubtitle}
-            </p>
-            <h3 className="mt-1 font-serif text-xl font-bold leading-snug sm:text-2xl">
+            <h3 className="font-serif text-xl font-bold leading-snug sm:text-2xl">
               <DbText value={youthUnion.name} />
             </h3>
           </div>
@@ -92,14 +89,6 @@ export function HomeYouthUnionSpotlight({
                 {events.length > 0 ? copy.openActivities(events.length) : copy.fallbackPill}
               </span>
             </div>
-
-            <p className="line-clamp-3 text-sm leading-6 text-slate-700">
-              {youthUnion.description ? (
-                <DbText value={youthUnion.description} />
-              ) : (
-                copy.fallbackDesc
-              )}
-            </p>
 
             {topEvents.length > 0 && (
               <div className="space-y-1.5 rounded-xl border border-border/70 bg-background p-3">

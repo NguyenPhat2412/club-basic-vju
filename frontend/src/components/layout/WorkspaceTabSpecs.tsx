@@ -117,7 +117,7 @@ export function resolveTabIdFromHref(href: string): string | null {
   const trimmed = href.trim();
   if (!trimmed || !trimmed.startsWith("/") || trimmed === "/home") return null;
   try {
-    const url = new URL(trimmed, "http://vju.local");
+    const url = new URL(trimmed, "https://vju.local");
     return resolveTabId(url.pathname, url.searchParams.get("tab"), url.searchParams.get("tier"));
   } catch {
     return null;

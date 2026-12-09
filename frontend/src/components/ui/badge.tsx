@@ -35,6 +35,8 @@ const STATUS: Record<string, { tone: Tone; label: string }> = {
   SUSPENDED: { tone: "pending", label: "Tạm đình chỉ" },
   DELETED: { tone: "danger", label: "Đã xoá" },
   DRAFT: { tone: "neutral", label: "Bản nháp" },
+  PENDING_APPROVAL: { tone: "primary", label: "Chờ Đoàn duyệt" },
+  REVISION_REQUESTED: { tone: "danger", label: "Yêu cầu sửa" },
   OPEN_REGISTRATION: { tone: "success", label: "Đang mở đăng ký" },
   CLOSED_REGISTRATION: { tone: "pending", label: "Đã đóng đăng ký" },
   COMPLETED: { tone: "success", label: "Đã hoàn thành" },

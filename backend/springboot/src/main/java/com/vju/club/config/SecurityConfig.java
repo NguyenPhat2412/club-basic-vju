@@ -35,6 +35,7 @@ import java.util.Set;
 @Configuration
 public class SecurityConfig {
     @Bean
+    @SuppressWarnings("java:S4502") // SPA CSRF protection stays enabled globally; only the unauthenticated public i18n batch endpoint is excluded.
     SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             AccountStatusFilter accountStatusFilter,

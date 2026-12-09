@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+import { ArrowRight, Calendar, ChevronLeft, ChevronRight, MapPin, Sparkles } from "lucide-react";
 import { AuthModalMode } from "@/components/auth/AuthModal";
 import { VjuButtonOrnament } from "@/components/shared/VjuButtonOrnament";
 import { HOME_MESSAGES } from "@/i18n/home-messages";
@@ -10,6 +10,7 @@ import { useI18n } from "@/providers/I18nContext";
 import { EventItem, SessionUser } from "@/types";
 import { DbText } from "./DbText";
 import { HomeSiteHeader } from "./HomeSiteHeader";
+import { useHomeEventDateFormat } from "./useHomeEventDateFormat";
 
 const SLIDE_INTERVAL_MS = 6500;
 
@@ -111,6 +112,7 @@ export function HomeHeaderHero({
   const heroCopy = STREAMLINED_HERO[locale];
   const slides = m.hero.slides;
   const [activeSlide, setActiveSlide] = useState(0);
+  const { formatDate, formatTimeRange } = useHomeEventDateFormat();
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -160,27 +162,8 @@ export function HomeHeaderHero({
         <div className="absolute inset-0 -z-10 bg-slate-950/64" />
 
         <div className="mx-auto flex min-h-[400px] max-w-[1380px] flex-col justify-between px-5 pb-4 pt-6 sm:min-h-[430px] sm:px-8 sm:pb-5 sm:pt-7 lg:min-h-[460px] lg:px-12 lg:pb-5 lg:pt-8">
-          <div className="my-auto max-w-[680px]">
-            {spotlightEvent && onOpenSpotlightEvent && (
-              <button
-                type="button"
-                onClick={onOpenSpotlightEvent}
-                data-ui="hero-spotlight-pill"
-                className="mb-4 inline-flex max-w-full items-center gap-2 rounded-full border border-white/25 bg-slate-950/55 py-1.5 pl-2.5 pr-3.5 text-left text-xs text-white backdrop-blur-xs transition-colors hover:border-primary-on-dark/60 hover:bg-slate-950/75"
-              >
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[10.5px] font-bold text-primary-foreground">
-                  <Sparkles size={10} /> {heroCopy.spotlightLabel}
-                </span>
-                <span className="min-w-0 truncate font-semibold text-white/95">
-                  <DbText value={spotlightEvent.title} />
-                </span>
-                <span className="hidden shrink-0 items-center gap-0.5 text-[11px] font-semibold text-primary-on-dark sm:inline-flex">
-                  {heroCopy.spotlightAction}
-                  <ArrowRight size={12} />
-                </span>
-              </button>
-            )}
-
+          <div className="my-auto grid gap-6 lg:grid-cols-[minmax(0,1fr)_350px] lg:items-center lg:gap-10 xl:grid-cols-[minmax(0,1fr)_380px]">
+          <div className="max-w-[660px]">
             <p className="text-sm font-semibold text-primary-on-dark sm:text-[15px]">
               {currentSlide.kicker}
             </p>
@@ -188,9 +171,6 @@ export function HomeHeaderHero({
               {heroCopy.titlePrefix}
               <span className="italic text-primary-on-dark">{heroCopy.titleHighlight}</span>
             </h1>
-            <p className="mt-3.5 max-w-[54ch] text-base font-normal leading-7 text-white/95 sm:text-[17px]">
-              {heroCopy.subtitle}
-            </p>
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <a
@@ -231,6 +211,46 @@ export function HomeHeaderHero({
                 </button>
               )}
             </div>
+          </div>
+
+          {spotlightEvent && onOpenSpotlightEvent && (
+            <button
+              type="button"
+              onClick={onOpenSpotlightEvent}
+              data-ui="hero-spotlight-pill"
+              className="group flex w-full flex-col gap-3 rounded-2xl border border-white/80 bg-white/95 p-4 text-left text-slate-900 shadow-xl backdrop-blur-xs transition-all hover:-translate-y-0.5 hover:bg-white sm:p-5"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-bold text-white">
+                  <Sparkles size={11} /> {heroCopy.spotlightLabel}
+                </span>
+                <span className="truncate text-[11px] font-bold text-primary">
+                  <DbText value={spotlightEvent.clubCode || spotlightEvent.clubName} />
+                </span>
+              </div>
+              <p className="line-clamp-2 text-[15px] font-bold leading-snug text-slate-900 group-hover:text-primary sm:text-base">
+                <DbText value={spotlightEvent.title} />
+              </p>
+              <div className="space-y-1 text-xs text-slate-600">
+                <p className="flex items-center gap-1.5 font-mono text-[11.5px] font-semibold text-slate-800">
+                  <Calendar size={13} className="shrink-0 text-primary" />
+                  <span>
+                    {formatDate(spotlightEvent.startTime)} · {formatTimeRange(spotlightEvent.startTime, spotlightEvent.endTime)}
+                  </span>
+                </p>
+                {spotlightEvent.location && (
+                  <p className="flex items-center gap-1.5 truncate">
+                    <MapPin size={13} className="shrink-0 text-primary" />
+                    <span className="truncate"><DbText value={spotlightEvent.location} /></span>
+                  </p>
+                )}
+              </div>
+              <div className="flex items-center justify-between border-t border-slate-100 pt-2.5 text-xs font-bold text-primary">
+                <span>{heroCopy.spotlightAction}</span>
+                <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
+              </div>
+            </button>
+          )}
           </div>
 
           <div className="mt-5 grid grid-cols-[1fr_auto] items-end gap-3 pt-1 sm:grid-cols-[1fr_auto_1fr] sm:items-center">

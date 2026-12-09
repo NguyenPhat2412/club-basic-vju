@@ -262,7 +262,7 @@ public class ClubActivityTypeServiceImpl implements ClubActivityTypeService {
                 .replaceAll("\\p{InCombiningDiacriticalMarks}+", "");
         return ascii.toUpperCase(Locale.ROOT)
                 .replaceAll("[^A-Z0-9]+", "_")
-                .replaceAll("^_+|_+$", "");
+                .replaceAll("(^_+)|(_+$)", "");
     }
 
     private String blankToNull(String value) {

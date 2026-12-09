@@ -69,31 +69,23 @@ export function HomeClubCard({
         </Link>
 
         <div className="px-5 pb-4 pt-4">
-          <div className="flex items-start gap-3">
+          <div className="flex items-center gap-3">
             <ClubAvatar
               name={localizedClubName}
               code={club.code}
               logoUrl={club.logoUrl}
               fallbackUrl={clubMedia?.logo ?? undefined}
               size="md"
-              className="mt-0.5"
             />
             <div className="min-w-0 flex-1">
               <p className="text-xs font-bold text-primary">{club.code}</p>
               <Link href={`/clubs/${club.id}`} className="block">
-                <h3 className="mt-0.5 line-clamp-2 text-[17px] font-bold leading-snug text-slate-900 transition-colors group-hover:text-primary">
+                <h3 className="mt-0.5 line-clamp-2 text-[16px] font-bold leading-snug text-slate-900 transition-colors group-hover:text-primary">
                   <DbText value={club.name} />
                 </h3>
               </Link>
             </div>
           </div>
-          <p className="mt-3 line-clamp-3 text-sm leading-6 text-slate-700">
-            {club.description ? (
-              <DbText value={club.description} />
-            ) : (
-              m.clubsSection.defaultClubDesc
-            )}
-          </p>
         </div>
       </div>
 

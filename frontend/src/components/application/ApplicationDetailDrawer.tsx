@@ -15,6 +15,7 @@ import { describeError } from "@/components/shared/ListPage";
 import { Button } from "@/components/ui/button";
 import { FormField, Input, Select } from "@/components/ui/input";
 import { validateApplicationFile } from "@/lib/utils";
+import { formatCustomAnswerRows } from "@/forms/application/application-form";
 import { ApplicationInterviewSection } from "@/components/application/ApplicationInterviewSection";
 
 export function ClubApplicationsFilterBar({
@@ -291,13 +292,10 @@ export function ApplicationDetailDrawer({
               onError={onError}
             />
 
-            {detailApp.customAnswers && Object.keys(detailApp.customAnswers).length > 0 && (
+            {formatCustomAnswerRows(detailApp.customAnswers, activeForm?.fields).length > 0 && (
               <Section title="Câu trả lời riêng của CLB" icon={<ClipboardList />}>
                 <DetailList
-                  rows={Object.entries(detailApp.customAnswers).map(([k, v]) => {
-                    const label = activeForm?.fields.find((f) => f.key === k)?.label || k;
-                    return [label, String(v ?? "—")];
-                  })}
+                  rows={formatCustomAnswerRows(detailApp.customAnswers, activeForm?.fields)}
                 />
               </Section>
             )}

@@ -216,9 +216,8 @@ export function FormsTab({
       ) : !filteredForms.length ? (
         <EmptyState
           icon={<FilePlus2 />}
-          title={hasFilters ? "Không có biểu mẫu khớp bộ lọc" : "CLB chưa có biểu mẫu đơn đăng ký riêng"}
-          description="Tạo biểu mẫu đơn để cấu hình câu hỏi tuỳ chỉnh và tải lên file đơn mẫu (.docx, .pdf) hoặc ảnh poster tuyển thành viên."
-          actionLabel={hasFilters ? "Xoá bộ lọc" : canManageForm ? "Tạo biểu mẫu đầu tiên" : undefined}
+          title={hasFilters ? "Không có biểu mẫu khớp bộ lọc" : "Chưa có đợt tuyển thành viên"}
+          actionLabel={hasFilters ? "Xoá bộ lọc" : canManageForm ? "Tạo đợt tuyển" : undefined}
           onAction={hasFilters ? resetFilters : canManageForm ? openCreateForm : undefined}
         />
       ) : (

@@ -1,0 +1,177 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowUpRight, Calendar, CheckCircle2, ClipboardCheck, MapPin, MessageSquareWarning, X } from "lucide-react";
+import { apiModel, type ClubEvent } from "@/lib/api";
+import { qk } from "@/lib/api/query-keys";
+import { describeError } from "@/components/shared/ListPage";
+import { Badge, CountBadge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { toast } from "@/components/ui/toast";
+import { formatDateTime } from "@/lib/utils";
+
+export function DashboardApprovalQueueSection({ enabled }: { enabled: boolean }) {
+  const qc = useQueryClient();
+  const [revisionEventId, setRevisionEventId] = useState<string | null>(null);
+  const [revisionNote, setRevisionNote] = useState("");
+
+  const queueQuery = useQuery({
+    queryKey: qk.eventApprovalQueue("dashboard"),
+    queryFn: () => apiModel.eventApprovalQueue(0, 10),
+    enabled,
+    staleTime: 20_000,
+  });
+
+  const invalidate = () => {
+    void qc.invalidateQueries({ queryKey: qk.eventApprovalQueue() });
+    void qc.invalidateQueries({ queryKey: qk.clubEvents() });
+    void qc.invalidateQueries({ queryKey: qk.eventsTimeline() });
+    void qc.invalidateQueries({ queryKey: qk.home() });
+  };
+
+  const approveMutation = useMutation({
+    mutationFn: (ev: ClubEvent) => apiModel.approveEvent(ev.id),
+    onSuccess: (updated) => {
+      toast.success(`Đã phê duyệt sự kiện "${updated.title}" và mở đăng ký.`);
+      invalidate();
+    },
+    onError: (err) => toast.error(describeError(err)),
+  });
+
+  const revisionMutation = useMutation({
+    mutationFn: ({ id, note }: { id: string; note: string }) => apiModel.requestEventRevision(id, note),
+    onSuccess: (updated) => {
+      toast.success(`Đã gửi yêu cầu chỉnh sửa cho "${updated.title}".`);
+      setRevisionEventId(null);
+      setRevisionNote("");
+      invalidate();
+    },
+    onError: (err) => toast.error(describeError(err)),
+  });
+
+  if (!enabled) return null;
+
+  const items = queueQuery.data?.items ?? [];
+  const total = queueQuery.data?.total ?? 0;
+
+  return (
+    <section
+      data-ui="dashboard-approval-queue"
+      className="min-w-0 overflow-hidden rounded-xl border border-primary/25 bg-card shadow-2xs"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 bg-white px-4 py-3">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+            <ClipboardCheck size={15} />
+          </span>
+          <h3 className="truncate text-xs font-bold uppercase tracking-wider text-foreground">
+            Hàng đợi phê duyệt sự kiện
+          </h3>
+          <CountBadge>{total}</CountBadge>
+        </div>
+        <Link
+          href="/management?tab=events"
+          className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-white px-2.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+        >
+          Quản lý sự kiện <ArrowUpRight size={13} />
+        </Link>
+      </div>
+
+      <div className="p-4">
+        {queueQuery.isPending ? (
+          <p className="text-xs text-muted-foreground">Đang tải hàng đợi phê duyệt…</p>
+        ) : items.length === 0 ? (
+          <p className="rounded-lg border border-dashed border-border bg-muted/20 px-3 py-4 text-center text-xs text-muted-foreground">
+            Hiện không có kế hoạch sự kiện nào đang chờ Đoàn phê duyệt.
+          </p>
+        ) : (
+          <div className="divide-y divide-border/70">
+            {items.map((ev) => {
+              const isRevising = revisionEventId === ev.id;
+              return (
+                <div key={ev.id} className="space-y-2 py-3 first:pt-0 last:pb-0">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Badge tone="primary" dot={false}>{ev.clubCode || "CLB"}</Badge>
+                        {ev.trainingPoints != null && (
+                          <Badge tone="neutral" dot={false}>+{ev.trainingPoints} ĐRL</Badge>
+                        )}
+                        <Link
+                          href={`/management?tab=events&clubId=${ev.clubId}`}
+                          className="truncate text-xs font-bold text-foreground hover:text-primary"
+                        >
+                          {ev.title}
+                        </Link>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar size={11} /> {formatDateTime(ev.startTime)}
+                        </span>
+                        {ev.location && (
+                          <span className="inline-flex items-center gap-1 truncate">
+                            <MapPin size={11} /> {ev.location}
+                          </span>
+                        )}
+                      </div>
+                      {ev.approvalNote && (
+                        <p className="text-[11px] text-slate-600">Ghi chú CLB: {ev.approvalNote}</p>
+                      )}
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <Button
+                        size="sm"
+                        className="h-8 px-2.5 text-xs"
+                        disabled={approveMutation.isPending}
+                        onClick={() => approveMutation.mutate(ev)}
+                      >
+                        <CheckCircle2 size={13} /> Duyệt mở ĐK
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-8 px-2.5 text-xs"
+                        onClick={() => {
+                          setRevisionEventId(isRevising ? null : ev.id);
+                          setRevisionNote("");
+                        }}
+                      >
+                        {isRevising ? <X size={13} /> : <MessageSquareWarning size={13} />}
+                        {isRevising ? "Đóng" : "Yêu cầu sửa"}
+                      </Button>
+                    </div>
+                  </div>
+
+                  {isRevising && (
+                    <div className="flex flex-wrap items-center gap-2 rounded-lg border border-rose-200 bg-rose-50/50 p-2.5">
+                      <Input
+                        value={revisionNote}
+                        maxLength={1000}
+                        onChange={(e) => setRevisionNote(e.target.value)}
+                        placeholder="Nhập nội dung cần CLB bổ sung / chỉnh sửa…"
+                        className="h-8 flex-1 bg-white text-xs"
+                      />
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        className="h-8 px-3 text-xs"
+                        disabled={!revisionNote.trim() || revisionMutation.isPending}
+                        onClick={() => revisionMutation.mutate({ id: ev.id, note: revisionNote })}
+                      >
+                        Gửi yêu cầu sửa
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

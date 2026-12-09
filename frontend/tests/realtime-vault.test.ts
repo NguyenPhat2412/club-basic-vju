@@ -256,7 +256,7 @@ test("PB-87 restructured 5-group officer/admin sidebar and preserved student doc
     membersGroup.items.map((i) => ({ tab: i.tab, label: i.label })),
     [
       { tab: "members", label: "Thành viên" },
-      { tab: "departments", label: "Các ban hoạt động" },
+      { tab: "departments", label: "Ban chuyên môn" },
       { tab: "applications", label: "Tuyển thành viên" },
     ]
   );
@@ -266,15 +266,17 @@ test("PB-87 restructured 5-group officer/admin sidebar and preserved student doc
     actGroup.items.map((i) => ({ tab: i.tab, label: i.label })),
     [
       { tab: "events", label: "Sự kiện" },
-      { tab: "activity-types", label: "Loại hoạt động" },
-      { tab: "certificates", label: "Chứng nhận" },
       { tab: "tasks", label: "Công việc" },
-      { tab: "documents", label: "Kho tài liệu & Văn bản" },
+      { tab: "documents", label: "Tài liệu CLB" },
       { tab: "chat", label: "Chat & AI" },
     ]
   );
+  const eventsItem = actGroup.items.find((i) => i.tab === "events")!;
   const docsItem = actGroup.items.find((i) => i.tab === "documents")!;
   const recruitmentItem = membersGroup.items.find((i) => i.tab === "applications")!;
+  assert.equal(isNavItemActive(eventsItem, "/management", "events"), true);
+  assert.equal(isNavItemActive(eventsItem, "/management", "certificates"), true);
+  assert.equal(isNavItemActive(eventsItem, "/management", "activity-types"), true);
   assert.equal(isNavItemActive(docsItem, "/management", "documents"), true);
   assert.equal(isNavItemActive(docsItem, "/management", "forms"), false);
   assert.equal(isNavItemActive(recruitmentItem, "/management", "applications"), true);

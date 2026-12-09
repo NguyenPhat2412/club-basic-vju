@@ -8,16 +8,24 @@ import type { Application } from "@/types/application/application.types";
 
 type ColumnStatus = "PENDING" | "APPROVED" | "REJECTED";
 
-const COLUMNS: { status: ColumnStatus; title: string; accentClass: string }[] = [
-  { status: "PENDING", title: "Chờ duyệt", accentClass: "bg-slate-400" },
-  { status: "APPROVED", title: "Đã duyệt", accentClass: "bg-primary" },
-  { status: "REJECTED", title: "Từ chối", accentClass: "bg-rose-600" },
+const COLUMNS: { status: ColumnStatus; title: string; dotClass: string; borderTop: string }[] = [
+  { status: "PENDING", title: "Chờ duyệt", dotClass: "bg-slate-400", borderTop: "border-t-slate-400" },
+  { status: "APPROVED", title: "Đã duyệt", dotClass: "bg-primary", borderTop: "border-t-primary" },
+  { status: "REJECTED", title: "Từ chối", dotClass: "bg-rose-600", borderTop: "border-t-rose-600" },
 ];
 
 export type ApplicantIdentity = {
   name: string;
   subtitle: string;
 };
+
+function initialsOf(name: string): string {
+  const clean = name.replace(/\([^)]*\)/g, "").trim();
+  const parts = clean.split(/\s+/).filter(Boolean);
+  if (!parts.length) return "UV";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
 
 export function ApplicationKanbanBoard({
   applications,
@@ -38,6 +46,8 @@ export function ApplicationKanbanBoard({
 }) {
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [dragOverCol, setDragOverCol] = useState<ColumnStatus | null>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [focusedId, setFocusedId] = useState<string | null>(null);
   const [showWithdrawn, setShowWithdrawn] = useState(false);
 
   const grouped: Record<ColumnStatus, Application[]> = {
@@ -101,76 +111,110 @@ export function ApplicationKanbanBoard({
     setDragOverCol(null);
   };
 
-  const renderCard = (app: Application) => {
+  const renderCard = (app: Application, idx: number, rows: Application[], stacked: boolean) => {
     const { name, subtitle } = getIdentity(app);
     const isPending = app.status === "PENDING";
     const isDraggable = isPending && Boolean(onReview && (canApprove || canReject));
+    const isLast = idx === rows.length - 1;
+    const isActive = hoveredId === app.id || focusedId === app.id || draggingId === app.id;
+    const isExpanded = !stacked || isLast || isActive || rows.length === 1;
+    const prev = stacked && idx > 0 ? rows[idx - 1] : null;
+    const prevExpanded =
+      prev !== null && (hoveredId === prev.id || focusedId === prev.id || draggingId === prev.id);
 
     return (
       <article
         key={app.id}
+        data-ui="kanban-deck-card"
+        data-expanded={isExpanded ? "true" : "false"}
         draggable={isDraggable}
+        onMouseEnter={() => setHoveredId(app.id)}
+        onFocusCapture={() => setFocusedId(app.id)}
+        onBlurCapture={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+            setFocusedId((curr) => (curr === app.id ? null : curr));
+          }
+        }}
         onDragStart={(e) => handleDragStart(e, app)}
         onDragEnd={handleDragEnd}
+        style={stacked ? { zIndex: isActive ? 30 : idx + 1 } : undefined}
         className={cn(
-          "rounded-xl border border-slate-200 bg-white p-3 transition-colors",
-          isDraggable && "cursor-grab active:cursor-grabbing hover:border-primary/40",
+          "relative rounded-xl border bg-white p-3 transition-all duration-200 ease-out",
+          stacked && idx > 0 && (prevExpanded ? "mt-2" : "-mt-2.5 shadow-[0_-4px_12px_rgba(15,23,42,0.06)]"),
+          isActive ? "border-primary/45 shadow-md" : "border-slate-200/95 shadow-2xs hover:border-slate-300",
+          isDraggable && "cursor-grab active:cursor-grabbing",
           draggingId === app.id && "opacity-50",
         )}
       >
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="truncate text-xs font-bold text-slate-900">{name}</p>
-            <p className="truncate font-mono text-[10.5px] text-muted-foreground">{subtitle}</p>
+            <p className="truncate text-[12.5px] font-bold text-slate-900">{name}</p>
+            <p className="truncate font-mono text-[10.5px] text-slate-500">{subtitle}</p>
           </div>
-          {isDraggable && <GripVertical size={14} className="shrink-0 text-slate-400" />}
+          <div className="flex shrink-0 items-center gap-1.5">
+            <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-rose-50 text-[9.5px] font-bold text-primary ring-1 ring-primary/15">
+              {initialsOf(name)}
+            </span>
+            <span className="font-mono text-[10.5px] text-slate-500">{formatDay(app.createdAt)}</span>
+            {isDraggable && <GripVertical size={13} className="text-slate-400" />}
+          </div>
         </div>
 
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5">
-          {app.preferredDepartmentName ? (
-            <Badge tone="primary" dot={false}>
-              <span className="max-w-36 truncate">{app.preferredDepartmentName}</span>
-            </Badge>
-          ) : (
-            <span className="text-[11px] text-muted-foreground">Không chọn ban</span>
+        <div
+          className={cn(
+            "grid transition-[grid-template-rows,opacity] duration-200 ease-out",
+            isExpanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
           )}
-          <span className="font-mono text-[10.5px] text-slate-500">{formatDay(app.createdAt)}</span>
-        </div>
+        >
+          <div className="overflow-hidden">
+            <div className="pt-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {app.preferredDepartmentName ? (
+                  <Badge tone="primary" dot={false}>
+                    <span className="max-w-44 truncate">{app.preferredDepartmentName}</span>
+                  </Badge>
+                ) : (
+                  <span className="text-[11px] text-muted-foreground">Không chọn ban</span>
+                )}
+              </div>
 
-        {app.message && (
-          <p className="mt-2 line-clamp-2 text-[11.5px] leading-relaxed text-slate-600" title={app.message}>
-            {app.message}
-          </p>
-        )}
+              {app.message && (
+                <p className="mt-2 line-clamp-2 text-[11.5px] leading-relaxed text-slate-600" title={app.message}>
+                  {app.message}
+                </p>
+              )}
 
-        <div className="mt-2.5 flex flex-wrap items-center justify-end gap-1.5 border-t border-slate-100 pt-2">
-          {canViewDetail && onView && (
-            <button
-              type="button"
-              onClick={() => onView(app)}
-              className="inline-flex h-7 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 text-[11px] font-semibold text-slate-700 hover:border-slate-300 hover:text-slate-900"
-            >
-              <Eye size={12} /> Xem
-            </button>
-          )}
-          {isPending && canApprove && onReview && (
-            <button
-              type="button"
-              onClick={() => onReview(app, true)}
-              className="inline-flex h-7 items-center gap-1 rounded-lg bg-primary px-2.5 text-[11px] font-semibold text-white hover:bg-primary-hover"
-            >
-              <Check size={12} /> Duyệt
-            </button>
-          )}
-          {isPending && canReject && onReview && (
-            <button
-              type="button"
-              onClick={() => onReview(app, false)}
-              className="inline-flex h-7 items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2 text-[11px] font-semibold text-rose-700 hover:bg-rose-100"
-            >
-              <X size={12} /> Từ chối
-            </button>
-          )}
+              <div className="mt-2.5 flex items-center divide-x divide-slate-100 border-t border-slate-100 pt-2 text-[11px] font-semibold">
+                {canViewDetail && onView && (
+                  <button
+                    type="button"
+                    onClick={() => onView(app)}
+                    className="inline-flex flex-1 items-center justify-center gap-1 py-0.5 text-slate-600 transition-colors hover:text-primary"
+                  >
+                    <Eye size={12} /> Xem
+                  </button>
+                )}
+                {isPending && canApprove && onReview && (
+                  <button
+                    type="button"
+                    onClick={() => onReview(app, true)}
+                    className="inline-flex flex-1 items-center justify-center gap-1 py-0.5 text-primary transition-colors hover:text-primary-hover"
+                  >
+                    <Check size={12} /> Duyệt
+                  </button>
+                )}
+                {isPending && canReject && onReview && (
+                  <button
+                    type="button"
+                    onClick={() => onReview(app, false)}
+                    className="inline-flex flex-1 items-center justify-center gap-1 py-0.5 text-rose-700 transition-colors hover:text-rose-800"
+                  >
+                    <X size={12} /> Từ chối
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
       </article>
     );
@@ -192,27 +236,32 @@ export function ApplicationKanbanBoard({
               }}
               onDrop={(e) => handleDrop(e, col.status)}
               className={cn(
-                "flex min-h-64 flex-col rounded-xl border bg-slate-50/70 p-2.5 transition-colors",
-                isDropTarget ? "border-primary bg-rose-50/40" : "border-slate-200",
+                "flex min-h-64 flex-col rounded-xl border border-t-2 p-2.5 transition-colors",
+                isDropTarget ? "border-primary bg-rose-50/40" : "border-slate-200 bg-slate-50/75",
+                col.borderTop,
               )}
             >
               <header className="mb-2.5 flex items-center justify-between px-1">
                 <div className="flex items-center gap-2">
-                  <span className={cn("size-2 rounded-full", col.accentClass)} />
+                  <span className={cn("size-2 rounded-full", col.dotClass)} />
                   <h3 className="text-xs font-bold text-slate-900">{col.title}</h3>
+                  <CountBadge>{rows.length}</CountBadge>
                 </div>
-                <CountBadge>{rows.length}</CountBadge>
               </header>
 
-              <div className="flex flex-1 flex-col gap-2">
+              <div
+                data-ui="kanban-deck-column"
+                className="flex flex-1 flex-col"
+                onMouseLeave={() => setHoveredId(null)}
+              >
                 {rows.length === 0 ? (
-                  <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-slate-200 px-3 py-8 text-center text-[11px] text-muted-foreground">
+                  <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white/50 px-3 py-8 text-center text-[11px] font-medium text-slate-400">
                     {col.status !== "PENDING" && draggingId && canDropTo(col.status)
                       ? `Thả đơn vào đây để ${col.status === "APPROVED" ? "duyệt" : "từ chối"}`
-                      : "Không có đơn"}
+                      : "Trống"}
                   </div>
                 ) : (
-                  rows.map(renderCard)
+                  rows.map((app, idx) => renderCard(app, idx, rows, true))
                 )}
               </div>
             </section>
@@ -235,7 +284,7 @@ export function ApplicationKanbanBoard({
           </button>
           {showWithdrawn && (
             <div className="grid grid-cols-1 gap-2 border-t border-slate-200 p-3 md:grid-cols-2 lg:grid-cols-3">
-              {withdrawn.map(renderCard)}
+              {withdrawn.map((app, idx) => renderCard(app, idx, withdrawn, false))}
             </div>
           )}
         </section>

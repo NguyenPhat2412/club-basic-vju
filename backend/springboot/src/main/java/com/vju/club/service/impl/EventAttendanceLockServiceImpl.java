@@ -63,13 +63,21 @@ public class EventAttendanceLockServiceImpl implements EventAttendanceLockServic
         if (!allowed) {
             throw new ApiException(HttpStatus.FORBIDDEN, "PERMISSION_DENIED", "Permission denied");
         }
-        if (event.getStatus() == EventStatus.DRAFT || event.getStatus() == EventStatus.CANCELLED) {
+        if (event.getStatus() == EventStatus.DRAFT
+                || event.getStatus() == EventStatus.PENDING_APPROVAL
+                || event.getStatus() == EventStatus.REVISION_REQUESTED
+                || event.getStatus() == EventStatus.CANCELLED) {
             throw new ApiException(HttpStatus.CONFLICT, "EVENT_NOT_HELD",
-                    "Không thể chốt điểm danh cho sự kiện nháp hoặc đã huỷ");
+                    "Không thể chốt điểm danh cho sự kiện nháp, chờ duyệt hoặc đã huỷ");
         }
         if (event.getAttendanceLockedAt() != null) {
             throw new ApiException(HttpStatus.CONFLICT, "ATTENDANCE_LOCKED",
                     "Bảng điểm danh sự kiện đã được chốt và ký xác nhận trước đó");
+        }
+        // Certificates are issued from this ledger, so it cannot be signed before the event takes place.
+        if (OffsetDateTime.now(clock).isBefore(event.getStartTime())) {
+            throw new ApiException(HttpStatus.CONFLICT, "EVENT_NOT_STARTED",
+                    "Chỉ chốt sổ & phát hành chứng nhận sau khi sự kiện đã bắt đầu");
         }
 
         if (twoFactorOtpService != null) {

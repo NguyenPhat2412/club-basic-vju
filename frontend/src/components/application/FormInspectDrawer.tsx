@@ -30,7 +30,6 @@ export function FormInspectDrawer({
       open={Boolean(form)}
       onClose={onClose}
       title={form?.title ?? "Chi tiết biểu mẫu"}
-      subtitle="Danh sách câu hỏi tuỳ chỉnh & tệp đơn mẫu / poster đính kèm"
       icon={<FileText />}
       footer={
         form && canManageForm ? (

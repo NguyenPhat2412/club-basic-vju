@@ -308,11 +308,10 @@ export function ClubProfileSettingsPanel({
             </div>
 
             <div className="space-y-2.5 p-4 sm:p-5">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Tiểu sử &amp; Giới thiệu ngắn</h4>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Giới thiệu ngắn</h4>
               <FormField
                 label="Mô tả câu lạc bộ"
                 counter={{ value: description, max: CLUB_FIELD_LIMITS.description }}
-                hint="Hiển thị ở cột Giới thiệu và thẻ khám phá CLB (tối đa 300 ký tự)."
               >
                 <Textarea rows={3} className="min-h-20 py-2" value={description} maxLength={CLUB_FIELD_LIMITS.description} onChange={(e) => setDescription(e.target.value)} placeholder="Giới thiệu ngắn gọn về sứ mệnh và hoạt động của CLB…" />
               </FormField>
@@ -320,20 +319,20 @@ export function ClubProfileSettingsPanel({
 
             <div className="space-y-3 p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Cài đặt Tuyển thành viên</h4>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Tuyển thành viên</h4>
                 <Link href={`/management?tab=forms&clubId=${club.id}`} className="text-xs font-semibold text-primary hover:underline">
-                  Quản lý Đợt tuyển &amp; Biểu mẫu →
+                  Quản lý Đợt tuyển →
                 </Link>
               </div>
-              <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-border/70 bg-muted/20 p-3 text-xs">
-                <input type="checkbox" className="mt-0.5 size-4 accent-primary" checked={requireOpenRecruitmentForm} onChange={(e) => setRequireOpenRecruitmentForm(e.target.checked)} />
-                <span>
-                  <strong className="block text-foreground">Bắt buộc mở Đợt tuyển mới cho sinh viên nộp đơn</strong>
-                  <span className="text-[11px] text-muted-foreground">Khi bật, sinh viên chỉ nộp được hồ sơ trong thời gian CLB có biểu mẫu trạng thái OPEN.</span>
-                </span>
+              <label
+                title="Khi bật, sinh viên chỉ nộp được hồ sơ trong thời gian CLB có đợt tuyển đang mở."
+                className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-border/70 bg-muted/20 px-3 py-2.5 text-xs font-semibold text-foreground"
+              >
+                <input type="checkbox" className="size-4 accent-primary" checked={requireOpenRecruitmentForm} onChange={(e) => setRequireOpenRecruitmentForm(e.target.checked)} />
+                <span>Bắt buộc mở Đợt tuyển mới cho sinh viên nộp đơn</span>
               </label>
-              <FormField label="Giới hạn tối đa số lần 1 sinh viên được nộp đơn vào CLB" hint="Để trống = không giới hạn cấp CLB (vẫn áp dụng giới hạn theo từng đợt tuyển và cài đặt toàn hệ thống).">
-                <Input type="number" min={1} max={20} value={maxApplicationsPerApplicant} onChange={(e) => setMaxApplicationsPerApplicant(e.target.value)} placeholder="VD: 2 (để trống = không giới hạn)" />
+              <FormField label="Giới hạn số lần nộp đơn / sinh viên">
+                <Input type="number" min={1} max={20} value={maxApplicationsPerApplicant} onChange={(e) => setMaxApplicationsPerApplicant(e.target.value)} placeholder="Để trống = không giới hạn" />
               </FormField>
             </div>
 

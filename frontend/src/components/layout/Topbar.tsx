@@ -55,32 +55,32 @@ export function Topbar({
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <header className="relative z-50 flex h-11 w-full min-w-0 max-w-full shrink-0 select-none items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 sm:px-4">
+    <header className="relative z-50 flex h-11 w-full min-w-0 max-w-full shrink-0 select-none items-center justify-between gap-1.5 border-b border-slate-200 bg-white px-2 sm:gap-2 sm:px-4">
       {/* Left: Mobile menu + Page Title */}
-      <div className="flex min-w-0 items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2 sm:min-w-0 sm:shrink">
         <button
           type="button"
           aria-label={tr("Mở menu")}
           onClick={onMenu}
-          className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 lg:hidden"
+          className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 md:hidden"
         >
           <Menu size={15} />
         </button>
         {groupLabel && (
           <>
-            <span className="hidden truncate text-xs font-medium text-slate-400 xl:inline">
+            <span className="hidden truncate text-xs font-medium text-slate-500 xl:inline">
               {groupLabel}
             </span>
-            <span className="hidden text-xs text-slate-300 xl:inline">/</span>
+            <span aria-hidden="true" className="hidden text-xs text-slate-400 xl:inline">/</span>
           </>
         )}
-        <h2 className="truncate text-[13px] font-bold tracking-tight text-slate-900">
+        <h2 className="hidden truncate text-[13px] font-bold tracking-tight text-slate-900 sm:block">
           {pageTitle}
         </h2>
       </div>
 
       {/* Right: Unit Switcher + Notifications + Lang + User Pill */}
-      <div className="flex min-w-0 shrink-0 items-center gap-1.5 sm:gap-2">
+      <div className="flex min-w-0 flex-1 items-center justify-end gap-1 sm:flex-none sm:shrink-0 sm:gap-2">
         {authenticated && <UnitSwitcher compact />}
 
         {authenticated && <TopbarChatMenu size="sm" />}
@@ -95,7 +95,7 @@ export function Topbar({
               type="button"
               onClick={() => setMenuOpen((v) => !v)}
               title={name ?? "Tài khoản"}
-              className="flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-1.5 transition-colors hover:border-slate-300 hover:bg-slate-50 sm:px-2"
+              className="flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-1 transition-colors hover:border-slate-300 hover:bg-slate-50 min-[400px]:gap-1.5 min-[400px]:px-1.5 sm:px-2"
               aria-haspopup="menu"
               aria-expanded={menuOpen}
             >
@@ -110,7 +110,7 @@ export function Topbar({
               <span className="hidden max-w-24 truncate text-xs font-semibold text-slate-800 2xl:inline">
                 {shortDisplayName(name)}
               </span>
-              <ChevronDown size={13} className="text-slate-500" />
+              <ChevronDown size={13} className="hidden text-slate-500 min-[400px]:inline" />
             </button>
 
             {menuOpen && (

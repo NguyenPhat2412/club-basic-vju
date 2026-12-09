@@ -12,6 +12,7 @@ import { describeError } from "@/components/shared/ListPage";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatDateTime, safeExternalHref } from "@/lib/utils";
+import { formatCustomAnswerRows } from "@/forms/application/application-form";
 import {
   Application,
   ApplicationFileItem,
@@ -154,13 +155,10 @@ export function MyApplicationOverlays({
 
               <ApplicationDetailInfoList application={detailData} />
 
-              {detailData.customAnswers && Object.keys(detailData.customAnswers).length > 0 && (
+              {formatCustomAnswerRows(detailData.customAnswers, clubForm?.fields).length > 0 && (
                 <Section title="Câu trả lời riêng của CLB" icon={<ClipboardList />}>
                   <DetailList
-                    rows={Object.entries(detailData.customAnswers).map(([k, v]) => {
-                      const label = clubForm?.fields.find((f) => f.key === k)?.label || k;
-                      return [label, String(v ?? "—")];
-                    })}
+                    rows={formatCustomAnswerRows(detailData.customAnswers, clubForm?.fields)}
                   />
                 </Section>
               )}

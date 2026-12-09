@@ -47,14 +47,9 @@ export function DashboardSystemAuditSection({
               <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
                 <Activity size={15} />
               </span>
-              <div>
-                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900">
-                  Cơ cấu Vai trò & Trạng thái Tài khoản
-                </h2>
-                <p className="text-[11px] text-slate-500">
-                  Phân bổ nhân sự theo nhóm quyền và tình trạng vận hành
-                </p>
-              </div>
+              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900">
+                Cơ cấu Vai trò & Trạng thái Tài khoản
+              </h2>
             </div>
             <div className="flex items-center gap-3 text-[11px] font-semibold">
               <Link href="/users" className="text-primary hover:underline">
@@ -113,12 +108,9 @@ export function DashboardSystemAuditSection({
               <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
                 <ScrollText size={15} />
               </span>
-              <div>
-                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900">
-                  Nhật ký hệ thống gần đây
-                </h2>
-                <p className="text-[11px] text-slate-500">Giám sát các thao tác quản trị quan trọng</p>
-              </div>
+              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900">
+                Nhật ký hệ thống gần đây
+              </h2>
             </div>
             <Link href="/audit-logs" className="text-[11px] font-semibold text-primary hover:underline">
               Xem tất cả

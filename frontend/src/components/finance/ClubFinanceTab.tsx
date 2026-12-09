@@ -120,7 +120,6 @@ export function ClubFinanceTab({
       <EmptyState
         icon={<ShieldCheck />}
         title="Bạn chưa có quyền xem sổ quỹ CLB"
-        description="Cần quyền finance.view tại câu lạc bộ để theo dõi thu chi."
       />
     );
   }
@@ -141,13 +140,13 @@ export function ClubFinanceTab({
               valueClassName: (summary?.balanceVnd ?? 0) < 0 ? "text-primary" : "text-slate-900",
             },
             {
-              label: "Tổng thu (đã duyệt)",
+              label: "Tổng thu",
               value: formatVnd(summary?.totalIncomeVnd ?? 0, { type: "INCOME" }),
               icon: ArrowDownLeft,
               iconClassName: "bg-slate-100 text-slate-800",
             },
             {
-              label: "Tổng chi (đã duyệt)",
+              label: "Tổng chi",
               value: formatVnd(summary?.totalExpenseVnd ?? 0, { type: "EXPENSE" }),
               icon: ArrowUpRight,
               iconClassName: "bg-rose-50 text-primary",
@@ -171,7 +170,7 @@ export function ClubFinanceTab({
               value={search}
               maxLength={200}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Tìm tiêu đề, sự kiện, ghi chú…"
+              placeholder="Tìm giao dịch…"
               className="h-8 pl-8 pr-7 text-xs"
             />
             {search && (
@@ -242,7 +241,6 @@ export function ClubFinanceTab({
         <EmptyState
           icon={<Wallet />}
           title={hasFilters ? "Không có giao dịch khớp bộ lọc" : "Chưa có giao dịch thu chi"}
-          description={hasFilters ? "Thử thay đổi từ khoá hoặc trạng thái lọc." : "Ghi nhận khoản thu quỹ hoặc chi sự kiện đầu tiên."}
           actionLabel={hasFilters ? "Xoá bộ lọc" : canManage ? "Ghi nhận thu / chi" : undefined}
           onAction={
             hasFilters

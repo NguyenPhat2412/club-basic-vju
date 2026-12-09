@@ -7743,6 +7743,408 @@ paths:
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
         '409': {$ref: '#/components/responses/Conflict'}
+  /clubs/{clubId}/polls:
+    get:
+      tags: [Club Polls]
+      summary: List internal club polls
+      operationId: listClubPolls
+      x-permission: poll.view
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      - name: status
+        in: query
+        required: false
+        schema: {type: string, enum: [OPEN, CLOSED]}
+      - name: departmentId
+        in: query
+        required: false
+        schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Club polls
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/ClubPollResponse'}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      tags: [Club Polls]
+      summary: Create an internal club poll
+      operationId: createClubPoll
+      x-permission: poll.create
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CreateClubPollRequest'}
+      responses:
+        '201':
+          description: Poll created
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ClubPollResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /clubs/{clubId}/polls/{pollId}:
+    delete:
+      tags: [Club Polls]
+      summary: Delete an internal club poll
+      operationId: deleteClubPoll
+      x-permission: poll.create
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      - name: pollId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      responses:
+        '204':
+          description: Poll deleted
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /clubs/{clubId}/polls/{pollId}/vote:
+    post:
+      tags: [Club Polls]
+      summary: Cast or update a vote on a club poll
+      operationId: voteClubPoll
+      x-permission: poll.vote
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      - name: pollId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CastPollVoteRequest'}
+      responses:
+        '200':
+          description: Vote recorded
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ClubPollResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /clubs/{clubId}/polls/{pollId}/status:
+    patch:
+      tags: [Club Polls]
+      summary: Close or reopen a club poll
+      operationId: updateClubPollStatus
+      x-permission: poll.create
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      - name: pollId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UpdateClubPollStatusRequest'}
+      responses:
+        '200':
+          description: Poll status updated
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ClubPollResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /clubs/{clubId}/finance:
+    get:
+      tags: [Club Finance]
+      summary: List club finance ledger with balance summary
+      operationId: listClubFinance
+      x-permission: finance.view
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      - name: txType
+        in: query
+        required: false
+        schema: {type: string, enum: [INCOME, EXPENSE]}
+      - name: status
+        in: query
+        required: false
+        schema: {type: string, enum: [PENDING, APPROVED, REJECTED]}
+      - name: eventId
+        in: query
+        required: false
+        schema: {type: string, format: uuid}
+      - name: search
+        in: query
+        required: false
+        schema: {type: string, maxLength: 200}
+      responses:
+        '200':
+          description: Finance summary and transactions
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ClubFinanceSummaryResponse'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      tags: [Club Finance]
+      summary: Record a club income or expense transaction
+      operationId: createClubFinanceTransaction
+      x-permission: finance.manage
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CreateFinanceTransactionRequest'}
+      responses:
+        '201':
+          description: Transaction created
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ClubFinanceTransactionResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /clubs/{clubId}/finance/{txId}:
+    delete:
+      tags: [Club Finance]
+      summary: Delete a club finance transaction
+      operationId: deleteClubFinanceTransaction
+      x-permission: finance.manage
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      - name: txId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      responses:
+        '204':
+          description: Transaction deleted
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /clubs/{clubId}/finance/{txId}/status:
+    patch:
+      tags: [Club Finance]
+      summary: Approve or reject a club finance transaction
+      operationId: updateClubFinanceTransactionStatus
+      x-permission: finance.manage
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      - name: txId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UpdateFinanceStatusRequest'}
+      responses:
+        '200':
+          description: Transaction status updated
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ClubFinanceTransactionResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /clubs/{clubId}/events/{eventId}/submit-approval:
+    post:
+      operationId: event.submitApproval
+      summary: Submit a club event plan to the Youth Union approval queue
+      tags: [Event]
+      x-permission: event.update | event.create
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      - name: eventId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/EventApprovalNoteRequest'}
+      responses:
+        '200':
+          description: Event moved to PENDING_APPROVAL
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Event'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /events/approval-queue:
+    get:
+      operationId: event.listApprovalQueue
+      summary: List events pending Youth Union approval
+      tags: [Event]
+      x-permission: event.update | event.create | club.update
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: offset
+        in: query
+        required: false
+        schema: {type: integer, minimum: 0, default: 0}
+      - name: limit
+        in: query
+        required: false
+        schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+      responses:
+        '200':
+          description: Pending approval events
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/EventListResponse'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /events/{eventId}/approve:
+    post:
+      operationId: event.approve
+      summary: Approve a pending club event and open registration
+      tags: [Event]
+      x-permission: event.update | event.create | club.update
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: eventId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/EventApprovalNoteRequest'}
+      responses:
+        '200':
+          description: Event approved and opened for registration
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Event'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /events/{eventId}/request-revision:
+    post:
+      operationId: event.requestRevision
+      summary: Request revisions on a pending club event with a note
+      tags: [Event]
+      x-permission: event.update | event.create | club.update
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: eventId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/EventRevisionRequest'}
+      responses:
+        '200':
+          description: Event moved to REVISION_REQUESTED
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Event'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /events/{eventId}/attendances/import:
+    post:
+      operationId: event.importAttendance
+      summary: Bulk import event attendance from CSV rows
+      tags: [Event]
+      x-permission: event.attendance | event.attendance_edit
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: eventId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ImportAttendanceRequest'}
+      responses:
+        '200':
+          description: Per-row import result
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ImportAttendanceResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
 components:
   securitySchemes:
     sessionAuth:
@@ -7793,6 +8195,149 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
   schemas:
+    EventApprovalNoteRequest:
+      type: object
+      properties:
+        note: {type: [string, 'null'], maxLength: 1000}
+    EventRevisionRequest:
+      type: object
+      required: [note]
+      properties:
+        note: {type: string, minLength: 1, maxLength: 1000}
+    AttendanceImportRow:
+      type: object
+      properties:
+        studentCode: {type: [string, 'null'], maxLength: 64}
+        email: {type: [string, 'null'], maxLength: 255}
+        fullName: {type: [string, 'null'], maxLength: 200}
+        status: {type: [string, 'null'], enum: [PRESENT, ABSENT, LATE, EXCUSED, null]}
+    ImportAttendanceRequest:
+      type: object
+      required: [rows]
+      properties:
+        rows:
+          type: array
+          minItems: 1
+          maxItems: 2000
+          items: {$ref: '#/components/schemas/AttendanceImportRow'}
+        autoRegisterMissing: {type: [boolean, 'null']}
+        reason: {type: [string, 'null'], maxLength: 300}
+    ImportAttendanceError:
+      type: object
+      properties:
+        rowNumber: {type: integer}
+        identifier: {type: [string, 'null']}
+        reason: {type: string}
+    ImportAttendanceResponse:
+      type: object
+      properties:
+        totalRows: {type: integer}
+        importedCount: {type: integer}
+        createdRegistrationsCount: {type: integer}
+        updatedCount: {type: integer}
+        skippedCount: {type: integer}
+        errors:
+          type: array
+          items: {$ref: '#/components/schemas/ImportAttendanceError'}
+    ClubPollOptionResponse:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        label: {type: string}
+        sortOrder: {type: integer}
+        voteCount: {type: integer, format: int64}
+        percentage: {type: integer}
+    ClubPollResponse:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        clubId: {type: string, format: uuid}
+        departmentId: {type: [string, 'null'], format: uuid}
+        departmentName: {type: [string, 'null']}
+        title: {type: string}
+        description: {type: [string, 'null']}
+        status: {type: string, enum: [OPEN, CLOSED]}
+        allowMultiple: {type: boolean}
+        anonymous: {type: boolean}
+        closesAt: {type: [string, 'null'], format: date-time}
+        isClosed: {type: boolean}
+        createdByUserId: {type: [string, 'null'], format: uuid}
+        createdByName: {type: [string, 'null']}
+        createdAt: {type: string, format: date-time}
+        updatedAt: {type: [string, 'null'], format: date-time}
+        totalVoters: {type: integer, format: int64}
+        totalVotes: {type: integer, format: int64}
+        myOptionIds: {type: array, items: {type: string, format: uuid}}
+        options: {type: array, items: {$ref: '#/components/schemas/ClubPollOptionResponse'}}
+    CreateClubPollRequest:
+      type: object
+      required: [title, options]
+      properties:
+        title: {type: string, maxLength: 200}
+        description: {type: [string, 'null'], maxLength: 1000}
+        departmentId: {type: [string, 'null'], format: uuid}
+        allowMultiple: {type: [boolean, 'null']}
+        anonymous: {type: [boolean, 'null']}
+        closesAt: {type: [string, 'null'], format: date-time}
+        options: {type: array, minItems: 2, maxItems: 10, items: {type: string, maxLength: 200}}
+    CastPollVoteRequest:
+      type: object
+      required: [optionIds]
+      properties:
+        optionIds: {type: array, minItems: 1, maxItems: 10, items: {type: string, format: uuid}}
+    UpdateClubPollStatusRequest:
+      type: object
+      required: [status]
+      properties:
+        status: {type: string, enum: [OPEN, CLOSED]}
+    ClubFinanceTransactionResponse:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        clubId: {type: string, format: uuid}
+        eventId: {type: [string, 'null'], format: uuid}
+        eventTitle: {type: [string, 'null']}
+        txType: {type: string, enum: [INCOME, EXPENSE]}
+        category: {type: string}
+        title: {type: string}
+        amountVnd: {type: integer, format: int64}
+        occurredAt: {type: [string, 'null'], format: date-time}
+        status: {type: string, enum: [PENDING, APPROVED, REJECTED]}
+        note: {type: [string, 'null']}
+        receiptUrl: {type: [string, 'null']}
+        recordedBy: {type: [string, 'null'], format: uuid}
+        recordedByName: {type: [string, 'null']}
+        approvedBy: {type: [string, 'null'], format: uuid}
+        approvedByName: {type: [string, 'null']}
+        createdAt: {type: string, format: date-time}
+        updatedAt: {type: [string, 'null'], format: date-time}
+    ClubFinanceSummaryResponse:
+      type: object
+      properties:
+        totalIncomeVnd: {type: integer, format: int64}
+        totalExpenseVnd: {type: integer, format: int64}
+        balanceVnd: {type: integer, format: int64}
+        pendingCount: {type: integer, format: int64}
+        items: {type: array, items: {$ref: '#/components/schemas/ClubFinanceTransactionResponse'}}
+    CreateFinanceTransactionRequest:
+      type: object
+      required: [txType, category, title, amountVnd]
+      properties:
+        txType: {type: string, enum: [INCOME, EXPENSE]}
+        category: {type: string, maxLength: 64}
+        title: {type: string, maxLength: 200}
+        amountVnd: {type: integer, format: int64, minimum: 1, maximum: 10000000000}
+        eventId: {type: [string, 'null'], format: uuid}
+        occurredAt: {type: [string, 'null'], format: date-time}
+        status: {type: [string, 'null'], enum: [PENDING, APPROVED, REJECTED, null]}
+        note: {type: [string, 'null'], maxLength: 1000}
+        receiptUrl: {type: [string, 'null'], maxLength: 500}
+    UpdateFinanceStatusRequest:
+      type: object
+      required: [status]
+      properties:
+        status: {type: string, enum: [PENDING, APPROVED, REJECTED]}
+        note: {type: [string, 'null'], maxLength: 1000}
     ApplicationStatusCounts:
       type: object
       required: [pending, approved, rejected, cancelled, total, recent]
@@ -11321,3 +11866,7 @@ tags:
   description: Kênh hỗ trợ, tiếp nhận và xử lý phiếu báo lỗi hệ thống
 - name: Mail
   description: Trung tâm quản lý mẫu email, cấu hình SMTP CLB và nhật ký gửi email 2 cấp (Admin & CLB)
+- name: Club Polls
+  description: Biểu quyết và lấy ý kiến nội bộ câu lạc bộ
+- name: Club Finance
+  description: Sổ quỹ thu chi và tổng hợp tài chính câu lạc bộ

@@ -15,6 +15,8 @@ import type {
   EventFeedback,
   EventParticipantRole,
   EventRegistration,
+  ImportAttendanceRequest,
+  ImportAttendanceResponse,
   MyEventParticipation,
   PublicEvent,
 } from '@/types/event/event.types';
@@ -147,6 +149,28 @@ export const eventsApi = {
     api<ClubEvent>(`/events/${eventId}/attendances/lock`, {
       method: 'POST',
       body: JSON.stringify({ otpCode: otpCode?.trim() || undefined }),
+    }),
+  importEventAttendance: (eventId: string, body: ImportAttendanceRequest) =>
+    api<ImportAttendanceResponse>(`/events/${eventId}/attendances/import`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  submitEventForApproval: (clubId: string, eventId: string, note?: string) =>
+    api<ClubEvent>(`/clubs/${clubId}/events/${eventId}/submit-approval`, {
+      method: 'POST',
+      body: JSON.stringify({ note: note?.trim() || undefined }),
+    }),
+  eventApprovalQueue: (offset = 0, limit = 20) =>
+    api<Page<ClubEvent>>(`/events/approval-queue?${cleanParams({ offset, limit })}`),
+  approveEvent: (eventId: string, note?: string) =>
+    api<ClubEvent>(`/events/${eventId}/approve`, {
+      method: 'POST',
+      body: JSON.stringify({ note: note?.trim() || undefined }),
+    }),
+  requestEventRevision: (eventId: string, note: string) =>
+    api<ClubEvent>(`/events/${eventId}/request-revision`, {
+      method: 'POST',
+      body: JSON.stringify({ note: note.trim() }),
     }),
   listEventFeedbacks: (eventId: string) =>
     api<EventFeedbackSummary>(`/events/${eventId}/feedbacks`),

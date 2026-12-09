@@ -109,14 +109,9 @@ export function DashboardAnalyticsCards({
             <span className="grid size-7 place-items-center rounded-lg bg-primary/10 text-primary">
               <BarChart3 size={15} />
             </span>
-            <div>
-              <h2 className="text-xs font-bold uppercase tracking-wider text-foreground">
-                Biểu đồ Phân bổ CLB theo lĩnh vực
-              </h2>
-              <p className="text-[11px] text-muted-foreground">
-                Tổng số {totalClubsCount} câu lạc bộ · {sortedCategories.length} lĩnh vực
-              </p>
-            </div>
+            <h2 className="text-xs font-bold uppercase tracking-wider text-foreground">
+              Phân bổ CLB theo lĩnh vực ({totalClubsCount})
+            </h2>
           </div>
           <Link href="/clubs" className="text-[11px] font-semibold text-primary hover:underline">
             Xem tất cả
@@ -146,14 +141,9 @@ export function DashboardAnalyticsCards({
             <span className="grid size-7 place-items-center rounded-lg bg-secondary text-secondary-foreground">
               <ClipboardList size={15} />
             </span>
-            <div>
-              <h2 className="text-xs font-bold uppercase tracking-wider text-foreground">
-                {canReviewApps ? "Biểu đồ Duyệt đơn Tuyển quân" : "Trạng thái Đơn đăng ký"}
-              </h2>
-              <p className="text-[11px] text-muted-foreground">
-                Tổng cộng {relevantAppsCount} hồ sơ ứng tuyển
-              </p>
-            </div>
+            <h2 className="text-xs font-bold uppercase tracking-wider text-foreground">
+              {canReviewApps ? `Duyệt đơn Tuyển quân (${relevantAppsCount})` : `Đơn đăng ký (${relevantAppsCount})`}
+            </h2>
           </div>
           <Link
             href={canReviewApps ? "/management?tab=applications" : "/applications"}
