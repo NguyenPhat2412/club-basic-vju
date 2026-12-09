@@ -36,6 +36,7 @@ class PublicEndpointApiTest extends ApiIntegrationTest {
                 "GET /api/v1/integrations/facebook/oauth/callback",
                 "GET /api/v1/public/avatars/{fileName}",
                 "GET /api/v1/public/system-status",
+                "GET /api/v1/invitations/{token}",
                 "GET /api/v1/public/i18n/translations", "POST /api/v1/public/i18n/translate-batch");
     }
 

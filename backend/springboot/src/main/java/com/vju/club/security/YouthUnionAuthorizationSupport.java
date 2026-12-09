@@ -21,7 +21,7 @@ import java.util.UUID;
 
 /**
  * Enforces strict Youth Union (DOANVJU) hierarchical authority and ACCEPTED co-host delegation.
- * Prevents regular club officers holding shared role codes (e.g. CLUB_PRESIDENT) from
+ * Prevents regular club officers holding shared club-level roles from
  * invoking Youth Union top-down directive or event-approval operations.
  */
 @Component
