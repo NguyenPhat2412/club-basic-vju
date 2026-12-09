@@ -2,7 +2,7 @@
 
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ChevronDown, FilterX, SlidersHorizontal } from "lucide-react";
+import { FilterX, SlidersHorizontal } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function FilterPopover({
@@ -76,22 +76,22 @@ export function FilterPopover({
         type="button"
         aria-expanded={open}
         aria-haspopup="dialog"
+        aria-label={label}
+        title={label}
         onClick={toggle}
         className={cn(
-          "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors",
+          "inline-flex h-8 min-w-8 shrink-0 items-center justify-center gap-1 rounded-lg border px-2 text-xs font-semibold transition-colors",
           activeCount > 0 || open
             ? "border-primary/40 bg-primary/8 text-primary"
             : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50",
         )}
       >
-        <SlidersHorizontal size={13} className="shrink-0" />
-        <span>{label}</span>
+        <SlidersHorizontal size={14} className="shrink-0" />
         {activeCount > 0 && (
           <span className="inline-flex min-w-4 items-center justify-center rounded-full bg-primary px-1 py-0 text-[10px] font-bold leading-4 text-primary-foreground">
             {activeCount}
           </span>
         )}
-        <ChevronDown size={13} className={cn("shrink-0 transition-transform", open && "rotate-180")} />
       </button>
 
       {open &&

@@ -278,7 +278,7 @@ export function TasksTab({
               <AlertTriangle size={13} /> {overdueOnly ? "Đang lọc: Chỉ việc quá hạn" : "Chỉ hiện công việc quá hạn"}
             </Button>
           </FilterPopover>
-          {hasActiveFilter && <Button size="sm" variant="outline" onClick={resetFilters} className="h-8"><FilterX size={13} /> Xoá lọc</Button>}
+          {hasActiveFilter && <Button size="sm" variant="outline" onClick={resetFilters} title="Xoá bộ lọc" aria-label="Xoá bộ lọc" className="size-8 p-0"><FilterX size={14} /></Button>}
         </div>
 
         <div className="flex w-full shrink-0 items-center justify-between gap-2 sm:w-auto sm:justify-end">
@@ -293,9 +293,10 @@ export function TasksTab({
                 departmentId: !createDeptScope.all && allowedCreateDepts[0] ? allowedCreateDepts[0].id : "",
               });
             }}
-            className="h-8 shrink-0"
+            title="Giao công việc mới"
+            className="h-8 shrink-0 px-2.5"
           >
-            <Plus size={14} /> Giao công việc
+            <Plus size={14} /> Giao việc
           </Button>
         )}
         </div>

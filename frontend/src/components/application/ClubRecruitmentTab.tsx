@@ -82,10 +82,12 @@ export function ClubRecruitmentTab({
           type="button"
           size="sm"
           variant="outline"
+          title="Mời tham gia qua Email, CSV hoặc Link & QR"
+          aria-label="Mời tham gia qua Email, CSV hoặc Link & QR"
           className="h-8 px-2.5 text-xs font-bold"
           onClick={() => setInviteOpen(true)}
         >
-          <MailPlus size={13} /> Mời Email / Link & QR
+          <MailPlus size={13} /> Mời
         </Button>
       </div>
 

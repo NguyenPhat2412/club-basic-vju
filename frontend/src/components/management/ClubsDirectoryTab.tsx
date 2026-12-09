@@ -160,7 +160,7 @@ export function ClubsDirectoryTab({
               </Select>
             </FormField>
           </FilterPopover>
-          {hasFilters && <Button variant="outline" size="sm" onClick={resetFilters} className="h-8"><FilterX size={13} /> Xoá lọc</Button>}
+          {hasFilters && <Button variant="outline" size="sm" onClick={resetFilters} title="Xoá bộ lọc" aria-label="Xoá bộ lọc" className="size-8 p-0"><FilterX size={14} /></Button>}
         </div>
 
         <div className="flex w-full max-w-full flex-wrap items-center justify-end gap-1.5 sm:w-auto sm:shrink-0">
@@ -168,12 +168,12 @@ export function ClubsDirectoryTab({
             <strong className="tabular-nums">{activeCount}/{subordinateClubs.length}</strong> CLB hoạt động
           </span>
           <div className="inline-flex rounded-lg border border-border bg-muted/40 p-0.5" role="group" aria-label="Chế độ hiển thị">
-            <button type="button" onClick={() => setViewMode("table")} className={cn("inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition-colors", viewMode === "table" ? "bg-card text-primary shadow-2xs" : "text-muted-foreground hover:text-foreground")}><Table2 size={13} /> Bảng</button>
-            <button type="button" onClick={() => setViewMode("cards")} className={cn("inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition-colors", viewMode === "cards" ? "bg-card text-primary shadow-2xs" : "text-muted-foreground hover:text-foreground")}><LayoutGrid size={13} /> Thẻ</button>
+            <button type="button" title="Xem dạng bảng" aria-label="Xem dạng bảng" onClick={() => setViewMode("table")} className={cn("inline-flex size-7 items-center justify-center rounded-md transition-colors", viewMode === "table" ? "bg-card text-primary shadow-2xs" : "text-muted-foreground hover:text-foreground")}><Table2 size={14} /></button>
+            <button type="button" title="Xem dạng thẻ" aria-label="Xem dạng thẻ" onClick={() => setViewMode("cards")} className={cn("inline-flex size-7 items-center justify-center rounded-md transition-colors", viewMode === "cards" ? "bg-card text-primary shadow-2xs" : "text-muted-foreground hover:text-foreground")}><LayoutGrid size={14} /></button>
           </div>
           {canCreateClub && (
-            <Button size="sm" onClick={onOpenCreateClub} className="h-8 px-2.5 text-xs font-bold">
-              <Plus size={14} /> Thành lập CLB mới
+            <Button size="sm" onClick={onOpenCreateClub} title="Thành lập câu lạc bộ mới" className="h-8 px-2.5 text-xs font-bold">
+              <Plus size={14} /> Tạo CLB
             </Button>
           )}
         </div>

@@ -202,8 +202,8 @@ function ClubsDiscoveryContent() {
             {youthUnion ? `${clubItems.length} CLB · 1 ĐTN` : `${clubs.data?.total ?? items.length} CLB`}
           </CountBadge>
           <div className="inline-flex h-8 items-center rounded-lg border border-border bg-muted/40 p-0.5" role="group" aria-label="Chế độ hiển thị">
-            <button type="button" onClick={() => setViewMode("table")} className={cn("inline-flex h-full items-center gap-1 rounded-md px-2 text-xs font-semibold transition-colors", viewMode === "table" ? "bg-card text-primary shadow-2xs" : "text-muted-foreground hover:text-foreground")}><Table2 size={13} /> Bảng</button>
-            <button type="button" onClick={() => setViewMode("cards")} className={cn("inline-flex h-full items-center gap-1 rounded-md px-2 text-xs font-semibold transition-colors", viewMode === "cards" ? "bg-card text-primary shadow-2xs" : "text-muted-foreground hover:text-foreground")}><LayoutGrid size={13} /> Thẻ</button>
+            <button type="button" title="Xem dạng bảng" aria-label="Xem dạng bảng" onClick={() => setViewMode("table")} className={cn("inline-flex size-7 items-center justify-center rounded-md transition-colors", viewMode === "table" ? "bg-card text-primary shadow-2xs" : "text-muted-foreground hover:text-foreground")}><Table2 size={14} /></button>
+            <button type="button" title="Xem dạng thẻ" aria-label="Xem dạng thẻ" onClick={() => setViewMode("cards")} className={cn("inline-flex size-7 items-center justify-center rounded-md transition-colors", viewMode === "cards" ? "bg-card text-primary shadow-2xs" : "text-muted-foreground hover:text-foreground")}><LayoutGrid size={14} /></button>
           </div>
         </div>
       </div>

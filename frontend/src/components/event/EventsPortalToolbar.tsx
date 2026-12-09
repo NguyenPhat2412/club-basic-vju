@@ -131,8 +131,8 @@ export function EventsPortalToolbar({
               <option value="CTV_ONLY">Mở tuyển CTV</option>
             </Select>
             {hasDiscoverFilters && (
-              <Button size="sm" variant="outline" className="col-span-2 h-8 sm:col-span-1" onClick={onClearFilters}>
-                <FilterX size={13} /> Xoá lọc
+              <Button size="sm" variant="outline" title="Xoá bộ lọc" aria-label="Xoá bộ lọc" className="col-span-2 h-8 sm:col-span-1 sm:size-8 sm:p-0" onClick={onClearFilters}>
+                <FilterX size={14} /> <span className="sm:hidden">Xoá lọc</span>
               </Button>
             )}
           </div>
@@ -142,12 +142,12 @@ export function EventsPortalToolbar({
       {isLoggedIn && (
         <div className="flex w-full shrink-0 items-center gap-1.5 lg:w-auto">
           {canViewTrainingPointsReport && (
-            <Button size="sm" variant="outline" className="h-8 flex-1 justify-center px-2.5 text-xs lg:flex-initial" onClick={onOpenReport}>
-              <Award size={13} /> Báo cáo ĐRL
+            <Button size="sm" variant="outline" title="Báo cáo điểm rèn luyện (ĐRL)" aria-label="Báo cáo điểm rèn luyện" className="h-8 flex-1 justify-center px-2.5 text-xs lg:size-8 lg:flex-initial lg:p-0" onClick={onOpenReport}>
+              <Award size={14} /> <span className="lg:hidden">ĐRL</span>
             </Button>
           )}
-          <Button size="sm" variant="outline" className="h-8 flex-1 justify-center px-2.5 text-xs lg:flex-initial" onClick={onOpenQr}>
-            <QrCode size={13} /> Điểm danh QR
+          <Button size="sm" variant="outline" title="Quét mã QR điểm danh" aria-label="Quét mã QR điểm danh" className="h-8 flex-1 justify-center px-2.5 text-xs lg:flex-initial" onClick={onOpenQr}>
+            <QrCode size={14} /> QR
           </Button>
         </div>
       )}

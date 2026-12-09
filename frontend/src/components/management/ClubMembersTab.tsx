@@ -172,8 +172,8 @@ export function ClubMembersTab({
           </FilterPopover>
 
           {hasFilters && (
-            <Button variant="outline" size="sm" onClick={resetFilters} className="h-8">
-              <FilterX size={13} /> Xoá lọc
+            <Button variant="outline" size="sm" onClick={resetFilters} title="Xoá bộ lọc" aria-label="Xoá bộ lọc" className="size-8 p-0">
+              <FilterX size={14} />
             </Button>
           )}
         </div>
@@ -187,10 +187,10 @@ export function ClubMembersTab({
             />
           )}
           {canAddMember && onOpenInvite && (
-            <Button size="sm" variant="outline" className="h-8 px-2.5 text-xs font-bold" onClick={onOpenInvite}><MailPlus size={13} /> Mời Email / Link</Button>
+            <Button size="sm" variant="outline" title="Mời tham gia qua Email, CSV hoặc Link & QR" className="h-8 px-2.5 text-xs font-bold" onClick={onOpenInvite}><MailPlus size={13} /> Mời</Button>
           )}
           {canAddMember && (
-            <Button size="sm" className="h-8 px-2.5 text-xs font-bold" onClick={onOpenAddMember}><UserPlus size={13} /> Thêm thành viên</Button>
+            <Button size="sm" title="Thêm thành viên vào CLB" className="h-8 px-2.5 text-xs font-bold" onClick={onOpenAddMember}><UserPlus size={13} /> Thêm</Button>
           )}
         </div>
       </div>

@@ -235,9 +235,9 @@ export function EventsTab({
               </Select>
             </FormField>
           </FilterPopover>
-          {hasFilters && <Button size="sm" variant="outline" onClick={resetFilters} className="h-8"><FilterX size={13} /> Xoá lọc</Button>}
+          {hasFilters && <Button size="sm" variant="outline" onClick={resetFilters} title="Xoá bộ lọc" aria-label="Xoá bộ lọc" className="size-8 p-0"><FilterX size={14} /></Button>}
           {!canViewGantt && canCreate && (
-            <Button size="sm" onClick={() => { setCreating(true); setForm(defaultNewEventForm()); }} className="ml-auto h-8 sm:hidden"><Plus size={14} /> Tạo sự kiện</Button>
+            <Button size="sm" onClick={() => { setCreating(true); setForm(defaultNewEventForm()); }} title="Tạo sự kiện mới" className="ml-auto h-8 px-2.5 sm:hidden"><Plus size={14} /> Tạo mới</Button>
           )}
           </div>
         </div>
@@ -253,7 +253,7 @@ export function EventsTab({
               ]}
             />
           )}
-          {canCreate && <Button size="sm" onClick={() => { setCreating(true); setForm(defaultNewEventForm()); }} className="h-8"><Plus size={14} /> Tạo sự kiện</Button>}
+          {canCreate && <Button size="sm" onClick={() => { setCreating(true); setForm(defaultNewEventForm()); }} title="Tạo sự kiện mới" className="h-8 px-2.5"><Plus size={14} /> Tạo mới</Button>}
         </div>
       </div>
 

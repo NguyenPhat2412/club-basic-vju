@@ -2,6 +2,7 @@
 
 import { SegmentedTabs } from "@/components/shared/BreadcrumbToolbar";
 import { Pagination } from "@/components/shared/Pagination";
+import { Columns3, Table2 } from "lucide-react";
 import { TaskKanbanBoard } from "@/components/task/TaskKanbanBoard";
 import type { TaskItem } from "@/types/task/task.types";
 import type { ActiveTaskKanbanStatus } from "@/utils/task-kanban";
@@ -16,14 +17,26 @@ export function TaskViewToggle({
   onChange: (value: TaskViewMode) => void;
 }) {
   return (
-    <SegmentedTabs
-      value={value}
-      onChange={onChange}
-      options={[
-        { value: "table", label: "Danh sách" },
-        { value: "kanban", label: "Kanban" },
-      ]}
-    />
+    <div className="inline-flex rounded-lg border border-border bg-secondary/70 p-0.5" role="group" aria-label="Chế độ xem công việc">
+      <button
+        type="button"
+        title="Xem dạng danh sách"
+        aria-label="Xem dạng danh sách"
+        onClick={() => onChange("table")}
+        className={`inline-flex size-7 items-center justify-center rounded-md transition-colors ${value === "table" ? "bg-card text-primary shadow-2xs" : "text-muted-foreground hover:text-foreground"}`}
+      >
+        <Table2 size={14} />
+      </button>
+      <button
+        type="button"
+        title="Xem dạng Kanban"
+        aria-label="Xem dạng Kanban"
+        onClick={() => onChange("kanban")}
+        className={`inline-flex size-7 items-center justify-center rounded-md transition-colors ${value === "kanban" ? "bg-card text-primary shadow-2xs" : "text-muted-foreground hover:text-foreground"}`}
+      >
+        <Columns3 size={14} />
+      </button>
+    </div>
   );
 }
 
