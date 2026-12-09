@@ -3831,7 +3831,7 @@ paths:
       operationId: clubInvitation.list
       summary: List email invitations sent by a club
       tags: [ClubMembership]
-      x-permission: membership.manage
+      x-permission: member.add
       x-scope: CLUB
       x-implementation-status: IMPLEMENTED
       parameters:
@@ -3860,7 +3860,7 @@ paths:
       operationId: clubInvitation.createBatch
       summary: Send email/link invitations to join or apply to a club
       tags: [ClubMembership]
-      x-permission: membership.manage
+      x-permission: member.add
       x-scope: CLUB
       x-implementation-status: IMPLEMENTED
       parameters:
@@ -3899,7 +3899,7 @@ paths:
       operationId: clubInvitation.resend
       summary: Rotate token, extend expiry, and resend club invitation email
       tags: [ClubMembership]
-      x-permission: membership.manage
+      x-permission: member.add
       x-scope: CLUB
       x-implementation-status: IMPLEMENTED
       parameters:
@@ -3926,7 +3926,7 @@ paths:
       operationId: clubInvitation.revoke
       summary: Revoke a pending club invitation
       tags: [ClubMembership]
-      x-permission: membership.manage
+      x-permission: member.add
       x-scope: CLUB
       x-implementation-status: IMPLEMENTED
       parameters:

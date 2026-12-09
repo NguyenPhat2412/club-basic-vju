@@ -16,6 +16,7 @@ import com.vju.club.enums.AuditAction;
 import com.vju.club.enums.ClubInvitationStatus;
 import com.vju.club.enums.ClubInvitationType;
 import com.vju.club.enums.MembershipStatus;
+import com.vju.club.common.MembershipConstants;
 import com.vju.club.common.OffsetLimitRequest;
 import com.vju.club.error.ApiException;
 import com.vju.club.repository.ClubInvitationRepository;
@@ -100,7 +101,7 @@ public class ClubInvitationServiceImpl implements ClubInvitationService {
     public BatchClubInvitationResponse createBatch(Actor actor, UUID clubId, CreateClubInvitationsRequest request) {
         ClubInvitationType inviteType = parseInviteType(request.inviteType());
         if (inviteType == ClubInvitationType.JOIN_DIRECT) {
-            authorizationService.require(actor, "membership.manage", clubId, null);
+            authorizationService.require(actor, MembershipConstants.PERMISSION_ADD, clubId, null);
         } else {
             requireAnyClubInvitePermission(actor, clubId);
         }
@@ -204,7 +205,7 @@ public class ClubInvitationServiceImpl implements ClubInvitationService {
         ClubInvitation invitation = invitationRepository.findByIdAndClubId(invitationId, clubId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "INVITATION_NOT_FOUND", "Club invitation not found"));
         if (invitation.getInviteType() == ClubInvitationType.JOIN_DIRECT) {
-            authorizationService.require(actor, "membership.manage", clubId, null);
+            authorizationService.require(actor, MembershipConstants.PERMISSION_ADD, clubId, null);
         } else {
             requireAnyClubInvitePermission(actor, clubId);
         }
@@ -233,7 +234,7 @@ public class ClubInvitationServiceImpl implements ClubInvitationService {
         ClubInvitation invitation = invitationRepository.findByIdAndClubId(invitationId, clubId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "INVITATION_NOT_FOUND", "Club invitation not found"));
         if (invitation.getInviteType() == ClubInvitationType.JOIN_DIRECT) {
-            authorizationService.require(actor, "membership.manage", clubId, null);
+            authorizationService.require(actor, MembershipConstants.PERMISSION_ADD, clubId, null);
         } else {
             requireAnyClubInvitePermission(actor, clubId);
         }
@@ -368,10 +369,10 @@ public class ClubInvitationServiceImpl implements ClubInvitationService {
     }
 
     private void requireAnyClubInvitePermission(Actor actor, UUID clubId) {
-        if (!authorizationService.hasPermission(actor, "membership.manage", clubId, null)
+        if (!authorizationService.hasPermission(actor, MembershipConstants.PERMISSION_ADD, clubId, null)
                 && !authorizationService.hasPermission(actor, "application.review", clubId, null)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN",
-                    "Missing required club permission: membership.manage or application.review");
+                    "Missing required club permission: member.add or application.review");
         }
     }
 
