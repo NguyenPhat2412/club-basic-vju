@@ -33,8 +33,6 @@ async function parseApiError(response: Response) {
 const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 const SIGN_IN_PATHS = ['/auth/login', '/auth/register', '/auth/google', '/auth/2fa/send', '/auth/2fa/verify'];
 
-let cachedCsrfToken: string | null = null;
-
 function readCsrfCookie() {
   if (typeof document === 'undefined') return null;
   const matches = [...document.cookie.matchAll(/(?:^|; )XSRF-TOKEN=([^;]*)/g)];
@@ -52,11 +50,8 @@ function clearHostOnlyCsrfCookie() {
 
 async function fetchFreshCsrfToken() {
   clearHostOnlyCsrfCookie();
-  const res = await fetchWithHealth(`${API_BASE}/api/v1/auth/csrf`, { credentials: 'include' });
-  const headerToken = res.headers.get('X-XSRF-TOKEN')?.trim() || null;
-  const cookieToken = readCsrfCookie();
-  cachedCsrfToken = headerToken || cookieToken;
-  return cachedCsrfToken;
+  await fetchWithHealth(`${API_BASE}/api/v1/auth/csrf`, { credentials: 'include' });
+  return readCsrfCookie();
 }
 
 async function fetchWithHealth(input: string, init: RequestInit): Promise<Response> {
@@ -77,7 +72,7 @@ async function fetchWithHealth(input: string, init: RequestInit): Promise<Respon
 }
 
 async function ensureCsrfToken() {
-  const existing = cachedCsrfToken || readCsrfCookie();
+  const existing = readCsrfCookie();
   if (existing) return existing;
   return fetchFreshCsrfToken();
 }
@@ -109,7 +104,6 @@ async function sendRequest(path: string, init: RequestInit = {}, retried = false
   if (response.status === 403 && UNSAFE_METHODS.has(method) && !retried) {
     const error = await parseApiError(response.clone());
     if (error.code === 'CSRF_INVALID') {
-      cachedCsrfToken = null;
       await fetchFreshCsrfToken();
       return sendRequest(path, init, true);
     }
