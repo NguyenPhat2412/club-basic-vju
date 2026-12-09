@@ -75,5 +75,55 @@ export function createDashboardDynamicPatterns(
       en: (_, dest) => `Back to ${translate(dest, 'en')}`,
       ja: (_, dest) => `${translate(dest, 'ja')} に戻る`,
     },
+    {
+      pattern: /^(\d+)\s+thông báo gần đây$/i,
+      en: (_, count) => `${count} recent notifications`,
+      ja: (_, count) => `最近の通知 ${count} 件`,
+    },
+    {
+      pattern: /^Hiệu suất theo Ban\s*·\s*(.+)$/i,
+      en: (_, unit) => `Department Performance · ${unit}`,
+      ja: (_, unit) => `部署別パフォーマンス · ${unit}`,
+    },
+    {
+      pattern: /^(\d+)\/(\d+)\s+CLB hoạt động$/i,
+      en: (_, active, total) => `${active}/${total} active clubs`,
+      ja: (_, active, total) => `活動中クラブ ${active}/${total}`,
+    },
+    {
+      pattern: /^Trùng khung giờ\s*\((\d+)\s+sự kiện\)$/i,
+      en: (_, count) => `Overlapping time slot (${count} events)`,
+      ja: (_, count) => `日程重複（${count} 件）`,
+    },
+    {
+      pattern: /^Xem thêm\s+(\d+)\s+CLB trùng giờ$/i,
+      en: (_, count) => `Show ${count} more conflicting clubs`,
+      ja: (_, count) => `他 ${count} 団体の重複を表示`,
+    },
+    {
+      pattern: /^(\d+)\s+sự kiện trùng khung giờ liên đơn vị$/i,
+      en: (_, count) => `${count} cross-unit overlapping events`,
+      ja: (_, count) => `団体間重複イベント ${count} 件`,
+    },
+    {
+      pattern: /^(\d+)\s+đơn vị\s*·\s*(\d+)\s+sự kiện$/i,
+      en: (_, units, events) => `${units} units · ${events} events`,
+      ja: (_, units, events) => `${units} 団体 · ${events} イベント`,
+    },
+    {
+      pattern: /^Chứng nhận tham gia:\s*(.+)$/i,
+      en: (_, title) => `Participation Certificate: ${title}`,
+      ja: (_, title) => `参加証明書: ${title}`,
+    },
+    {
+      pattern: /^Nhắc xác nhận chứng nhận:\s*(.+)$/i,
+      en: (_, title) => `Certificate Confirmation Reminder: ${title}`,
+      ja: (_, title) => `証明書確認リマインダー: ${title}`,
+    },
+    {
+      pattern: /^Cập nhật tiến độ:\s*(.+)$/i,
+      en: (_, title) => `Progress Update: ${title}`,
+      ja: (_, title) => `進捗更新: ${title}`,
+    },
   ];
 }

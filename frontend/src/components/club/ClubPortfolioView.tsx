@@ -233,7 +233,12 @@ export function ClubPortfolioView({ clubId }: { clubId: string }) {
             data-ui="club-portfolio-actions"
             className="flex flex-wrap items-center justify-between gap-2.5 border-t border-border/60 pt-3.5"
           >
-            <ClubFollowButton clubId={club.id} isAuthenticated={Boolean(session.user)} />
+            <ClubFollowButton
+              clubId={club.id}
+              isAuthenticated={Boolean(session.user)}
+              userId={session.user?.id ?? null}
+              sessionSettled={session.settled}
+            />
             <div className="flex flex-wrap items-center gap-2">
               {membership ? (
                 <Link

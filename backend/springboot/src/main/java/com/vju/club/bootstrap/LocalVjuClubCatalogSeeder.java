@@ -1,9 +1,7 @@
 package com.vju.club.bootstrap;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vju.club.config.DemoDataProperties;
-import com.vju.club.dto.request.FormFieldDefinition;
 import com.vju.club.entity.AiSummary;
 import com.vju.club.entity.AuditLog;
 import com.vju.club.entity.ChatChannel;
@@ -1669,34 +1667,7 @@ public class LocalVjuClubCatalogSeeder implements CommandLineRunner {
     }
 
     private String buildDefaultFieldsJson() {
-        List<FormFieldDefinition> fields = List.of(
-                new FormFieldDefinition(
-                        "motivation",
-                        "Lý do bạn muốn gia nhập CLB là gì?",
-                        "TEXTAREA",
-                        true,
-                        "Chia sẻ niềm yêu thích hoặc mục tiêu của bạn khi tham gia CLB...",
-                        List.of()),
-                new FormFieldDefinition(
-                        "skills",
-                        "Kỹ năng / kinh nghiệm nổi bật của bạn",
-                        "TEXT",
-                        false,
-                        "Ví dụ: Thiết kế Canva, chụp ảnh, tổ chức sự kiện, giao tiếp tiếng Nhật...",
-                        List.of()),
-                new FormFieldDefinition(
-                        "timeCommitment",
-                        "Khung thời gian bạn có thể sinh hoạt cùng CLB",
-                        "SELECT",
-                        true,
-                        "Chọn lịch phù hợp",
-                        List.of("Chiều trong tuần (16:30 - 18:30)", "Buổi tối (19:30 - 21:30)", "Cuối tuần tại Hòa Lạc / Mỹ Đình", "Linh hoạt theo lịch CLB"))
-        );
-        try {
-            return JSON.writeValueAsString(fields);
-        } catch (JsonProcessingException e) {
-            return "[]";
-        }
+        return "[]";
     }
 
     private List<ClubCatalogEntry> catalogEntries() {
@@ -1720,7 +1691,7 @@ public class LocalVjuClubCatalogSeeder implements CommandLineRunner {
                         "Học thuật & Nghiên cứu",
                         "arc@vju.local",
                         "Academic and Research Club (VJU ARC) — cộng đồng học thuật kết nối sinh viên đam mê nghiên cứu khoa học, hội thảo chuyên đề, tranh biện và chia sẻ tri thức liên ngành.",
-                        List.of("Ban Nghiên cứu & Học thuật", "Ban Truyền thông", "Ban Sự kiện & Hội thảo", "Ban Đối ngoại"),
+                        List.of("Ban A (Academic)", "Ban R (Research)", "Ban C (Communication)"),
                         "Seminar Học thuật: Phương pháp Nghiên cứu & Thích nghi Môi trường Nhật Bản",
                         "Buổi chia sẻ kinh nghiệm công bố nghiên cứu sinh viên, phương pháp tư duy phản biện và học tập hiệu quả cùng giảng viên VJU.",
                         "Phòng Hội thảo 402 — Cơ sở Mỹ Đình",

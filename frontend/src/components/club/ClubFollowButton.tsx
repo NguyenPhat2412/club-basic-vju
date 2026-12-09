@@ -12,22 +12,29 @@ import { cn } from "@/lib/utils";
 export function ClubFollowButton({
   clubId,
   isAuthenticated,
+  userId,
+  sessionSettled = true,
 }: {
   clubId: string;
   isAuthenticated: boolean;
+  userId?: string | null;
+  sessionSettled?: boolean;
 }) {
   const queryClient = useQueryClient();
+  const viewerScope = userId ?? (isAuthenticated ? "auth" : "anon");
   const statusQuery = useQuery({
-    queryKey: qk.publicClubFollowStatus(clubId),
+    queryKey: qk.publicClubFollowStatus(clubId, viewerScope),
     queryFn: () => apiModel.publicClubFollowStatus(clubId),
-    enabled: Boolean(clubId),
-    staleTime: 30_000,
+    enabled: Boolean(clubId) && sessionSettled,
+    staleTime: 0,
+    refetchOnMount: "always",
   });
 
   const toggleMut = useMutation({
     mutationFn: () => apiModel.toggleClubFollow(clubId),
     onSuccess: (updated) => {
-      queryClient.setQueryData(qk.publicClubFollowStatus(clubId), updated);
+      queryClient.setQueryData(qk.publicClubFollowStatus(clubId, viewerScope), updated);
+      void queryClient.invalidateQueries({ queryKey: qk.publicClubFollowStatus(clubId) });
       toast.success(
         updated.following
           ? "Đã theo dõi câu lạc bộ."

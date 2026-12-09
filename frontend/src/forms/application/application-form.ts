@@ -6,9 +6,16 @@ import type {
   UpsertApplicationFormInput,
 } from '@/types/application/application.types';
 
+export const REDUNDANT_DEFAULT_CUSTOM_FIELD_KEYS = new Set([
+  'motivation',
+  'skills',
+  'timeCommitment',
+]);
+
 export interface ApplicantSubmissionDraft {
   preferredDepartmentId: string;
   secondaryDepartmentId: string;
+  selectedDepartmentIds?: string[];
   applicantPhone: string;
   facultyMajor: string;
   academicYear: string;
@@ -34,6 +41,7 @@ export interface AppManageDraft extends ApplicantSubmissionDraft {
 export const EMPTY_APPLICATION_DRAFT: ClubApplicationDraft = {
   preferredDepartmentId: '',
   secondaryDepartmentId: '',
+  selectedDepartmentIds: [],
   applicantPhone: '',
   facultyMajor: '',
   academicYear: '',
@@ -123,11 +131,17 @@ export function toCreateApplicationPayload(
   formId?: string | null,
   applicantId?: string
 ): CreateApplicationInput {
-  const customAnswers = draft.customAnswers ?? {};
+  const selectedIds = (draft.selectedDepartmentIds ?? []).filter(Boolean);
+  const preferredDepartmentId = selectedIds[0] || draft.preferredDepartmentId || undefined;
+  const secondaryDepartmentId = selectedIds[1] || draft.secondaryDepartmentId || undefined;
+  const mergedCustomAnswers: Record<string, unknown> = { ...(draft.customAnswers ?? {}) };
+  if (selectedIds.length > 0) {
+    mergedCustomAnswers.selectedDepartmentIds = selectedIds;
+  }
   return {
     formId: formId || undefined,
-    preferredDepartmentId: draft.preferredDepartmentId || undefined,
-    secondaryDepartmentId: draft.secondaryDepartmentId || undefined,
+    preferredDepartmentId,
+    secondaryDepartmentId,
     applicantPhone: draft.applicantPhone.trim() || undefined,
     facultyMajor: draft.facultyMajor.trim() || undefined,
     academicYear: draft.academicYear.trim() || undefined,
@@ -137,7 +151,7 @@ export function toCreateApplicationPayload(
     skillsExperience: draft.skillsExperience.trim() || undefined,
     availability: draft.availability.trim() || undefined,
     message: draft.message.trim() || 'Đơn đăng ký gia nhập câu lạc bộ',
-    customAnswers: Object.keys(customAnswers).length > 0 ? customAnswers : undefined,
+    customAnswers: Object.keys(mergedCustomAnswers).length > 0 ? mergedCustomAnswers : undefined,
     applicantId: applicantId || undefined,
   };
 }
@@ -186,4 +200,54 @@ export function emptyFormFieldDefinition(index: number): FormFieldDefinition {
     placeholder: '',
     options: [],
   };
+}
+
+export function validateClubApplicationDraft(
+  draft: ApplicantSubmissionDraft,
+  customFields: FormFieldDefinition[],
+  customAnswers: Record<string, unknown>,
+  requireAttachment: boolean,
+  attachmentCount: number
+): {
+  fieldErrors: Partial<Record<keyof ApplicantSubmissionDraft, string>>;
+  customErrors: Record<string, string>;
+  attachmentError: string | null;
+} {
+  const fieldErrors: Partial<Record<keyof ApplicantSubmissionDraft, string>> = {};
+  const customErrors: Record<string, string> = {};
+  if (!draft.facultyMajor.trim()) fieldErrors.facultyMajor = 'Vui lòng nhập Khoa / Ngành học.';
+  if (!draft.academicYear.trim()) fieldErrors.academicYear = 'Vui lòng nhập Khóa / Năm học.';
+  const fbLink = draft.socialPortfolioUrl.trim();
+  if (!fbLink) fieldErrors.socialPortfolioUrl = 'Vui lòng nhập Link Facebook của bạn.';
+  else if (!/^https?:\/\/.+/i.test(fbLink)) {
+    fieldErrors.socialPortfolioUrl = 'Đường dẫn phải bắt đầu bằng http:// hoặc https://.';
+  }
+  if (!draft.selfIntroduction.trim()) fieldErrors.selfIntroduction = 'Vui lòng giới thiệu ngắn gọn về bản thân.';
+  if (!draft.skillsExperience.trim()) fieldErrors.skillsExperience = 'Vui lòng chia sẻ kỹ năng & kinh nghiệm của bạn.';
+  if (!draft.message.trim()) fieldErrors.message = 'Vui lòng chia sẻ lý do & động lực muốn gia nhập CLB.';
+  for (const field of customFields) {
+    if (field.required && !String(customAnswers[field.key] ?? '').trim()) {
+      customErrors[field.key] = `Vui lòng trả lời câu hỏi bắt buộc: ${field.label || field.key}.`;
+    }
+  }
+  const attachmentError = requireAttachment && attachmentCount === 0
+    ? 'Biểu mẫu của CLB này yêu cầu đính kèm ít nhất 1 tệp hồ sơ (.docx, .pdf hoặc hình ảnh).'
+    : null;
+  return { fieldErrors, customErrors, attachmentError };
+}
+
+export function formatCustomAnswerRows(
+  customAnswers: Record<string, unknown> | undefined | null,
+  fields?: FormFieldDefinition[] | null
+): Array<[string, string]> {
+  if (!customAnswers) return [];
+  return Object.entries(customAnswers)
+    .filter(([k]) => k !== 'selectedDepartmentIds')
+    .map(([k, v]): [string, string] => {
+      const label = k === 'selectedDepartments'
+        ? 'Danh sách ban ứng tuyển'
+        : fields?.find((f) => f.key === k)?.label || k;
+      const formatted = Array.isArray(v) ? v.map(String).join(', ') : String(v ?? '—');
+      return [label, formatted || '—'];
+    });
 }
