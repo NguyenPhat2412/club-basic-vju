@@ -3753,6 +3753,240 @@ paths:
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
         '409': {$ref: '#/components/responses/Conflict'}
+  /clubs/{clubId}/applications/interviews/batch:
+    post:
+      operationId: clubApplication.batchScheduleInterviews
+      summary: Batch schedule interviews for multiple club applications
+      description: Yêu cầu application.review tại CLUB trên URL. Hỗ trợ tự động giãn ca theo intervalMinutes.
+      tags: [ClubApplication]
+      x-permission: application.review
+      x-scope: CLUB
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [applicationIds, firstInterviewAt, interviewLocation]
+              properties:
+                applicationIds:
+                  type: array
+                  minItems: 1
+                  maxItems: 50
+                  items: {type: string, format: uuid}
+                firstInterviewAt: {type: string, format: date-time}
+                intervalMinutes: {type: integer, minimum: 0, maximum: 180}
+                interviewLocation: {type: string, maxLength: 500}
+                interviewNote: {type: string, maxLength: 1000}
+      responses:
+        '200':
+          description: Batch interview scheduling result
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/BatchScheduleInterviewResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /users/me/applications/{applicationId}/interview-rsvp:
+    patch:
+      operationId: clubApplication.respondInterviewRsvp
+      summary: Applicant confirms attendance or requests reschedule for a scheduled interview
+      description: Ứng viên tự phản hồi lịch phỏng vấn của chính mình (CONFIRMED hoặc RESCHEDULE_REQUESTED kèm ghi chú).
+      tags: [ClubApplication]
+      x-permission: null
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: applicationId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rsvpStatus]
+              properties:
+                rsvpStatus: {type: string, enum: [CONFIRMED, RESCHEDULE_REQUESTED]}
+                note: {type: string, maxLength: 500}
+      responses:
+        '200':
+          description: Updated application with applicant RSVP status
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ClubApplication'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /clubs/{clubId}/invitations:
+    get:
+      operationId: clubInvitation.list
+      summary: List email invitations sent by a club
+      tags: [ClubMembership]
+      x-permission: membership.manage
+      x-scope: CLUB
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      - name: status
+        in: query
+        schema: {type: string, enum: [PENDING, ACCEPTED, REVOKED, EXPIRED]}
+      - name: offset
+        in: query
+        schema: {type: integer, default: 0, minimum: 0}
+      - name: limit
+        in: query
+        schema: {type: integer, default: 20, minimum: 1, maximum: 100}
+      responses:
+        '200':
+          description: Paginated club invitations
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ClubInvitationListResponse'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      operationId: clubInvitation.createBatch
+      summary: Send email/link invitations to join or apply to a club
+      tags: [ClubMembership]
+      x-permission: membership.manage
+      x-scope: CLUB
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [emails, inviteType]
+              properties:
+                emails:
+                  type: array
+                  minItems: 1
+                  maxItems: 50
+                  items: {type: string}
+                inviteType: {type: string, enum: [JOIN_DIRECT, APPLY_FORM]}
+                departmentId: {type: [string, 'null'], format: uuid}
+                note: {type: [string, 'null'], maxLength: 500}
+                expiresInDays: {type: [integer, 'null'], minimum: 1, maximum: 30}
+      responses:
+        '201':
+          description: Created invitations and skipped entries
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/BatchClubInvitationResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /clubs/{clubId}/invitations/{invitationId}/resend:
+    post:
+      operationId: clubInvitation.resend
+      summary: Rotate token, extend expiry, and resend club invitation email
+      tags: [ClubMembership]
+      x-permission: membership.manage
+      x-scope: CLUB
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      - name: invitationId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Resent invitation with fresh inviteUrl
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ClubInvitation'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /clubs/{clubId}/invitations/{invitationId}:
+    delete:
+      operationId: clubInvitation.revoke
+      summary: Revoke a pending club invitation
+      tags: [ClubMembership]
+      x-permission: membership.manage
+      x-scope: CLUB
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      - name: invitationId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      responses:
+        '204':
+          description: Invitation revoked
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /invitations/{token}:
+    get:
+      operationId: clubInvitation.getPublicByToken
+      summary: Inspect a public club invitation by token
+      tags: [ClubMembership]
+      security: []
+      x-permission: null
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: token
+        in: path
+        required: true
+        schema: {type: string}
+      responses:
+        '200':
+          description: Public invitation summary
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PublicClubInvitation'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /invitations/{token}/accept:
+    post:
+      operationId: clubInvitation.acceptByToken
+      summary: Accept a club invitation with the authenticated matching account
+      tags: [ClubMembership]
+      x-permission: null
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: token
+        in: path
+        required: true
+        schema: {type: string}
+      responses:
+        '200':
+          description: Accepted invitation result and redirect target
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AcceptClubInvitationResponse'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '410': {$ref: '#/components/responses/NotFound'}
   /applications/review-summary:
     get:
       operationId: clubApplication.reviewSummary
@@ -8805,6 +9039,104 @@ components:
         interviewLocation: {type: [string, 'null']}
         interviewNote: {type: [string, 'null']}
         interviewReminderSentAt: {type: [string, 'null'], format: date-time}
+        interviewRsvpStatus: {type: [string, 'null'], enum: [PENDING, CONFIRMED, RESCHEDULE_REQUESTED]}
+        interviewRsvpNote: {type: [string, 'null']}
+        interviewRsvpAt: {type: [string, 'null'], format: date-time}
+    BatchScheduleInterviewResponse:
+      type: object
+      required: [scheduled, skipped]
+      properties:
+        scheduled:
+          type: array
+          items: {$ref: '#/components/schemas/ClubApplication'}
+        skipped:
+          type: array
+          items:
+            type: object
+            required: [applicationId, reason]
+            properties:
+              applicationId: {type: string, format: uuid}
+              reason: {type: string}
+    ClubInvitation:
+      type: object
+      required: [id, clubId, clubCode, clubName, email, inviteType, status, expiresAt, createdAt]
+      properties:
+        id: {type: string, format: uuid}
+        clubId: {type: string, format: uuid}
+        clubCode: {type: string}
+        clubName: {type: string}
+        email: {type: string, format: email}
+        inviteeName: {type: [string, 'null']}
+        inviteType: {type: string, enum: [JOIN_DIRECT, APPLY_FORM]}
+        departmentId: {type: [string, 'null'], format: uuid}
+        departmentName: {type: [string, 'null']}
+        status: {type: string, enum: [PENDING, ACCEPTED, REVOKED, EXPIRED]}
+        note: {type: [string, 'null']}
+        invitedById: {type: [string, 'null'], format: uuid}
+        invitedByName: {type: [string, 'null']}
+        expiresAt: {type: string, format: date-time}
+        acceptedAt: {type: [string, 'null'], format: date-time}
+        acceptedUserId: {type: [string, 'null'], format: uuid}
+        lastSentAt: {type: [string, 'null'], format: date-time}
+        createdAt: {type: string, format: date-time}
+        inviteUrl: {type: [string, 'null']}
+    ClubInvitationListResponse:
+      type: object
+      required: [items, total, offset, limit]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/ClubInvitation'}
+        total: {type: integer, format: int64}
+        offset: {type: integer}
+        limit: {type: integer}
+    BatchClubInvitationResponse:
+      type: object
+      required: [created, skipped, emailsQueued]
+      properties:
+        created:
+          type: array
+          items: {$ref: '#/components/schemas/ClubInvitation'}
+        skipped:
+          type: array
+          items:
+            type: object
+            required: [input, reason]
+            properties:
+              input: {type: string}
+              reason: {type: string}
+        emailsQueued: {type: integer}
+    PublicClubInvitation:
+      type: object
+      required: [id, clubId, clubCode, clubName, inviteType, invitedEmail, status, expired, expiresAt]
+      properties:
+        id: {type: string, format: uuid}
+        clubId: {type: string, format: uuid}
+        clubCode: {type: string}
+        clubName: {type: string}
+        clubLogoUrl: {type: [string, 'null']}
+        departmentId: {type: [string, 'null'], format: uuid}
+        departmentName: {type: [string, 'null']}
+        inviteType: {type: string, enum: [JOIN_DIRECT, APPLY_FORM]}
+        invitedEmail: {type: string, format: email}
+        inviteeName: {type: [string, 'null']}
+        note: {type: [string, 'null']}
+        invitedByName: {type: [string, 'null']}
+        status: {type: string, enum: [PENDING, ACCEPTED, REVOKED, EXPIRED]}
+        expired: {type: boolean}
+        expiresAt: {type: string, format: date-time}
+    AcceptClubInvitationResponse:
+      type: object
+      required: [invitationId, clubId, clubCode, clubName, inviteType, redirectPath]
+      properties:
+        invitationId: {type: string, format: uuid}
+        clubId: {type: string, format: uuid}
+        clubCode: {type: string}
+        clubName: {type: string}
+        inviteType: {type: string, enum: [JOIN_DIRECT, APPLY_FORM]}
+        membershipId: {type: [string, 'null'], format: uuid}
+        departmentId: {type: [string, 'null'], format: uuid}
+        redirectPath: {type: string}
     ClubApplicationListResponse:
       type: object
       required: [items, total, offset, limit]
@@ -8836,6 +9168,9 @@ components:
         interviewLocation: {type: [string, 'null']}
         interviewNote: {type: [string, 'null']}
         interviewReminderSentAt: {type: [string, 'null'], format: date-time}
+        interviewRsvpStatus: {type: [string, 'null'], enum: [PENDING, CONFIRMED, RESCHEDULE_REQUESTED]}
+        interviewRsvpNote: {type: [string, 'null']}
+        interviewRsvpAt: {type: [string, 'null'], format: date-time}
     MyClubApplicationListResponse:
       type: object
       required: [items, total, offset, limit]

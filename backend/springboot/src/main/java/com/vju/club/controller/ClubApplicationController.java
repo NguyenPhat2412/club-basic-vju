@@ -155,6 +155,14 @@ public class ClubApplicationController {
         return applicationService.cancel(actor, applicationId);
     }
 
+    @PatchMapping(ApiPaths.MY_APPLICATION_INTERVIEW_RSVP)
+    public ClubApplicationResponse respondInterviewRsvp(
+            Actor actor,
+            @PathVariable UUID applicationId,
+            @Valid @RequestBody com.vju.club.dto.request.RespondInterviewRsvpRequest request) {
+        return applicationService.respondInterviewRsvp(actor, applicationId, request);
+    }
+
     @PostMapping(value = ApiPaths.APPLICATION_FILES, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ClubApplicationFileResponse> uploadApplicationFile(
             Actor actor,
@@ -243,6 +251,14 @@ public class ClubApplicationController {
                                                      @PathVariable UUID applicationId,
                                                      @Valid @RequestBody ScheduleInterviewRequest request) {
         return applicationService.scheduleInterview(actor, clubId, applicationId, request);
+    }
+
+    @PostMapping(ApiPaths.CLUB_APPLICATIONS_INTERVIEW_BATCH)
+    public com.vju.club.dto.response.BatchScheduleInterviewResponse batchScheduleInterviews(
+            Actor actor,
+            @PathVariable UUID clubId,
+            @Valid @RequestBody com.vju.club.dto.request.BatchScheduleInterviewRequest request) {
+        return applicationService.batchScheduleInterviews(actor, clubId, request);
     }
 
     @PostMapping(ApiPaths.CLUB_APPLICATION_INTERVIEW_REMIND)

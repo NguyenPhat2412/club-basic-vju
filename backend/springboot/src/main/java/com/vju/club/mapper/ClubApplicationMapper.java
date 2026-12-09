@@ -73,7 +73,10 @@ public interface ClubApplicationMapper {
                 full.interviewAt(),
                 full.interviewLocation(),
                 full.interviewNote(),
-                full.interviewReminderSentAt()
+                full.interviewReminderSentAt(),
+                full.interviewRsvpStatus(),
+                full.interviewRsvpNote(),
+                full.interviewRsvpAt()
         );
     }
 
@@ -117,6 +120,9 @@ public interface ClubApplicationMapper {
     @Mapping(target = "interviewLocation", source = "application.interviewLocation")
     @Mapping(target = "interviewNote", source = "application.interviewNote")
     @Mapping(target = "interviewReminderSentAt", source = "application.interviewReminderSentAt")
+    @Mapping(target = "interviewRsvpStatus", source = "application.interviewRsvpStatus")
+    @Mapping(target = "interviewRsvpNote", source = "application.interviewRsvpNote")
+    @Mapping(target = "interviewRsvpAt", source = "application.interviewRsvpAt")
     ClubApplicationResponse toResponse(ClubApplication application, Membership membership,
                                        List<ClubApplicationFileResponse> attachments);
 
@@ -141,6 +147,9 @@ public interface ClubApplicationMapper {
     @Mapping(target = "interviewLocation", source = "application.interviewLocation")
     @Mapping(target = "interviewNote", source = "application.interviewNote")
     @Mapping(target = "interviewReminderSentAt", source = "application.interviewReminderSentAt")
+    @Mapping(target = "interviewRsvpStatus", source = "application.interviewRsvpStatus")
+    @Mapping(target = "interviewRsvpNote", source = "application.interviewRsvpNote")
+    @Mapping(target = "interviewRsvpAt", source = "application.interviewRsvpAt")
     ClubApplicationSummaryResponse toSummary(ClubApplication application, int attachmentCount);
 
     default ClubApplicationFileResponse toFileResponse(ClubApplicationFile file) {

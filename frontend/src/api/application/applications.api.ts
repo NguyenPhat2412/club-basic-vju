@@ -2,12 +2,20 @@ import { API_BASE, api, apiForm, cleanParams } from '@/lib/api/client';
 import { API_ROUTES } from '@/lib/api/routes';
 import type { Page } from '@/types/common.types';
 import type {
+  AcceptClubInvitationResult,
   Application,
   ApplicationFile,
   ApplicationForm,
   ApplicationReviewSummary,
   ApplicationSummary,
+  BatchClubInvitationResult,
+  BatchScheduleInterviewInput,
+  BatchScheduleInterviewResult,
+  ClubInvitation,
   CreateApplicationInput,
+  CreateClubInvitationsInput,
+  PublicClubInvitation,
+  RespondInterviewRsvpInput,
   ReviewApplicationInput,
   ScheduleInterviewInput,
   UpdateApplicationInput,
@@ -133,6 +141,58 @@ export const applicationsApi = {
     }),
   remindApplicationInterview: (clubId: string, applicationId: string) =>
     api<Application>(API_ROUTES.clubs.applicationInterviewRemind(clubId, applicationId), {
+      method: 'POST',
+    }),
+  batchScheduleApplicationInterviews: (
+    clubId: string,
+    payload: BatchScheduleInterviewInput
+  ) =>
+    api<BatchScheduleInterviewResult>(API_ROUTES.clubs.applicationInterviewBatch(clubId), {
+      method: 'POST',
+      body: JSON.stringify({
+        applicationIds: payload.applicationIds,
+        firstInterviewAt: payload.firstInterviewAt,
+        intervalMinutes: payload.intervalMinutes ?? 0,
+        interviewLocation: payload.interviewLocation,
+        interviewNote: payload.interviewNote || undefined,
+      }),
+    }),
+  respondInterviewRsvp: (applicationId: string, payload: RespondInterviewRsvpInput) =>
+    api<Application>(API_ROUTES.users.myApplicationInterviewRsvp(applicationId), {
+      method: 'PATCH',
+      body: JSON.stringify({
+        rsvpStatus: payload.rsvpStatus,
+        note: payload.note?.trim() || undefined,
+      }),
+    }),
+  listClubInvitations: (
+    clubId: string,
+    q: { status?: string; offset?: number; limit?: number } = {}
+  ) =>
+    api<Page<ClubInvitation>>(
+      `${API_ROUTES.clubs.invitations(clubId)}?${cleanParams({
+        status: q.status,
+        offset: q.offset ?? 0,
+        limit: q.limit ?? 30,
+      })}`
+    ),
+  createClubInvitations: (clubId: string, payload: CreateClubInvitationsInput) =>
+    api<BatchClubInvitationResult>(API_ROUTES.clubs.invitations(clubId), {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  resendClubInvitation: (clubId: string, invitationId: string) =>
+    api<ClubInvitation>(API_ROUTES.clubs.invitationResend(clubId, invitationId), {
+      method: 'POST',
+    }),
+  revokeClubInvitation: (clubId: string, invitationId: string) =>
+    api<void>(API_ROUTES.clubs.invitationDetail(clubId, invitationId), {
+      method: 'DELETE',
+    }),
+  getPublicInvitation: (token: string) =>
+    api<PublicClubInvitation>(API_ROUTES.clubs.publicInvitation(token)),
+  acceptClubInvitation: (token: string) =>
+    api<AcceptClubInvitationResult>(API_ROUTES.clubs.acceptInvitation(token), {
       method: 'POST',
     }),
 };

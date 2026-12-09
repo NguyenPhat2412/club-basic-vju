@@ -80,6 +80,13 @@ public final class ApiPaths {
     public static final String MY_MEMBERSHIPS = "/users/me/memberships";
     public static final String MEMBERSHIP_BY_ID = "/memberships/{membershipId}";
 
+    // Club Invitations
+    public static final String CLUB_INVITATIONS = "/clubs/{clubId}/invitations";
+    public static final String CLUB_INVITATION_BY_ID = "/clubs/{clubId}/invitations/{invitationId}";
+    public static final String CLUB_INVITATION_RESEND = "/clubs/{clubId}/invitations/{invitationId}/resend";
+    public static final String PUBLIC_INVITATION_BY_TOKEN = "/invitations/{token}";
+    public static final String ACCEPT_INVITATION_BY_TOKEN = "/invitations/{token}/accept";
+
     // Permissions
     public static final String PERMISSIONS = "/permissions";
     public static final String PERMISSION_GROUPS = "/permissions/groups";
@@ -111,10 +118,12 @@ public final class ApiPaths {
     public static final String CLUB_APPLICATION_REJECT = "/clubs/{clubId}/applications/{applicationId}/reject";
     public static final String CLUB_APPLICATION_INTERVIEW = "/clubs/{clubId}/applications/{applicationId}/interview";
     public static final String CLUB_APPLICATION_INTERVIEW_REMIND = "/clubs/{clubId}/applications/{applicationId}/interview/remind";
+    public static final String CLUB_APPLICATIONS_INTERVIEW_BATCH = "/clubs/{clubId}/applications/interviews/batch";
     public static final String MY_APPLICATIONS = "/users/me/applications";
     public static final String APPLICATION_REVIEW_SUMMARY = "/applications/review-summary";
     public static final String MY_APPLICATION_BY_ID = "/users/me/applications/{applicationId}";
     public static final String MY_APPLICATION_CANCEL = "/users/me/applications/{applicationId}/cancel";
+    public static final String MY_APPLICATION_INTERVIEW_RSVP = "/users/me/applications/{applicationId}/interview-rsvp";
     public static final String APPLICATION_FILES = "/applications/{applicationId}/files";
     public static final String APPLICATION_FILE_BY_ID = "/applications/{applicationId}/files/{fileId}";
     public static final String APPLICATION_FILE_DOWNLOAD = "/application-files/{fileId}/download";

@@ -1,10 +1,13 @@
 "use client";
 
-import { ClipboardList, FileSpreadsheet } from "lucide-react";
+import { useState } from "react";
+import { ClipboardList, FileSpreadsheet, MailPlus } from "lucide-react";
 import { Department } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { ApplicationsTab } from "@/components/application/ClubApplicationsTab";
 import { FormsTab } from "@/components/application/FormsTab";
+import { ClubInvitationsModal } from "@/components/management/ClubInvitationsModal";
 
 export type RecruitmentSubTab = "applications" | "forms";
 
@@ -31,6 +34,7 @@ export function ClubRecruitmentTab({
   onError: (msg: string) => void;
   onRefreshMembers: () => void;
 }) {
+  const [inviteOpen, setInviteOpen] = useState(false);
   const effectiveSubTab: RecruitmentSubTab =
     subTab === "forms" && canManageForms
       ? "forms"
@@ -40,8 +44,8 @@ export function ClubRecruitmentTab({
 
   return (
     <div className="flex flex-1 flex-col">
-      {canViewApps && canManageForms && (
-        <div className="flex items-center gap-1 border-b border-border bg-card px-3 py-2 sm:px-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-card px-3 py-2 sm:px-4">
+        {canViewApps && canManageForms ? (
           <div className="inline-flex rounded-lg border border-border bg-secondary/70 p-0.5" role="tablist" aria-label="Tuyển thành viên">
             <button
               type="button"
@@ -72,8 +76,27 @@ export function ClubRecruitmentTab({
               <FileSpreadsheet size={13} /> Đợt tuyển thành viên
             </button>
           </div>
-        </div>
-      )}
+        ) : <div />}
+
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="h-8 px-2.5 text-xs font-bold"
+          onClick={() => setInviteOpen(true)}
+        >
+          <MailPlus size={13} /> Mời Email / Link & QR
+        </Button>
+      </div>
+
+      <ClubInvitationsModal
+        open={inviteOpen}
+        clubId={clubId}
+        clubName={clubName}
+        departments={activeDepartments}
+        defaultInviteType="APPLY_FORM"
+        onClose={() => setInviteOpen(false)}
+      />
 
       {effectiveSubTab === "forms" ? (
         <FormsTab

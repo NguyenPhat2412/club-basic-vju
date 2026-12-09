@@ -808,6 +808,11 @@ public class ClubApplicationServiceImpl implements ClubApplicationService {
         application.setInterviewNote(normalizedNote);
         if (timeChanged || locationChanged) {
             application.setInterviewReminderSentAt(null);
+            application.setInterviewRsvpStatus(com.vju.club.enums.InterviewRsvpStatus.PENDING);
+            application.setInterviewRsvpNote(null);
+            application.setInterviewRsvpAt(null);
+        } else if (application.getInterviewRsvpStatus() == null) {
+            application.setInterviewRsvpStatus(com.vju.club.enums.InterviewRsvpStatus.PENDING);
         }
 
         ClubApplication saved = applicationRepository.saveAndFlush(application);
@@ -839,6 +844,110 @@ public class ClubApplicationServiceImpl implements ClubApplicationService {
             );
         }
         return clubApplicationMapper.toResponse(saved, null, filesForApplication(saved.getId()));
+    }
+
+    @Override
+    @Transactional
+    public com.vju.club.dto.response.BatchScheduleInterviewResponse batchScheduleInterviews(
+            Actor actor,
+            UUID clubId,
+            com.vju.club.dto.request.BatchScheduleInterviewRequest request) {
+        requireAnyPermission(actor, clubId, "application.review");
+        int interval = request.intervalMinutes() == null ? 0 : request.intervalMinutes();
+        List<ClubApplicationResponse> scheduled = new java.util.ArrayList<>();
+        List<com.vju.club.dto.response.BatchScheduleInterviewResponse.SkippedInterviewItem> skipped = new java.util.ArrayList<>();
+        Set<UUID> seen = new java.util.LinkedHashSet<>();
+        int slotIndex = 0;
+
+        for (UUID appId : request.applicationIds()) {
+            if (appId == null || !seen.add(appId)) {
+                continue;
+            }
+            java.util.Optional<ClubApplication> opt = applicationRepository.findForReview(appId, clubId);
+            if (opt.isEmpty()) {
+                skipped.add(new com.vju.club.dto.response.BatchScheduleInterviewResponse.SkippedInterviewItem(
+                        appId, "NOT_FOUND"));
+                continue;
+            }
+            ClubApplication app = opt.get();
+            if (app.getStatus() == ClubApplicationStatus.REJECTED || app.getStatus() == ClubApplicationStatus.CANCELLED) {
+                skipped.add(new com.vju.club.dto.response.BatchScheduleInterviewResponse.SkippedInterviewItem(
+                        appId, "STATUS_" + app.getStatus().name()));
+                continue;
+            }
+            OffsetDateTime slotAt = request.firstInterviewAt().plusMinutes((long) slotIndex * interval);
+            slotIndex++;
+            ScheduleInterviewRequest single = new ScheduleInterviewRequest(
+                    slotAt, request.interviewLocation(), request.interviewNote());
+            scheduled.add(scheduleInterview(actor, clubId, appId, single));
+        }
+        return new com.vju.club.dto.response.BatchScheduleInterviewResponse(scheduled, skipped);
+    }
+
+    @Override
+    @Transactional
+    public ClubApplicationResponse respondInterviewRsvp(
+            Actor actor,
+            UUID applicationId,
+            com.vju.club.dto.request.RespondInterviewRsvpRequest request) {
+        ClubApplication application = applicationRepository.findByIdAndApplicant_Id(applicationId, actor.id())
+                .orElseThrow(() -> notFound("CLUB_APPLICATION_NOT_FOUND", "Club application not found"));
+        ensureInterviewAllowedStatus(application);
+        if (application.getInterviewAt() == null) {
+            throw conflict("INTERVIEW_NOT_SCHEDULED", "Interview schedule has not been set for this application");
+        }
+        com.vju.club.enums.InterviewRsvpStatus nextRsvp;
+        try {
+            nextRsvp = com.vju.club.enums.InterviewRsvpStatus.valueOf(
+                    request.rsvpStatus().trim().toUpperCase(Locale.ROOT));
+        } catch (Exception ex) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_INTERVIEW_RSVP",
+                    "rsvpStatus must be CONFIRMED or RESCHEDULE_REQUESTED");
+        }
+        if (nextRsvp == com.vju.club.enums.InterviewRsvpStatus.PENDING) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_INTERVIEW_RSVP",
+                    "rsvpStatus must be CONFIRMED or RESCHEDULE_REQUESTED");
+        }
+        String note = blankToNull(request.note());
+        if (nextRsvp == com.vju.club.enums.InterviewRsvpStatus.RESCHEDULE_REQUESTED && note == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "RESCHEDULE_NOTE_REQUIRED",
+                    "Vui lòng ghi rõ lý do hoặc khung giờ mong muốn khi xin đổi lịch phỏng vấn.");
+        }
+
+        Map<String, Object> before = interviewAuditValues(application);
+        application.setInterviewRsvpStatus(nextRsvp);
+        application.setInterviewRsvpNote(note);
+        application.setInterviewRsvpAt(now());
+        ClubApplication saved = applicationRepository.saveAndFlush(application);
+
+        auditService.record(actor.id(), AuditAction.CLUB_APPLICATION_UPDATED, saved.getId(), saved.getClub().getId(),
+                before, Map.of("interviewRsvpStatus", nextRsvp.name(), "interviewRsvpNote", note == null ? "" : note));
+
+        if (notificationService != null && userRoleRepository != null) {
+            UUID clubId = saved.getClub().getId();
+            Set<UUID> leaderIds = new java.util.LinkedHashSet<>();
+            for (var ur : userRoleRepository.findActiveLeadershipInClub(clubId)) {
+                if (ur.getDepartment() == null
+                        || (saved.getPreferredDepartment() != null && ur.getDepartment().getId().equals(saved.getPreferredDepartment().getId()))
+                        || (saved.getSecondaryDepartment() != null && ur.getDepartment().getId().equals(saved.getSecondaryDepartment().getId()))) {
+                    leaderIds.add(ur.getUser().getId());
+                }
+            }
+            leaderIds.remove(actor.id());
+            String applicantName = saved.getApplicant().getFullName();
+            String formattedTime = formatInterviewTime(saved.getInterviewAt());
+            String title = nextRsvp == com.vju.club.enums.InterviewRsvpStatus.CONFIRMED
+                    ? "Ứng viên xác nhận lịch phỏng vấn - " + saved.getClub().getName()
+                    : "Ứng viên xin đổi lịch phỏng vấn - " + saved.getClub().getName();
+            String msg = nextRsvp == com.vju.club.enums.InterviewRsvpStatus.CONFIRMED
+                    ? applicantName + " đã xác nhận tham gia phỏng vấn lúc " + formattedTime + "."
+                    : applicantName + " xin đổi lịch phỏng vấn (" + formattedTime + "). Ghi chú: " + note;
+            String eventKey = "app-interview-rsvp:" + saved.getId() + ":" + nextRsvp.name() + ":" + now().toEpochSecond();
+            for (UUID leaderId : leaderIds) {
+                notificationService.create(leaderId, title, msg, "CLUB_APPLICATION_REVIEW", clubId, eventKey);
+            }
+        }
+        return clubApplicationMapper.toApplicantResponse(saved, null, filesForApplication(saved.getId()));
     }
 
     @Override

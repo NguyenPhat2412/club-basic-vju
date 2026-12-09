@@ -15,6 +15,7 @@ import {
   fromDateTimeLocalInput,
   toDateTimeLocalInput,
 } from "@/forms/application/interview-scheduling";
+import { interviewRsvpLabel } from "@/forms/application/invitation-helpers";
 
 interface ApplicationInterviewSectionProps {
   clubId: string;
@@ -120,9 +121,21 @@ export function ApplicationInterviewSection({
                 Ghi chú: {application.interviewNote}
               </p>
             )}
-            <p className="mt-2 border-t border-primary/15 pt-1.5 text-[11px] text-muted-foreground">
-              {formatInterviewReminderLabel(application.interviewReminderSentAt)}
-            </p>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-primary/15 pt-2">
+              <span className="text-[11px] text-muted-foreground">
+                {formatInterviewReminderLabel(application.interviewReminderSentAt)}
+              </span>
+              {(() => {
+                const rsvp = interviewRsvpLabel(application.interviewRsvpStatus);
+                const tone = rsvp.variant === "success" ? "success" : rsvp.variant === "warning" ? "pending" : "neutral";
+                return <Badge tone={tone} dot={false}>{rsvp.label}</Badge>;
+              })()}
+            </div>
+            {application.interviewRsvpNote && (
+              <p className="mt-1.5 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-900">
+                Phản hồi đổi lịch từ ứng viên: {application.interviewRsvpNote}
+              </p>
+            )}
           </div>
         )}
 

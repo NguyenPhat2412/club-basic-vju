@@ -2,6 +2,7 @@
 
 import { CalendarClock, ClipboardList, ExternalLink, MapPin, Paperclip, Pencil, Upload, XCircle } from "lucide-react";
 import { ApplicationFilesList, CustomFieldsInputs } from "@/components/shared/ApplicationFileView";
+import { InterviewRsvpActions } from "./InterviewRsvpActions";
 import {
   ApplicationDetailInfoList,
   ApplicationDraftFormFields,
@@ -149,6 +150,9 @@ export function MyApplicationOverlays({
                           Ghi chú: {detailData.interviewNote}
                         </p>
                       )}
+                      <div className="border-t border-primary/15 pt-2">
+                        <InterviewRsvpActions application={detailData} onUpdated={onRetryDetail} />
+                      </div>
                     </div>
                   </Section>
                 )}

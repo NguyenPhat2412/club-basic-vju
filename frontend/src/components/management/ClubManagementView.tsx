@@ -27,6 +27,7 @@ import { ClubsDirectoryTab } from "@/components/management/ClubsDirectoryTab";
 import { ClubRecruitmentTab } from "@/components/application/ClubRecruitmentTab";
 import { OverviewTab } from "@/components/management/OverviewTab";
 import { ClubMembersTab } from "@/components/management/ClubMembersTab";
+import { ClubInvitationsModal } from "@/components/management/ClubInvitationsModal";
 import { AddClubMemberModal, ClubMemberDetailDrawer, ConfirmLeaveClubModal, CreateClubModal } from "@/components/management/ClubMemberModals";
 
 const MEMBER_LIMIT = 20;
@@ -64,6 +65,7 @@ function ClubManagementViewContent() {
   const [memberId, setMemberId] = useState<string | null>(null);
   const [confirmingLeave, setConfirmingLeave] = useState<Membership | null>(null);
   const [addingMember, setAddingMember] = useState(false);
+  const [invitingMembers, setInvitingMembers] = useState(false);
   const [creatingClub, setCreatingClub] = useState(false);
   const [noticeState, setNoticeState] = useState<{ seq: number; text: string }>({ seq: 0, text: "" });
   const [errorState, setErrorState] = useState<{ seq: number; text: string }>({ seq: 0, text: "" });
@@ -317,6 +319,7 @@ function ClubManagementViewContent() {
           membersError={members.isError ? members.error : null}
           onRetryMembers={() => members.refetch()}
           onOpenAddMember={() => setAddingMember(true)}
+          onOpenInvite={() => setInvitingMembers(true)}
           onSelectMember={setMemberId}
           memberOf={memberOf}
           activeDepartments={activeDepartments}
@@ -364,6 +367,7 @@ function ClubManagementViewContent() {
       ) : null}
 
       <AddClubMemberModal clubId={activeClubId} open={addingMember} onClose={() => setAddingMember(false)} canViewUsers={canViewUsers} onAdded={() => { setNotice("Đã thêm thành viên trực tiếp vào câu lạc bộ."); setErrorMsg(""); refreshMembers(); }} />
+      <ClubInvitationsModal open={invitingMembers} clubId={activeClubId} clubName={currentClub?.name} departments={activeDepartments} defaultInviteType="JOIN_DIRECT" onClose={() => setInvitingMembers(false)} />
       <CreateClubModal
         open={creatingClub}
         onClose={() => setCreatingClub(false)}

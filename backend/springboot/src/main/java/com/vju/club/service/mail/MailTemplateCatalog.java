@@ -24,6 +24,7 @@ public final class MailTemplateCatalog {
     public static final String CLUB_INTERVIEW_INVITE = "CLUB_INTERVIEW_INVITE";
     public static final String CLUB_APPLICATION_APPROVED = "CLUB_APPLICATION_APPROVED";
     public static final String CLUB_APPLICATION_REJECTED = "CLUB_APPLICATION_REJECTED";
+    public static final String CLUB_MEMBER_INVITATION = "CLUB_MEMBER_INVITATION";
     public static final String CLUB_EVENT_REMINDER = "CLUB_EVENT_REMINDER";
     public static final String CLUB_CERTIFICATE_ISSUED = "CLUB_CERTIFICATE_ISSUED";
     public static final String CLUB_TASK_ASSIGNED = "CLUB_TASK_ASSIGNED";
@@ -230,17 +231,18 @@ public final class MailTemplateCatalog {
                             new VariableSpec("interviewTime", "Thời gian phỏng vấn", "18:30 · Thứ Sáu, 04/12/2026"),
                             new VariableSpec("interviewLocation", "Địa điểm / Link họp", "Phòng 305 · Cơ sở Mỹ Đình"),
                             new VariableSpec("interviewNote", "Lưu ý chuẩn bị", "Có mặt trước 10 phút và mang theo thẻ sinh viên."),
+                            new VariableSpec("calendarUrl", "Link lưu Google Calendar", "https://calendar.google.com/calendar/render?action=TEMPLATE"),
                             new VariableSpec("message", "Lời nhắn từ CLB", "Chúc mừng hồ sơ của bạn đã vượt qua vòng đơn! CLB trân trọng mời bạn tham gia buổi phỏng vấn trực tiếp."),
-                            new VariableSpec("actionUrl", "Link xem lịch trên web", "https://clubhub.vju.ac.vn/applications")
+                            new VariableSpec("actionUrl", "Link xem & xác nhận lịch trên web", "https://vju-club.all1.vn/applications")
                     ),
                     "[{{clubName}}] Thư mời phỏng vấn tuyển thành viên",
                     "Lịch phỏng vấn",
                     "Thư mời tham gia phỏng vấn",
                     "Xin chào {{fullName}},",
                     "{{message}}",
-                    "Xem chi tiết lịch phỏng vấn",
+                    "Xác nhận / Xem lịch phỏng vấn",
                     "{{actionUrl}}",
-                    "Nếu cần điều chỉnh lịch, bạn có thể trả lời trực tiếp email này để báo với Ban tổ chức."
+                    "Bạn có thể bấm Xác nhận tham gia hoặc Xin đổi lịch trực tiếp trên hệ thống VJU ClubHub."
             ),
             new TemplateDefinition(
                     CLUB_APPLICATION_APPROVED,
@@ -288,6 +290,32 @@ public final class MailTemplateCatalog {
                     "Khám phá hoạt động CLB",
                     "{{actionUrl}}",
                     "Chúc bạn nhiều niềm vui và thành công trong học tập tại VJU."
+            ),
+            new TemplateDefinition(
+                    CLUB_MEMBER_INVITATION,
+                    EmailTemplate.SCOPE_CLUB,
+                    "Tuyển thành viên",
+                    "Thư mời gia nhập / ứng tuyển CLB",
+                    "Gửi link mời định danh cho sinh viên gia nhập thẳng hoặc điền đơn ứng tuyển vào CLB.",
+                    LayoutVariant.STANDARD,
+                    false,
+                    List.of(
+                            new VariableSpec("fullName", "Tên người được mời", "Nguyễn Minh Anh"),
+                            new VariableSpec("clubName", "Tên câu lạc bộ", "CLB Học thuật & NCKH (ARC)"),
+                            new VariableSpec("departmentName", "Phân ban dự kiến", "Ban A (Academic)"),
+                            new VariableSpec("inviteTypeLabel", "Hình thức mời", "gia nhập thành viên chính thức"),
+                            new VariableSpec("message", "Lời nhắn từ Ban Chủ nhiệm", "Ban Chủ nhiệm trân trọng mời bạn tham gia hệ thống VJU ClubHub cùng CLB."),
+                            new VariableSpec("expiresAt", "Hạn hiệu lực lời mời", "23:59 · 16/12/2026"),
+                            new VariableSpec("actionUrl", "Link chấp nhận lời mời", "https://vju-club.all1.vn/invite/sample")
+                    ),
+                    "[{{clubName}}] Lời mời {{inviteTypeLabel}}",
+                    "Lời mời tham gia CLB",
+                    "Bạn có lời mời từ {{clubName}}",
+                    "Xin chào {{fullName}},",
+                    "{{clubName}} trân trọng mời bạn {{inviteTypeLabel}} ({{departmentName}}).\n{{message}}",
+                    "Chấp nhận lời mời ngay",
+                    "{{actionUrl}}",
+                    "Liên kết lời mời có hiệu lực đến {{expiresAt}}. Nếu chưa có tài khoản, bạn có thể tạo nhanh trong 30 giây từ liên kết này."
             ),
             new TemplateDefinition(
                     CLUB_EVENT_REMINDER,

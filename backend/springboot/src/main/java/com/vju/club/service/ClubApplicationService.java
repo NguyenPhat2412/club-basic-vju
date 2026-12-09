@@ -1,11 +1,14 @@
 package com.vju.club.service;
 
 import com.vju.club.dto.response.PageResponse;
+import com.vju.club.dto.request.BatchScheduleInterviewRequest;
 import com.vju.club.dto.request.CreateClubApplicationRequest;
+import com.vju.club.dto.request.RespondInterviewRsvpRequest;
 import com.vju.club.dto.request.ReviewClubApplicationRequest;
 import com.vju.club.dto.request.ScheduleInterviewRequest;
 import com.vju.club.dto.request.UpdateClubApplicationRequest;
 import com.vju.club.dto.request.UpsertClubApplicationFormRequest;
+import com.vju.club.dto.response.BatchScheduleInterviewResponse;
 import com.vju.club.dto.response.ClubApplicationFileResponse;
 import com.vju.club.dto.response.ClubApplicationFormResponse;
 import com.vju.club.dto.response.ClubApplicationResponse;
@@ -64,5 +67,9 @@ public interface ClubApplicationService {
 
     ClubApplicationResponse scheduleInterview(Actor actor, UUID clubId, UUID applicationId, ScheduleInterviewRequest request);
 
+    BatchScheduleInterviewResponse batchScheduleInterviews(Actor actor, UUID clubId, BatchScheduleInterviewRequest request);
+
     ClubApplicationResponse remindInterview(Actor actor, UUID clubId, UUID applicationId);
+
+    ClubApplicationResponse respondInterviewRsvp(Actor actor, UUID applicationId, RespondInterviewRsvpRequest request);
 }

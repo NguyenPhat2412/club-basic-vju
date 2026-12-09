@@ -34,11 +34,13 @@ const authInputCls = (hasError?: boolean, pad = "px-3") =>
 export function AuthModal({
   open,
   initialMode = "login",
+  defaultEmail,
   onClose,
   onSuccessRedirect = "/dashboard",
 }: {
   open: boolean;
   initialMode?: AuthModalMode;
+  defaultEmail?: string;
   onClose: () => void;
   onSuccessRedirect?: string | null;
 }) {
@@ -50,6 +52,7 @@ export function AuthModal({
   return (
     <AuthModalDialog
       initialMode={initialMode}
+      defaultEmail={defaultEmail}
       onClose={onClose}
       onSuccessRedirect={onSuccessRedirect}
     />
@@ -58,10 +61,12 @@ export function AuthModal({
 
 function AuthModalDialog({
   initialMode,
+  defaultEmail,
   onClose,
   onSuccessRedirect,
 }: {
   initialMode: AuthModalMode;
+  defaultEmail?: string;
   onClose: () => void;
   onSuccessRedirect: string | null;
 }) {
@@ -72,7 +77,7 @@ function AuthModalDialog({
   const allowedDomain = google.data?.allowedDomains[0] ?? "st.vju.ac.vn";
 
   const [mode, setMode] = useState<AuthModalMode>(initialMode ?? "login");
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(defaultEmail ?? "");
   const [password, setPassword] = useState("");
   const [loginErrors, setLoginErrors] = useState<LoginFieldErrors>({});
   const [loading, setLoading] = useState(false);

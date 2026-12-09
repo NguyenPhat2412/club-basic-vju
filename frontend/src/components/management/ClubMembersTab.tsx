@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, FilterX, PauseCircle, PlayCircle, Search, ShieldCheck, UserMinus, UserPlus, UserRound, X } from "lucide-react";
+import { Eye, FilterX, MailPlus, PauseCircle, PlayCircle, Search, ShieldCheck, UserMinus, UserPlus, UserRound, X } from "lucide-react";
 import { DataTable } from "@/components/shared/DataTable";
 import { ExportReportMenu } from "@/components/shared/ExportReportMenu";
 import { FilterPopover } from "@/components/shared/FilterPopover";
@@ -38,6 +38,7 @@ interface ClubMembersTabProps {
   membersError: unknown;
   onRetryMembers: () => void;
   onOpenAddMember: () => void;
+  onOpenInvite?: () => void;
   onSelectMember: (id: string) => void;
   memberOf: (m: Membership) => React.ReactNode;
   activeDepartments: Department[];
@@ -73,6 +74,7 @@ export function ClubMembersTab({
   membersError,
   onRetryMembers,
   onOpenAddMember,
+  onOpenInvite,
   onSelectMember,
   memberOf,
   activeDepartments,
@@ -184,10 +186,11 @@ export function ClubMembersTab({
               }
             />
           )}
+          {canAddMember && onOpenInvite && (
+            <Button size="sm" variant="outline" className="h-8 px-2.5 text-xs font-bold" onClick={onOpenInvite}><MailPlus size={13} /> Mời Email / Link</Button>
+          )}
           {canAddMember && (
-            <Button size="sm" className="h-8 px-2.5 text-xs font-bold" onClick={onOpenAddMember}>
-              <UserPlus size={13} /> Thêm thành viên
-            </Button>
+            <Button size="sm" className="h-8 px-2.5 text-xs font-bold" onClick={onOpenAddMember}><UserPlus size={13} /> Thêm thành viên</Button>
           )}
         </div>
       </div>

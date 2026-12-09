@@ -103,6 +103,16 @@ public class ClubApplication extends TimestampedEntity {
     @Column(name = "interview_reminder_sent_at")
     private OffsetDateTime interviewReminderSentAt;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "interview_rsvp_status", length = 24)
+    private com.vju.club.enums.InterviewRsvpStatus interviewRsvpStatus;
+
+    @Column(name = "interview_rsvp_note", length = 500)
+    private String interviewRsvpNote;
+
+    @Column(name = "interview_rsvp_at")
+    private OffsetDateTime interviewRsvpAt;
+
     @Version
     @Column(nullable = false)
     private long version;

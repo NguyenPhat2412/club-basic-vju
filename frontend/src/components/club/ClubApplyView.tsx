@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, CalendarClock, CheckCircle2, Clock3, FileText, LogIn, Send, UserPlus } from "lucide-react";
 import { apiModel } from "@/lib/api";
@@ -23,6 +23,8 @@ import { buildApplicationSubmitPayload, ClubApplicationDraft, EMPTY_APPLICATION_
 
 export function ClubApplyView({ clubId }: { clubId: string }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const presetDeptId = searchParams.get("departmentId") || "";
   const session = useOptionalSession();
   const queryClient = useQueryClient();
   const [now] = useState(() => Date.now());
@@ -35,28 +37,18 @@ export function ClubApplyView({ clubId }: { clubId: string }) {
   const [attachmentError, setAttachmentError] = useState<string | null>(null);
 
   const mediaCatalog = useClubMediaCatalog(true);
-  const clubQuery = useQuery({
-    queryKey: qk.publicClubDetail(clubId),
-    queryFn: () => apiModel.publicClub(clubId),
-    enabled: Boolean(clubId),
-  });
-  const formQuery = useQuery({
-    queryKey: qk.clubApplicationForm(clubId),
-    queryFn: () => apiModel.clubApplicationForm(clubId),
-    enabled: Boolean(clubId && session.user),
-  });
-  const myMemberships = useQuery({
-    queryKey: qk.myMemberships("apply", clubId),
-    queryFn: () => apiModel.myMemberships({ limit: 100 }),
-    enabled: Boolean(session.user),
-  });
-  const myApplications = useQuery({
-    queryKey: qk.myApplications("apply", clubId),
-    queryFn: () => apiModel.myApplications({ limit: 100 }),
-    enabled: Boolean(session.user),
-  });
+  const clubQuery = useQuery({ queryKey: qk.publicClubDetail(clubId), queryFn: () => apiModel.publicClub(clubId), enabled: Boolean(clubId) });
+  const formQuery = useQuery({ queryKey: qk.clubApplicationForm(clubId), queryFn: () => apiModel.clubApplicationForm(clubId), enabled: Boolean(clubId && session.user) });
+  const myMemberships = useQuery({ queryKey: qk.myMemberships("apply", clubId), queryFn: () => apiModel.myMemberships({ limit: 100 }), enabled: Boolean(session.user) });
+  const myApplications = useQuery({ queryKey: qk.myApplications("apply", clubId), queryFn: () => apiModel.myApplications({ limit: 100 }), enabled: Boolean(session.user) });
 
   const effectiveDraft: ClubApplicationDraft = draft;
+  useEffect(() => {
+    if (!presetDeptId || (draft.selectedDepartmentIds?.length ?? 0) > 0) return;
+    if (formQuery.data?.departments?.some((d) => d.id === presetDeptId)) {
+      setDraft((prev) => ({ ...prev, preferredDepartmentId: presetDeptId, selectedDepartmentIds: [presetDeptId] }));
+    }
+  }, [presetDeptId, formQuery.data?.departments, draft.selectedDepartmentIds?.length]);
   const selectedDeptIds = effectiveDraft.selectedDepartmentIds ?? [];
   const filteredCustomFields = getVisibleCustomFields(formQuery.data?.fields, selectedDeptIds);
 

@@ -44,6 +44,9 @@ public class NotificationMailContextResolver {
     @Value("${app.public-frontend-url:}")
     private String publicFrontendUrl = "";
 
+    @Value("${app.cors.allowed-origins:}")
+    private String corsAllowedOrigins = "";
+
     public record ResolvedMailContext(UUID clubId, String templateKey, Map<String, String> variables) {
     }
 
@@ -96,6 +99,7 @@ public class NotificationMailContextResolver {
             vars.put("interviewTime", formatTime(app.getInterviewAt()));
             vars.put("interviewLocation", safe(app.getInterviewLocation()));
             vars.put("interviewNote", safe(app.getInterviewNote()));
+            vars.put("calendarUrl", buildGoogleCalendarUrl(app));
             return new ResolvedMailContext(clubId, MailTemplateCatalog.CLUB_INTERVIEW_INVITE, vars);
         }
         if (app != null && app.getStatus() == ClubApplicationStatus.APPROVED) {
@@ -182,17 +186,41 @@ public class NotificationMailContextResolver {
     }
 
     private String buildUrl(String path) {
-        if (publicFrontendUrl == null || publicFrontendUrl.isBlank()) {
+        String rawBase = publicFrontendUrl;
+        if (rawBase == null || rawBase.isBlank()) {
+            rawBase = corsAllowedOrigins == null || corsAllowedOrigins.isBlank()
+                    ? ""
+                    : corsAllowedOrigins.split(",")[0].trim();
+        }
+        if (rawBase.isBlank()) {
             return "";
         }
-        String base = publicFrontendUrl.endsWith("/")
-                ? publicFrontendUrl.substring(0, publicFrontendUrl.length() - 1)
-                : publicFrontendUrl;
+        String base = rawBase.endsWith("/") ? rawBase.substring(0, rawBase.length() - 1) : rawBase;
         return base + path;
     }
 
     private static String formatTime(OffsetDateTime time) {
         return time == null ? "" : time.atZoneSameInstant(VN_ZONE).format(VN_DATE_TIME);
+    }
+
+    private static String buildGoogleCalendarUrl(ClubApplication app) {
+        if (app == null || app.getInterviewAt() == null) return "";
+        DateTimeFormatter gcalFmt = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'");
+        OffsetDateTime startUtc = app.getInterviewAt().withOffsetSameInstant(java.time.ZoneOffset.UTC);
+        OffsetDateTime endUtc = startUtc.plusMinutes(30);
+        String clubName = app.getClub() != null ? safe(app.getClub().getName()) : "CLB VJU";
+        String title = "Phỏng vấn " + clubName;
+        String details = safe(app.getInterviewNote());
+        String location = safe(app.getInterviewLocation());
+        return "https://calendar.google.com/calendar/render?action=TEMPLATE"
+                + "&text=" + urlEncode(title)
+                + "&dates=" + startUtc.format(gcalFmt) + "/" + endUtc.format(gcalFmt)
+                + (location.isEmpty() ? "" : "&location=" + urlEncode(location))
+                + (details.isEmpty() ? "" : "&details=" + urlEncode(details));
+    }
+
+    private static String urlEncode(String value) {
+        return java.net.URLEncoder.encode(value, java.nio.charset.StandardCharsets.UTF_8);
     }
 
     private static String extractCertificateCode(String message) {
