@@ -2050,46 +2050,45 @@ entries:
   status: IMPLEMENTED
   authRequired: true
   permission: null
-
 - method: GET
   path: /api/v1/clubs/{clubId}/dues-cycles
-  summary: List periodic member dues cycles for a club
-  module: Finance
-  phase: 4
+  module: finance
+  backend: backend/springboot
   status: IMPLEMENTED
+  authRequired: true
   permission: finance.view
 - method: POST
   path: /api/v1/clubs/{clubId}/dues-cycles
-  summary: Create a periodic dues collection cycle and generate UNPAID rows for all ACTIVE members
-  module: Finance
-  phase: 4
+  module: finance
+  backend: backend/springboot
   status: IMPLEMENTED
+  authRequired: true
   permission: finance.manage
 - method: GET
   path: /api/v1/clubs/{clubId}/dues-cycles/{cycleId}/payments
-  summary: List member dues payments for a cycle
-  module: Finance
-  phase: 4
+  module: finance
+  backend: backend/springboot
   status: IMPLEMENTED
+  authRequired: true
   permission: finance.view
 - method: POST
   path: /api/v1/clubs/{clubId}/dues-cycles/{cycleId}/payments/{paymentId}/mark-paid
-  summary: Mark a member dues payment as PAID and record an APPROVED INCOME finance transaction
-  module: Finance
-  phase: 4
+  module: finance
+  backend: backend/springboot
   status: IMPLEMENTED
+  authRequired: true
   permission: finance.manage
 - method: POST
   path: /api/v1/clubs/{clubId}/dues-cycles/{cycleId}/remind-unpaid
-  summary: Send notification reminders to all UNPAID members in a dues cycle
-  module: Finance
-  phase: 4
+  module: finance
+  backend: backend/springboot
   status: IMPLEMENTED
+  authRequired: true
   permission: finance.manage
 - method: PATCH
   path: /api/v1/clubs/{clubId}/applications/{applicationId}/interview/evaluate
-  summary: Save internal 3-criteria interview rubric evaluation for a club application
-  module: Applications
-  phase: 4
+  module: application
+  backend: backend/springboot
   status: IMPLEMENTED
+  authRequired: true
   permission: application.review
