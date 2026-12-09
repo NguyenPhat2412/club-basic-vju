@@ -140,6 +140,14 @@ public class Event extends TimestampedEntity {
     @Column(name = "training_points", precision = 4, scale = 1)
     private java.math.BigDecimal trainingPoints;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "source_type", nullable = false, length = 24)
+    private com.vju.club.enums.EventSourceType sourceType = com.vju.club.enums.EventSourceType.CLUB_INITIATIVE;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "directive_id")
+    private YouthUnionDirective directive;
+
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "event_co_hosts",

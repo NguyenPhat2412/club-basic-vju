@@ -7,7 +7,7 @@ const EVIDENCE_ROOT =
 
 export default defineConfig({
   testDir: "./e2e",
-  testMatch: /user-stories-full-evidence\.spec\.ts/,
+  testMatch: /(user-stories-full-evidence|directives-collab-evidence)\.spec\.ts/,
   timeout: 120_000,
   expect: { timeout: 15_000 },
   fullyParallel: false,

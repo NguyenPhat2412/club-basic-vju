@@ -11,7 +11,7 @@ import java.util.UUID;
 
 public record CreateClubInvitationsRequest(
         @NotEmpty @Size(min = 1, max = 50) List<@Size(min = 3, max = 320) String> emails,
-        @NotNull String inviteType,
+        @NotNull @Size(max = 24) String inviteType,
         UUID departmentId,
         @Size(max = 500) String note,
         @Min(1) @Max(30) Integer expiresInDays

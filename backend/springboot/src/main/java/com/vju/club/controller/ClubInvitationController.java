@@ -46,7 +46,7 @@ public class ClubInvitationController {
     public PageResponse<ClubInvitationResponse> listForClub(
             Actor actor,
             @PathVariable UUID clubId,
-            @RequestParam(required = false) String status,
+            @RequestParam(required = false) @jakarta.validation.constraints.Size(max = 24) String status,
             @RequestParam(defaultValue = "0") @Min(0) int offset,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int limit) {
         return invitationService.listForClub(actor, clubId, status, offset, limit);
@@ -71,12 +71,12 @@ public class ClubInvitationController {
 
     @PublicEndpoint
     @GetMapping(ApiPaths.PUBLIC_INVITATION_BY_TOKEN)
-    public PublicClubInvitationResponse getPublicByToken(@PathVariable String token) {
+    public PublicClubInvitationResponse getPublicByToken(@PathVariable @jakarta.validation.constraints.Size(max = 128) String token) {
         return invitationService.getPublicByToken(token);
     }
 
     @PostMapping(ApiPaths.ACCEPT_INVITATION_BY_TOKEN)
-    public AcceptClubInvitationResponse acceptByToken(Actor actor, @PathVariable String token) {
+    public AcceptClubInvitationResponse acceptByToken(Actor actor, @PathVariable @jakarta.validation.constraints.Size(max = 128) String token) {
         return invitationService.acceptByToken(actor, token);
     }
 }

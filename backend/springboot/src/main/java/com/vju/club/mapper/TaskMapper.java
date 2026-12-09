@@ -25,6 +25,9 @@ public interface TaskMapper {
     @Mapping(target = "assignerId", source = "task.assigner.id")
     @Mapping(target = "assignerFullName", source = "task.assigner.fullName")
     @Mapping(target = "verifiedBy", source = "task.verifiedBy.id")
+    @Mapping(target = "assignedClubId", source = "task.assignedClub.id")
+    @Mapping(target = "assignedClubCode", source = "task.assignedClub.code")
+    @Mapping(target = "assignedClubName", source = "task.assignedClub.name")
     @Mapping(target = "overdue", expression = "java(isOverdue(task, now))")
     TaskResponse toResponse(Task task, OffsetDateTime now);
 

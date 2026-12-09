@@ -3,6 +3,7 @@ import { usersApi } from '@/api/user/users.api';
 import { accessApi } from '@/api/access/access.api';
 import { clubsApi } from '@/api/club/clubs.api';
 import { financePollApi } from '@/api/club/finance-poll.api';
+import { directivesApi } from '@/api/directive/directives.api';
 import { departmentsApi } from '@/api/department/departments.api';
 import { applicationsApi } from '@/api/application/applications.api';
 import { eventsApi } from '@/api/event/events.api';
@@ -28,6 +29,7 @@ export const apiModel = {
   ...accessApi,
   ...clubsApi,
   ...financePollApi,
+  ...directivesApi,
   ...departmentsApi,
   ...applicationsApi,
   ...eventsApi,

@@ -20,6 +20,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.sql.Types;
 import java.time.Clock;
 import java.time.OffsetDateTime;
+import java.time.YearMonth;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -27,6 +31,8 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class StatisticsServiceImpl implements StatisticsService {
+    private static final ZoneId VN_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+
     private final NamedParameterJdbcTemplate jdbc;
     private final ClubRepository clubRepository;
     private final PermissionAuthorizationService authorizationService;
@@ -118,7 +124,12 @@ public class StatisticsServiceImpl implements StatisticsService {
                        (SELECT COUNT(*) FROM club_applications a WHERE a.club_id = :clubId AND a.status = 'PENDING') AS pending_applications,
                        (SELECT COUNT(*) FROM documents doc WHERE doc.club_id = :clubId AND doc.deleted = FALSE) AS live_documents,
                        (SELECT COALESCE(SUM(doc.size_bytes), 0) FROM documents doc WHERE doc.club_id = :clubId AND doc.deleted = FALSE) AS total_document_bytes,
-                       (SELECT COUNT(*) FROM chat_channels ch WHERE ch.club_id = :clubId) AS chat_channels
+                       (SELECT COUNT(*) FROM chat_channels ch WHERE ch.club_id = :clubId) AS chat_channels,
+                       (SELECT COUNT(*) FROM club_followers cf WHERE cf.club_id = :clubId) AS followers_count,
+                       (SELECT COUNT(*) FROM club_invitations ci
+                        WHERE ci.club_id = :clubId
+                          AND (:hasFrom = FALSE OR ci.created_at >= :fromTime)
+                          AND (:hasTo = FALSE OR ci.created_at <= :toTime)) AS invitations_sent
                 """, params);
 
         Map<String, Object> applicationCounts = jdbc.queryForMap("""
@@ -126,7 +137,9 @@ public class StatisticsServiceImpl implements StatisticsService {
                        COUNT(*) FILTER (WHERE a.status = 'PENDING') AS period_pending,
                        COUNT(*) FILTER (WHERE a.status = 'APPROVED') AS approved_applications,
                        COUNT(*) FILTER (WHERE a.status = 'REJECTED') AS rejected_applications,
-                       COUNT(*) FILTER (WHERE a.status = 'CANCELLED') AS cancelled_applications
+                       COUNT(*) FILTER (WHERE a.status = 'CANCELLED') AS cancelled_applications,
+                       COUNT(*) FILTER (WHERE a.interview_at IS NOT NULL) AS interviews_scheduled,
+                       COUNT(*) FILTER (WHERE a.interview_rsvp_status = 'CONFIRMED') AS interviews_confirmed
                 FROM club_applications a
                 WHERE a.club_id = :clubId
                   AND (:hasFrom = FALSE OR a.created_at >= :fromTime)
@@ -276,6 +289,109 @@ public class StatisticsServiceImpl implements StatisticsService {
                 rs.getLong("completed_tasks")
         ));
 
+        Map<String, Object> financeCounts = jdbc.queryForMap("""
+                SELECT COALESCE(SUM(tx.amount_vnd) FILTER (WHERE tx.tx_type = 'INCOME'), 0) AS finance_total_income,
+                       COALESCE(SUM(tx.amount_vnd) FILTER (WHERE tx.tx_type = 'EXPENSE'), 0) AS finance_total_expense
+                FROM club_finance_transactions tx
+                WHERE tx.club_id = :clubId
+                  AND tx.status = 'APPROVED'
+                  AND (:hasFrom = FALSE OR tx.occurred_at >= :fromTime)
+                  AND (:hasTo = FALSE OR tx.occurred_at <= :toTime)
+                """, params);
+
+        YearMonth endMonth = YearMonth.from((to != null ? to : now).atZoneSameInstant(VN_ZONE));
+        YearMonth startMonth = endMonth.minusMonths(5);
+        MapSqlParameterSource monthlyParams = new MapSqlParameterSource()
+                .addValue("clubId", clubId, Types.OTHER)
+                .addValue("monthlyFrom", startMonth.atDay(1).atStartOfDay(VN_ZONE).toOffsetDateTime(), Types.TIMESTAMP_WITH_TIMEZONE)
+                .addValue("monthlyTo", endMonth.plusMonths(1).atDay(1).atStartOfDay(VN_ZONE).toOffsetDateTime(), Types.TIMESTAMP_WITH_TIMEZONE);
+
+        List<ClubStatisticsResponse.MonthlyActivityItem> rawMonthly = jdbc.query("""
+                SELECT to_char(e.start_time AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM') AS month_key,
+                       COUNT(DISTINCT e.id) AS events_count,
+                       COUNT(a.id) FILTER (
+                           WHERE a.status IN ('PRESENT', 'LATE')
+                             AND (r.id IS NULL OR r.status = 'REGISTERED')
+                       ) AS attendance_count
+                FROM events e
+                LEFT JOIN event_attendances a ON a.event_id = e.id
+                LEFT JOIN event_registrations r ON r.event_id = a.event_id AND r.user_id = a.user_id
+                WHERE e.club_id = :clubId
+                  AND e.status NOT IN ('DRAFT', 'CANCELLED')
+                  AND e.start_time >= :monthlyFrom
+                  AND e.start_time < :monthlyTo
+                GROUP BY month_key
+                """, monthlyParams, (rs, rowNum) -> new ClubStatisticsResponse.MonthlyActivityItem(
+                rs.getString("month_key"),
+                rs.getLong("events_count"),
+                rs.getLong("attendance_count")
+        ));
+
+        Map<String, ClubStatisticsResponse.MonthlyActivityItem> monthlyByKey = new HashMap<>();
+        for (ClubStatisticsResponse.MonthlyActivityItem item : rawMonthly) {
+            monthlyByKey.put(item.month(), item);
+        }
+        List<ClubStatisticsResponse.MonthlyActivityItem> monthlyActivity = new ArrayList<>(6);
+        for (int i = 0; i < 6; i++) {
+            String key = startMonth.plusMonths(i).toString();
+            monthlyActivity.add(monthlyByKey.getOrDefault(key, new ClubStatisticsResponse.MonthlyActivityItem(key, 0L, 0L)));
+        }
+
+        List<ClubStatisticsResponse.TopActiveMemberItem> topActiveMembers = jdbc.query("""
+                WITH member_scores AS (
+                    SELECT u.id AS user_id,
+                           u.full_name AS full_name,
+                           u.student_code AS student_code,
+                           COALESCE((
+                               SELECT COUNT(DISTINCT e.id)
+                               FROM event_attendances a
+                               JOIN events e ON e.id = a.event_id
+                               LEFT JOIN event_registrations r ON r.event_id = a.event_id AND r.user_id = a.user_id
+                               WHERE e.club_id = :clubId
+                                 AND e.status NOT IN ('DRAFT', 'CANCELLED')
+                                 AND a.user_id = m.user_id
+                                 AND a.status IN ('PRESENT', 'LATE')
+                                 AND (r.id IS NULL OR r.status = 'REGISTERED')
+                                 AND (:hasFrom = FALSE OR e.start_time >= :fromTime)
+                                 AND (:hasTo = FALSE OR e.start_time <= :toTime)
+                           ), 0) AS attended_events,
+                           COALESCE((
+                               SELECT COUNT(*)
+                               FROM tasks t
+                               WHERE t.club_id = :clubId
+                                 AND t.assignee_id = m.user_id
+                                 AND t.status = 'COMPLETED'
+                                 AND (:hasFrom = FALSE OR t.created_at >= :fromTime)
+                                 AND (:hasTo = FALSE OR t.created_at <= :toTime)
+                           ), 0) AS completed_tasks
+                    FROM memberships m
+                    JOIN users u ON u.id = m.user_id
+                    WHERE m.club_id = :clubId
+                      AND m.status = 'ACTIVE'
+                )
+                SELECT user_id,
+                       full_name,
+                       student_code,
+                       attended_events,
+                       completed_tasks,
+                       (attended_events * 2 + completed_tasks) AS score
+                FROM member_scores
+                WHERE (attended_events * 2 + completed_tasks) > 0
+                ORDER BY score DESC, attended_events DESC, completed_tasks DESC, full_name ASC
+                LIMIT 5
+                """, params, (rs, rowNum) -> new ClubStatisticsResponse.TopActiveMemberItem(
+                UUID.fromString(rs.getString("user_id")),
+                rs.getString("full_name"),
+                rs.getString("student_code"),
+                rs.getLong("attended_events"),
+                rs.getLong("completed_tasks"),
+                rs.getLong("score")
+        ));
+
+        long financeTotalIncome = asLong(financeCounts.get("finance_total_income"));
+        long financeTotalExpense = asLong(financeCounts.get("finance_total_expense"));
+        long financeBalance = financeTotalIncome - financeTotalExpense;
+
         long approvedApps = asLong(applicationCounts.get("approved_applications"));
         long rejectedApps = asLong(applicationCounts.get("rejected_applications"));
         int approvalRate = percent(approvedApps, approvedApps + rejectedApps);
@@ -344,6 +460,15 @@ public class StatisticsServiceImpl implements StatisticsService {
                 revokedCertificates,
                 certificateAcknowledgementRate,
                 departmentBreakdown,
+                asLong(clubBase.get("followers_count")),
+                asLong(clubBase.get("invitations_sent")),
+                asLong(applicationCounts.get("interviews_scheduled")),
+                asLong(applicationCounts.get("interviews_confirmed")),
+                financeBalance,
+                financeTotalIncome,
+                financeTotalExpense,
+                monthlyActivity,
+                topActiveMembers,
                 now
         );
     }

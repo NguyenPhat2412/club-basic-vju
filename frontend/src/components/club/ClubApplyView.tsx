@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -42,13 +42,14 @@ export function ClubApplyView({ clubId }: { clubId: string }) {
   const myMemberships = useQuery({ queryKey: qk.myMemberships("apply", clubId), queryFn: () => apiModel.myMemberships({ limit: 100 }), enabled: Boolean(session.user) });
   const myApplications = useQuery({ queryKey: qk.myApplications("apply", clubId), queryFn: () => apiModel.myApplications({ limit: 100 }), enabled: Boolean(session.user) });
 
-  const effectiveDraft: ClubApplicationDraft = draft;
-  useEffect(() => {
-    if (!presetDeptId || (draft.selectedDepartmentIds?.length ?? 0) > 0) return;
-    if (formQuery.data?.departments?.some((d) => d.id === presetDeptId)) {
-      setDraft((prev) => ({ ...prev, preferredDepartmentId: presetDeptId, selectedDepartmentIds: [presetDeptId] }));
-    }
-  }, [presetDeptId, formQuery.data?.departments, draft.selectedDepartmentIds?.length]);
+  const hasPresetDept = Boolean(
+    presetDeptId &&
+      (draft.selectedDepartmentIds?.length ?? 0) === 0 &&
+      formQuery.data?.departments?.some((d) => d.id === presetDeptId),
+  );
+  const effectiveDraft: ClubApplicationDraft = hasPresetDept
+    ? { ...draft, preferredDepartmentId: presetDeptId, selectedDepartmentIds: [presetDeptId] }
+    : draft;
   const selectedDeptIds = effectiveDraft.selectedDepartmentIds ?? [];
   const filteredCustomFields = getVisibleCustomFields(formQuery.data?.fields, selectedDeptIds);
 

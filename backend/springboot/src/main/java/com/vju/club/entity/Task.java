@@ -79,4 +79,8 @@ public class Task extends TimestampedEntity {
 
     @Column(name = "overdue_notified_at")
     private OffsetDateTime overdueNotifiedAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "assigned_club_id")
+    private Club assignedClub;
 }

@@ -3,18 +3,19 @@
 import { useMemo, useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { qk } from "@/lib/api/query-keys";
-import { AlertTriangle, ClipboardCheck, FilterX, Plus, Search, X } from "lucide-react";
+import { AlertTriangle, ClipboardCheck, FilterX, ListChecks, Plus, Search, X } from "lucide-react";
 import { apiModel, Department, Membership, TaskItem } from "@/lib/api";
 import { useSession } from "@/hooks/useSession";
 import { FilterPopover } from "@/components/shared/FilterPopover";
 import { Pagination } from "@/components/shared/Pagination";
-import { StatSummaryStrip } from "@/components/shared/StatCards";
+import { StatPillStrip } from "@/components/shared/StatCards";
 import { EmptyState, ErrorState, LoadingRows } from "@/components/shared/States";
 import { describeError } from "@/components/shared/ListPage";
 import { Button } from "@/components/ui/button";
 import { FormField, Input, Select } from "@/components/ui/input";
 import { buildTaskAssigneeCandidates, EMPTY_TASK_FORM, TaskFormValues, toLocalInput } from "@/forms/task/task-form";
 import { CreateTaskModal, EditTaskModal, NotifyTaskModal } from "@/components/task/TaskFormModals";
+import { TaskTemplateModal } from "@/components/task/TaskTemplateModal";
 import { TaskDetailDrawer } from "@/components/task/TaskDetailDrawer";
 import { TaskScopeFilter, TaskScopeFilterValue } from "@/components/task/TaskScopeFilter";
 import { TaskKanbanPanel, TaskViewToggle } from "@/components/task/TaskKanbanControls";
@@ -51,6 +52,7 @@ export function TasksTab({
   const [limit, setLimit] = useState(20);
 
   const [creating, setCreating] = useState(false);
+  const [templateOpen, setTemplateOpen] = useState(false);
   const [form, setForm] = useState<TaskFormValues>(EMPTY_TASK_FORM);
   const [selected, setSelected] = useState<TaskItem | null>(null);
   const [editingTask, setEditingTask] = useState<TaskItem | null>(null);
@@ -87,14 +89,7 @@ export function TasksTab({
 
   const summary = useQuery({
     queryKey: qk.clubTaskSummary(clubId, scopeFilter, effectiveDeptFilter, statusFilter, assigneeFilter, overdueOnly),
-    queryFn: () =>
-      apiModel.clubTaskSummary(clubId, {
-        departmentId: effectiveDeptFilter || undefined,
-        clubWideOnly: clubWideOnly || undefined,
-        status: statusFilter || undefined,
-        assigneeId: assigneeFilter || undefined,
-        overdue: overdueOnly ? true : undefined,
-      }),
+    queryFn: () => apiModel.clubTaskSummary(clubId, { departmentId: effectiveDeptFilter || undefined, clubWideOnly: clubWideOnly || undefined, status: statusFilter || undefined, assigneeId: assigneeFilter || undefined, overdue: overdueOnly ? true : undefined }),
     enabled: !!clubId,
   });
 
@@ -203,13 +198,7 @@ export function TasksTab({
       session.canInDepartment("task.create", clubId, t.departmentId));
 
   const { canVerifyTask, canMoveTask, moveTask } = useTaskKanbanActions({
-    clubId,
-    session,
-    selected,
-    setSelected,
-    refresh,
-    onNotice,
-    onError,
+    clubId, session, selected, setSelected, refresh, onNotice, onError,
   });
 
   const s = summary.data;
@@ -283,36 +272,28 @@ export function TasksTab({
 
         <div className="flex w-full shrink-0 items-center justify-between gap-2 sm:w-auto sm:justify-end">
           <TaskViewToggle value={viewMode} onChange={setViewMode} />
-        {canCreate && (
-          <Button
-            size="sm"
-            onClick={() => {
-              setCreating(true);
-              setForm({
-                ...EMPTY_TASK_FORM,
-                departmentId: !createDeptScope.all && allowedCreateDepts[0] ? allowedCreateDepts[0].id : "",
-              });
-            }}
-            title="Giao công việc mới"
-            className="h-8 shrink-0 px-2.5"
-          >
-            <Plus size={14} /> Giao việc
-          </Button>
-        )}
+          {canCreate && (
+            <div className="flex items-center gap-1.5">
+              <Button size="sm" variant="outline" onClick={() => setTemplateOpen(true)} title="Tạo bộ việc từ mẫu checklist" className="h-8 shrink-0 px-2.5">
+                <ListChecks size={14} /> Mẫu việc
+              </Button>
+              <Button size="sm" onClick={() => { setCreating(true); setForm({ ...EMPTY_TASK_FORM, departmentId: !createDeptScope.all && allowedCreateDepts[0] ? allowedCreateDepts[0].id : "" }); }} title="Giao công việc mới" className="h-8 shrink-0 px-2.5">
+                <Plus size={14} /> Giao việc
+              </Button>
+            </div>
+          )}
         </div>
       </div>
 
       {s && (
-        <StatSummaryStrip
-          columnsClassName="grid-cols-2 sm:grid-cols-3 lg:grid-cols-6"
-          className="px-3 pt-2.5 sm:px-5"
+        <StatPillStrip
           items={[
-            { label: "Tổng khớp lọc", value: s.total },
-            { label: "Chưa bắt đầu", value: s.todoCount },
-            { label: "Đang thực hiện", value: s.inProgressCount },
-            { label: "Chờ nghiệm thu", value: s.doneCount, valueClassName: "text-primary" },
-            { label: "Đã nghiệm thu", value: s.completedCount, valueClassName: "text-primary" },
-            { label: "Đang quá hạn", value: s.overdueCount, valueClassName: "text-destructive" },
+            { label: "Tổng", value: s.total, active: !statusFilter && !overdueOnly, onClick: () => { setStatusFilter(""); setOverdueOnly(false); setOffset(0); } },
+            { label: "Chưa bắt đầu", value: s.todoCount, active: statusFilter === "TODO" && !overdueOnly, onClick: () => { setStatusFilter((v) => (v === "TODO" ? "" : "TODO")); setOverdueOnly(false); setOffset(0); } },
+            { label: "Đang làm", value: s.inProgressCount, active: statusFilter === "IN_PROGRESS" && !overdueOnly, onClick: () => { setStatusFilter((v) => (v === "IN_PROGRESS" ? "" : "IN_PROGRESS")); setOverdueOnly(false); setOffset(0); } },
+            { label: "Chờ nghiệm thu", value: s.doneCount, tone: "primary", active: statusFilter === "DONE" && !overdueOnly, onClick: () => { setStatusFilter((v) => (v === "DONE" ? "" : "DONE")); setOverdueOnly(false); setOffset(0); } },
+            { label: "Đã xong", value: s.completedCount, tone: "primary", active: statusFilter === "COMPLETED" && !overdueOnly, onClick: () => { setStatusFilter((v) => (v === "COMPLETED" ? "" : "COMPLETED")); setOverdueOnly(false); setOffset(0); } },
+            { label: "Quá hạn", value: s.overdueCount, tone: "danger", active: overdueOnly, onClick: () => { setOverdueOnly((v) => { const next = !v; if (next) setStatusFilter(""); return next; }); setOffset(0); } },
           ]}
         />
       )}
@@ -366,6 +347,16 @@ export function TasksTab({
         onCreated={(task) => { onNotice(`Đã giao công việc "${task.title}".`); onError(""); setForm(EMPTY_TASK_FORM); refresh(); }}
         onError={onError}
       />
+
+      {templateOpen && (
+        <TaskTemplateModal
+          clubId={clubId} open={templateOpen} onClose={() => setTemplateOpen(false)}
+          createDeptScopeAll={createDeptScope.all} allowedCreateDepts={allowedCreateDepts}
+          members={members} defaultAssigneeId={session.user?.id}
+          onCreated={(cnt, name) => { onNotice(`Đã tạo ${cnt} công việc từ mẫu "${name}".`); onError(""); refresh(); }}
+          onError={onError}
+        />
+      )}
 
       <EditTaskModal
         key={editingTask?.id ?? "edit-none"} editingTask={editingTask} onClose={() => setEditingTask(null)}

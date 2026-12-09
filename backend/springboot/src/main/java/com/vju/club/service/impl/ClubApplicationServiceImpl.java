@@ -12,6 +12,7 @@ import com.vju.club.entity.Club;
 import com.vju.club.enums.ClubStatus;
 import com.vju.club.repository.ClubRepository;
 import com.vju.club.dto.request.CreateClubApplicationRequest;
+import com.vju.club.dto.request.EvaluateInterviewRequest;
 import com.vju.club.dto.request.FormFieldDefinition;
 import com.vju.club.dto.request.ReviewClubApplicationRequest;
 import com.vju.club.dto.request.ScheduleInterviewRequest;
@@ -999,6 +1000,32 @@ public class ClubApplicationServiceImpl implements ClubApplicationService {
         return clubApplicationMapper.toResponse(saved, null, filesForApplication(saved.getId()));
     }
 
+    @Override
+    @Transactional
+    public ClubApplicationResponse evaluateInterview(
+            Actor actor,
+            UUID clubId,
+            UUID applicationId,
+            EvaluateInterviewRequest request) {
+        requireAnyPermission(actor, clubId, "application.review");
+        ClubApplication application = applicationRepository.findForReview(applicationId, clubId)
+                .orElseThrow(() -> notFound("CLUB_APPLICATION_NOT_FOUND", "Club application not found"));
+        ensureInterviewAllowedStatus(application);
+
+        Map<String, Object> before = interviewEvaluationAuditValues(application);
+        application.setInterviewScoreMotivation(request.scoreMotivation().shortValue());
+        application.setInterviewScoreSkills(request.scoreSkills().shortValue());
+        application.setInterviewScoreFit(request.scoreFit().shortValue());
+        application.setInterviewEvaluationNote(blankToNull(request.evaluationNote()));
+        application.setInterviewEvaluatedAt(now());
+        application.setInterviewEvaluatedBy(actor.id());
+
+        ClubApplication saved = applicationRepository.saveAndFlush(application);
+        auditService.record(actor.id(), AuditAction.CLUB_APPLICATION_UPDATED, saved.getId(), clubId,
+                before, interviewEvaluationAuditValues(saved));
+        return clubApplicationMapper.toResponse(saved, null, filesForApplication(saved.getId()));
+    }
+
     // -----------------------------------------------------------------------------------------
     // Private Helpers
     // -----------------------------------------------------------------------------------------
@@ -1528,6 +1555,29 @@ public class ClubApplicationServiceImpl implements ClubApplicationService {
         if (application.getInterviewNote() != null) values.put("interviewNote", application.getInterviewNote());
         if (application.getInterviewReminderSentAt() != null) {
             values.put("interviewReminderSentAt", application.getInterviewReminderSentAt());
+        }
+        return values;
+    }
+
+    private static Map<String, Object> interviewEvaluationAuditValues(ClubApplication application) {
+        Map<String, Object> values = new LinkedHashMap<>();
+        values.put("status", application.getStatus());
+        values.put("applicantId", application.getApplicant().getId());
+        values.put("clubId", application.getClub().getId());
+        if (application.getInterviewScoreMotivation() != null) {
+            values.put("interviewScoreMotivation", application.getInterviewScoreMotivation());
+        }
+        if (application.getInterviewScoreSkills() != null) {
+            values.put("interviewScoreSkills", application.getInterviewScoreSkills());
+        }
+        if (application.getInterviewScoreFit() != null) {
+            values.put("interviewScoreFit", application.getInterviewScoreFit());
+        }
+        if (application.getInterviewEvaluationNote() != null) {
+            values.put("interviewEvaluationNote", application.getInterviewEvaluationNote());
+        }
+        if (application.getInterviewEvaluatedAt() != null) {
+            values.put("interviewEvaluatedAt", application.getInterviewEvaluatedAt());
         }
         return values;
     }

@@ -172,6 +172,7 @@ public class EventApprovalServiceImpl {
             return false;
         }
         boolean isGlobal = authorizationService.hasGlobalPermission(actor, EventConstants.PERMISSION_UPDATE)
+                || authorizationService.hasGlobalPermission(actor, EventConstants.PERMISSION_APPROVE)
                 || authorizationService.hasGlobalPermission(actor, "club.update")
                 || authorizationService.hasGlobalPermission(actor, "user.view");
         if (isGlobal) {
@@ -180,7 +181,8 @@ public class EventApprovalServiceImpl {
         return clubRepository.findByCodeIgnoreCase(DOAN_VJU_CODE)
                 .map(dtn -> authorizationService.hasPermission(actor, EventConstants.PERMISSION_UPDATE, dtn.getId(), null)
                         || authorizationService.hasPermission(actor, EventConstants.PERMISSION_CREATE, dtn.getId(), null)
-                        || authorizationService.hasPermission(actor, "club.update", dtn.getId(), null))
+                        || authorizationService.hasPermission(actor, "club.update", dtn.getId(), null)
+                        || authorizationService.hasPermission(actor, EventConstants.PERMISSION_APPROVE, dtn.getId(), null))
                 .orElse(false);
     }
 

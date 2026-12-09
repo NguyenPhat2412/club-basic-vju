@@ -61,4 +61,7 @@ public class ClubFinanceTransaction extends TimestampedEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "approved_by")
     private User approvedBy;
+
+    @Column(name = "is_campaign_contribution", nullable = false)
+    private boolean campaignContribution;
 }

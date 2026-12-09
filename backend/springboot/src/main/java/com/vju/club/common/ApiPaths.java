@@ -87,6 +87,12 @@ public final class ApiPaths {
     public static final String PUBLIC_INVITATION_BY_TOKEN = "/invitations/{token}";
     public static final String ACCEPT_INVITATION_BY_TOKEN = "/invitations/{token}/accept";
 
+    // Club Periodic Dues
+    public static final String CLUB_DUES_CYCLES = "/clubs/{clubId}/dues-cycles";
+    public static final String CLUB_DUES_CYCLE_PAYMENTS = "/clubs/{clubId}/dues-cycles/{cycleId}/payments";
+    public static final String CLUB_DUES_PAYMENT_MARK_PAID = "/clubs/{clubId}/dues-cycles/{cycleId}/payments/{paymentId}/mark-paid";
+    public static final String CLUB_DUES_CYCLE_REMIND = "/clubs/{clubId}/dues-cycles/{cycleId}/remind-unpaid";
+
     // Permissions
     public static final String PERMISSIONS = "/permissions";
     public static final String PERMISSION_GROUPS = "/permissions/groups";
@@ -118,6 +124,7 @@ public final class ApiPaths {
     public static final String CLUB_APPLICATION_REJECT = "/clubs/{clubId}/applications/{applicationId}/reject";
     public static final String CLUB_APPLICATION_INTERVIEW = "/clubs/{clubId}/applications/{applicationId}/interview";
     public static final String CLUB_APPLICATION_INTERVIEW_REMIND = "/clubs/{clubId}/applications/{applicationId}/interview/remind";
+    public static final String CLUB_APPLICATION_INTERVIEW_EVALUATE = "/clubs/{clubId}/applications/{applicationId}/interview/evaluate";
     public static final String CLUB_APPLICATIONS_INTERVIEW_BATCH = "/clubs/{clubId}/applications/interviews/batch";
     public static final String MY_APPLICATIONS = "/users/me/applications";
     public static final String APPLICATION_REVIEW_SUMMARY = "/applications/review-summary";
@@ -162,6 +169,22 @@ public final class ApiPaths {
     public static final String CLUB_EVENT_SUBMIT_APPROVAL = "/clubs/{clubId}/events/{eventId}/submit-approval";
     public static final String EVENT_APPROVE = "/events/{eventId}/approve";
     public static final String EVENT_REQUEST_REVISION = "/events/{eventId}/request-revision";
+    public static final String CLUB_EVENT_COHOSTS = "/clubs/{clubId}/events/{eventId}/co-hosts";
+    public static final String EVENT_COHOSTS = "/events/{eventId}/co-hosts";
+    public static final String EVENT_COHOST_RESPOND = "/events/{eventId}/co-hosts/{coHostClubId}/respond";
+    public static final String CLUB_COHOST_INVITATIONS = "/clubs/{clubId}/co-host-invitations";
+    public static final String EVENT_CAMPAIGN_SUMMARY = "/events/{parentEventId}/campaign-summary";
+
+    // Youth Union Directives (Top-Down Kế hoạch chỉ đạo)
+    public static final String DIRECTIVES = "/directives";
+    public static final String DIRECTIVE_BY_ID = "/directives/{directiveId}";
+    public static final String DIRECTIVE_ISSUE = "/directives/{directiveId}/issue";
+    public static final String DIRECTIVE_CANCEL = "/directives/{directiveId}/cancel";
+    public static final String DIRECTIVE_REMIND = "/directives/{directiveId}/remind";
+    public static final String DIRECTIVE_ASSIGNMENT_RESPOND = "/directives/{directiveId}/assignments/{clubId}/respond";
+    public static final String DIRECTIVE_ASSIGNMENT_SUBMIT = "/directives/{directiveId}/assignments/{clubId}/submit-report";
+    public static final String DIRECTIVE_ASSIGNMENT_EVALUATE = "/directives/{directiveId}/assignments/{clubId}/evaluate";
+    public static final String REPORTS_DIRECTIVES_SUMMARY = "/reports/directives-summary";
     public static final String PUBLIC_I18N_TRANSLATIONS = "/public/i18n/translations";
     public static final String PUBLIC_I18N_TRANSLATE_BATCH = "/public/i18n/translate-batch";
     public static final String CLUB_EVENTS = "/clubs/{clubId}/events";

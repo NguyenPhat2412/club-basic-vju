@@ -11,7 +11,14 @@ import { BatchInterviewModal } from "./BatchInterviewModal";
 export function ApplicationStatusWithRsvp({ application }: { application: Application }) {
   return (
     <div className="flex flex-col items-start gap-1">
-      <StatusBadge status={application.status} />
+      <div className="flex flex-wrap items-center gap-1">
+        <StatusBadge status={application.status} />
+        {application.interviewAverageScore != null && (
+          <Badge tone="primary" dot={false}>
+            ★ {application.interviewAverageScore.toFixed(1)}
+          </Badge>
+        )}
+      </div>
       {application.interviewAt && application.status === "PENDING" && (() => {
         const r = interviewRsvpLabel(application.interviewRsvpStatus);
         const tone = r.variant === "success" ? "success" : r.variant === "warning" ? "pending" : "neutral";

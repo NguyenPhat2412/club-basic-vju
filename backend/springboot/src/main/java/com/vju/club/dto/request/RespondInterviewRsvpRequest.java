@@ -4,6 +4,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public record RespondInterviewRsvpRequest(
-        @NotBlank String rsvpStatus,
+        @NotBlank @Size(max = 24) String rsvpStatus,
         @Size(max = 500) String note
 ) { }

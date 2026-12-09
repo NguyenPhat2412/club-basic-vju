@@ -55,6 +55,15 @@ public record ClubStatisticsResponse(
         long revokedCertificates,
         int certificateAcknowledgementRate,
         List<DepartmentStatsItem> departmentBreakdown,
+        long followersCount,
+        long invitationsSent,
+        long interviewsScheduled,
+        long interviewsConfirmed,
+        long financeBalance,
+        long financeTotalIncome,
+        long financeTotalExpense,
+        List<MonthlyActivityItem> monthlyActivity,
+        List<TopActiveMemberItem> topActiveMembers,
         OffsetDateTime generatedAt
 ) implements Serializable {
 
@@ -67,6 +76,23 @@ public record ClubStatisticsResponse(
             long secondChoiceApplications,
             long openTasks,
             long completedTasks
+    ) implements Serializable {
+    }
+
+    public record MonthlyActivityItem(
+            String month,
+            long eventsCount,
+            long attendanceCount
+    ) implements Serializable {
+    }
+
+    public record TopActiveMemberItem(
+            UUID userId,
+            String fullName,
+            String studentCode,
+            long attendedEvents,
+            long completedTasks,
+            long score
     ) implements Serializable {
     }
 }

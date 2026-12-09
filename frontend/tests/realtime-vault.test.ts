@@ -251,12 +251,28 @@ test("PB-87 restructured 5-group officer/admin sidebar and preserved student doc
     ]
   );
 
+  const singleClubNav = buildNavigationSections({
+    authenticated: true,
+    mustChangePassword: false,
+    can: (k) => officerPerms.has(k),
+    hasGlobal: () => false,
+    manageableClubCount: 1,
+  });
+  const singleClubGroup = singleClubNav.flatMap((s) => s.groups).find((g) => g.id === "grp-club")!;
+  assert.deepEqual(
+    singleClubGroup.items.map((i) => ({ href: i.href, label: i.label })),
+    [
+      { href: "/management?tab=overview", label: "Thống kê CLB" },
+      { href: "/management?tab=settings", label: "Cài đặt CLB" },
+    ],
+    "Club Officer managing only 1 club should not see redundant Danh sách CLB entry"
+  );
+
   const membersGroup = officerGroups.find((g) => g.id === "grp-members")!;
   assert.deepEqual(
     membersGroup.items.map((i) => ({ tab: i.tab, label: i.label })),
     [
-      { tab: "members", label: "Thành viên" },
-      { tab: "departments", label: "Ban chuyên môn" },
+      { tab: "members", label: "Nhân sự" },
       { tab: "applications", label: "Tuyển thành viên" },
     ]
   );
@@ -267,13 +283,16 @@ test("PB-87 restructured 5-group officer/admin sidebar and preserved student doc
     [
       { tab: "events", label: "Sự kiện" },
       { tab: "tasks", label: "Công việc" },
+      { tab: "directives", label: "Kế hoạch & Phối hợp" },
       { tab: "documents", label: "Tài liệu CLB" },
-      { tab: "chat", label: "Chat & AI" },
     ]
   );
+  const personnelItem = membersGroup.items.find((i) => i.tab === "members")!;
   const eventsItem = actGroup.items.find((i) => i.tab === "events")!;
   const docsItem = actGroup.items.find((i) => i.tab === "documents")!;
   const recruitmentItem = membersGroup.items.find((i) => i.tab === "applications")!;
+  assert.equal(isNavItemActive(personnelItem, "/management", "members"), true);
+  assert.equal(isNavItemActive(personnelItem, "/management", "departments"), true);
   assert.equal(isNavItemActive(eventsItem, "/management", "events"), true);
   assert.equal(isNavItemActive(eventsItem, "/management", "certificates"), true);
   assert.equal(isNavItemActive(eventsItem, "/management", "activity-types"), true);

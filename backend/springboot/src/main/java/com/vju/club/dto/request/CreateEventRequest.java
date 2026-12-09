@@ -38,8 +38,22 @@ public record CreateEventRequest(
         @Size(max = 500) String recapAlbumUrl,
         Boolean allowShuttleBus,
         @Size(max = 20) List<UUID> coHostClubIds,
-        @DecimalMin("0.0") @DecimalMax("100.0") BigDecimal trainingPoints
+        @DecimalMin("0.0") @DecimalMax("100.0") BigDecimal trainingPoints,
+        com.vju.club.enums.EventSourceType sourceType,
+        UUID directiveId
 ) {
+    public CreateEventRequest(UUID departmentId, String title, String description, String eventType,
+                              String location, OffsetDateTime startTime, OffsetDateTime endTime,
+                              OffsetDateTime registrationDeadline, Boolean allowCtv, Boolean allowPublicAttendees,
+                              Boolean requiresSubmission, Integer maxParticipants, EventStatus status,
+                              String academicTerm, String coverImageUrl, UUID parentEventId, String boothCode,
+                              String venueMapUrl, String facebookPostUrl, String recapAlbumUrl,
+                              Boolean allowShuttleBus, List<UUID> coHostClubIds, BigDecimal trainingPoints) {
+        this(departmentId, title, description, eventType, location, startTime, endTime, registrationDeadline,
+                allowCtv, allowPublicAttendees, requiresSubmission, maxParticipants, status, academicTerm,
+                coverImageUrl, parentEventId, boothCode, venueMapUrl, facebookPostUrl, recapAlbumUrl,
+                allowShuttleBus, coHostClubIds, trainingPoints, null, null);
+    }
     public CreateEventRequest(UUID departmentId, String title, String description, EventType eventType,
                               String location, OffsetDateTime startTime, OffsetDateTime endTime,
                               OffsetDateTime registrationDeadline, Boolean allowCtv,

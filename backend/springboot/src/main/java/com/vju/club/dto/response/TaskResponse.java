@@ -30,6 +30,9 @@ public record TaskResponse(
         UUID verifiedBy,
         OffsetDateTime verifiedAt,
         OffsetDateTime createdAt,
-        OffsetDateTime updatedAt
+        OffsetDateTime updatedAt,
+        UUID assignedClubId,
+        String assignedClubCode,
+        String assignedClubName
 ) {
 }

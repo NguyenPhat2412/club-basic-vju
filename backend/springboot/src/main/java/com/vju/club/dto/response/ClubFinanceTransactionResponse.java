@@ -21,5 +21,6 @@ public record ClubFinanceTransactionResponse(
         UUID approvedBy,
         String approvedByName,
         OffsetDateTime createdAt,
-        OffsetDateTime updatedAt
+        OffsetDateTime updatedAt,
+        boolean isCampaignContribution
 ) {}

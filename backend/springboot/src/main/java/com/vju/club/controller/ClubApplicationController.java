@@ -3,6 +3,7 @@ package com.vju.club.controller;
 import com.vju.club.common.ApiPaths;
 import com.vju.club.dto.response.PageResponse;
 import com.vju.club.dto.request.CreateClubApplicationRequest;
+import com.vju.club.dto.request.EvaluateInterviewRequest;
 import com.vju.club.dto.request.ReviewClubApplicationRequest;
 import com.vju.club.dto.request.ScheduleInterviewRequest;
 import com.vju.club.dto.request.UpdateClubApplicationRequest;
@@ -265,6 +266,13 @@ public class ClubApplicationController {
     public ClubApplicationResponse remindInterview(Actor actor, @PathVariable UUID clubId,
                                                    @PathVariable UUID applicationId) {
         return applicationService.remindInterview(actor, clubId, applicationId);
+    }
+
+    @PatchMapping(ApiPaths.CLUB_APPLICATION_INTERVIEW_EVALUATE)
+    public ClubApplicationResponse evaluateInterview(Actor actor, @PathVariable UUID clubId,
+                                                     @PathVariable UUID applicationId,
+                                                     @Valid @RequestBody EvaluateInterviewRequest request) {
+        return applicationService.evaluateInterview(actor, clubId, applicationId, request);
     }
 
     private static UploadedFile uploaded(MultipartFile file) {

@@ -1,12 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { qk } from "@/lib/api/query-keys";
 import {
   Eye,
   FilePlus2,
   FilterX,
+  Mail,
   Pencil,
   Plus,
   Search,
@@ -49,6 +51,10 @@ export function FormsTab({
   const canManageForm =
     session.canInClub("application.manage_form", clubId) ||
     session.canInClub("application.review", clubId);
+  const canViewClubEmail =
+    session.canInClub("club.email.view", clubId) ||
+    session.canInClub("club.email.manage", clubId) ||
+    session.canInClub("club.update", clubId);
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
@@ -206,7 +212,20 @@ export function FormsTab({
           </FilterPopover>
           {hasFilters && <Button variant="outline" size="sm" onClick={resetFilters} className="h-8"><FilterX size={13} /> Xoá lọc</Button>}
         </div>
-        {canManageForm && <Button size="sm" onClick={openCreateForm} className="h-8"><Plus size={14} /> Tạo biểu mẫu đơn</Button>}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {canViewClubEmail && (
+            <Link
+              href={`/clubs/${clubId}/mail`}
+              title="Quản lý mẫu Email mời phỏng vấn, trúng tuyển và từ chối của CLB"
+              aria-label="Quản lý mẫu Email của CLB"
+            >
+              <Button variant="outline" size="sm" className="h-8 px-2.5 text-xs">
+                <Mail size={13} /> Mẫu Email
+              </Button>
+            </Link>
+          )}
+          {canManageForm && <Button size="sm" onClick={openCreateForm} className="h-8"><Plus size={14} /> Tạo biểu mẫu đơn</Button>}
+        </div>
       </div>
 
       {forms.isPending ? (

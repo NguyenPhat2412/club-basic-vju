@@ -24,6 +24,7 @@ type Draft = {
   status: FinanceTransactionStatus;
   receiptUrl: string;
   note: string;
+  isCampaignContribution: boolean;
 };
 
 const todayDate = () => new Date().toISOString().slice(0, 10);
@@ -37,6 +38,7 @@ const EMPTY_DRAFT = (): Draft => ({
   status: "APPROVED",
   receiptUrl: "",
   note: "",
+  isCampaignContribution: false,
 });
 
 export function ClubFinanceCreateModal({
@@ -69,6 +71,7 @@ export function ClubFinanceCreateModal({
         status: draft.status,
         receiptUrl: draft.receiptUrl.trim() || null,
         note: draft.note.trim() || null,
+        isCampaignContribution: draft.txType === "INCOME" && Boolean(draft.eventId) && draft.isCampaignContribution,
       }),
     onSuccess: () => {
       setDraft(EMPTY_DRAFT());
@@ -183,6 +186,18 @@ export function ClubFinanceCreateModal({
           </Select>
         </FormField>
       </div>
+
+      {draft.txType === "INCOME" && draft.eventId && (
+        <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-border bg-muted/30 px-3 py-2 text-xs text-foreground">
+          <input
+            type="checkbox"
+            checked={draft.isCampaignContribution}
+            onChange={(e) => setDraft((d) => ({ ...d, isCampaignContribution: e.target.checked }))}
+            className="size-4 rounded border-border accent-primary"
+          />
+          <span className="font-medium">Gây quỹ chiến dịch (tự động cộng vào tổng gây quỹ chiến dịch cha của Đoàn)</span>
+        </label>
+      )}
 
       <FormField label="Link chứng từ / hoá đơn" optional error={errors.receiptUrl}>
         <Input

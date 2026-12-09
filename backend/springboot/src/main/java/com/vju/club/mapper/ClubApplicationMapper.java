@@ -76,7 +76,13 @@ public interface ClubApplicationMapper {
                 full.interviewReminderSentAt(),
                 full.interviewRsvpStatus(),
                 full.interviewRsvpNote(),
-                full.interviewRsvpAt()
+                full.interviewRsvpAt(),
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
         );
     }
 
@@ -123,6 +129,12 @@ public interface ClubApplicationMapper {
     @Mapping(target = "interviewRsvpStatus", source = "application.interviewRsvpStatus")
     @Mapping(target = "interviewRsvpNote", source = "application.interviewRsvpNote")
     @Mapping(target = "interviewRsvpAt", source = "application.interviewRsvpAt")
+    @Mapping(target = "interviewScoreMotivation", expression = "java(toInt(application.getInterviewScoreMotivation()))")
+    @Mapping(target = "interviewScoreSkills", expression = "java(toInt(application.getInterviewScoreSkills()))")
+    @Mapping(target = "interviewScoreFit", expression = "java(toInt(application.getInterviewScoreFit()))")
+    @Mapping(target = "interviewAverageScore", expression = "java(computeInterviewAverageScore(application))")
+    @Mapping(target = "interviewEvaluationNote", source = "application.interviewEvaluationNote")
+    @Mapping(target = "interviewEvaluatedAt", source = "application.interviewEvaluatedAt")
     ClubApplicationResponse toResponse(ClubApplication application, Membership membership,
                                        List<ClubApplicationFileResponse> attachments);
 
@@ -169,6 +181,20 @@ public interface ClubApplicationMapper {
                 file.getCreatedAt(),
                 com.vju.club.common.ApiPaths.applicationFileDownloadPath(file.getId())
         );
+    }
+
+    default Integer toInt(Short value) {
+        return value == null ? null : value.intValue();
+    }
+
+    default Double computeInterviewAverageScore(ClubApplication application) {
+        if (application == null) return null;
+        Short m = application.getInterviewScoreMotivation();
+        Short s = application.getInterviewScoreSkills();
+        Short f = application.getInterviewScoreFit();
+        if (m == null || s == null || f == null) return null;
+        double avg = (m + s + f) / 3.0;
+        return Math.round(avg * 10.0) / 10.0;
     }
 
     default Map<String, Object> parseJsonMap(String json) {

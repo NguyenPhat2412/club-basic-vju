@@ -3,6 +3,7 @@ package com.vju.club.service;
 import com.vju.club.dto.response.PageResponse;
 import com.vju.club.dto.request.BatchScheduleInterviewRequest;
 import com.vju.club.dto.request.CreateClubApplicationRequest;
+import com.vju.club.dto.request.EvaluateInterviewRequest;
 import com.vju.club.dto.request.RespondInterviewRsvpRequest;
 import com.vju.club.dto.request.ReviewClubApplicationRequest;
 import com.vju.club.dto.request.ScheduleInterviewRequest;
@@ -70,6 +71,8 @@ public interface ClubApplicationService {
     BatchScheduleInterviewResponse batchScheduleInterviews(Actor actor, UUID clubId, BatchScheduleInterviewRequest request);
 
     ClubApplicationResponse remindInterview(Actor actor, UUID clubId, UUID applicationId);
+
+    ClubApplicationResponse evaluateInterview(Actor actor, UUID clubId, UUID applicationId, EvaluateInterviewRequest request);
 
     ClubApplicationResponse respondInterviewRsvp(Actor actor, UUID applicationId, RespondInterviewRsvpRequest request);
 }

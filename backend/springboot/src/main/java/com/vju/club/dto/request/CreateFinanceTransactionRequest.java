@@ -38,5 +38,21 @@ public record CreateFinanceTransactionRequest(
         String note,
 
         @Size(max = 500, message = "Đường dẫn chứng từ tối đa 500 ký tự")
-        String receiptUrl
-) {}
+        String receiptUrl,
+
+        Boolean isCampaignContribution
+) {
+    public CreateFinanceTransactionRequest(
+            FinanceTransactionType txType,
+            String category,
+            String title,
+            Long amountVnd,
+            UUID eventId,
+            OffsetDateTime occurredAt,
+            FinanceTransactionStatus status,
+            String note,
+            String receiptUrl
+    ) {
+        this(txType, category, title, amountVnd, eventId, occurredAt, status, note, receiptUrl, Boolean.FALSE);
+    }
+}

@@ -15,6 +15,7 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
 import java.time.OffsetDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "club_applications")
@@ -112,6 +113,24 @@ public class ClubApplication extends TimestampedEntity {
 
     @Column(name = "interview_rsvp_at")
     private OffsetDateTime interviewRsvpAt;
+
+    @Column(name = "interview_score_motivation")
+    private Short interviewScoreMotivation;
+
+    @Column(name = "interview_score_skills")
+    private Short interviewScoreSkills;
+
+    @Column(name = "interview_score_fit")
+    private Short interviewScoreFit;
+
+    @Column(name = "interview_evaluation_note", length = 1000)
+    private String interviewEvaluationNote;
+
+    @Column(name = "interview_evaluated_at")
+    private OffsetDateTime interviewEvaluatedAt;
+
+    @Column(name = "interview_evaluated_by")
+    private UUID interviewEvaluatedBy;
 
     @Version
     @Column(nullable = false)

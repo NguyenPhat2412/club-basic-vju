@@ -15,18 +15,18 @@ import { UserIdentityCell } from "@/components/shared/TableRowActions";
 import { describeError, ListPage } from "@/components/shared/ListPage";
 import { Badge } from "@/components/ui/badge";
 import { CLUB_MANAGEMENT_TAB_KEYS, ClubManagementTabKey, computeVisibleClubTabs } from "@/forms/club/club-form";
-import { DepartmentsTab } from "@/components/department/DepartmentsTab";
 import { DocumentsView } from "@/components/document/DocumentsView";
 import { ClubEventsWorkspaceTab } from "@/components/event/ClubEventsWorkspaceTab";
 import { ClubFinanceTab } from "@/components/finance/ClubFinanceTab";
 import { ClubPollsTab } from "@/components/poll/ClubPollsTab";
 import { TasksTab } from "@/components/task/TasksTab";
+import { DirectivesTab } from "@/components/directive/DirectivesTab";
 import { ChatTab } from "@/components/management/ChatTab";
 import { ClubSettingsTab } from "@/components/management/ClubSettingsTab";
 import { ClubsDirectoryTab } from "@/components/management/ClubsDirectoryTab";
 import { ClubRecruitmentTab } from "@/components/application/ClubRecruitmentTab";
 import { OverviewTab } from "@/components/management/OverviewTab";
-import { ClubMembersTab } from "@/components/management/ClubMembersTab";
+import { ClubPersonnelTab } from "@/components/management/ClubPersonnelTab";
 import { ClubInvitationsModal } from "@/components/management/ClubInvitationsModal";
 import { AddClubMemberModal, ClubMemberDetailDrawer, ConfirmLeaveClubModal, CreateClubModal } from "@/components/management/ClubMemberModals";
 
@@ -295,44 +295,32 @@ function ClubManagementViewContent() {
           onError={setErrorMsg}
           onRefreshMembers={refreshMembers}
         />
-      ) : activeTab === "members" ? (
-        <ClubMembersTab
-          activeClubId={activeClubId}
-          canViewMembers={canViewMembers}
-          canAddMember={canAddMember}
-          canUpdateMember={canUpdateMember}
-          canRemoveMember={canRemoveMember}
-          canViewMemberDetail={canViewMemberDetail}
-          canInDepartment={session.canInDepartment}
-          memberStatusFilter={memberStatusFilter}
-          setMemberStatusFilter={setMemberStatusFilter}
-          memberDeptFilter={memberDeptFilter}
-          setMemberDeptFilter={setMemberDeptFilter}
-          memberSearch={memberSearch}
-          setMemberSearch={setMemberSearch}
-          memberOffset={memberOffset}
-          setMemberOffset={setMemberOffset}
-          memberLimit={memberLimit}
-          setMemberLimit={setMemberLimit}
-          membersData={members.data}
-          membersPending={members.isPending}
-          membersError={members.isError ? members.error : null}
-          onRetryMembers={() => members.refetch()}
-          onOpenAddMember={() => setAddingMember(true)}
-          onOpenInvite={() => setInvitingMembers(true)}
-          onSelectMember={setMemberId}
-          memberOf={memberOf}
-          activeDepartments={activeDepartments}
-          departmentsByMember={departmentsByMember}
-          assignPending={assign.isPending}
-          onAssignDepartment={(departmentId, membershipId) => assign.mutate({ departmentId, membershipId })}
-          onUnassignDepartment={(departmentId, membershipId) => unassign.mutate({ departmentId, membershipId })}
-          statusPending={status.isPending}
-          onUpdateStatus={(id, value) => status.mutate({ id, value })}
-          onConfirmLeave={setConfirmingLeave}
+      ) : activeTab === "members" || activeTab === "departments" ? (
+        <ClubPersonnelTab
+          clubId={activeClubId}
+          subTab={activeTab === "departments" ? "departments" : "members"}
+          canViewMembersTab={visibleTabs.some((t) => t.value === "members")}
+          canViewDepartmentsTab={visibleTabs.some((t) => t.value === "departments")}
+          onChangeSubTab={(next) => navigateClubAndTab(activeClubId, next)}
+          onNotice={setNotice}
+          onError={setErrorMsg}
+          membersProps={{
+            activeClubId, canViewMembers, canAddMember, canUpdateMember, canRemoveMember, canViewMemberDetail,
+            canInDepartment: session.canInDepartment,
+            memberStatusFilter, setMemberStatusFilter, memberDeptFilter, setMemberDeptFilter,
+            memberSearch, setMemberSearch, memberOffset, setMemberOffset, memberLimit, setMemberLimit,
+            membersData: members.data, membersPending: members.isPending, membersError: members.isError ? members.error : null,
+            onRetryMembers: () => members.refetch(),
+            onOpenAddMember: () => setAddingMember(true), onOpenInvite: () => setInvitingMembers(true), onSelectMember: setMemberId,
+            memberOf, activeDepartments, departmentsByMember,
+            assignPending: assign.isPending,
+            onAssignDepartment: (departmentId, membershipId) => assign.mutate({ departmentId, membershipId }),
+            onUnassignDepartment: (departmentId, membershipId) => unassign.mutate({ departmentId, membershipId }),
+            statusPending: status.isPending,
+            onUpdateStatus: (id, value) => status.mutate({ id, value }),
+            onConfirmLeave: setConfirmingLeave,
+          }}
         />
-      ) : activeTab === "departments" ? (
-        <DepartmentsTab clubId={activeClubId} onNotice={setNotice} onError={setErrorMsg} />
       ) : activeTab === "events" || activeTab === "activity-types" || activeTab === "certificates" ? (
         <ClubEventsWorkspaceTab
           clubId={activeClubId}
@@ -352,6 +340,8 @@ function ClubManagementViewContent() {
           onNotice={setNotice}
           onError={setErrorMsg}
         />
+      ) : activeTab === "directives" ? (
+        <DirectivesTab clubId={activeClubId} allClubs={clubs.data?.items ?? []} departments={activeDepartments} isYouthUnionScope={scope.global || isYouthUnionOfficer} canCreate={scope.global || (isYouthUnionOfficer && session.canInClub("directive.create", activeClubId))} canManage={scope.global || (isYouthUnionOfficer && session.canInClub("directive.manage", activeClubId))} canEvaluate={scope.global || (isYouthUnionOfficer && session.canInClub("directive.evaluate", activeClubId))} onNotice={setNotice} onError={setErrorMsg} />
       ) : activeTab === "tasks" ? (
         <TasksTab clubId={activeClubId} departments={activeDepartments} members={activeMembersForTasks.data?.items ?? []} onNotice={setNotice} onError={setErrorMsg} />
       ) : activeTab === "finance" ? (

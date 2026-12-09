@@ -36,6 +36,7 @@ export type ClubFinanceTransaction = {
   approvedByName?: string | null;
   createdAt: string;
   updatedAt: string;
+  isCampaignContribution?: boolean;
 };
 
 export type ClubFinanceSummary = {
@@ -56,11 +57,58 @@ export type CreateFinanceTransactionInput = {
   status?: FinanceTransactionStatus;
   note?: string | null;
   receiptUrl?: string | null;
+  isCampaignContribution?: boolean;
 };
 
 export type UpdateFinanceStatusInput = {
   status: FinanceTransactionStatus;
   note?: string | null;
+};
+
+export type ClubDuesCycleStatus = "OPEN" | "CLOSED";
+
+export type ClubDuesPaymentStatus = "UNPAID" | "PAID";
+
+export type ClubDuesCycle = {
+  id: string;
+  clubId: string;
+  title: string;
+  amount: number;
+  dueDate?: string | null;
+  note?: string | null;
+  status: ClubDuesCycleStatus;
+  totalMembers: number;
+  paidCount: number;
+  unpaidCount: number;
+  totalCollected: number;
+  createdAt: string;
+};
+
+export type ClubDuesPayment = {
+  id: string;
+  cycleId: string;
+  membershipId: string;
+  userId: string;
+  fullName: string;
+  email: string;
+  studentCode?: string | null;
+  amount: number;
+  status: ClubDuesPaymentStatus;
+  paidAt?: string | null;
+  financeTransactionId?: string | null;
+  remindedAt?: string | null;
+};
+
+export type CreateDuesCycleInput = {
+  title: string;
+  amount: number;
+  dueDate?: string | null;
+  note?: string | null;
+};
+
+export type DuesRemindResult = {
+  cycleId: string;
+  remindedCount: number;
 };
 
 export type ClubPollStatus = "OPEN" | "CLOSED";

@@ -32,8 +32,9 @@ export function buildNavigationSections(params: {
   can: (permissionKey: string) => boolean;
   hasGlobal?: (permissionKey: string) => boolean;
   isYouthUnionOfficer?: boolean;
+  manageableClubCount?: number;
 }): NavSection[] {
-  const { authenticated, mustChangePassword, can, hasGlobal, isYouthUnionOfficer = false } = params;
+  const { authenticated, mustChangePassword, can, hasGlobal, isYouthUnionOfficer = false, manageableClubCount } = params;
   const hasAnyPerm = (keys: string[]) => keys.some(can);
   const canGlobalRoleView = can("role.manage") || (hasGlobal ? hasGlobal("role.view") : can("role.view"));
   const canGlobalBroadcast = hasGlobal ? hasGlobal("notification.send") : can("notification.send");
@@ -58,6 +59,9 @@ export function buildNavigationSections(params: {
   const canClubFinance = canManageClub && hasAnyPerm(["finance.view", "finance.manage"]);
   const canClubPolls = canManageClub && hasAnyPerm(["poll.view", "poll.create", "poll.vote"]);
   const canStudentClubSpace = hasAnyPerm(["club.view", "member.view", "department.view", "event.view", "task.view", "chat.view", "chat.send"]);
+  const showClubDirectory =
+    canClubOrg &&
+    (canSystemAdmin || can("club.create") || manageableClubCount === undefined || manageableClubCount > 1);
 
   // one sidebar entry per /management tab: that page has no tab bar of its own
   const mgmt = (tab: string, label: string, visible: boolean): SubNavItem => ({
@@ -103,6 +107,7 @@ export function buildNavigationSections(params: {
                 label: "Văn bản & Điều phối",
                 icon: <UsersRound size={15} />,
                 items: [
+                  mgmt("directives", "Kế hoạch chỉ đạo", canClubOps || hasAnyPerm(["directive.view", "directive.create", "directive.manage"])),
                   mgmt("tasks", "Công việc", canClubOps),
                   mgmt("documents", "Tài liệu CLB", canManageClub && canClubDocs),
                   mgmt("departments", "Ban chuyên môn", canClubOrg || canClubMembers),
@@ -132,7 +137,7 @@ export function buildNavigationSections(params: {
                 label: "Câu lạc bộ",
                 icon: <Building2 size={15} />,
                 items: [
-                  mgmt("clubs", "Danh sách CLB", canClubOrg),
+                  mgmt("clubs", "Danh sách CLB", showClubDirectory),
                   mgmt("overview", "Thống kê CLB", canClubOrg),
                   mgmt("settings", "Cài đặt CLB", canClubOrg),
                 ],
@@ -142,8 +147,13 @@ export function buildNavigationSections(params: {
                 label: "Nhân sự & Tuyển quân",
                 icon: <UsersRound size={15} />,
                 items: [
-                  mgmt("members", "Thành viên", canClubMembers),
-                  mgmt("departments", "Ban chuyên môn", canClubOrg || canClubMembers),
+                  {
+                    href: canClubMembers ? "/management?tab=members" : "/management?tab=departments",
+                    tab: canClubMembers ? "members" : "departments",
+                    tabs: ["members", "departments"],
+                    label: "Nhân sự",
+                    visible: canClubMembers || canClubOrg,
+                  },
                   {
                     href: "/management?tab=applications",
                     tab: "applications",
@@ -166,10 +176,10 @@ export function buildNavigationSections(params: {
                     visible: canClubOps,
                   },
                   mgmt("tasks", "Công việc", canClubOps),
+                  mgmt("directives", "Kế hoạch & Phối hợp", canClubOps || hasAnyPerm(["directive.view", "directive.respond", "event.cohost"])),
                   mgmt("finance", "Quỹ CLB", canClubFinance),
                   mgmt("polls", "Biểu quyết", canClubPolls),
                   mgmt("documents", "Tài liệu CLB", canManageClub && canClubDocs),
-                  mgmt("chat", "Chat & AI", canClubOps),
                 ],
               },
               {

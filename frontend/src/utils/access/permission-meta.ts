@@ -18,6 +18,7 @@ export const MODULE_LABELS: Record<string, string> = {
   application: "Đơn đăng ký & Tuyển quân",
   document: "Quy chế & Kho tài liệu",
   event: "Sự kiện & Lịch sinh hoạt",
+  directive: "Kế hoạch chỉ đạo & Phối hợp",
   certificate: "Chứng nhận điện tử",
   report: "Báo cáo & Điểm rèn luyện",
   task: "Công việc & Tiến độ",
@@ -84,6 +85,15 @@ export const PERMISSION_META: Record<string, { label: string; description: strin
 
   // Báo cáo & Điểm rèn luyện
   "report.training_points.view": { label: "Xem & xuất báo cáo điểm rèn luyện", description: "Tra cứu, lọc theo học kỳ và xuất báo cáo tổng hợp điểm rèn luyện sinh viên" },
+
+  // Kế hoạch chỉ đạo Đoàn & Đồng tổ chức liên CLB
+  "directive.view": { label: "Xem kế hoạch chỉ đạo Đoàn", description: "Xem danh sách kế hoạch triển khai của Đoàn Thanh niên và tiến độ CLB" },
+  "directive.create": { label: "Soạn kế hoạch chỉ đạo", description: "Lập bản kế hoạch / công văn triển khai (phạm vi Đoàn Thanh niên hoặc Hệ thống)" },
+  "directive.manage": { label: "Ban hành & điều phối kế hoạch Đoàn", description: "Ban hành, điều chỉnh, điều chuyển CLB, nhắc hạn hoặc hủy kế hoạch chỉ đạo" },
+  "directive.evaluate": { label: "Nghiệm thu & xếp loại CLB", description: "Đánh giá kết quả hoàn thành, chấm điểm và yêu cầu bổ sung báo cáo CLB" },
+  "directive.respond": { label: "Tiếp nhận & nộp báo cáo kế hoạch", description: "Xác nhận tiếp nhận kế hoạch Đoàn giao, gắn sự kiện và nộp báo cáo kết quả" },
+  "event.approve": { label: "Phê duyệt kế hoạch sự kiện CLB", description: "Duyệt mở đăng ký hoặc yêu cầu CLB chỉnh sửa đề xuất sự kiện" },
+  "event.cohost": { label: "Điều phối đồng tổ chức liên CLB", description: "Mời CLB khác đồng tổ chức, phản hồi lời mời phối hợp và chia việc liên CLB" },
 
   // Ban chuyên môn
   "department.view": { label: "Xem danh sách ban", description: "Xem cơ cấu các ban chuyên môn trong câu lạc bộ" },

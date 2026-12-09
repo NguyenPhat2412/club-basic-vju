@@ -70,6 +70,8 @@ public class TaskServiceImpl implements TaskService {
     private final NotificationService notificationService;
     private final AuditService auditService;
     private final Clock clock;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.vju.club.repository.EventCoHostRepository eventCoHostRepository;
     private final TaskMapper taskMapper;
     // optional so hand-built unit tests keep working; absent means the built-in defaults
     @org.springframework.beans.factory.annotation.Autowired(required = false)
@@ -143,9 +145,17 @@ public class TaskServiceImpl implements TaskService {
 
         Event event = null;
         if (request.eventId() != null) {
-            event = eventRepository.findById(request.eventId())
-                    .filter(e -> e.getClub().getId().equals(clubId))
+            Event candidate = eventRepository.findById(request.eventId())
                     .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "EVENT_NOT_FOUND", "Event not found in club"));
+            boolean isHost = candidate.getClub().getId().equals(clubId);
+            boolean isAcceptedCoHost = eventCoHostRepository != null
+                    && eventCoHostRepository.existsByEventIdAndClubIdAndStatus(
+                    candidate.getId(), clubId, com.vju.club.enums.CoHostStatus.ACCEPTED);
+            if (!isHost && !isAcceptedCoHost) {
+                throw new ApiException(HttpStatus.FORBIDDEN, "COHOST_NOT_ACCEPTED",
+                        "Sự kiện không thuộc CLB này hoặc CLB chưa xác nhận đồng tổ chức");
+            }
+            event = candidate;
             if (parentTask != null && parentTask.getEvent() != null && !parentTask.getEvent().getId().equals(event.getId())) {
                 throw new ApiException(HttpStatus.BAD_REQUEST, "TASK_EVENT_MISMATCH",
                         "Subtask event must match parent task event");
@@ -175,6 +185,13 @@ public class TaskServiceImpl implements TaskService {
         task.setDeadline(request.deadline());
         task.setAssignee(assignee);
         task.setAssigner(assigner);
+        if (request.assignedClubId() != null) {
+            Club assignedClub = clubRepository.findById(request.assignedClubId())
+                    .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "CLUB_NOT_FOUND", "Assigned club not found"));
+            task.setAssignedClub(assignedClub);
+        } else {
+            task.setAssignedClub(club);
+        }
 
         Task saved = taskRepository.save(task);
         notificationService.create(assignee.getId(),

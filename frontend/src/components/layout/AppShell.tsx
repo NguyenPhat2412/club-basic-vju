@@ -13,6 +13,7 @@ import {
 } from "@/hooks/notification/useGlobalRealtimeNotifications";
 import { useActiveUnit } from "@/hooks/useActiveUnit";
 import { useOptionalSession } from "@/hooks/useOptionalSession";
+import { CLUB_MANAGEMENT_KEYS } from "@/hooks/useSession";
 import { useI18n } from "@/providers/I18nContext";
 import { ChatDockProvider } from "@/providers/ChatDockProvider";
 import { FloatingChatDock } from "@/components/chat/FloatingChatDock";
@@ -103,6 +104,11 @@ function AppShellInner({ children }: { children: ReactNode }) {
     !isSystemAdmin &&
     (units.some((u) => isYouthUnionCode(u.clubCode) && u.isLeadership) ||
       isYouthUnionCode(activeUnit?.clubCode));
+  const managementScope = session.clubsWith(CLUB_MANAGEMENT_KEYS);
+  const manageableClubCount =
+    isSystemAdmin || managementScope.global || session.can("club.create")
+      ? Math.max(units.length, 2)
+      : managementScope.ids.size;
 
   const sections = buildNavigationSections({
     authenticated: Boolean(session.user),
@@ -110,6 +116,7 @@ function AppShellInner({ children }: { children: ReactNode }) {
     can: session.can,
     hasGlobal: session.hasGlobal,
     isYouthUnionOfficer,
+    manageableClubCount,
   });
 
   const activeNavMeta = resolveActiveNavMeta(sections, pathname, currentTab, currentTier);

@@ -17,6 +17,7 @@ import { FormField, Input, Select } from "@/components/ui/input";
 import { validateApplicationFile } from "@/lib/utils";
 import { formatCustomAnswerRows } from "@/forms/application/application-form";
 import { ApplicationInterviewSection } from "@/components/application/ApplicationInterviewSection";
+import { InterviewRubricSection } from "@/components/application/InterviewRubricSection";
 
 export function ClubApplicationsFilterBar({
   search,
@@ -291,6 +292,18 @@ export function ApplicationDetailDrawer({
               clubId={clubId}
               application={detailApp}
               canSchedule={canReview}
+              onUpdated={(updated, msg) => {
+                onFilesChanged(updated, msg);
+                detailQuery.refetch();
+              }}
+              onError={onError}
+            />
+
+            <InterviewRubricSection
+              key={`${detailApp.id}:${detailApp.interviewEvaluatedAt ?? "none"}`}
+              clubId={clubId}
+              application={detailApp}
+              canReview={canReview}
               onUpdated={(updated, msg) => {
                 onFilesChanged(updated, msg);
                 detailQuery.refetch();

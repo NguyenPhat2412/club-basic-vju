@@ -33,6 +33,8 @@ public interface EventMapper {
     @Mapping(target = "eventTypeLabel", expression = "java(resolveEventTypeLabel(event))")
     @Mapping(target = "childBoothCount", constant = "0")
     @Mapping(target = "coHosts", expression = "java(mapCoHosts(event.getCoHosts()))")
+    @Mapping(target = "sourceType", expression = "java(event.getSourceType() == null ? \"CLUB_INITIATIVE\" : event.getSourceType().name())")
+    @Mapping(target = "directiveId", source = "directive.id")
     EventResponse toResponse(Event event);
 
     default String resolveEffectiveStatus(Event event) {

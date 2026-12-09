@@ -46,6 +46,8 @@ public class ClubFinanceServiceImpl implements ClubFinanceService {
     private final UserRepository userRepository;
     private final PermissionAuthorizationService authorizationService;
     private final AuditService auditService;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.vju.club.repository.EventCoHostRepository eventCoHostRepository;
 
     @Override
     @Transactional(readOnly = true)
@@ -143,6 +145,9 @@ public class ClubFinanceServiceImpl implements ClubFinanceService {
         tx.setReceiptUrl(receiptUrl);
         tx.setRecordedBy(recorder);
         tx.setApprovedBy(initialStatus == FinanceTransactionStatus.APPROVED ? recorder : null);
+        tx.setCampaignContribution(Boolean.TRUE.equals(request.isCampaignContribution())
+                && event != null
+                && request.txType() == FinanceTransactionType.INCOME);
 
         ClubFinanceTransaction saved = transactionRepository.saveAndFlush(tx);
         auditService.record(actor.id(), AuditAction.CLUB_UPDATED, saved.getId(), clubId, null, snapshot(saved));
@@ -197,8 +202,13 @@ public class ClubFinanceServiceImpl implements ClubFinanceService {
         }
         Event event = eventRepository.findById(eventId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "EVENT_NOT_FOUND", "Không tìm thấy sự kiện liên kết."));
-        if (event.getClub() == null || !clubId.equals(event.getClub().getId())) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "EVENT_CLUB_MISMATCH", "Sự kiện không thuộc câu lạc bộ này.");
+        boolean belongsToClub = event.getClub() != null && clubId.equals(event.getClub().getId());
+        boolean isAcceptedCoHost = eventCoHostRepository != null
+                && eventCoHostRepository.existsByEventIdAndClubIdAndStatus(
+                eventId, clubId, com.vju.club.enums.CoHostStatus.ACCEPTED);
+        if (!belongsToClub && !isAcceptedCoHost) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "EVENT_CLUB_MISMATCH",
+                    "Sự kiện không thuộc câu lạc bộ này hoặc CLB chưa xác nhận đồng tổ chức.");
         }
         return event;
     }
@@ -256,7 +266,8 @@ public class ClubFinanceServiceImpl implements ClubFinanceService {
                 tx.getApprovedBy() != null ? tx.getApprovedBy().getId() : null,
                 tx.getApprovedBy() != null ? tx.getApprovedBy().getFullName() : null,
                 tx.getCreatedAt(),
-                tx.getUpdatedAt()
+                tx.getUpdatedAt(),
+                tx.isCampaignContribution()
         );
     }
 

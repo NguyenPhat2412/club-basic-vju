@@ -133,6 +133,13 @@ export type RespondInterviewRsvpInput = {
   note?: string;
 };
 
+export type EvaluateInterviewInput = {
+  scoreMotivation: number;
+  scoreSkills: number;
+  scoreFit: number;
+  evaluationNote?: string;
+};
+
 export type ClubInvitationType = 'JOIN_DIRECT' | 'APPLY_FORM';
 export type ClubInvitationStatus = 'PENDING' | 'ACCEPTED' | 'REVOKED' | 'EXPIRED';
 
@@ -262,6 +269,12 @@ export type Application = ApplicationSummary & {
   membershipId?: string;
   membershipStatus?: string;
   membershipJoinedAt?: string;
+  interviewScoreMotivation?: number | null;
+  interviewScoreSkills?: number | null;
+  interviewScoreFit?: number | null;
+  interviewAverageScore?: number | null;
+  interviewEvaluationNote?: string | null;
+  interviewEvaluatedAt?: string | null;
 };
 
 export type ClubApplication = Application;

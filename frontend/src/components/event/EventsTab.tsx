@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { qk } from "@/lib/api/query-keys";
-import { Calendar, FilterX, Plus, Search, X } from "lucide-react";
+import { Calendar, FilterX, Plus, QrCode, Search, X } from "lucide-react";
 import { apiModel, ClubActivityType, ClubEvent, Department, EventRegistration } from "@/lib/api";
 import { useSession } from "@/hooks/useSession";
 import { useCanApproveEvents } from "@/hooks/useCanApproveEvents";
@@ -11,7 +11,7 @@ import { DataTable } from "@/components/shared/DataTable";
 import { FilterPopover } from "@/components/shared/FilterPopover";
 import { Pagination } from "@/components/shared/Pagination";
 import { SegmentedTabs } from "@/components/shared/BreadcrumbToolbar";
-import { StatSummaryStrip } from "@/components/shared/StatCards";
+import { StatPillStrip } from "@/components/shared/StatCards";
 import { EmptyState, ErrorState, LoadingRows } from "@/components/shared/States";
 import { TableRowActions } from "@/components/shared/TableRowActions";
 import { describeError } from "@/components/shared/ListPage";
@@ -35,6 +35,7 @@ import {
 import { EventAttendanceDrawer } from "@/components/event/EventAttendanceDrawer";
 import { buildEventRowActions, EventLifecycleConfirmModal, EventLifecycleIntent } from "@/components/event/EventLifecycleModal";
 import { EventsGanttView } from "@/components/event/EventsGanttView";
+import { QuickMeetingModal } from "@/components/event/QuickMeetingModal";
 
 export function EventsTab({
   clubId,
@@ -57,6 +58,7 @@ export function EventsTab({
   const [offset, setOffset] = useState(0);
   const [limit, setLimit] = useState(20);
   const [creating, setCreating] = useState(false);
+  const [quickMeetingOpen, setQuickMeetingOpen] = useState(false);
   const [editing, setEditing] = useState<ClubEvent | null>(null);
   const [form, setForm] = useState<EventFormValues>(EMPTY_EVENT_FORM);
   const [selected, setSelected] = useState<ClubEvent | null>(null);
@@ -155,13 +157,8 @@ export function EventsTab({
   const effectiveTotal = hasClientFilter ? filteredItems.length : (events.data?.total ?? 0);
   const hasFilters = Boolean(search.trim() || deptFilter || statusFilter || typeFilter);
 
-  const resetFilters = () => {
-    setSearch("");
-    setDeptFilter("");
-    setStatusFilter("");
-    setTypeFilter("");
-    setOffset(0);
-  };
+  const resetFilters = () => { setSearch(""); setDeptFilter(""); setStatusFilter(""); setTypeFilter(""); setOffset(0); };
+  const toggleStatus = (next: string) => { setStatusFilter((v) => (v === next ? "" : next)); setOffset(0); };
 
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: qk.clubEvents(clubId) });
@@ -237,7 +234,10 @@ export function EventsTab({
           </FilterPopover>
           {hasFilters && <Button size="sm" variant="outline" onClick={resetFilters} title="Xoá bộ lọc" aria-label="Xoá bộ lọc" className="size-8 p-0"><FilterX size={14} /></Button>}
           {!canViewGantt && canCreate && (
-            <Button size="sm" onClick={() => { setCreating(true); setForm(defaultNewEventForm()); }} title="Tạo sự kiện mới" className="ml-auto h-8 px-2.5 sm:hidden"><Plus size={14} /> Tạo mới</Button>
+            <div className="ml-auto flex items-center gap-1.5 sm:hidden">
+              <Button size="sm" variant="outline" onClick={() => setQuickMeetingOpen(true)} title="Tạo nhanh buổi họp nội bộ & mở QR" className="h-8 px-2.5"><QrCode size={14} /> Họp nhanh</Button>
+              <Button size="sm" onClick={() => { setCreating(true); setForm(defaultNewEventForm()); }} title="Tạo sự kiện mới" className="h-8 px-2.5"><Plus size={14} /> Tạo mới</Button>
+            </div>
           )}
           </div>
         </div>
@@ -253,21 +253,20 @@ export function EventsTab({
               ]}
             />
           )}
+          {canCreate && <Button size="sm" variant="outline" onClick={() => setQuickMeetingOpen(true)} title="Tạo nhanh buổi họp nội bộ & mở QR" className="h-8 px-2.5"><QrCode size={14} /> Họp nhanh</Button>}
           {canCreate && <Button size="sm" onClick={() => { setCreating(true); setForm(defaultNewEventForm()); }} title="Tạo sự kiện mới" className="h-8 px-2.5"><Plus size={14} /> Tạo mới</Button>}
         </div>
       </div>
 
       {viewMode !== "gantt" && allClubEvents.data && (
-        <StatSummaryStrip
-          columnsClassName="grid-cols-2 sm:grid-cols-3 lg:grid-cols-6"
-          className="px-3 pt-2.5 sm:px-5"
+        <StatPillStrip
           items={[
-            { label: "Tổng sự kiện", value: summaryCounts.total },
-            { label: "Bản nháp", value: summaryCounts.draft },
-            { label: "Đang mở ĐK", value: summaryCounts.open, valueClassName: "text-primary" },
-            { label: "Đã đóng ĐK", value: summaryCounts.closed },
-            { label: "Đã hoàn thành", value: summaryCounts.completed, valueClassName: "text-primary" },
-            { label: "Đã huỷ", value: summaryCounts.cancelled, valueClassName: "text-muted-foreground" },
+            { key: "ALL", label: "Tất cả", value: summaryCounts.total, active: statusFilter === "", onClick: () => { setStatusFilter(""); setOffset(0); } },
+            { key: "OPEN_REGISTRATION", label: "Đang mở ĐK", value: summaryCounts.open, tone: "primary", active: statusFilter === "OPEN_REGISTRATION", onClick: () => toggleStatus("OPEN_REGISTRATION") },
+            { key: "DRAFT", label: "Bản nháp", value: summaryCounts.draft, active: statusFilter === "DRAFT", onClick: () => toggleStatus("DRAFT") },
+            { key: "CLOSED_REGISTRATION", label: "Đã đóng ĐK", value: summaryCounts.closed, active: statusFilter === "CLOSED_REGISTRATION", onClick: () => toggleStatus("CLOSED_REGISTRATION") },
+            { key: "COMPLETED", label: "Hoàn thành", value: summaryCounts.completed, tone: "primary", active: statusFilter === "COMPLETED", onClick: () => toggleStatus("COMPLETED") },
+            { key: "CANCELLED", label: "Đã huỷ", value: summaryCounts.cancelled, active: statusFilter === "CANCELLED", onClick: () => toggleStatus("CANCELLED") },
           ]}
         />
       )}
@@ -305,43 +304,24 @@ export function EventsTab({
                 ),
               },
               {
-                key: "location",
-                header: "Địa điểm",
-                className: "max-w-[180px]",
+                key: "location", header: "Địa điểm", className: "max-w-[180px]",
                 render: (ev) => <span className="line-clamp-1 text-muted-foreground">{ev.location || "—"}</span>,
               },
               {
-                key: "capacity",
-                header: "Chỉ tiêu",
-                className: "whitespace-nowrap font-mono",
-                sortValue: (ev) => ev.maxParticipants ?? 0,
-                render: (ev) =>
-                  ev.maxParticipants ? (
-                    <Badge tone="neutral" dot={false}>
-                      ≤ {ev.maxParticipants}
-                    </Badge>
-                  ) : (
-                    <span className="text-muted-foreground">—</span>
-                  ),
+                key: "capacity", header: "Chỉ tiêu", className: "whitespace-nowrap font-mono", sortValue: (ev) => ev.maxParticipants ?? 0,
+                render: (ev) => ev.maxParticipants ? <Badge tone="neutral" dot={false}>≤ {ev.maxParticipants}</Badge> : <span className="text-muted-foreground">—</span>,
               },
               {
-                key: "status",
-                header: "Trạng thái",
-                className: "whitespace-nowrap",
-                sortValue: (ev) => resolveEffectiveEventStatus(ev),
+                key: "status", header: "Trạng thái", className: "whitespace-nowrap", sortValue: (ev) => resolveEffectiveEventStatus(ev),
                 render: (ev) => <StatusBadge status={resolveEffectiveEventStatus(ev)} />,
               },
               {
-                key: "actions",
-                header: "Thao tác",
-                className: "text-right whitespace-nowrap",
+                key: "actions", header: "Thao tác", className: "text-right whitespace-nowrap",
                 render: (ev) => (
                   <TableRowActions
                     actions={buildEventRowActions({
                       ev,
-                      canAttendance:
-                        session.canInDepartment("event.attendance", clubId, ev.departmentId) ||
-                        session.canInDepartment("event.attendance_edit", clubId, ev.departmentId),
+                      canAttendance: session.canInDepartment("event.attendance", clubId, ev.departmentId) || session.canInDepartment("event.attendance_edit", clubId, ev.departmentId),
                       canUpdate: canUpdateEvent(ev),
                       onSelect: () => setSelected(ev),
                       onEdit: () => openEdit(ev),
@@ -357,6 +337,15 @@ export function EventsTab({
         </>
       )}
 
+      <QuickMeetingModal
+        clubId={clubId} open={quickMeetingOpen} canOpenDirectly={canOpenDirectly} departments={departments}
+        onClose={() => setQuickMeetingOpen(false)}
+        onCreated={(created) => {
+          onNotice(created.status === "OPEN_REGISTRATION" ? `Đã tạo nhanh buổi họp "${created.title}" — sẵn sàng điểm danh QR.` : `Đã tạo lịch sinh hoạt "${created.title}" (chờ Đoàn duyệt trước khi mở QR).`);
+          onError(""); setSelected(created); refresh();
+        }}
+        onError={onError}
+      />
       <UpsertEventModal
         clubId={clubId} canOpenDirectly={canOpenDirectly} creating={creating} editing={editing} form={form} setForm={setForm} departments={departments} activityTypes={activityTypes}
         onClose={() => { setCreating(false); setEditing(null); }}

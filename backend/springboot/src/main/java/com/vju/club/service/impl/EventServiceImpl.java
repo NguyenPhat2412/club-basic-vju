@@ -138,6 +138,14 @@ public class EventServiceImpl implements EventService {
     private final PermissionAuthorizationService authorizationService;
     private final NotificationService notificationService;
     private final SystemSettingsService systemSettingsService;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.vju.club.security.YouthUnionAuthorizationSupport youthUnionAuth;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.vju.club.service.DirectiveService directiveService;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.vju.club.repository.YouthUnionDirectiveRepository directiveRepository;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.vju.club.repository.DirectiveClubAssignmentRepository directiveAssignmentRepository;
     private final AuditService auditService;
     private final DocumentStorage documentStorage;
     private final Clock clock;
@@ -258,6 +266,20 @@ public class EventServiceImpl implements EventService {
         event.setMaxParticipants(request.maxParticipants());
         boolean approver = isEventApprover(actor);
         event.setTrainingPoints(request.trainingPoints());
+        if (request.sourceType() != null) {
+            event.setSourceType(request.sourceType());
+        } else if (youthUnionAuth != null && youthUnionAuth.isYouthUnionClub(club)) {
+            event.setSourceType(com.vju.club.enums.EventSourceType.VJU_ANNUAL);
+        }
+        if (request.directiveId() != null && directiveRepository != null) {
+            com.vju.club.entity.YouthUnionDirective directive = directiveRepository.findById(request.directiveId())
+                    .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "DIRECTIVE_NOT_FOUND", "Directive not found"));
+            event.setDirective(directive);
+            event.setSourceType(directive.getSourceType());
+            if (event.getParentEvent() == null && directive.getCampaignEvent() != null) {
+                event.setParentEvent(directive.getCampaignEvent());
+            }
+        }
         if (request.coverImageUrl() != null) {
             event.setCoverImageUrl(normalizeCoverImageUrl(request.coverImageUrl()));
         }
@@ -283,6 +305,17 @@ public class EventServiceImpl implements EventService {
         }
 
         Event saved = eventRepository.save(event);
+        if (saved.getDirective() != null && directiveAssignmentRepository != null) {
+            directiveAssignmentRepository.findByDirective_IdAndClub_Id(saved.getDirective().getId(), saved.getClub().getId())
+                    .ifPresent(a -> {
+                        a.setLinkedEvent(saved);
+                        if (a.getStatus() == com.vju.club.enums.DirectiveAssignmentStatus.ASSIGNED
+                                || a.getStatus() == com.vju.club.enums.DirectiveAssignmentStatus.ACCEPTED) {
+                            a.setStatus(com.vju.club.enums.DirectiveAssignmentStatus.IN_PROGRESS);
+                        }
+                        directiveAssignmentRepository.save(a);
+                    });
+        }
         if (saved.getStatus() == EventStatus.OPEN_REGISTRATION) {
             notifyClubMembers(club, department, saved);
         } else if (saved.getStatus() == EventStatus.PENDING_APPROVAL && approvalService != null) {
@@ -417,6 +450,17 @@ public class EventServiceImpl implements EventService {
         }
 
         Event saved = eventRepository.save(event);
+        if (saved.getDirective() != null && directiveAssignmentRepository != null) {
+            directiveAssignmentRepository.findByDirective_IdAndClub_Id(saved.getDirective().getId(), saved.getClub().getId())
+                    .ifPresent(a -> {
+                        a.setLinkedEvent(saved);
+                        if (a.getStatus() == com.vju.club.enums.DirectiveAssignmentStatus.ASSIGNED
+                                || a.getStatus() == com.vju.club.enums.DirectiveAssignmentStatus.ACCEPTED) {
+                            a.setStatus(com.vju.club.enums.DirectiveAssignmentStatus.IN_PROGRESS);
+                        }
+                        directiveAssignmentRepository.save(a);
+                    });
+        }
         if (AWAITING_APPROVAL_STATUSES.contains(previousStatus) && saved.getStatus() == EventStatus.OPEN_REGISTRATION) {
             notifyClubMembers(saved.getClub(), saved.getDepartment(), saved);
         } else if (previousStatus != EventStatus.PENDING_APPROVAL && saved.getStatus() == EventStatus.PENDING_APPROVAL
@@ -433,6 +477,9 @@ public class EventServiceImpl implements EventService {
                         "EVENT_CANCELLED:" + saved.getId());
             }
             cancelOpenTasksForCancelledEvent(saved, actor.id());
+            if (directiveService != null) {
+                directiveService.handleLinkedEventCancelledOrDeleted(saved.getId());
+            }
         }
         auditService.recordChange(actor.id(), AuditAction.EVENT_UPDATED, saved.getId(), clubId, before, snapshot(saved));
         warmTranslateEvent(saved);
@@ -466,6 +513,9 @@ public class EventServiceImpl implements EventService {
         String coverUrl = event.getCoverImageUrl();
         eventRepository.delete(event);
         eventRepository.flush();
+        if (directiveService != null) {
+            directiveService.handleLinkedEventCancelledOrDeleted(eventId);
+        }
         if (documentStorage != null) {
             deletePreviousCoverQuietly(eventId, coverUrl);
         }
@@ -906,7 +956,12 @@ public class EventServiceImpl implements EventService {
         UUID deptId = event.getDepartment() == null ? null : event.getDepartment().getId();
         boolean allowed = authorizationService.hasPermission(actor, EventConstants.PERMISSION_VIEW, clubId, deptId)
                 || authorizationService.hasPermission(actor, EventConstants.PERMISSION_ATTENDANCE, clubId, deptId)
-                || authorizationService.hasPermission(actor, EventConstants.PERMISSION_ATTENDANCE_EDIT, clubId, deptId);
+                || authorizationService.hasPermission(actor, EventConstants.PERMISSION_ATTENDANCE_EDIT, clubId, deptId)
+                || (youthUnionAuth != null && (
+                        youthUnionAuth.hasAcceptedCoHostPermission(actor, eventId, EventConstants.PERMISSION_VIEW)
+                        || youthUnionAuth.hasAcceptedCoHostPermission(actor, eventId, EventConstants.PERMISSION_ATTENDANCE)
+                        || youthUnionAuth.hasAcceptedCoHostPermission(actor, eventId, EventConstants.PERMISSION_COHOST)
+                ));
         if (!allowed) {
             throw new ApiException(HttpStatus.FORBIDDEN, "PERMISSION_DENIED", "Permission denied");
         }
@@ -923,8 +978,10 @@ public class EventServiceImpl implements EventService {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "EVENT_NOT_FOUND", "Event not found"));
         UUID clubId = event.getClub().getId();
         UUID deptId = event.getDepartment() == null ? null : event.getDepartment().getId();
-        boolean hasBaseAttendance = authorizationService.hasPermission(actor, EventConstants.PERMISSION_ATTENDANCE, clubId, deptId);
-        boolean hasAttendanceEdit = authorizationService.hasPermission(actor, EventConstants.PERMISSION_ATTENDANCE_EDIT, clubId, deptId);
+        boolean hasBaseAttendance = authorizationService.hasPermission(actor, EventConstants.PERMISSION_ATTENDANCE, clubId, deptId)
+                || (youthUnionAuth != null && youthUnionAuth.hasAcceptedCoHostPermission(actor, eventId, EventConstants.PERMISSION_ATTENDANCE));
+        boolean hasAttendanceEdit = authorizationService.hasPermission(actor, EventConstants.PERMISSION_ATTENDANCE_EDIT, clubId, deptId)
+                || (youthUnionAuth != null && youthUnionAuth.hasAcceptedCoHostPermission(actor, eventId, EventConstants.PERMISSION_ATTENDANCE_EDIT));
         if (!hasBaseAttendance && !hasAttendanceEdit) {
             throw new ApiException(HttpStatus.FORBIDDEN, "PERMISSION_DENIED", "Permission denied");
         }
@@ -1046,7 +1103,12 @@ public class EventServiceImpl implements EventService {
         UUID deptId = event.getDepartment() == null ? null : event.getDepartment().getId();
         boolean allowed = authorizationService.hasPermission(actor, EventConstants.PERMISSION_ATTENDANCE, clubId, deptId)
                 || authorizationService.hasPermission(actor, EventConstants.PERMISSION_ATTENDANCE_EDIT, clubId, deptId)
-                || authorizationService.hasPermission(actor, EventConstants.PERMISSION_VIEW, clubId, deptId);
+                || authorizationService.hasPermission(actor, EventConstants.PERMISSION_VIEW, clubId, deptId)
+                || (youthUnionAuth != null && (
+                        youthUnionAuth.hasAcceptedCoHostPermission(actor, eventId, EventConstants.PERMISSION_ATTENDANCE)
+                        || youthUnionAuth.hasAcceptedCoHostPermission(actor, eventId, EventConstants.PERMISSION_VIEW)
+                        || youthUnionAuth.hasAcceptedCoHostPermission(actor, eventId, EventConstants.PERMISSION_COHOST)
+                ));
         if (!allowed) {
             throw new ApiException(HttpStatus.FORBIDDEN, "PERMISSION_DENIED", "Permission denied");
         }

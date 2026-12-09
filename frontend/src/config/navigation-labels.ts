@@ -41,6 +41,8 @@ export const NAV_LABEL_FALLBACKS: Record<string, { en: string; ja: string }> = {
   "Hồ sơ": { en: "Profile", ja: "プロフィール" },
   "Thông báo": { en: "Notifications", ja: "通知" },
   "Văn bản & Điều phối": { en: "Documents & Coordination", ja: "文書・調整" },
+  "Kế hoạch chỉ đạo": { en: "Directives", ja: "青年団計画" },
+  "Kế hoạch & Phối hợp": { en: "Directives & Collab", ja: "計画・共催" },
   "Quản lý 12 CLB": { en: "Club Oversight", ja: "クラブ管理" },
   "Sự kiện & Chứng nhận": { en: "Events & Certificates", ja: "イベント・証明書" },
   "Quản lý Báo lỗi & Hỗ trợ": { en: "Support & Bug Reports", ja: "不具合報告・サポート管理" },

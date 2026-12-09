@@ -48,5 +48,11 @@ public record ClubApplicationResponse(
         OffsetDateTime interviewReminderSentAt,
         String interviewRsvpStatus,
         String interviewRsvpNote,
-        OffsetDateTime interviewRsvpAt
+        OffsetDateTime interviewRsvpAt,
+        Integer interviewScoreMotivation,
+        Integer interviewScoreSkills,
+        Integer interviewScoreFit,
+        Double interviewAverageScore,
+        String interviewEvaluationNote,
+        OffsetDateTime interviewEvaluatedAt
 ) { }

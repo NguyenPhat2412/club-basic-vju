@@ -14,6 +14,7 @@ import type {
   ClubInvitation,
   CreateApplicationInput,
   CreateClubInvitationsInput,
+  EvaluateInterviewInput,
   PublicClubInvitation,
   RespondInterviewRsvpInput,
   ReviewApplicationInput,
@@ -142,6 +143,20 @@ export const applicationsApi = {
   remindApplicationInterview: (clubId: string, applicationId: string) =>
     api<Application>(API_ROUTES.clubs.applicationInterviewRemind(clubId, applicationId), {
       method: 'POST',
+    }),
+  evaluateApplicationInterview: (
+    clubId: string,
+    applicationId: string,
+    payload: EvaluateInterviewInput
+  ) =>
+    api<Application>(API_ROUTES.clubs.applicationInterviewEvaluate(clubId, applicationId), {
+      method: 'PATCH',
+      body: JSON.stringify({
+        scoreMotivation: payload.scoreMotivation,
+        scoreSkills: payload.scoreSkills,
+        scoreFit: payload.scoreFit,
+        evaluationNote: payload.evaluationNote?.trim() || undefined,
+      }),
     }),
   batchScheduleApplicationInterviews: (
     clubId: string,
