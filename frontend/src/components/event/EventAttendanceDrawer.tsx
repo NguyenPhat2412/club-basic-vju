@@ -163,7 +163,7 @@ export function EventAttendanceDrawer({
       icon={<Calendar />}
       footer={
         effectiveSelected ? (
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex max-h-28 flex-wrap items-center gap-1.5 overflow-y-auto sm:max-h-none sm:gap-2">
             {canAttend && !isAttendanceLocked && !["DRAFT", "PENDING_APPROVAL", "REVISION_REQUESTED", "CANCELLED"].includes(effectiveSelected.status) && (
               <>
                 <Button size="sm" onClick={() => setQrModalOpen(true)}><QrCode size={14} /> Mã QR điểm danh</Button>
@@ -326,7 +326,7 @@ export function EventAttendanceDrawer({
                         </div>
                       </div>
                       <Select
-                        className="h-8 w-40 text-xs"
+                        className="h-8 w-full text-xs sm:w-40"
                         value={current}
                         onChange={(e) => setAttendanceDraft((prev) => ({ ...prev, [r.userId]: e.target.value as AttendanceStatus }))}
                       >

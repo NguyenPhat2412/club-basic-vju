@@ -69,7 +69,7 @@ export function ModalShell({
   };
   return (
     <div
-      className="fixed inset-0 z-[70] flex justify-end overflow-x-hidden bg-black/45 backdrop-blur-[1px] fade-in"
+      className="fixed inset-0 z-[70] flex items-end justify-center overflow-x-hidden bg-black/45 backdrop-blur-[1px] fade-in sm:items-stretch sm:justify-end"
       onMouseDown={onClose}
     >
       <form
@@ -79,7 +79,10 @@ export function ModalShell({
         noValidate
         onSubmit={submit}
         onMouseDown={(e) => e.stopPropagation()}
-        className={cn("flex h-full w-full flex-col bg-card shadow-2xl slide-in-right", sizes[size])}
+        className={cn(
+          "flex max-h-[90dvh] w-full flex-col rounded-t-2xl bg-card shadow-2xl sm:h-full sm:max-h-none sm:rounded-none sm:slide-in-right",
+          sizes[size],
+        )}
       >
         <div className="flex min-h-14 items-center justify-between gap-3 border-b border-border/50 px-5 py-4 sm:px-6">
           <h3 className="flex min-w-0 items-center gap-2.5 text-[15px] font-bold text-foreground">

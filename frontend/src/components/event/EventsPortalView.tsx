@@ -258,11 +258,12 @@ function EventsPortalContent() {
                 {
                   key: "time",
                   header: "Thời gian",
+                  className: "whitespace-nowrap",
                   sortValue: (ev) => ev.startTime,
                   render: (ev) => (
-                    <div>
-                      <p className="font-mono font-bold text-primary">{formatDay(ev.startTime)}</p>
-                      <p className="font-mono text-[11px] text-muted-foreground">
+                    <div className="whitespace-nowrap">
+                      <p className="whitespace-nowrap font-mono font-bold text-primary">{formatDay(ev.startTime)}</p>
+                      <p className="whitespace-nowrap font-mono text-[11px] text-muted-foreground">
                         {new Date(ev.startTime).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}
                       </p>
                     </div>

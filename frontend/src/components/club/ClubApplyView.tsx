@@ -12,25 +12,14 @@ import { clubSlugFromCode } from "@/lib/media";
 import { useOptionalSession } from "@/hooks/useOptionalSession";
 import { ClubAvatar, useClubMediaCatalog } from "@/components/shared/ClubMedia";
 import { ApplicationFilesList, CustomFieldsInputs } from "@/components/shared/ApplicationFileView";
-import {
-  ApplicationAttachmentPicker,
-  ApplicationDraftFormFields,
-  PendingApplicationAttachment,
-} from "@/components/shared/ApplicationFormFields";
+import { ApplicationAttachmentPicker, ApplicationDraftFormFields, PendingApplicationAttachment } from "@/components/shared/ApplicationFormFields";
 import { describeError } from "@/components/shared/ListPage";
 import { EmptyState, LoadingRows } from "@/components/shared/States";
 import { Badge, StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { formatDateTime, validateApplicationFile } from "@/lib/utils";
-import {
-  buildApplicationSubmitPayload,
-  ClubApplicationDraft,
-  EMPTY_APPLICATION_DRAFT,
-  inferApplicantCategory,
-  REDUNDANT_DEFAULT_CUSTOM_FIELD_KEYS,
-  validateClubApplicationDraft,
-} from "@/forms/application/application-form";
+import { buildApplicationSubmitPayload, ClubApplicationDraft, EMPTY_APPLICATION_DRAFT, getVisibleCustomFields, inferApplicantCategory, validateClubApplicationDraft } from "@/forms/application/application-form";
 
 export function ClubApplyView({ clubId }: { clubId: string }) {
   const router = useRouter();
@@ -68,9 +57,8 @@ export function ClubApplyView({ clubId }: { clubId: string }) {
   });
 
   const effectiveDraft: ClubApplicationDraft = draft;
-  const filteredCustomFields = (formQuery.data?.fields ?? []).filter(
-    (f) => !REDUNDANT_DEFAULT_CUSTOM_FIELD_KEYS.has(f.key),
-  );
+  const selectedDeptIds = effectiveDraft.selectedDepartmentIds ?? [];
+  const filteredCustomFields = getVisibleCustomFields(formQuery.data?.fields, selectedDeptIds);
 
   const onDraftChange = <K extends keyof ClubApplicationDraft>(key: K, value: ClubApplicationDraft[K]) => {
     setDraft((prev) => ({ ...prev, [key]: value }));
@@ -120,7 +108,11 @@ export function ClubApplyView({ clubId }: { clubId: string }) {
       const selectedDeptNames = selectedDeptIds
         .map((id) => (formInfo?.departments ?? []).find((d) => d.id === id)?.name)
         .filter((n): n is string => Boolean(n));
-      const payloadAnswers: Record<string, unknown> = { ...customAnswers };
+      const visibleKeys = new Set(filteredCustomFields.map((f) => f.key));
+      const payloadAnswers: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(customAnswers)) {
+        if (visibleKeys.has(k)) payloadAnswers[k] = v;
+      }
       if (selectedDeptNames.length > 0) {
         payloadAnswers.selectedDepartments = selectedDeptNames.join(", ");
       }
@@ -355,6 +347,8 @@ export function ClubApplyView({ clubId }: { clubId: string }) {
                 fields={filteredCustomFields}
                 values={customAnswers}
                 errors={customErrors}
+                departments={departments}
+                selectedDepartmentIds={selectedDeptIds}
                 onChange={(k, v) => {
                   setCustomAnswers((prev) => ({ ...prev, [k]: v }));
                   setCustomErrors((prev) => { if (!prev[k]) return prev; const next = { ...prev }; delete next[k]; return next; });

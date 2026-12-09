@@ -208,6 +208,7 @@ export function EventsTab({
               </button>
             )}
           </div>
+          <div className="flex w-full flex-wrap items-center justify-between gap-1.5 sm:w-auto sm:justify-start">
           <FilterPopover activeCount={[deptFilter, typeFilter, statusFilter].filter(Boolean).length} onClear={resetFilters} title="Lọc sự kiện">
             <FormField label="Ban chuyên môn" hideIndicator>
               <Select aria-label="Lọc theo ban chuyên môn" value={deptFilter} onChange={(e) => { setDeptFilter(e.target.value); setOffset(0); }} className="h-8 text-xs">
@@ -235,9 +236,13 @@ export function EventsTab({
             </FormField>
           </FilterPopover>
           {hasFilters && <Button size="sm" variant="outline" onClick={resetFilters} className="h-8"><FilterX size={13} /> Xoá lọc</Button>}
+          {!canViewGantt && canCreate && (
+            <Button size="sm" onClick={() => { setCreating(true); setForm(defaultNewEventForm()); }} className="ml-auto h-8 sm:hidden"><Plus size={14} /> Tạo sự kiện</Button>
+          )}
+          </div>
         </div>
         )}
-        <div className="flex w-full max-w-full flex-wrap items-center justify-end gap-1.5 sm:w-auto sm:shrink-0">
+        <div className={`flex w-full max-w-full flex-wrap items-center justify-between gap-1.5 sm:w-auto sm:shrink-0 sm:justify-end ${!canViewGantt && viewMode !== "gantt" ? "hidden sm:flex" : ""}`}>
           {canViewGantt && (
             <SegmentedTabs
               value={viewMode}

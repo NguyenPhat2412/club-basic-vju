@@ -8623,6 +8623,7 @@ components:
         options:
           type: [array, 'null']
           items: {type: string}
+        departmentId: {type: [string, 'null'], maxLength: 64}
     UpsertClubApplicationFormRequest:
       type: object
       required: [title]

@@ -71,8 +71,10 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -308,7 +310,8 @@ public class ClubApplicationServiceImpl implements ClubApplicationService {
         if (form != null) {
             application.setForm(form);
             if (!createdByManager) {
-                validateRequiredCustomFields(form, request.customAnswers());
+                validateRequiredCustomFields(form, request.customAnswers(),
+                        request.preferredDepartmentId(), request.secondaryDepartmentId());
             }
         }
         applyDetailedFields(
@@ -411,7 +414,13 @@ public class ClubApplicationServiceImpl implements ClubApplicationService {
             application.setMessage(request.message().trim());
         }
         if (application.getForm() != null && request.customAnswers() != null) {
-            validateRequiredCustomFields(application.getForm(), request.customAnswers());
+            UUID prefId = request.preferredDepartmentId() != null
+                    ? request.preferredDepartmentId()
+                    : (application.getPreferredDepartment() != null ? application.getPreferredDepartment().getId() : null);
+            UUID secId = request.secondaryDepartmentId() != null
+                    ? request.secondaryDepartmentId()
+                    : (application.getSecondaryDepartment() != null ? application.getSecondaryDepartment().getId() : null);
+            validateRequiredCustomFields(application.getForm(), request.customAnswers(), prefId, secId);
         }
         applyDetailedFields(
                 application,
@@ -1024,10 +1033,24 @@ public class ClubApplicationServiceImpl implements ClubApplicationService {
         return form;
     }
 
-    private void validateRequiredCustomFields(ClubApplicationForm form, Map<String, Object> customAnswers) {
+    private void validateRequiredCustomFields(ClubApplicationForm form, Map<String, Object> customAnswers,
+                                              UUID preferredDepartmentId, UUID secondaryDepartmentId) {
         List<FormFieldDefinition> fields = parseFields(form.getFieldsConfig());
         Map<String, Object> answers = customAnswers != null ? customAnswers : Collections.emptyMap();
+        Set<String> selectedDeptIds = new HashSet<>();
+        if (preferredDepartmentId != null) selectedDeptIds.add(preferredDepartmentId.toString());
+        if (secondaryDepartmentId != null) selectedDeptIds.add(secondaryDepartmentId.toString());
+        Object rawSelected = answers.get("selectedDepartmentIds");
+        if (rawSelected instanceof Collection<?> col) {
+            for (Object item : col) {
+                if (item != null && !item.toString().isBlank()) selectedDeptIds.add(item.toString().trim());
+            }
+        }
         for (FormFieldDefinition field : fields) {
+            if (field.departmentId() != null && !field.departmentId().isBlank()
+                    && !selectedDeptIds.contains(field.departmentId().trim())) {
+                continue;
+            }
             if (field.required() && field.key() != null && !field.key().isBlank()) {
                 Object val = answers.get(field.key());
                 if (val == null || val.toString().isBlank()) {

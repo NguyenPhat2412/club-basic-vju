@@ -85,14 +85,14 @@ export function MyEventsHistorySection({
         className="px-4 pt-3 sm:px-6"
         items={[
           { label: "Tổng lượt đăng ký", value: total },
-          { label: "Đang giữ chỗ (REGISTERED)", value: activeRegistrationsCount, valueClassName: "text-primary" },
-          { label: "Đã tính tham gia (Có mặt / Muộn)", value: attendedTotal, valueClassName: "text-slate-900" },
+          { label: "Đang giữ chỗ", value: activeRegistrationsCount, valueClassName: "text-primary" },
+          { label: "Đã điểm danh", value: attendedTotal, valueClassName: "text-slate-900" },
           { label: "Tham gia vai trò CTV", value: ctvTotal, valueClassName: "text-slate-700" },
         ]}
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-y border-border/60 bg-card px-4 py-2.5 sm:px-6">
-        <div className="relative min-w-[210px] flex-1 sm:max-w-xs">
+      <div className="flex flex-col gap-2 border-y border-border/60 bg-card px-4 py-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-6">
+        <div className="relative w-full min-w-0 sm:min-w-[200px] sm:max-w-xs sm:flex-1">
           <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <Input maxLength={200} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Tìm tên sự kiện, CLB, vai trò…" className="h-8 pl-8 pr-7 text-xs" />
           {search && (
@@ -101,26 +101,26 @@ export function MyEventsHistorySection({
             </button>
           )}
         </div>
-        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-          <Select aria-label="Lọc trạng thái đăng ký" value={regStatusFilter} onChange={(e) => { setRegStatusFilter(e.target.value); setHistoryOffset(0); }} className="h-8 w-full text-xs sm:w-40">
+        <div className="grid w-full grid-cols-2 gap-1.5 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-2">
+          <Select aria-label="Lọc trạng thái đăng ký" value={regStatusFilter} onChange={(e) => { setRegStatusFilter(e.target.value); setHistoryOffset(0); }} className="h-8 w-full text-xs sm:w-38">
             <option value="">Tất cả đăng ký</option>
             <option value="REGISTERED">Đang đăng ký</option>
             <option value="CANCELLED">Đã huỷ đăng ký</option>
           </Select>
-          <Select aria-label="Lọc vai trò tham gia" value={roleFilter} onChange={(e) => { setRoleFilter(e.target.value); setHistoryOffset(0); }} className="h-8 w-full text-xs sm:w-44">
+          <Select aria-label="Lọc vai trò tham gia" value={roleFilter} onChange={(e) => { setRoleFilter(e.target.value); setHistoryOffset(0); }} className="h-8 w-full text-xs sm:w-40">
             <option value="">Mọi tư cách</option>
             <option value="MEMBER">Thành viên CLB</option>
             <option value="ORGANIZER">Ban tổ chức</option>
             <option value="CTV">Cộng tác viên (CTV)</option>
             <option value="ATTENDEE">Người tham dự</option>
           </Select>
-          <Select aria-label="Lọc kết quả điểm danh" value={attFilter} onChange={(e) => setAttFilter(e.target.value as "" | "COUNTED" | "PENDING")} className="h-8 w-full text-xs sm:w-44">
+          <Select aria-label="Lọc kết quả điểm danh" value={attFilter} onChange={(e) => setAttFilter(e.target.value as "" | "COUNTED" | "PENDING")} className="col-span-2 h-8 w-full text-xs sm:col-span-1 sm:w-40">
             <option value="">Mọi điểm danh</option>
             <option value="COUNTED">Đã tính tham gia</option>
             <option value="PENDING">Chưa điểm danh</option>
           </Select>
           {hasFilters && (
-            <Button size="sm" variant="outline" className="h-8" onClick={() => { setSearch(""); setRegStatusFilter(""); setRoleFilter(""); setAttFilter(""); setHistoryOffset(0); }}>
+            <Button size="sm" variant="outline" className="col-span-2 h-8 sm:col-span-1" onClick={() => { setSearch(""); setRegStatusFilter(""); setRoleFilter(""); setAttFilter(""); setHistoryOffset(0); }}>
               <FilterX size={14} /> Xoá lọc
             </Button>
           )}

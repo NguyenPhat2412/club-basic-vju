@@ -52,21 +52,23 @@ export function EventsPortalToolbar({
 }) {
   void onRefresh;
   return (
-    <div className="relative z-30 flex flex-wrap items-center justify-between gap-1.5 border-b border-border bg-white px-3 py-1.5 sm:px-4">
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+    <div className="relative z-30 flex flex-col gap-2 border-b border-border bg-white px-3 py-2 sm:px-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
+      <div className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between lg:w-auto lg:flex-1 lg:justify-start">
         {isLoggedIn && (
-          <SegmentedTabs
-            value={tab}
-            onChange={onTabChange}
-            options={[
-              { value: "discover", label: `Khám phá (${discoverCount})` },
-              { value: "mine", label: `Của tôi (${myHistoryTotal})` },
-            ]}
-          />
+          <div className="flex w-full items-center justify-between gap-2 sm:w-auto">
+            <SegmentedTabs
+              value={tab}
+              onChange={onTabChange}
+              options={[
+                { value: "discover", label: `Khám phá (${discoverCount})` },
+                { value: "mine", label: `Của tôi (${myHistoryTotal})` },
+              ]}
+            />
+          </div>
         )}
         {tab === "discover" && (
-          <>
-            <div className="relative min-w-[150px] flex-1 sm:max-w-[200px]">
+          <div className="grid w-full grid-cols-2 gap-1.5 sm:flex sm:w-auto sm:flex-1 sm:flex-wrap sm:items-center">
+            <div className="relative col-span-2 min-w-0 sm:min-w-[160px] sm:max-w-[210px] sm:flex-1">
               <Search
                 size={13}
                 className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground"
@@ -123,28 +125,28 @@ export function EventsPortalToolbar({
               aria-label="Lọc đối tượng sự kiện"
               value={ctvFilter}
               onChange={(e) => onCtvFilterChange(e.target.value as "ALL" | "CTV_ONLY")}
-              className="h-8 w-full text-xs sm:w-36"
+              className="col-span-2 h-8 w-full text-xs sm:col-span-1 sm:w-36"
             >
               <option value="ALL">Tất cả sự kiện</option>
               <option value="CTV_ONLY">Mở tuyển CTV</option>
             </Select>
             {hasDiscoverFilters && (
-              <Button size="sm" variant="outline" className="h-8" onClick={onClearFilters}>
+              <Button size="sm" variant="outline" className="col-span-2 h-8 sm:col-span-1" onClick={onClearFilters}>
                 <FilterX size={13} /> Xoá lọc
               </Button>
             )}
-          </>
+          </div>
         )}
       </div>
 
       {isLoggedIn && (
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex w-full shrink-0 items-center gap-1.5 lg:w-auto">
           {canViewTrainingPointsReport && (
-            <Button size="sm" variant="outline" className="h-8 px-2.5 text-xs" onClick={onOpenReport}>
+            <Button size="sm" variant="outline" className="h-8 flex-1 justify-center px-2.5 text-xs lg:flex-initial" onClick={onOpenReport}>
               <Award size={13} /> Báo cáo ĐRL
             </Button>
           )}
-          <Button size="sm" variant="outline" className="h-8 px-2.5 text-xs" onClick={onOpenQr}>
+          <Button size="sm" variant="outline" className="h-8 flex-1 justify-center px-2.5 text-xs lg:flex-initial" onClick={onOpenQr}>
             <QrCode size={13} /> Điểm danh QR
           </Button>
         </div>

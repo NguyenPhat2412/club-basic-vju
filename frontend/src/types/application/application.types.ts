@@ -7,6 +7,7 @@ export type FormFieldDefinition = {
   required: boolean;
   placeholder?: string;
   options?: string[];
+  departmentId?: string | null;
 };
 
 export type ApplicationFile = {

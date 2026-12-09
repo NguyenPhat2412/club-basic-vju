@@ -19,7 +19,7 @@ import { useClubMediaCatalog } from "@/components/shared/ClubMedia";
 import { StatKpiGrid } from "@/components/shared/StatCards";
 import { LoadingRows } from "@/components/shared/States";
 import { VjuButtonOrnament } from "@/components/shared/VjuButtonOrnament";
-import { Badge, CountBadge, StatusBadge } from "@/components/ui/badge";
+import { Badge, StatusBadge } from "@/components/ui/badge";
 import { toast } from "@/components/ui/toast";
 import { StudentDashboard } from "@/components/dashboard/StudentDashboard";
 import {
@@ -295,7 +295,6 @@ export function DashboardView() {
     <div className="flex min-h-full w-full min-w-0 max-w-full flex-1 flex-col">
       <BreadcrumbToolbar
         crumbs={[{ label: "Trang chủ", href: "/clubs" }, { label: "Tổng quan hệ thống" }]}
-        titleBadge={<CountBadge>Trực tiếp</CountBadge>}
         refreshing={isRefreshing}
         onRefresh={handleRefresh}
       />

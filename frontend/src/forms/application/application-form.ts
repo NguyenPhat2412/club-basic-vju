@@ -199,7 +199,23 @@ export function emptyFormFieldDefinition(index: number): FormFieldDefinition {
     required: false,
     placeholder: '',
     options: [],
+    departmentId: null,
   };
+}
+
+export function getVisibleCustomFields(
+  fields: FormFieldDefinition[] | undefined | null,
+  selectedDepartmentIds: string[] = []
+): FormFieldDefinition[] {
+  if (!fields || fields.length === 0) return [];
+  const selectedSet = new Set(selectedDepartmentIds.filter(Boolean));
+  return fields.filter((f) => {
+    if (REDUNDANT_DEFAULT_CUSTOM_FIELD_KEYS.has(f.key)) return false;
+    if (f.departmentId && f.departmentId.trim()) {
+      return selectedSet.has(f.departmentId.trim());
+    }
+    return true;
+  });
 }
 
 export function validateClubApplicationDraft(
