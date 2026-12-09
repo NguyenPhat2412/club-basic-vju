@@ -23,6 +23,7 @@ import com.vju.club.repository.MembershipRepository;
 import com.vju.club.repository.UserRepository;
 import com.vju.club.security.Actor;
 import com.vju.club.security.PermissionAuthorizationService;
+import com.vju.club.service.EventFeedbackService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -34,7 +35,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
-public class EventFeedbackServiceImpl {
+public class EventFeedbackServiceImpl implements EventFeedbackService {
     private static final Set<EventStatus> DETAIL_VISIBLE_STATUSES = Set.of(
             EventStatus.OPEN_REGISTRATION,
             EventStatus.CLOSED_REGISTRATION,
@@ -51,6 +52,7 @@ public class EventFeedbackServiceImpl {
     private final PermissionAuthorizationService authorizationService;
     private final EventMapper eventMapper;
 
+    @Override
     @Transactional
     public EventFeedbackResponse submitFeedback(Actor actor, UUID eventId, CreateEventFeedbackRequest request) {
         Event event = eventRepository.findWithRelationsById(eventId)
@@ -92,6 +94,7 @@ public class EventFeedbackServiceImpl {
         return eventMapper.toFeedbackResponse(saved);
     }
 
+    @Override
     @Transactional(readOnly = true)
     public EventFeedbackSummaryResponse listFeedbacks(Actor actor, UUID eventId) {
         Event event = eventRepository.findWithRelationsById(eventId)

@@ -30,12 +30,12 @@ import com.vju.club.enums.EventParticipantType;
 import com.vju.club.enums.EventRegistrationStatus;
 import com.vju.club.enums.EventStatus;
 import com.vju.club.security.Actor;
+import com.vju.club.service.EventAttendanceLockService;
 import com.vju.club.service.EventAttendanceQrService;
+import com.vju.club.service.EventFeedbackService;
 import com.vju.club.service.EventService;
 import com.vju.club.service.impl.EventApprovalServiceImpl;
 import com.vju.club.service.impl.EventAttendanceCsvImportServiceImpl;
-import com.vju.club.service.impl.EventAttendanceLockServiceImpl;
-import com.vju.club.service.impl.EventFeedbackServiceImpl;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -75,10 +75,10 @@ import java.util.UUID;
 public class EventController {
     private final EventService eventService;
     private final EventAttendanceQrService eventAttendanceQrService;
-    private final EventAttendanceLockServiceImpl eventAttendanceLockService;
+    private final EventAttendanceLockService eventAttendanceLockService;
     private final EventApprovalServiceImpl eventApprovalService;
     private final EventAttendanceCsvImportServiceImpl eventAttendanceCsvImportService;
-    private final EventFeedbackServiceImpl eventFeedbackService;
+    private final EventFeedbackService eventFeedbackService;
 
     @PublicEndpoint(reason = "Public events discovery on landing page")
     @GetMapping(ApiPaths.PUBLIC_EVENTS)
