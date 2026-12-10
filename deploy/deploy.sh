@@ -15,6 +15,8 @@ ssh "$HOST" "flock /var/lock/vju-club-deploy.lock bash -c 'set -e
   install -d -m 700 $APP/bin
   install -m 700 $APP/releases/next/deploy/backup/backup-db.sh $APP/releases/next/deploy/backup/restore-db.sh $APP/bin/
   install -m 644 $APP/releases/next/deploy/backup/vju-club-backup.cron /etc/cron.d/vju-club-backup
+  printf '*/5 * * * * root %s/releases/current/deploy/monitoring/healthcheck.sh >> /var/log/vju-health.log 2>&1\n' "$APP" > /etc/cron.d/vju-club-healthcheck
+  chmod 644 /etc/cron.d/vju-club-healthcheck
   BACKUP_TAG=predeploy $APP/bin/backup-db.sh || echo \"INFO: skipping pre-deploy DB dump (postgres not yet initialized)\"
   cd $APP/releases/next/deploy
   # Build sequentially with explicit RAM caps so the shared 8GB VPS never thrashes swap.

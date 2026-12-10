@@ -19,8 +19,12 @@ import com.vju.club.error.ApiException;
 import com.vju.club.repository.SupportTicketRepository;
 import com.vju.club.repository.UserRepository;
 import com.vju.club.security.Actor;
+import com.vju.club.config.RuntimeIntegrationConfig;
 import com.vju.club.service.AuditService;
 import com.vju.club.service.SupportTicketService;
+import com.vju.club.service.TelegramAlertService;
+import com.vju.club.service.TelegramAlertService.InlineButton;
+import org.springframework.beans.factory.annotation.Autowired;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -57,6 +61,12 @@ public class SupportTicketServiceImpl implements SupportTicketService {
     private final UserRepository userRepository;
     private final AuditService auditService;
     private final Clock clock;
+
+    @Autowired(required = false)
+    private TelegramAlertService telegramAlertService;
+
+    @Autowired(required = false)
+    private RuntimeIntegrationConfig runtimeIntegrationConfig;
 
     @Override
     @Transactional
@@ -106,7 +116,44 @@ public class SupportTicketServiceImpl implements SupportTicketService {
         after.put("status", saved.getStatus().name());
         if (saved.getPagePath() != null) after.put("pagePath", saved.getPagePath());
         auditService.record(actor.id(), AuditAction.SUPPORT_TICKET_CREATED, saved.getId(), null, null, after);
+        notifyTelegramNewTicket(saved);
         return toResponse(saved);
+    }
+
+    private void notifyTelegramNewTicket(SupportTicket ticket) {
+        if (telegramAlertService == null || runtimeIntegrationConfig == null) return;
+        var cfg = runtimeIntegrationConfig.telegram();
+        if (!cfg.isActive() || !cfg.alertOnSupportTicket()) return;
+        String excerpt = ticket.getDescription().length() > 350
+                ? ticket.getDescription().substring(0, 350) + "…"
+                : ticket.getDescription();
+        String body = """
+                • Mã phiếu: <code>[%s]</code> (%s · %s)
+                • Người gửi: <b>%s</b> (<code>%s</code>)
+                • Tiêu đề: <b>%s</b>
+                • Trang: <code>%s</code>
+                • Nội dung: %s
+                <i>💬 Reply trực tiếp tin nhắn này để trả lời người dùng (gõ #done ở đầu để đánh dấu Đã xử lý).</i>"""
+                .formatted(
+                        TelegramAlertServiceImpl.escapeHtml(ticket.getTicketCode()),
+                        TelegramAlertServiceImpl.escapeHtml(ticket.getSeverity().name()),
+                        TelegramAlertServiceImpl.escapeHtml(ticket.getCategory().name()),
+                        TelegramAlertServiceImpl.escapeHtml(ticket.getReporter().getFullName()),
+                        TelegramAlertServiceImpl.escapeHtml(ticket.getReporter().getEmail()),
+                        TelegramAlertServiceImpl.escapeHtml(ticket.getTitle()),
+                        TelegramAlertServiceImpl.escapeHtml(ticket.getPagePath() == null ? "—" : ticket.getPagePath()),
+                        TelegramAlertServiceImpl.escapeHtml(excerpt));
+        String tid = ticket.getId().toString();
+        List<List<InlineButton>> kb = List.of(
+                List.of(new InlineButton("👀 Nhận xử lý", "tk:ip:" + tid),
+                        new InlineButton("✅ Đã xử lý", "tk:rs:" + tid)),
+                List.of(new InlineButton("🚫 Đóng phiếu", "tk:cl:" + tid),
+                        new InlineButton("🎫 Phiếu đang mở", "menu:tickets")));
+        telegramAlertService.sendInteractiveAlertAsync(
+                "support-ticket:" + tid,
+                "Phiếu hỗ trợ mới [" + ticket.getTicketCode() + "]",
+                body,
+                kb);
     }
 
     @Override

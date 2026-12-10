@@ -10,9 +10,12 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.Collection;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface SupportTicketRepository extends JpaRepository<SupportTicket, UUID>, JpaSpecificationExecutor<SupportTicket> {
+    Optional<SupportTicket> findByTicketCode(String ticketCode);
+
     Page<SupportTicket> findByReporter_IdOrderByCreatedAtDesc(UUID reporterId, Pageable pageable);
 
     long countByReporter_IdAndStatusIn(UUID reporterId, Collection<SupportTicketStatus> statuses);

@@ -17,6 +17,7 @@ import com.vju.club.security.RequestMetadataExtractor;
 import com.vju.club.security.websocket.WebSocketSessionTracker;
 import com.vju.club.service.SecurityTelemetryService;
 import com.vju.club.service.TelegramAlertService;
+import com.vju.club.service.TelegramAlertService.InlineButton;
 import com.vju.club.service.UserSessionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -120,7 +121,13 @@ public class SecurityTelemetryServiceImpl implements SecurityTelemetryService {
                             escapeHtml(email == null ? "—" : email),
                             escapeHtml(reason == null ? "INVALID_CREDENTIALS" : reason),
                             escapeHtml(truncate(meta.userAgent(), 140)));
-            telegramAlertService.sendAlertAsync("failed-login:" + ipKey, "Cảnh báo tấn công đăng nhập", body);
+            if (tg.isInteractiveActive() && !"unknown".equals(ipKey) && ipKey.length() <= 45) {
+                telegramAlertService.sendInteractiveAlertAsync("failed-login:" + ipKey, "Cảnh báo tấn công đăng nhập", body,
+                        List.of(List.of(new InlineButton("🔒 Chặn IP 24h", "ip:blk:" + ipKey),
+                                new InlineButton("🛡️ Bảo mật", "menu:security"))));
+            } else {
+                telegramAlertService.sendAlertAsync("failed-login:" + ipKey, "Cảnh báo tấn công đăng nhập", body);
+            }
         }
     }
 
@@ -187,7 +194,13 @@ public class SecurityTelemetryServiceImpl implements SecurityTelemetryService {
                             escapeHtml(ip),
                             escapeHtml(safeRoute),
                             escapeHtml(truncate(userAgent, 140)));
-            telegramAlertService.sendAlertAsync("rate-limit:" + ip, "Chặn yêu cầu bất thường (429)", body);
+            if (tg.isInteractiveActive() && !"unknown".equals(ip) && ip.length() <= 45) {
+                telegramAlertService.sendInteractiveAlertAsync("rate-limit:" + ip, "Chặn yêu cầu bất thường (429)", body,
+                        List.of(List.of(new InlineButton("🔒 Chặn IP 24h", "ip:blk:" + ip),
+                                new InlineButton("🛡️ Bảo mật", "menu:security"))));
+            } else {
+                telegramAlertService.sendAlertAsync("rate-limit:" + ip, "Chặn yêu cầu bất thường (429)", body);
+            }
         }
     }
 

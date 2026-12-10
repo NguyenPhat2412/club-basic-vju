@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FormField, Input, PasswordInput } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
+import { SystemTelegramWebhookPanel } from "@/components/settings/SystemTelegramWebhookPanel";
 
 interface SystemTelegramCardProps {
   current: SystemSettings;
@@ -54,47 +55,17 @@ export function SystemTelegramCard({
     current.telegramConfigured,
   );
 
-  const alertRules: {
-    key:
-      | "telegramAlertOnFailedLogin"
-      | "telegramAlertOnRateLimit"
-      | "telegramAlertOnAdminLogin"
-      | "telegramAlertOnSettingsChange"
-      | "telegramAlertOnServerError"
-      | "telegramAlertOnBroadcast";
-    label: string;
-    tooltip: string;
-  }[] = [
-    {
-      key: "telegramAlertOnFailedLogin",
-      label: "Brute-force đăng nhập",
-      tooltip: "Gửi cảnh báo kèm IP khi số lần đăng nhập thất bại vượt ngưỡng trong 10 phút.",
-    },
-    {
-      key: "telegramAlertOnRateLimit",
-      label: "Chặn vượt ngưỡng (HTTP 429)",
-      tooltip: "Thông báo ngay khi IP gửi yêu cầu dồn dập bị Rate-Limit chặn.",
-    },
-    {
-      key: "telegramAlertOnAdminLogin",
-      label: "Đăng nhập tài khoản Quản trị",
-      tooltip: "Thông báo kèm địa chỉ IP và thiết bị khi Quản trị viên đăng nhập.",
-    },
-    {
-      key: "telegramAlertOnSettingsChange",
-      label: "Cấu hình, IP & Ngắt phiên",
-      tooltip: "Thông báo khi đổi cài đặt hệ thống, bật bảo trì, chặn/gỡ IP hoặc ngắt phiên người dùng.",
-    },
-    {
-      key: "telegramAlertOnServerError",
-      label: "Lỗi máy chủ (HTTP 500)",
-      tooltip: "Báo ngay khi backend phát sinh lỗi 500 bất ngờ kèm endpoint và IP (đã lọc lỗi ngắt kết nối sớm).",
-    },
-    {
-      key: "telegramAlertOnBroadcast",
-      label: "Phát thông báo hàng loạt",
-      tooltip: "Thông báo khi có chiến dịch phát thông báo toàn trường / BCN hoặc gửi nhắc chưa đọc.",
-    },
+  const alertRules: { key: "telegramAlertOnFailedLogin" | "telegramAlertOnRateLimit" | "telegramAlertOnAdminLogin" | "telegramAlertOnSettingsChange" | "telegramAlertOnServerError" | "telegramAlertOnBroadcast" | "telegramAlertOnAuditLog" | "telegramAlertOnSupportTicket" | "telegramAlertOnEventApproval" | "telegramAlertOnServiceHealth"; label: string; tooltip: string }[] = [
+    { key: "telegramAlertOnFailedLogin", label: "Brute-force đăng nhập", tooltip: "Cảnh báo kèm IP khi số lần đăng nhập sai vượt ngưỡng trong 10 phút." },
+    { key: "telegramAlertOnRateLimit", label: "Chặn vượt ngưỡng (HTTP 429)", tooltip: "Thông báo ngay khi IP gửi yêu cầu dồn dập bị Rate-Limit chặn." },
+    { key: "telegramAlertOnAdminLogin", label: "Đăng nhập tài khoản Quản trị", tooltip: "Thông báo kèm địa chỉ IP và thiết bị khi Quản trị viên đăng nhập." },
+    { key: "telegramAlertOnSettingsChange", label: "Cấu hình, IP & Ngắt phiên", tooltip: "Thông báo khi đổi cài đặt hệ thống, bật bảo trì, chặn/gỡ IP hoặc ngắt phiên." },
+    { key: "telegramAlertOnServerError", label: "Lỗi máy chủ (HTTP 500)", tooltip: "Báo ngay khi backend phát sinh lỗi 500 bất ngờ kèm endpoint và IP." },
+    { key: "telegramAlertOnBroadcast", label: "Phát thông báo hàng loạt", tooltip: "Thông báo khi có chiến dịch phát thông báo toàn trường / BCN." },
+    { key: "telegramAlertOnAuditLog", label: "Nhật ký hệ thống (Audit Log)", tooltip: "Đẩy thao tác quản trị (phân quyền, thu-chi, tài liệu, thành viên) theo nhóm 10 giây." },
+    { key: "telegramAlertOnSupportTicket", label: "Phiếu hỗ trợ mới", tooltip: "Báo ngay phiếu hỗ trợ mới kèm nút Nhận xử lý / Đã xử lý / Đóng và Reply trực tiếp." },
+    { key: "telegramAlertOnEventApproval", label: "Hàng đợi duyệt Sự kiện / KH", tooltip: "Báo ngay khi CLB gửi duyệt sự kiện hoặc kế hoạch năm kèm nút Duyệt nhanh." },
+    { key: "telegramAlertOnServiceHealth", label: "Tình trạng Service (JVM/DB)", tooltip: "Báo khởi động/tắt Backend và cảnh báo JVM Heap ≥ 85% hoặc DB chậm/lỗi." },
   ];
 
   const activeRuleCount = alertRules.filter((r) => draft[r.key]).length;
@@ -107,6 +78,10 @@ export function SystemTelegramCard({
       telegramAlertOnSettingsChange: enabled,
       telegramAlertOnServerError: enabled,
       telegramAlertOnBroadcast: enabled,
+      telegramAlertOnAuditLog: enabled,
+      telegramAlertOnSupportTicket: enabled,
+      telegramAlertOnEventApproval: enabled,
+      telegramAlertOnServiceHealth: enabled,
     });
   };
 
@@ -346,6 +321,14 @@ export function SystemTelegramCard({
             ))}
           </div>
         </div>
+
+        <SystemTelegramWebhookPanel
+          current={current}
+          draft={draft}
+          canEdit={canEdit}
+          hasUnsavedChanges={hasUnsavedChanges}
+          onChange={onChange}
+        />
 
         {/* Single-line setup tip */}
         <div className="flex flex-wrap items-center gap-1.5 rounded-lg bg-slate-50 px-3 py-2 text-[11px] text-slate-500">

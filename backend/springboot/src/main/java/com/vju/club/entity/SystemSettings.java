@@ -180,6 +180,27 @@ public class SystemSettings extends TimestampedEntity {
     @Column(name = "telegram_alert_on_broadcast", nullable = false)
     private boolean telegramAlertOnBroadcast = true;
 
+    @Column(name = "telegram_alert_on_audit_log", nullable = false)
+    private boolean telegramAlertOnAuditLog = true;
+
+    @Column(name = "telegram_alert_on_support_ticket", nullable = false)
+    private boolean telegramAlertOnSupportTicket = true;
+
+    @Column(name = "telegram_alert_on_event_approval", nullable = false)
+    private boolean telegramAlertOnEventApproval = true;
+
+    @Column(name = "telegram_alert_on_service_health", nullable = false)
+    private boolean telegramAlertOnServiceHealth = true;
+
+    @Column(name = "telegram_bot_interactive_enabled", nullable = false)
+    private boolean telegramBotInteractiveEnabled = false;
+
+    @Column(name = "telegram_webhook_secret", length = 128)
+    private String telegramWebhookSecret;
+
+    @Column(name = "telegram_admin_user_ids", length = 500)
+    private String telegramAdminUserIds;
+
     @Column(name = "telegram_cooldown_seconds", nullable = false)
     private int telegramCooldownSeconds = 180;
 

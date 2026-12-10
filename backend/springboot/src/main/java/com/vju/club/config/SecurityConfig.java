@@ -45,7 +45,9 @@ public class SecurityConfig {
             @Qualifier("requestMappingHandlerMapping") RequestMappingHandlerMapping handlerMapping) throws Exception {
         http
                 .csrf(csrf -> csrf
-                        .ignoringRequestMatchers(ApiPaths.API_V1 + ApiPaths.PUBLIC_I18N_TRANSLATE_BATCH)
+                        .ignoringRequestMatchers(
+                                ApiPaths.API_V1 + ApiPaths.PUBLIC_I18N_TRANSLATE_BATCH,
+                                ApiPaths.API_V1 + ApiPaths.PUBLIC_TELEGRAM_WEBHOOK)
                         .spa()
                         .csrfTokenRepository(csrfTokenRepository))
                 .cors(Customizer.withDefaults())

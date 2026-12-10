@@ -207,6 +207,24 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
         if (request.telegramAlertOnBroadcast() != null) {
             settings.setTelegramAlertOnBroadcast(request.telegramAlertOnBroadcast());
         }
+        if (request.telegramAlertOnAuditLog() != null) {
+            settings.setTelegramAlertOnAuditLog(request.telegramAlertOnAuditLog());
+        }
+        if (request.telegramAlertOnSupportTicket() != null) {
+            settings.setTelegramAlertOnSupportTicket(request.telegramAlertOnSupportTicket());
+        }
+        if (request.telegramAlertOnEventApproval() != null) {
+            settings.setTelegramAlertOnEventApproval(request.telegramAlertOnEventApproval());
+        }
+        if (request.telegramAlertOnServiceHealth() != null) {
+            settings.setTelegramAlertOnServiceHealth(request.telegramAlertOnServiceHealth());
+        }
+        if (request.telegramBotInteractiveEnabled() != null) {
+            settings.setTelegramBotInteractiveEnabled(request.telegramBotInteractiveEnabled());
+        }
+        if (request.telegramAdminUserIds() != null) {
+            settings.setTelegramAdminUserIds(blankToNull(request.telegramAdminUserIds()));
+        }
         if (request.telegramCooldownSeconds() != null) {
             settings.setTelegramCooldownSeconds(request.telegramCooldownSeconds());
         }
@@ -339,6 +357,13 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
                 base.supportChannelLabel(),
                 base.supportContactEmail(),
                 base.homeEventsMarqueeSecondsPerCard(),
+                base.telegramAlertOnAuditLog(),
+                base.telegramAlertOnSupportTicket(),
+                base.telegramAlertOnEventApproval(),
+                base.telegramAlertOnServiceHealth(),
+                base.telegramBotInteractiveEnabled(),
+                base.telegramWebhookConfigured(),
+                base.telegramAdminUserIds(),
                 base.updatedAt(),
                 base.updatedBy());
     }

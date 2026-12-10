@@ -5,6 +5,14 @@
 # Optional Telegram alerts: export TELEGRAM_BOT_TOKEN=... TELEGRAM_CHAT_ID=...
 set -euo pipefail
 
+# Auto-load Telegram credentials from VPS deploy .env when not already exported
+for env_file in /srv/vju-club/deploy/.env /srv/vju-club-stagging/deploy/.env; do
+  if [[ -z "${TELEGRAM_BOT_TOKEN:-}" && -f "$env_file" ]]; then
+    TELEGRAM_BOT_TOKEN=$(grep -E '^TELEGRAM_BOT_TOKEN=' "$env_file" | head -n1 | cut -d= -f2- | tr -d '"'\''\r' || true)
+    TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID:-$(grep -E '^TELEGRAM_CHAT_ID=' "$env_file" | head -n1 | cut -d= -f2- | tr -d '"'\''\r' || true)}
+  fi
+done
+
 DISK_WARN_PCT=${DISK_WARN_PCT:-85}
 MEM_WARN_PCT=${MEM_WARN_PCT:-88}
 URLS=(

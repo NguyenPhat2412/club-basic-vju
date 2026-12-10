@@ -75,6 +75,13 @@ public record SystemSettingsResponse(
         String supportChannelLabel,
         String supportContactEmail,
         int homeEventsMarqueeSecondsPerCard,
+        boolean telegramAlertOnAuditLog,
+        boolean telegramAlertOnSupportTicket,
+        boolean telegramAlertOnEventApproval,
+        boolean telegramAlertOnServiceHealth,
+        boolean telegramBotInteractiveEnabled,
+        boolean telegramWebhookConfigured,
+        String telegramAdminUserIds,
         OffsetDateTime updatedAt,
         UUID updatedBy) {
 
@@ -165,6 +172,6 @@ public record SystemSettingsResponse(
                 telegramAlertOnSettingsChange, telegramAlertOnServerError, telegramAlertOnBroadcast,
                 telegramCooldownSeconds, telegramConfigured, maintenanceMode, maintenanceMessage,
                 announcementEnabled, announcementMessage, announcementTone, announcementExpiresAt,
-                null, null, null, 9, updatedAt, updatedBy);
+                null, null, null, 9, true, true, true, true, false, false, null, updatedAt, updatedBy);
     }
 }

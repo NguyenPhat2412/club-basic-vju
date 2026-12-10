@@ -2,7 +2,11 @@ package com.vju.club.controller;
 
 import com.vju.club.annotation.PublicEndpoint;
 import com.vju.club.common.ApiPaths;
+import com.vju.club.dto.TelegramWebhookDtos.RegisterTelegramWebhookRequest;
+import com.vju.club.dto.TelegramWebhookDtos.TelegramWebhookStatusResponse;
 import com.vju.club.dto.request.BlockIpRequest;
+import com.vju.club.service.TelegramAdminBotService;
+import jakarta.servlet.http.HttpServletRequest;
 import com.vju.club.dto.request.TestSmtpEmailRequest;
 import com.vju.club.dto.request.UpdateSystemSettingsRequest;
 import com.vju.club.dto.response.BlockedIpResponse;
@@ -40,6 +44,7 @@ public class SystemSettingsController {
     private final SecurityTelemetryService securityTelemetryService;
     private final SystemInfraHealthService infraHealthService;
     private final IpBlocklistService ipBlocklistService;
+    private final TelegramAdminBotService telegramAdminBotService;
 
     @PublicEndpoint
     @GetMapping(ApiPaths.PUBLIC_SYSTEM_STATUS)
@@ -66,6 +71,30 @@ public class SystemSettingsController {
     @PutMapping(ApiPaths.SYSTEM_SETTINGS_TELEGRAM_TEST)
     public ResponseEntity<Void> testTelegram(Actor actor) {
         service.sendTestTelegram(actor);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping(ApiPaths.SYSTEM_SETTINGS_TELEGRAM_WEBHOOK)
+    public TelegramWebhookStatusResponse inspectTelegramWebhook(Actor actor) {
+        return telegramAdminBotService.inspectWebhook(actor);
+    }
+
+    @PutMapping(ApiPaths.SYSTEM_SETTINGS_TELEGRAM_WEBHOOK)
+    public TelegramWebhookStatusResponse registerTelegramWebhook(
+            Actor actor,
+            @Valid @RequestBody(required = false) RegisterTelegramWebhookRequest request,
+            HttpServletRequest httpRequest) {
+        String proto = httpRequest.getHeader("X-Forwarded-Proto");
+        String host = httpRequest.getHeader("Host");
+        String origin = (proto != null && !proto.isBlank() && host != null && !host.isBlank())
+                ? proto.trim() + "://" + host.trim()
+                : "";
+        return telegramAdminBotService.registerWebhook(actor, request, origin);
+    }
+
+    @DeleteMapping(ApiPaths.SYSTEM_SETTINGS_TELEGRAM_WEBHOOK)
+    public ResponseEntity<Void> deleteTelegramWebhook(Actor actor) {
+        telegramAdminBotService.deleteWebhook(actor);
         return ResponseEntity.noContent().build();
     }
 

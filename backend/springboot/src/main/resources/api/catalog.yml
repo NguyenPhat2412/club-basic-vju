@@ -496,6 +496,34 @@ entries:
   status: IMPLEMENTED
   authRequired: true
   permission: setting.update
+- method: POST
+  path: /api/v1/public/telegram/webhook
+  module: setting
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: false
+  permission: PUBLIC
+- method: GET
+  path: /api/v1/system-settings/telegram/webhook
+  module: setting
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: setting.view
+- method: PUT
+  path: /api/v1/system-settings/telegram/webhook
+  module: setting
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: setting.update
+- method: DELETE
+  path: /api/v1/system-settings/telegram/webhook
+  module: setting
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: setting.update
 - method: GET
   path: /api/v1/system-settings/security-overview
   module: setting

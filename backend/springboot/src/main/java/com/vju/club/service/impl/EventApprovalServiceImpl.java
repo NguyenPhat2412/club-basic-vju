@@ -3,6 +3,10 @@ package com.vju.club.service.impl;
 import com.vju.club.common.EventConstants;
 import com.vju.club.common.OffsetLimitRequest;
 import com.vju.club.config.CacheConfig;
+import com.vju.club.config.RuntimeIntegrationConfig;
+import com.vju.club.service.TelegramAlertService;
+import com.vju.club.service.TelegramAlertService.InlineButton;
+import org.springframework.beans.factory.annotation.Autowired;
 import com.vju.club.dto.EventApprovalDtos.ApproveEventRequest;
 import com.vju.club.dto.EventApprovalDtos.RequestRevisionRequest;
 import com.vju.club.dto.EventApprovalDtos.SubmitApprovalRequest;
@@ -30,6 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -48,6 +53,12 @@ public class EventApprovalServiceImpl {
     private final AuditService auditService;
     private final EventMapper eventMapper;
     private final Clock clock;
+
+    @Autowired(required = false)
+    private TelegramAlertService telegramAlertService;
+
+    @Autowired(required = false)
+    private RuntimeIntegrationConfig runtimeIntegrationConfig;
 
     @Transactional
     @CacheEvict(cacheNames = CacheConfig.CACHE_PUBLIC_EVENTS, allEntries = true)
@@ -78,8 +89,48 @@ public class EventApprovalServiceImpl {
         Event saved = eventRepository.saveAndFlush(event);
 
         notifyYouthUnionApprovers(saved);
+        notifyTelegramApprovalSubmitted(saved, note);
         recordAudit(actor.id(), AuditAction.EVENT_SUBMITTED_FOR_APPROVAL, saved, previous, note);
         return eventMapper.toResponse(saved);
+    }
+
+    private void notifyTelegramApprovalSubmitted(Event event, String note) {
+        if (telegramAlertService == null || runtimeIntegrationConfig == null) return;
+        var cfg = runtimeIntegrationConfig.telegram();
+        if (!cfg.isActive() || !cfg.alertOnEventApproval()) return;
+        boolean hasDates = event.getStartTime() != null && event.getEndTime() != null;
+        String timeStr = hasDates
+                ? event.getStartTime().toString()
+                : (event.getTentativeTimeLabel() != null ? event.getTentativeTimeLabel() : "Chưa chốt lịch");
+        String budgetStr = event.getRequestedBudgetVnd() != null && event.getRequestedBudgetVnd() > 0
+                ? String.format("%,d đ", event.getRequestedBudgetVnd())
+                : "Không đề xuất";
+        String body = """
+                • Mã SK: <code>#EV:%s</code>
+                • Đơn vị: <b>%s</b> (%s)
+                • Sự kiện: <b>%s</b>
+                • Thời gian: <code>%s</code>
+                • Kinh phí đề xuất: <code>%s</code>%s
+                <i>✏️ Reply trực tiếp tin nhắn này để gửi Yêu cầu chỉnh sửa cho CLB.</i>"""
+                .formatted(
+                        event.getId(),
+                        TelegramAlertServiceImpl.escapeHtml(event.getClub().getCode()),
+                        TelegramAlertServiceImpl.escapeHtml(event.getClub().getName()),
+                        TelegramAlertServiceImpl.escapeHtml(event.getTitle()),
+                        TelegramAlertServiceImpl.escapeHtml(timeStr),
+                        TelegramAlertServiceImpl.escapeHtml(budgetStr),
+                        note == null ? "" : "\n• Ghi chú CLB: " + TelegramAlertServiceImpl.escapeHtml(note));
+        List<InlineButton> row1 = new ArrayList<>();
+        row1.add(new InlineButton("✅ Duyệt kế hoạch", "ev:ap:" + event.getId()));
+        if (hasDates) {
+            row1.add(new InlineButton("🚀 Duyệt & Mở ĐK", "ev:ao:" + event.getId()));
+        }
+        List<List<InlineButton>> kb = List.of(row1, List.of(new InlineButton("📋 Hàng đợi duyệt", "menu:queue")));
+        telegramAlertService.sendInteractiveAlertAsync(
+                "event-approval:" + event.getId(),
+                "Đề xuất duyệt sự kiện (" + event.getClub().getCode() + ")",
+                body,
+                kb);
     }
 
     @Transactional(readOnly = true)

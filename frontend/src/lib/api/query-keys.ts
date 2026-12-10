@@ -77,6 +77,7 @@ export const qk = {
   systemInfraHealth: key("system-infra-health"),
   systemSecurityOverview: key("system-security-overview"),
   systemSettings: key("system-settings"),
+  telegramWebhook: key("telegram-webhook"),
   systemMailTemplates: key("system-mail-templates"),
   systemMailLogs: key("system-mail-logs"),
   clubMailConfig: key("club-mail-config"),

@@ -3,6 +3,7 @@ package com.vju.club.error;
 import com.vju.club.config.RuntimeIntegrationConfig;
 import com.vju.club.security.RequestMetadataExtractor;
 import com.vju.club.service.TelegramAlertService;
+import com.vju.club.service.TelegramAlertService.InlineButton;
 import com.vju.club.service.impl.TelegramAlertServiceImpl;
 import jakarta.persistence.OptimisticLockException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -36,6 +37,7 @@ import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -176,11 +178,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             return;
         }
         try {
-            if (runtimeIntegrationConfig != null) {
-                RuntimeIntegrationConfig.EffectiveTelegram tg = runtimeIntegrationConfig.telegram();
-                if (!tg.isActive() || !tg.alertOnServerError()) {
-                    return;
-                }
+            RuntimeIntegrationConfig.EffectiveTelegram tg = runtimeIntegrationConfig != null
+                    ? runtimeIntegrationConfig.telegram()
+                    : null;
+            if (tg != null && (!tg.isActive() || !tg.alertOnServerError())) {
+                return;
             }
             String method = request != null && request.getMethod() != null ? request.getMethod() : "UNKNOWN";
             String uri = request != null && request.getRequestURI() != null ? request.getRequestURI() : "unknown";
@@ -202,7 +204,16 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                             TelegramAlertServiceImpl.escapeHtml(exType),
                             TelegramAlertServiceImpl.escapeHtml(safeMsg),
                             TelegramAlertServiceImpl.escapeHtml(ip == null ? "unknown" : ip));
-            telegramAlertService.sendAlertAsync(dedupeKey, "Lỗi máy chủ (HTTP 500)", htmlBody);
+            if (tg != null && tg.isInteractiveActive()) {
+                telegramAlertService.sendInteractiveAlertAsync(
+                        dedupeKey,
+                        "Lỗi máy chủ (HTTP 500)",
+                        htmlBody,
+                        List.of(List.of(new InlineButton("🏥 Kiểm tra Service", "sys:status"),
+                                new InlineButton("📜 Nhật ký mới nhất", "logs:8"))));
+            } else {
+                telegramAlertService.sendAlertAsync(dedupeKey, "Lỗi máy chủ (HTTP 500)", htmlBody);
+            }
         } catch (Exception alertEx) {
             log.debug("Could not dispatch Telegram 500 alert: {}", alertEx.getMessage());
         }

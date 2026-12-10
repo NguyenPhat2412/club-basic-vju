@@ -256,9 +256,11 @@ public final class ApiPaths {
 
     // System Settings & Audit Logs
     public static final String PUBLIC_SYSTEM_STATUS = "/public/system-status";
+    public static final String PUBLIC_TELEGRAM_WEBHOOK = "/public/telegram/webhook";
     public static final String SYSTEM_SETTINGS = "/system-settings";
     public static final String SYSTEM_SETTINGS_SMTP_TEST = "/system-settings/smtp-test";
     public static final String SYSTEM_SETTINGS_TELEGRAM_TEST = "/system-settings/telegram-test";
+    public static final String SYSTEM_SETTINGS_TELEGRAM_WEBHOOK = "/system-settings/telegram/webhook";
     public static final String SYSTEM_SETTINGS_SECURITY_OVERVIEW = "/system-settings/security-overview";
     public static final String SYSTEM_SETTINGS_DISCONNECT_USER = "/system-settings/online-users/{userId}/sessions";
     public static final String SYSTEM_SETTINGS_INFRA_HEALTH = "/system-settings/infra-health";

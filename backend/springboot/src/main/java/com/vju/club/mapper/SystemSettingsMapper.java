@@ -31,5 +31,8 @@ public interface SystemSettingsMapper {
     @Mapping(
             target = "telegramConfigured",
             expression = "java(settings.getTelegramBotToken() != null && !settings.getTelegramBotToken().isBlank() && settings.getTelegramChatId() != null && !settings.getTelegramChatId().isBlank())")
+    @Mapping(
+            target = "telegramWebhookConfigured",
+            expression = "java(settings.getTelegramWebhookSecret() != null && !settings.getTelegramWebhookSecret().isBlank())")
     SystemSettingsResponse toResponse(SystemSettings settings);
 }
