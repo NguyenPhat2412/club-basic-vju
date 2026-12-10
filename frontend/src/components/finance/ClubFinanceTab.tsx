@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Coins, Download, ExternalLink, Plus, Search, ShieldCheck, Trash2, Wallet, X } from "lucide-react";
 import { financePollApi } from "@/api/club/finance-poll.api";
 import { ClubDuesTab } from "@/components/finance/ClubDuesTab";
@@ -60,6 +60,7 @@ export function ClubFinanceTab({
   const financeQuery = useQuery({
     queryKey: qk.clubFinance(clubId, txTypeFilter, statusFilter, search),
     queryFn: () => financePollApi.clubFinance(clubId, { txType: txTypeFilter, status: statusFilter, search }),
+    placeholderData: keepPreviousData,
     enabled: Boolean(clubId) && canView,
   });
 

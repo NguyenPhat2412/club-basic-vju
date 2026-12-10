@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, Check, Coins, Loader2, Plus, Search, Users, X } from "lucide-react";
 import { financePollApi } from "@/api/club/finance-poll.api";
 import { DataTable } from "@/components/shared/DataTable";
@@ -46,6 +46,7 @@ export function ClubDuesTab({
   const cyclesQuery = useQuery({
     queryKey: qk.clubDuesCycles(clubId),
     queryFn: () => financePollApi.listClubDuesCycles(clubId),
+    placeholderData: keepPreviousData,
     enabled: Boolean(clubId) && canView,
   });
 
@@ -59,6 +60,7 @@ export function ClubDuesTab({
   const paymentsQuery = useQuery({
     queryKey: qk.clubDuesPayments(clubId, activeCycleId),
     queryFn: () => financePollApi.listClubDuesPayments(clubId, activeCycleId),
+    placeholderData: keepPreviousData,
     enabled: Boolean(clubId && activeCycleId && canView),
   });
 

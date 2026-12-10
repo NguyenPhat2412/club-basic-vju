@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, FilterX, Plus } from "lucide-react";
 import { directivesApi } from "@/api/directive/directives.api";
 import { apiModel, type Club, type Department } from "@/lib/api";
@@ -64,18 +64,21 @@ export function DirectivesTab({
         offset: 0,
         limit: 50,
       }),
+    placeholderData: keepPreviousData,
     enabled: Boolean(clubId || isYouthUnionScope),
   });
 
   const clubEventsQuery = useQuery({
     queryKey: qk.clubEvents(clubId, "directives-picker"),
     queryFn: () => apiModel.clubEvents(clubId, { limit: 100 }),
+    placeholderData: keepPreviousData,
     enabled: Boolean(clubId),
   });
 
   const reportQuery = useQuery({
     queryKey: qk.directivesReport(sourceFilter),
     queryFn: () => directivesApi.directivesSummaryReport({ sourceType: sourceFilter }),
+    placeholderData: keepPreviousData,
     enabled: isYouthUnionScope && subView === "report",
   });
 

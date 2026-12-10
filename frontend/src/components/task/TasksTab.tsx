@@ -3,12 +3,11 @@
 import { useMemo, useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { qk } from "@/lib/api/query-keys";
-import { AlertTriangle, ClipboardCheck, FilterX, ListChecks, Plus, Search, X } from "lucide-react";
+import { ClipboardCheck, FilterX, ListChecks, Plus, Search, X } from "lucide-react";
 import { apiModel, Department, Membership, TaskItem } from "@/lib/api";
 import { useSession } from "@/hooks/useSession";
 import { FilterPopover } from "@/components/shared/FilterPopover";
 import { Pagination } from "@/components/shared/Pagination";
-import { StatPillStrip } from "@/components/shared/StatCards";
 import { EmptyState, ErrorState, LoadingRows } from "@/components/shared/States";
 import { describeError } from "@/components/shared/ListPage";
 import { Button } from "@/components/ui/button";
@@ -88,14 +87,21 @@ export function TasksTab({
   });
 
   const summary = useQuery({
-    queryKey: qk.clubTaskSummary(clubId, scopeFilter, effectiveDeptFilter, statusFilter, assigneeFilter, overdueOnly),
-    queryFn: () => apiModel.clubTaskSummary(clubId, { departmentId: effectiveDeptFilter || undefined, clubWideOnly: clubWideOnly || undefined, status: statusFilter || undefined, assigneeId: assigneeFilter || undefined, overdue: overdueOnly ? true : undefined }),
+    queryKey: qk.clubTaskSummary(clubId, scopeFilter, effectiveDeptFilter, assigneeFilter),
+    queryFn: () =>
+      apiModel.clubTaskSummary(clubId, {
+        departmentId: effectiveDeptFilter || undefined,
+        clubWideOnly: clubWideOnly || undefined,
+        assigneeId: assigneeFilter || undefined,
+      }),
+    placeholderData: keepPreviousData,
     enabled: !!clubId,
   });
 
   const clubEvents = useQuery({
     queryKey: qk.clubEvents(clubId, "for-tasks"),
     queryFn: () => apiModel.clubEvents(clubId, { limit: 50 }),
+    placeholderData: keepPreviousData,
     enabled: !!clubId,
   });
 
@@ -203,7 +209,19 @@ export function TasksTab({
 
   const s = summary.data;
 
-  const popoverCount = [scopeFilter !== "ALL" ? scopeFilter : "", deptFilter, assigneeFilter, priorityFilter, statusFilter, overdueOnly ? "1" : ""].filter(Boolean).length;
+  const popoverCount = [scopeFilter !== "ALL" ? scopeFilter : "", deptFilter, assigneeFilter, priorityFilter].filter(Boolean).length;
+  const statusSelectValue = overdueOnly ? "OVERDUE" : statusFilter;
+
+  const handleStatusSelect = (val: string) => {
+    if (val === "OVERDUE") {
+      setOverdueOnly(true);
+      setStatusFilter("");
+    } else {
+      setOverdueOnly(false);
+      setStatusFilter(val);
+    }
+    setOffset(0);
+  };
 
   return (
     <div className="flex flex-1 flex-col">
@@ -223,6 +241,21 @@ export function TasksTab({
               </button>
             )}
           </div>
+          <Select
+            aria-label="Lọc trạng thái công việc"
+            value={statusSelectValue}
+            onChange={(e) => handleStatusSelect(e.target.value)}
+            className="h-8 w-full text-xs sm:w-44"
+          >
+            <option value="">{s ? `Tất cả (${s.total})` : "Tất cả trạng thái"}</option>
+            <option value="TODO">{s ? `Chưa bắt đầu (${s.todoCount})` : "Chưa bắt đầu"}</option>
+            <option value="IN_PROGRESS">{s ? `Đang làm (${s.inProgressCount})` : "Đang làm"}</option>
+            <option value="DONE">{s ? `Chờ nghiệm thu (${s.doneCount})` : "Chờ nghiệm thu"}</option>
+            <option value="COMPLETED">{s ? `Đã xong (${s.completedCount})` : "Đã xong"}</option>
+            <option value="OVERDUE">{s ? `Quá hạn (${s.overdueCount})` : "Quá hạn"}</option>
+            <option value="CANCELLED">Đã huỷ</option>
+          </Select>
+
           <Select
             aria-label="Lọc theo sự kiện"
             value={eventFilter}
@@ -251,21 +284,11 @@ export function TasksTab({
                 </Select>
               </FormField>
             )}
-            <div className="grid grid-cols-2 gap-2">
-              <FormField label="Ưu tiên" hideIndicator>
-                <Select aria-label="Lọc mức ưu tiên" value={priorityFilter} onChange={(e) => { setPriorityFilter(e.target.value); setOffset(0); }} className="h-8 text-xs">
-                  <option value="">Mọi ưu tiên</option><option value="HIGH">Cao (HIGH)</option><option value="MEDIUM">Trung bình</option><option value="LOW">Thấp (LOW)</option>
-                </Select>
-              </FormField>
-              <FormField label="Trạng thái" hideIndicator>
-                <Select aria-label="Lọc trạng thái công việc" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setOffset(0); }} className="h-8 text-xs">
-                  <option value="">Tất cả trạng thái</option><option value="TODO">Chưa bắt đầu</option><option value="IN_PROGRESS">Đang thực hiện</option><option value="DONE">Chờ nghiệm thu</option><option value="COMPLETED">Đã nghiệm thu</option><option value="CANCELLED">Đã huỷ</option>
-                </Select>
-              </FormField>
-            </div>
-            <Button size="sm" variant={overdueOnly ? "destructive" : "outline"} onClick={() => { setOverdueOnly((v) => !v); setOffset(0); }} className="h-8 w-full">
-              <AlertTriangle size={13} /> {overdueOnly ? "Đang lọc: Chỉ việc quá hạn" : "Chỉ hiện công việc quá hạn"}
-            </Button>
+            <FormField label="Ưu tiên" hideIndicator>
+              <Select aria-label="Lọc mức ưu tiên" value={priorityFilter} onChange={(e) => { setPriorityFilter(e.target.value); setOffset(0); }} className="h-8 text-xs">
+                <option value="">Mọi ưu tiên</option><option value="HIGH">Cao (HIGH)</option><option value="MEDIUM">Trung bình</option><option value="LOW">Thấp (LOW)</option>
+              </Select>
+            </FormField>
           </FilterPopover>
           {hasActiveFilter && <Button size="sm" variant="outline" onClick={resetFilters} title="Xoá bộ lọc" aria-label="Xoá bộ lọc" className="size-8 p-0"><FilterX size={14} /></Button>}
         </div>
@@ -274,8 +297,8 @@ export function TasksTab({
           <TaskViewToggle value={viewMode} onChange={setViewMode} />
           {canCreate && (
             <div className="flex items-center gap-1.5">
-              <Button size="sm" variant="outline" onClick={() => setTemplateOpen(true)} title="Tạo bộ việc từ mẫu checklist" className="h-8 shrink-0 px-2.5">
-                <ListChecks size={14} /> Mẫu việc
+              <Button size="sm" variant="outline" onClick={() => setTemplateOpen(true)} title="Tạo bộ việc từ mẫu checklist" aria-label="Mẫu việc" className="size-8 shrink-0 p-0">
+                <ListChecks size={14} />
               </Button>
               <Button size="sm" onClick={() => { setCreating(true); setForm({ ...EMPTY_TASK_FORM, departmentId: !createDeptScope.all && allowedCreateDepts[0] ? allowedCreateDepts[0].id : "" }); }} title="Giao công việc mới" className="h-8 shrink-0 px-2.5">
                 <Plus size={14} /> Giao việc
@@ -285,20 +308,7 @@ export function TasksTab({
         </div>
       </div>
 
-      {s && (
-        <StatPillStrip
-          items={[
-            { label: "Tổng", value: s.total, active: !statusFilter && !overdueOnly, onClick: () => { setStatusFilter(""); setOverdueOnly(false); setOffset(0); } },
-            { label: "Chưa bắt đầu", value: s.todoCount, active: statusFilter === "TODO" && !overdueOnly, onClick: () => { setStatusFilter((v) => (v === "TODO" ? "" : "TODO")); setOverdueOnly(false); setOffset(0); } },
-            { label: "Đang làm", value: s.inProgressCount, active: statusFilter === "IN_PROGRESS" && !overdueOnly, onClick: () => { setStatusFilter((v) => (v === "IN_PROGRESS" ? "" : "IN_PROGRESS")); setOverdueOnly(false); setOffset(0); } },
-            { label: "Chờ nghiệm thu", value: s.doneCount, tone: "primary", active: statusFilter === "DONE" && !overdueOnly, onClick: () => { setStatusFilter((v) => (v === "DONE" ? "" : "DONE")); setOverdueOnly(false); setOffset(0); } },
-            { label: "Đã xong", value: s.completedCount, tone: "primary", active: statusFilter === "COMPLETED" && !overdueOnly, onClick: () => { setStatusFilter((v) => (v === "COMPLETED" ? "" : "COMPLETED")); setOverdueOnly(false); setOffset(0); } },
-            { label: "Quá hạn", value: s.overdueCount, tone: "danger", active: overdueOnly, onClick: () => { setOverdueOnly((v) => { const next = !v; if (next) setStatusFilter(""); return next; }); setOffset(0); } },
-          ]}
-        />
-      )}
-
-      {tasks.isPending ? (
+      {tasks.isPending && !tasks.data ? (
         <LoadingRows />
       ) : tasks.isError ? (
         <ErrorState message={describeError(tasks.error)} onRetry={() => tasks.refetch()} />

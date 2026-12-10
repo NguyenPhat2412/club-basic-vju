@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { qk } from "@/lib/api/query-keys";
 import {
   BarChart3,
@@ -67,6 +67,7 @@ export function OverviewTab({
         from: toStartIso(fromDate),
         to: toEndIso(toDate),
       }),
+    placeholderData: keepPreviousData,
     enabled: !!clubId && isValidRange,
   });
 
@@ -81,7 +82,7 @@ export function OverviewTab({
     setPresetKey(key);
   };
 
-  if (stats.isPending) return <LoadingRows rows={4} />;
+  if (stats.isPending && !stats.data) return <LoadingRows rows={4} />;
   if (stats.isError) return <ErrorState message={describeError(stats.error)} onRetry={() => stats.refetch()} />;
   if (!stats.data) return <EmptyState icon={<BarChart3 />} title="Chưa có dữ liệu thống kê câu lạc bộ" />;
 
