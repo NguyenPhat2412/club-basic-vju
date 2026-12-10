@@ -7,7 +7,7 @@ import { ArrowUpRight, Calendar, CheckCircle2, ClipboardCheck, MapPin, MessageSq
 import { apiModel, type ClubEvent } from "@/lib/api";
 import { qk } from "@/lib/api/query-keys";
 import { describeError } from "@/components/shared/ListPage";
-import { Badge, CountBadge } from "@/components/ui/badge";
+import { CountBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
@@ -65,7 +65,7 @@ export function DashboardApprovalQueueSection({ enabled }: { enabled: boolean })
   return (
     <section
       data-ui="dashboard-approval-queue"
-      className="min-w-0 overflow-hidden rounded-xl border border-primary/25 bg-card shadow-2xs"
+      className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-card shadow-2xs"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 bg-white px-4 py-3">
         <div className="flex min-w-0 items-center gap-2">
@@ -97,34 +97,39 @@ export function DashboardApprovalQueueSection({ enabled }: { enabled: boolean })
             {items.map((ev) => {
               const isRevising = revisionEventId === ev.id;
               return (
-                <div key={ev.id} className="space-y-2 py-3 first:pt-0 last:pb-0">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
+                <div key={ev.id} className="space-y-2 py-3.5 first:pt-0 last:pb-0">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="min-w-0 flex-1 space-y-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <Badge tone="primary" dot={false}>{ev.clubCode || "CLB"}</Badge>
-                        {ev.trainingPoints != null && (
-                          <Badge tone="neutral" dot={false}>+{ev.trainingPoints} ĐRL</Badge>
-                        )}
-                        <Link
-                          href={`/management?tab=events&clubId=${ev.clubId}`}
-                          className="truncate text-xs font-bold text-foreground hover:text-primary"
-                        >
-                          {ev.title}
-                        </Link>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
+                      <Link
+                        href={`/management?tab=events&clubId=${ev.clubId}`}
+                        className="block truncate text-[13.5px] font-semibold tracking-tight text-slate-900 transition-colors hover:text-primary"
+                      >
+                        {ev.title}
+                      </Link>
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500">
+                        <span className="font-semibold text-slate-700">{ev.clubCode || "CLB"}</span>
+                        <span aria-hidden="true" className="text-slate-300">·</span>
                         <span className="inline-flex items-center gap-1">
-                          <Calendar size={11} />{" "}
+                          <Calendar size={12} className="text-slate-400" />
                           {ev.startTime ? formatDateTime(ev.startTime) : (ev.tentativeTimeLabel || "Chưa chốt lịch")}
                         </span>
                         {ev.location && (
-                          <span className="inline-flex items-center gap-1 truncate">
-                            <MapPin size={11} /> {ev.location}
-                          </span>
+                          <>
+                            <span aria-hidden="true" className="text-slate-300">·</span>
+                            <span className="inline-flex items-center gap-1 truncate">
+                              <MapPin size={12} className="text-slate-400" /> {ev.location}
+                            </span>
+                          </>
+                        )}
+                        {ev.trainingPoints != null && (
+                          <>
+                            <span aria-hidden="true" className="text-slate-300">·</span>
+                            <span className="font-semibold text-primary">+{ev.trainingPoints} ĐRL</span>
+                          </>
                         )}
                       </div>
                       {ev.approvalNote && (
-                        <p className="text-[11px] text-slate-600">Ghi chú CLB: {ev.approvalNote}</p>
+                        <p className="text-xs text-slate-600">Ghi chú CLB: {ev.approvalNote}</p>
                       )}
                     </div>
 

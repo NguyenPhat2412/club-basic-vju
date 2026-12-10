@@ -153,7 +153,7 @@ export function GoogleSignInButton({
         size: "large",
         text: "signin_with",
         shape: "rectangular",
-        logo_alignment: "left",
+        logo_alignment: "center",
         locale: "vi",
         width: targetWidth,
       });

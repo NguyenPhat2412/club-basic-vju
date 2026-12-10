@@ -125,5 +125,75 @@ export function createDashboardDynamicPatterns(
       en: (_, title) => `Progress Update: ${title}`,
       ja: (_, title) => `進捗更新: ${title}`,
     },
+    {
+      pattern: /^Khám phá\s*\((\d+)\)$/i,
+      en: (_, count) => `Discover (${count})`,
+      ja: (_, count) => `探す (${count})`,
+    },
+    {
+      pattern: /^Của tôi\s*\((\d+)\)$/i,
+      en: (_, count) => `Mine (${count})`,
+      ja: (_, count) => `参加予定 (${count})`,
+    },
+    {
+      pattern: /^Tất cả\s+(\d+)\s+đơn vị$/i,
+      en: (_, count) => `All ${count} units`,
+      ja: (_, count) => `全 ${count} 団体`,
+    },
+    {
+      pattern: /^Toàn trường\s*\((\d+)\s+đơn vị\)$/i,
+      en: (_, count) => `University-wide (${count} units)`,
+      ja: (_, count) => `全学（${count} 団体）`,
+    },
+    {
+      pattern: /^(\d+)\s+CLB\s*·\s*(\d+)\s+ĐTN$/i,
+      en: (_, clubs, yu) => `${clubs} Clubs · ${yu} Youth Union`,
+      ja: (_, clubs, yu) => `${clubs} クラブ · ${yu} 青年団`,
+    },
+    {
+      pattern: /^Hoạt động chung\s*\((\d+)\)$/i,
+      en: (_, count) => `General Activities (${count})`,
+      ja: (_, count) => `一般活動 (${count})`,
+    },
+    {
+      pattern: /^Thường kỳ nội bộ\s*\((\d+)\)$/i,
+      en: (_, count) => `Internal Recurring (${count})`,
+      ja: (_, count) => `定例部内活動 (${count})`,
+    },
+    {
+      pattern: /^Việc được giao\s*\((\d+)\)$/i,
+      en: (_, count) => `Assigned Tasks (${count})`,
+      ja: (_, count) => `担当タスク (${count})`,
+    },
+    {
+      pattern: /^Lịch cá nhân\s*\((\d+)\)$/i,
+      en: (_, count) => `Personal Schedule (${count})`,
+      ja: (_, count) => `個人スケジュール (${count})`,
+    },
+    {
+      pattern: /^Toàn bộ\s+(\d+)\s+phân hệ$/i,
+      en: (_, count) => `All ${count} modules`,
+      ja: (_, count) => `全 ${count} モジュール`,
+    },
+    {
+      pattern: /^(\d+)\s+sự kiện đã chốt sổ$/i,
+      en: (_, count) => `${count} locked events`,
+      ja: (_, count) => `確定済イベント ${count} 件`,
+    },
+    {
+      pattern: /^Cộng tác:\s*(.+)$/i,
+      en: (_, partners) => `Co-hosts: ${translate(partners, 'en')}`,
+      ja: (_, partners) => `共催: ${translate(partners, 'ja')}`,
+    },
+    {
+      pattern: /^Đăng nhập bằng Google\s*\((@.+)\)$/i,
+      en: (_, domain) => `Sign in with Google (${domain})`,
+      ja: (_, domain) => `Google でログイン (${domain})`,
+    },
+    {
+      pattern: /^PNG, JPG, WEBP, GIF\s*·\s*tối đa\s+(\d+)\s+MB$/i,
+      en: (_, mb) => `PNG, JPG, WEBP, GIF · max ${mb} MB`,
+      ja: (_, mb) => `PNG, JPG, WEBP, GIF · 最大 ${mb} MB`,
+    },
   ];
 }

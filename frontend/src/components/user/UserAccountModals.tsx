@@ -307,14 +307,14 @@ export function DeleteUserAccountModal({
                 Nếu tài khoản <b>chưa phát sinh dữ liệu nghiệp vụ</b>, hệ thống xoá vật lý hoàn toàn bản ghi.
               </li>
               <li>
-                Nếu tài khoản <b>đã có lịch sử</b> (đơn tuyển, thành viên, sự kiện, điểm danh, công việc, tài liệu hoặc audit), hệ thống tự động <b>ẩn danh PII</b>, thu hồi quyền/phiên đăng nhập và giữ nguyên 100% lịch sử CLB.
+                Nếu tài khoản <b>đã có lịch sử</b> (đơn tuyển, thành viên, sự kiện, điểm danh, công việc, tài liệu hoặc nhật ký), hệ thống tự động <b>ẩn danh thông tin cá nhân</b>, thu hồi quyền/phiên đăng nhập và giữ nguyên 100% lịch sử CLB.
               </li>
             </ul>
           </div>
           <Checkbox
             checked={forceAnonymize}
             onChange={setForceAnonymize}
-            label="Buộc ẩn danh PII thay vì xoá vật lý ngay cả khi tài khoản chưa phát sinh lịch sử"
+            label="Buộc ẩn danh thông tin cá nhân thay vì xoá hoàn toàn ngay cả khi tài khoản chưa phát sinh lịch sử"
           />
           {deleteAccount.error && <p className="text-xs text-destructive">{describeError(deleteAccount.error)}</p>}
         </div>

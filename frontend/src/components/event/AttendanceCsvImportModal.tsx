@@ -139,7 +139,7 @@ export function AttendanceCsvImportModal({
           <span className="font-semibold text-foreground">
             {fileName ? `Đã chọn: ${fileName} (${table.rows.length} dòng)` : "Chọn tệp .CSV từ Google Forms hoặc Excel"}
           </span>
-          <span className="text-[11px] text-muted-foreground">Hỗ trợ UTF-8 BOM, tự nhận diện cột MSSV, Email, Họ tên, Trạng thái</span>
+          <span className="text-[11px] text-muted-foreground">Hỗ trợ file Excel/CSV tiếng Việt, tự nhận diện cột MSSV, Email, Họ tên, Trạng thái</span>
         </button>
 
         {localError && (

@@ -181,22 +181,22 @@ export function SidebarNav({
         onClickCapture={handleAnchorCapture}
         className="flex h-full w-72 max-w-[86vw] select-none flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground shadow-xl"
       >
-        <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-sidebar-border px-3">
-          <Link href="/home" onClick={onCloseMobile} className="flex min-w-0 items-center gap-2" aria-label="VJU ClubHub">
+        <div className="vju-seigaiha-bar relative flex h-12 shrink-0 items-center justify-between gap-2 px-3 shadow-sm">
+          <Link href="/home" onClick={onCloseMobile} className="relative z-10 flex min-w-0 items-center gap-2" aria-label="VJU ClubHub">
             <Image
               src="/images/vju-logo.png"
               alt="Logo Trường Đại học Việt Nhật (VJU)"
-              width={26}
-              height={26}
-              className="size-7 shrink-0 rounded-full bg-background p-0.5 object-contain shadow-2xs ring-1 ring-border/70"
+              width={28}
+              height={28}
+              className="size-7 shrink-0 rounded-full bg-white p-0.5 object-contain shadow-sm"
             />
-            <span className="truncate text-xs font-bold tracking-tight text-sidebar-foreground">VJU ClubHub</span>
+            <span className="truncate text-xs font-bold tracking-tight text-white">VJU ClubHub</span>
           </Link>
           <button
             type="button"
             aria-label={tr("Đóng menu")}
             onClick={onCloseMobile}
-            className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
+            className="relative z-10 flex size-7 shrink-0 items-center justify-center rounded-md text-white/85 transition-colors hover:bg-white/15 hover:text-white"
           >
             <X size={15} />
           </button>
@@ -214,15 +214,19 @@ export function SidebarNav({
                   : "font-medium text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground",
               )}
             >
-              <LayoutDashboard size={15} className="shrink-0" />
+              <span className="flex size-4 shrink-0 items-center justify-center">
+                <LayoutDashboard size={15} />
+              </span>
               <span className="truncate">{tr("Tổng quan")}</span>
             </Link>
           )}
 
           {allGroups.map((group) => (
             <div key={group.id} className="space-y-1">
-              <div className="flex items-center gap-2 px-2 pt-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                <span className="shrink-0 opacity-80">{group.icon}</span>
+              <div className="flex items-center gap-2.5 px-2.5 pt-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                <span className="flex size-4 shrink-0 items-center justify-center opacity-80 [&_svg]:size-3.5">
+                  {group.icon}
+                </span>
                 <span className="truncate">{group.label}</span>
               </div>
               <ul className="space-y-0.5">
@@ -241,13 +245,15 @@ export function SidebarNav({
                             : "font-medium text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-foreground",
                         )}
                       >
-                        <span className="flex min-w-0 items-center gap-2">
-                          <span
-                            className={cn(
-                              "size-1.5 shrink-0 rounded-full",
-                              active ? "bg-primary" : "bg-muted-foreground/35",
-                            )}
-                          />
+                        <span className="flex min-w-0 items-center gap-2.5">
+                          <span className="flex size-4 shrink-0 items-center justify-center">
+                            <span
+                              className={cn(
+                                "size-1.5 rounded-full",
+                                active ? "bg-primary" : "bg-muted-foreground/35",
+                              )}
+                            />
+                          </span>
                           <span className="truncate">{item.label}</span>
                         </span>
                         {badge > 0 && (
@@ -265,7 +271,7 @@ export function SidebarNav({
         </nav>
 
         {user && (
-          <div className="border-t border-sidebar-border p-2.5">
+          <div className="border-t border-sidebar-border px-3 py-2.5">
             <div className="flex items-center justify-between gap-2 rounded-lg bg-muted/50 px-2.5 py-1.5">
               <Link href="/profile" onClick={onCloseMobile} className="flex min-w-0 flex-1 items-center gap-2">
                 <UserAvatar avatarUrl={user.avatarUrl} name={user.fullName} email={user.email} size="xs" rounded="full" />
@@ -299,14 +305,14 @@ export function SidebarNav({
       onClickCapture={handleAnchorCapture}
       className="flex h-full w-14 shrink-0 select-none flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground"
     >
-      <div className="flex h-11 shrink-0 items-center justify-center border-b border-sidebar-border px-2">
-        <Link href="/home" onClick={onCloseMobile} className="flex shrink-0 items-center" aria-label="VJU ClubHub">
+      <div className="vju-seigaiha-bar relative z-10 -mr-px flex h-12 shrink-0 items-center justify-center px-2 shadow-sm">
+        <Link href="/home" onClick={onCloseMobile} className="relative z-10 flex shrink-0 items-center" aria-label="VJU ClubHub">
           <Image
             src="/images/vju-logo.png"
             alt="Logo Trường Đại học Việt Nhật (VJU)"
-            width={30}
-            height={30}
-            className="size-8 shrink-0 rounded-full bg-background p-0.5 object-contain shadow-2xs ring-1 ring-border/70"
+            width={32}
+            height={32}
+            className="size-8 shrink-0 rounded-full bg-white p-0.5 object-contain shadow-sm"
           />
         </Link>
       </div>

@@ -63,7 +63,7 @@ export function AuthModalRegisterForm({
   };
 
   return (
-    <form noValidate onSubmit={submitRegister} className="mt-4 flex flex-1 flex-col justify-between gap-3">
+    <form noValidate onSubmit={submitRegister} className="mt-4 grid gap-3.5">
       <div className="grid gap-2.5 sm:gap-3">
         <div className="grid gap-2.5 sm:grid-cols-2 sm:gap-3">
           <FormField label="Họ và tên" required error={registerErrors.fullName}>
@@ -120,7 +120,7 @@ export function AuthModalRegisterForm({
           <VjuButtonOrnament variant="pill" tone="onPrimary" />
           <span className="relative z-10 inline-flex items-center justify-center gap-2">
             <UserPlus size={15} />
-            {loading ? "ĐANG KHỞI TẠO TÀI KHOẢN…" : "HÃY GIA NHẬP NGAY"}
+            {loading ? "Đang tạo tài khoản…" : "Tạo tài khoản"}
             <ArrowRight size={15} />
           </span>
         </button>

@@ -80,10 +80,11 @@ export function ModalShell({
         onSubmit={submit}
         onMouseDown={(e) => e.stopPropagation()}
         className={cn(
-          "flex max-h-[90dvh] w-full flex-col rounded-t-2xl bg-card shadow-2xl sm:h-full sm:max-h-none sm:rounded-none sm:slide-in-right",
+          "flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-card shadow-2xl sm:h-full sm:max-h-none sm:rounded-none sm:slide-in-right",
           sizes[size],
         )}
       >
+        <div aria-hidden="true" className="vju-seigaiha-bar relative h-1.5 w-full shrink-0" />
         <div className="flex min-h-14 items-center justify-between gap-3 border-b border-border/50 px-5 py-4 sm:px-6">
           <h3 className="flex min-w-0 items-center gap-2.5 text-[15px] font-bold text-foreground">
             {icon && (
@@ -154,8 +155,9 @@ export function EntityDrawer({
         aria-modal="true"
         aria-label={title}
         onMouseDown={(e) => e.stopPropagation()}
-        className="flex h-full w-full max-w-full flex-col bg-card shadow-2xl sm:max-w-xl md:max-w-2xl slide-in-right"
+        className="flex h-full w-full max-w-full flex-col overflow-hidden bg-card shadow-2xl sm:max-w-xl md:max-w-2xl slide-in-right"
       >
+        <div aria-hidden="true" className="vju-seigaiha-bar relative h-1.5 w-full shrink-0" />
         <div className="flex min-h-14 items-center justify-between gap-3 border-b border-border/50 px-5 py-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
             {icon && (

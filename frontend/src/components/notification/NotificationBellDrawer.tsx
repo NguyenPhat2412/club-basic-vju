@@ -38,10 +38,8 @@ type NotifFilter = "all" | "unread" | "chat" | "club" | "ops";
 export function NotificationBellDrawer({
   active = false,
   size = "sm",
-}: {
-  active?: boolean;
-  size?: "sm" | "md";
-}) {
+  tone = "default",
+}: { active?: boolean; size?: "sm" | "md"; tone?: "default" | "onPrimary" }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const session = useOptionalSession();
@@ -134,16 +132,17 @@ export function NotificationBellDrawer({
           list.refetch();
         }}
         className={cn(
-          "relative grid shrink-0 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-primary",
-          size === "md" ? "size-9 text-slate-700" : "size-8",
-          (active || open) && "border-primary/30 bg-primary/8 text-primary"
+          "relative grid shrink-0 place-items-center rounded-lg border transition-colors",
+          tone === "onPrimary"
+            ? "border-white/20 bg-white/10 text-white/90 hover:border-white/35 hover:bg-white/20 hover:text-white"
+            : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-primary",
+          size === "md" ? "size-9" : "size-8",
+          (active || open) && (tone === "onPrimary" ? "border-white/40 bg-white/25 text-white" : "border-primary/30 bg-primary/8 text-primary"),
         )}
       >
         <Bell size={size === "md" ? 17 : 15} />
         {unreadCount > 0 && (
-          <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9.5px] font-bold leading-none text-white shadow-2xs">
-            {unreadCount > 99 ? "99+" : unreadCount}
-          </span>
+          <span className={cn("absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9.5px] font-bold leading-none shadow-2xs", tone === "onPrimary" ? "bg-amber-300 text-slate-950 ring-2 ring-primary" : "bg-primary text-white")}>{unreadCount > 99 ? "99+" : unreadCount}</span>
         )}
       </button>
 
@@ -159,8 +158,9 @@ export function NotificationBellDrawer({
               aria-modal="true"
               aria-label="Thông báo hệ thống"
               onMouseDown={(e) => e.stopPropagation()}
-              className="slide-in-right flex h-full w-full max-w-md flex-col border-l border-slate-200 bg-white shadow-2xl"
+              className="slide-in-right flex h-full w-full max-w-md flex-col overflow-hidden border-l border-slate-200 bg-white shadow-2xl"
             >
+              <div aria-hidden="true" className="vju-seigaiha-bar relative h-1.5 w-full shrink-0" />
               <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-slate-50/80 px-4 py-3.5 sm:px-5">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">

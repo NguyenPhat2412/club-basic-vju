@@ -72,6 +72,8 @@ app:
   # sent over HTTPS, so the local profile turns this off.
   session:
     cookie-secure: ${SESSION_COOKIE_SECURE:true}
+    # jdbc (local/test default) or redis (production — eliminates PostgreSQL spring_session BYTEA writes).
+    store: ${SESSION_STORE:jdbc}
   # Sign in with a school Google account. Off while GOOGLE_CLIENT_ID is empty. When on, emails on the
   # allowed domains must sign in with Google (password login is refused for them), accounts on those domains
   # need no password, and an account with a student code must use one of those domains.
@@ -149,3 +151,11 @@ app:
     chat-id: ${TELEGRAM_CHAT_ID:}
     thread-id: ${TELEGRAM_THREAD_ID:}
     api-base-url: ${TELEGRAM_API_BASE_URL:https://api.telegram.org}
+  retention:
+    enabled: ${DB_RETENTION_ENABLED:true}
+    cron: ${DB_RETENTION_CRON:0 15 3 * * *}
+    read-notification-days: ${RETENTION_READ_NOTIFICATION_DAYS:90}
+    all-notification-days: ${RETENTION_ALL_NOTIFICATION_DAYS:365}
+    email-log-days: ${RETENTION_EMAIL_LOG_DAYS:180}
+    otp-days: ${RETENTION_OTP_DAYS:7}
+    batch-size: ${RETENTION_BATCH_SIZE:5000}

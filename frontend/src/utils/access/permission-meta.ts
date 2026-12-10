@@ -79,7 +79,7 @@ export const PERMISSION_META: Record<string, { label: string; description: strin
 
   // Chứng nhận điện tử
   "certificate.view": { label: "Xem & đối soát chứng nhận điện tử", description: "Xem danh sách, thống kê và tiến độ xác nhận chứng nhận đã phát hành" },
-  "certificate.issue": { label: "Phát hành & nhắc xác nhận chứng nhận", description: "Cấp chứng nhận điện tử sau khi khoá sổ SHA-256 và gửi nhắc xác nhận qua thông báo/Email" },
+  "certificate.issue": { label: "Phát hành & nhắc xác nhận chứng nhận", description: "Cấp chứng nhận điện tử sau khi chốt sổ điểm danh và gửi nhắc xác nhận qua thông báo/Email" },
   "certificate.template": { label: "Quản lý phôi ảnh chứng nhận", description: "Tải lên, thay đổi hoặc xoá phôi mẫu chứng nhận riêng cho từng sự kiện" },
   "certificate.revoke": { label: "Thu hồi chứng nhận đã cấp", description: "Huỷ hiệu lực chứng nhận điện tử kèm lý do bắt buộc và lưu nhật ký kiểm toán" },
 

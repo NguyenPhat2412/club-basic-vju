@@ -4,7 +4,7 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { qk } from "@/lib/api/query-keys";
-import { ArrowRight, LockKeyhole, X } from "lucide-react";
+import { ArrowRight, LockKeyhole } from "lucide-react";
 import { ApiError, apiModel, type AuthUserEnvelope } from "@/lib/api";
 import { describeError } from "@/components/shared/ListPage";
 import { GoogleSignInButton, OrDivider, useGoogleSignIn } from "@/components/shared/GoogleSignInButton";
@@ -156,24 +156,10 @@ function AuthModalDialog({
     }
   };
 
-  const eyebrow =
-    mode === "login"
-      ? "KHU VỰC THÀNH VIÊN"
-      : mode === "forgot"
-        ? "KHÔI PHỤC TÀI KHOẢN"
-        : "THÀNH VIÊN MỚI · VJU CLUBHUB";
-
-  const heading =
-    mode === "login"
-      ? "Đăng nhập hệ thống"
-      : mode === "forgot"
-        ? "Quên mật khẩu đăng nhập"
-        : "Hãy gia nhập cộng đồng CLB";
-
   return (
     <>
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/65 p-2.5 sm:p-4 lg:p-6 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/60 p-3 sm:p-5 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
@@ -181,87 +167,73 @@ function AuthModalDialog({
     >
       <div
         className={cn(
-          "relative my-auto max-h-[92dvh] w-full overflow-y-auto rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl",
-          mode === "forgot"
-            ? "max-w-[400px]"
-            : "grid max-w-[432px] md:min-h-[595px] md:max-w-[718px] md:grid-cols-[270px_1fr] md:overflow-hidden lg:max-w-[830px] lg:grid-cols-[374px_1fr]",
+          "relative my-auto max-h-[92dvh] w-full overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl",
+          mode === "register" ? "max-w-[480px]" : "max-w-[432px]",
         )}
         onClick={(event) => event.stopPropagation()}
       >
-        {mode !== "forgot" && <AuthModalBanner mode={mode} onClose={handleClose} />}
+        <AuthModalBanner mode={mode} onClose={handleClose} />
 
-        <div
-          className={cn(
-            "flex flex-col justify-between md:max-h-[92dvh] md:overflow-y-auto",
-            mode === "forgot" ? "p-5" : "p-4 sm:p-6 lg:p-7",
-          )}
-        >
-          <div>
-            <div className={cn("items-start justify-between gap-3", mode === "forgot" ? "flex" : "hidden md:flex")}>
-              <div>
-                <p className="text-[10.5px] font-bold uppercase tracking-[.14em] text-primary">
-                  {mode === "forgot" ? "MÃ OTP BẢO MẬT" : eyebrow}
-                </p>
-                <h2
-                  id="auth-modal-title"
-                  className={cn(
-                    "mt-0.5 font-extrabold tracking-tight text-slate-900",
-                    mode === "forgot" ? "text-lg" : "text-xl lg:text-2xl",
-                  )}
-                >
-                  {mode === "forgot" ? "Đặt lại mật khẩu" : heading}
-                </h2>
-              </div>
+        <div className="max-h-[calc(92dvh-132px)] overflow-y-auto px-5 pb-6 pt-5 sm:px-7">
+          {mode !== "forgot" && (
+            <div className="grid grid-cols-2 rounded-xl bg-slate-100 p-1">
               <button
                 type="button"
-                onClick={handleClose}
-                aria-label="Đóng cửa sổ"
-                className="grid size-8 shrink-0 place-items-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
+                onClick={() => switchMode("login")}
+                className={cn(
+                  "rounded-lg py-2 text-xs font-bold transition-all sm:text-sm",
+                  mode === "login" ? "bg-white text-primary shadow-2xs" : "text-slate-600 hover:text-slate-900",
+                )}
               >
-                <X size={16} />
+                Đăng nhập
+              </button>
+              <button
+                type="button"
+                onClick={() => switchMode("register")}
+                className={cn(
+                  "rounded-lg py-2 text-xs font-bold transition-all sm:text-sm",
+                  mode === "register" ? "bg-white text-primary shadow-2xs" : "text-slate-600 hover:text-slate-900",
+                )}
+              >
+                Đăng ký
               </button>
             </div>
+          )}
 
-            {mode !== "forgot" && (
-              <div className="grid grid-cols-2 rounded-xl bg-slate-100 p-1 md:mt-4">
-                <button
-                  type="button"
-                  onClick={() => switchMode("login")}
-                  className={cn(
-                    "rounded-lg py-2 text-xs font-bold transition-all sm:text-sm",
-                    mode === "login" ? "bg-white text-primary shadow-2xs" : "text-slate-600 hover:text-slate-900",
-                  )}
-                >
-                  Đăng nhập
-                </button>
-                <button
-                  type="button"
-                  onClick={() => switchMode("register")}
-                  className={cn(
-                    "rounded-lg py-2 text-xs font-bold transition-all sm:text-sm",
-                    mode === "register" ? "bg-white text-primary shadow-2xs" : "text-slate-600 hover:text-slate-900",
-                  )}
-                >
-                  Hãy gia nhập (Đăng ký)
-                </button>
-              </div>
-            )}
-
-            {googleOn && (
-              <div className={cn("mt-4 grid gap-2", mode === "forgot" && "hidden")}>
-                <p className="truncate whitespace-nowrap text-center text-xs font-medium text-slate-600">
-                  Sinh viên VJU: Đăng nhập nhanh bằng email{" "}
-                  <span className="font-semibold text-slate-800">@{allowedDomain}</span>
-                </p>
-                <GoogleSignInButton
-                  onSignedIn={handleAuthSuccess}
-                  onTwoFactorRequired={(credential) => setTwoFactorChallenge({ googleCredential: credential })}
-                  width={400}
-                />
-                <OrDivider />
-              </div>
-            )}
-          </div>
+          {mode !== "forgot" && (
+            <div className="mt-4 grid gap-2.5">
+              {googleOn ? (
+                <div className="flex flex-col items-center gap-2">
+                  <GoogleSignInButton
+                    onSignedIn={handleAuthSuccess}
+                    onTwoFactorRequired={(credential) => setTwoFactorChallenge({ googleCredential: credential })}
+                    width={400}
+                  />
+                  <p className="text-center text-[11px] text-slate-500">
+                    Sinh viên VJU khuyến nghị đăng nhập nhanh bằng email{" "}
+                    <span className="font-semibold text-slate-700">@{allowedDomain}</span>
+                  </p>
+                </div>
+              ) : (
+                <div className="flex flex-col items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled
+                    className="flex h-10 w-full cursor-not-allowed items-center justify-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-4 text-xs font-semibold text-slate-500"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 shrink-0 fill-current">
+                      <path d="M21.8 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.5c-.2 1.2-1 2.3-2.1 3v2.5h3.4c2-1.8 3-4.5 3-7.3zM12 22c2.8 0 5.1-.9 6.8-2.5l-3.4-2.5c-.9.6-2.1 1-3.4 1-2.6 0-4.9-1.8-5.7-4.2H2.8v2.6C4.5 19.8 8 22 12 22zM6.3 13.8c-.2-.6-.3-1.2-.3-1.8s.1-1.2.3-1.8V7.6H2.8C2.1 9 1.7 10.4 1.7 12s.4 3 1.1 4.4l3.5-2.6zM12 6c1.5 0 2.9.5 4 1.5l3-3C17.1 2.8 14.8 2 12 2 8 2 4.5 4.2 2.8 7.6l3.5 2.6C7.1 7.8 9.4 6 12 6z" />
+                    </svg>
+                    <span>Đăng nhập bằng Google (@{allowedDomain})</span>
+                  </button>
+                  <p className="text-center text-[11px] text-slate-400">
+                    Bật Google Client ID trong Cài đặt hệ thống để kích hoạt
+                  </p>
+                </div>
+              )}
+              <OrDivider label="hoặc dùng email & mật khẩu" />
+            </div>
+          )}
 
           {mode === "forgot" ? (
             <AuthModalForgotForm
@@ -270,8 +242,8 @@ function AuthModalDialog({
               onBackToLogin={() => switchMode("login")}
             />
           ) : mode === "login" ? (
-            <form noValidate onSubmit={submitLogin} className="mt-4 flex flex-1 flex-col justify-between gap-4 sm:mt-5">
-              <div className="grid gap-3.5 sm:gap-4">
+            <form noValidate onSubmit={submitLogin} className="mt-4 grid gap-4">
+              <div className="grid gap-3.5">
                 <FormField label="Địa chỉ email" required error={loginErrors.email}>
                   <Input
                     type="email" maxLength={320} autoComplete="username" aria-invalid={Boolean(loginErrors.email)}
@@ -297,19 +269,19 @@ function AuthModalDialog({
                 </div>
               </div>
 
-              <div className="grid gap-3">
-                <button type="submit" disabled={loading} className="group relative flex h-11 items-center justify-center gap-2 overflow-hidden rounded-lg border border-primary-on-dark/30 bg-primary text-sm font-bold text-white shadow-xs ring-1 ring-inset ring-white/15 transition-colors hover:bg-primary-hover disabled:opacity-60">
+              <div className="grid gap-3 pt-1">
+                <button type="submit" disabled={loading} className="group relative flex h-11 w-full items-center justify-center gap-2 overflow-hidden rounded-lg border border-primary-on-dark/30 bg-primary text-sm font-bold text-white shadow-xs ring-1 ring-inset ring-white/15 transition-colors hover:bg-primary-hover disabled:opacity-60">
                   <VjuButtonOrnament variant="pill" tone="onPrimary" />
                   <span className="relative z-10 inline-flex items-center justify-center gap-2">
                     <LockKeyhole size={15} />
-                    {loading ? "ĐANG ĐĂNG NHẬP…" : "ĐĂNG NHẬP VÀO CỘNG ĐỒNG"}
+                    {loading ? "Đang đăng nhập…" : "Đăng nhập"}
                     <ArrowRight size={15} />
                   </span>
                 </button>
                 <p className="border-t border-slate-100 pt-3 text-center text-xs text-slate-600">
                   Bạn chưa có tài khoản?{" "}
                   <button type="button" onClick={() => switchMode("register")} className="font-bold text-primary hover:underline">
-                    Hãy gia nhập cùng chúng mình →
+                    Đăng ký ngay →
                   </button>
                 </p>
               </div>

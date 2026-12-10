@@ -130,38 +130,38 @@ export function DashboardLatestNotifications({
                   if (!item.read) onMarkOneRead?.(item.id);
                 }}
                 className={cn(
-                  "flex min-w-0 items-start gap-2.5 rounded-lg border px-3 py-2.5 transition-colors",
+                  "flex min-w-0 items-start gap-2.5 rounded-lg border px-3.5 py-2.5 transition-colors",
                   item.read
-                    ? "border-slate-200/80 bg-slate-50/40 hover:border-slate-300 hover:bg-slate-50"
-                    : "border-primary/25 bg-rose-50/35 hover:border-primary/45 hover:bg-rose-50/60",
+                    ? "border-slate-200/80 bg-white hover:border-slate-300 hover:bg-slate-50/70"
+                    : "border-slate-200 border-l-2 border-l-primary bg-slate-50/50 hover:bg-slate-50",
                 )}
               >
                 <span
+                  aria-hidden="true"
                   className={cn(
-                    "mt-1.5 size-2 shrink-0 rounded-full",
+                    "mt-1.5 size-1.5 shrink-0 rounded-full",
                     item.read ? "bg-slate-300" : "bg-primary",
                   )}
                 />
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-1.5">
-                      <Badge tone={meta.tone} dot={false}>
-                        {meta.label}
-                      </Badge>
-                      <p
-                        className={cn(
-                          "truncate text-xs",
-                          item.read ? "font-medium text-slate-700" : "font-bold text-slate-900",
-                        )}
-                      >
-                        {item.title}
-                      </p>
-                    </div>
-                    <span className="shrink-0 text-[10.5px] text-slate-600 tabular-nums">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <p
+                      className={cn(
+                        "truncate text-[13px]",
+                        item.read ? "font-medium text-slate-700" : "font-semibold text-slate-900",
+                      )}
+                    >
+                      {item.title}
+                    </p>
+                    <span className="shrink-0 text-[11px] text-slate-400 tabular-nums">
                       {formatDateTime(item.createdAt)}
                     </span>
                   </div>
-                  <p className="mt-1 line-clamp-1 text-[11.5px] text-slate-500">{item.message}</p>
+                  <p className="mt-0.5 line-clamp-1 text-xs text-slate-500">
+                    <span className="font-medium text-slate-600">{meta.label}</span>
+                    <span aria-hidden="true" className="mx-1.5 text-slate-300">·</span>
+                    {item.message}
+                  </p>
                 </div>
               </Link>
             );

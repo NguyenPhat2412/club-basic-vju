@@ -43,4 +43,19 @@ fi
 find "$BACKUP_DIR/daily" -name 'club-*.dump' -mtime +"$KEEP_DAILY_DAYS" -delete
 find "$BACKUP_DIR/weekly" -name 'club-*.dump' -mtime +"$KEEP_WEEKLY_DAYS" -delete
 
+# Optional offsite mirror to Cloudflare R2 (enabled when R2_BACKUP_BUCKET + aws CLI are configured)
+if [ -f /srv/vju-club/deploy/.env ]; then
+  set -a
+  # shellcheck disable=SC1091
+  source /srv/vju-club/deploy/.env
+  set +a
+fi
+if [ -n "${R2_BACKUP_BUCKET:-}" ] && [ -n "${R2_ENDPOINT:-}" ] && command -v aws >/dev/null 2>&1; then
+  AWS_ACCESS_KEY_ID="${R2_ACCESS_KEY_ID:-}" AWS_SECRET_ACCESS_KEY="${R2_SECRET_ACCESS_KEY:-}" \
+    aws s3 cp "$BACKUP_DIR/daily/$name" "s3://${R2_BACKUP_BUCKET}/db-backups/daily/$name" \
+      --endpoint-url "$R2_ENDPOINT" --only-show-errors \
+    && log "OK mirrored $name to R2 bucket ${R2_BACKUP_BUCKET}" \
+    || log "WARN failed to mirror $name to R2 (local backup intact)"
+fi
+
 log "OK $name $(du -h "$BACKUP_DIR/daily/$name" | cut -f1)"

@@ -35,7 +35,13 @@ function ClubChannelBadge({ channel }: { channel: MyChatChannel }) {
   );
 }
 
-export function TopbarChatMenu({ size = "sm" }: { size?: "sm" | "md" }) {
+export function TopbarChatMenu({
+  size = "sm",
+  tone = "default",
+}: {
+  size?: "sm" | "md";
+  tone?: "default" | "onPrimary";
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -124,14 +130,22 @@ export function TopbarChatMenu({ size = "sm" }: { size?: "sm" | "md" }) {
           if (next) void channelsQuery.refetch();
         }}
         className={cn(
-          "relative grid shrink-0 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-primary",
-          size === "md" ? "size-9 text-slate-700" : "size-8",
-          (open || isOnFullChat) && "border-primary/30 bg-primary/8 text-primary",
+          "relative grid shrink-0 place-items-center rounded-lg border transition-colors",
+          tone === "onPrimary"
+            ? "border-white/20 bg-white/10 text-white/90 hover:border-white/35 hover:bg-white/20 hover:text-white"
+            : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-primary",
+          size === "md" ? "size-9" : "size-8",
+          (open || isOnFullChat) && (tone === "onPrimary"
+            ? "border-white/40 bg-white/25 text-white"
+            : "border-primary/30 bg-primary/8 text-primary"),
         )}
       >
         <MessageCircle size={size === "md" ? 17 : 15} />
         {totalUnread > 0 && (
-          <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9.5px] font-bold leading-none text-white shadow-2xs">
+          <span className={cn(
+            "absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9.5px] font-bold leading-none shadow-2xs",
+            tone === "onPrimary" ? "bg-amber-300 text-slate-950 ring-2 ring-primary" : "bg-primary text-white",
+          )}>
             {totalUnread > 99 ? "99+" : totalUnread}
           </span>
         )}

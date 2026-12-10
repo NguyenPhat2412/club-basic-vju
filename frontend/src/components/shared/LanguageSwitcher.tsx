@@ -89,6 +89,7 @@ export function LocaleFlag({ locale, className = 'w-4 h-3' }: LocaleFlagProps) {
 export interface LanguageSwitcherProps {
   variant?: 'dropdown' | 'segmented';
   size?: 'sm' | 'md';
+  tone?: 'default' | 'onPrimary';
   showNativeName?: boolean;
   className?: string;
 }
@@ -96,6 +97,7 @@ export interface LanguageSwitcherProps {
 export function LanguageSwitcher({
   variant = 'dropdown',
   size = 'sm',
+  tone = 'default',
   showNativeName = false,
   className,
 }: LanguageSwitcherProps) {
@@ -138,7 +140,10 @@ export function LanguageSwitcher({
           aria-expanded={open}
           title={`${localeMeta.nativeName} (${localeMeta.displayCode})`}
           className={cn(
-            'inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-slate-200 bg-white font-semibold text-slate-800 shadow-2xs transition-colors hover:border-primary/40 hover:bg-slate-50 sm:gap-1.5',
+            'inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border font-semibold shadow-2xs transition-colors sm:gap-1.5',
+            tone === 'onPrimary'
+              ? 'border-white/20 bg-white/10 text-white hover:border-white/35 hover:bg-white/20'
+              : 'border-slate-200 bg-white text-slate-800 hover:border-primary/40 hover:bg-slate-50',
             size === 'sm' ? 'h-8 px-1.5 text-xs min-[400px]:px-2 sm:px-2.5' : 'h-9 px-3 text-xs sm:text-sm',
           )}
         >
@@ -149,9 +154,10 @@ export function LanguageSwitcher({
           <ChevronDown
             size={13}
             className={cn(
-              'text-slate-500 transition-transform duration-150',
+              'transition-transform duration-150',
+              tone === 'onPrimary' ? 'text-white/80' : 'text-slate-500',
               size === 'sm' && !showNativeName && 'hidden min-[400px]:inline',
-              open && 'rotate-180 text-primary',
+              open && (tone === 'onPrimary' ? 'rotate-180 text-white' : 'rotate-180 text-primary'),
             )}
           />
         </button>

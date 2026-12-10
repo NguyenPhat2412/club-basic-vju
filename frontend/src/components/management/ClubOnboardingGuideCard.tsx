@@ -81,7 +81,7 @@ export function ClubOnboardingGuideCard({
     {
       id: "events",
       title: "5. Tạo Sự kiện, Điểm danh QR & Cấp chứng nhận",
-      description: "Tạo sự kiện mở đăng ký (Thành viên / CTV / Người tham dự), quét QR điểm danh, chốt sổ SHA-256, tải phôi ảnh riêng và cấp chứng nhận điện tử.",
+      description: "Tạo sự kiện mở đăng ký (Thành viên / CTV / Người tham dự), quét QR điểm danh, chốt sổ điểm danh, tải phôi ảnh riêng và cấp chứng nhận điện tử.",
       done: false,
       icon: <CalendarCheck2 size={15} />,
       action: { kind: "href", href: `/management?tab=events&clubId=${club.id}`, label: "Quản lý Sự kiện" },
@@ -184,7 +184,7 @@ export function ClubOnboardingGuideCard({
           <div className="rounded-lg border border-border/70 bg-muted/20 p-3">
             <p className="flex items-center gap-1 font-bold text-foreground"><Award size={13} className="text-primary" /> Đối soát chứng nhận</p>
             <p className="mt-1 text-[11.5px] leading-relaxed text-muted-foreground">
-              Sau khi chốt sổ điểm danh SHA-256 và cấp chứng nhận, theo dõi sinh viên đã xác nhận nhận cert ngay tại mục <strong>Chứng nhận</strong> trên Sidebar.
+              Sau khi chốt sổ điểm danh và cấp chứng nhận, theo dõi sinh viên đã xác nhận nhận chứng nhận ngay tại mục <strong>Chứng nhận</strong> trên thanh điều hướng.
             </p>
           </div>
         </div>

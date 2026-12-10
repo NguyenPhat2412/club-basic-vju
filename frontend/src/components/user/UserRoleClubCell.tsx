@@ -4,7 +4,6 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiModel, type Club, type UserRole } from "@/lib/api";
 import { qk } from "@/lib/api/query-keys";
-import { Badge } from "@/components/ui/badge";
 
 function roleWeight(roleCode: string): number {
   if (roleCode === "SYSTEM_ADMIN") return 5;
@@ -111,11 +110,11 @@ export function UserRoleClubCell({
     const extraCount = displayRoles.length - 1;
     const full = allRoles.map((r) => r.label).join(", ");
     return (
-      <div className="flex items-center gap-1 whitespace-nowrap" title={full}>
-        <Badge tone={primary.isLeader ? "primary" : "neutral"} dot={false}>
-          <span className="max-w-[110px] truncate">{primary.label}</span>
-        </Badge>
-        {extraCount > 0 && <Badge tone="neutral" dot={false}>+{extraCount}</Badge>}
+      <div className="flex items-center gap-1 whitespace-nowrap text-xs" title={full}>
+        <span className={primary.isLeader ? "max-w-[165px] truncate font-semibold text-slate-900" : "max-w-[165px] truncate text-slate-600"}>
+          {primary.label}
+        </span>
+        {extraCount > 0 && <span className="text-[11px] font-medium text-slate-400">+{extraCount}</span>}
       </div>
     );
   }
@@ -136,10 +135,10 @@ export function UserRoleClubCell({
 
   return (
     <div className="flex items-center gap-1 whitespace-nowrap" title={fullClubs}>
-      <code className="max-w-[88px] truncate rounded-md bg-primary/8 px-1.5 py-0.5 font-mono text-[11px] font-bold text-primary">
+      <span className="max-w-[100px] truncate font-mono text-xs font-semibold text-slate-700">
         {primaryClub.clubCode}
-      </code>
-      {extraClubs > 0 && <Badge tone="neutral" dot={false}>+{extraClubs}</Badge>}
+      </span>
+      {extraClubs > 0 && <span className="text-[11px] font-medium text-slate-400">+{extraClubs}</span>}
     </div>
   );
 }

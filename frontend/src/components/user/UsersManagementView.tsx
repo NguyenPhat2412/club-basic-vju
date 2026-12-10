@@ -205,7 +205,7 @@ export function UsersManagementView() {
           {
             label: "Tạm khoá / Vô hiệu hoá",
             value: sysStats.data ? sysStats.data.lockedUsers + sysStats.data.inactiveUsers : lockedCount,
-            sub: sysStats.data ? `${sysStats.data.anonymizedUsers} tài khoản đã ẩn danh PII` : undefined,
+            sub: sysStats.data ? `${sysStats.data.anonymizedUsers} tài khoản đã ẩn danh` : undefined,
             icon: Lock,
             iconClassName: "bg-slate-100 text-slate-700",
           },
@@ -267,9 +267,9 @@ export function UsersManagementView() {
               sortValue: (u) => u.studentCode ?? "",
               render: (u) =>
                 u.studentCode ? (
-                  <code className="inline-block max-w-22 truncate rounded-md bg-primary/8 px-1.5 py-0.5 font-mono text-[11px] font-bold text-primary" title={u.studentCode}>
+                  <span className="inline-block max-w-24 truncate font-mono text-xs font-medium text-slate-700" title={u.studentCode}>
                     {u.studentCode}
-                  </code>
+                  </span>
                 ) : (
                   <span className="text-muted-foreground">—</span>
                 ),
@@ -362,7 +362,7 @@ export function UsersManagementView() {
         onClose={() => setDeletingUser(null)}
         onSuccess={(user) => {
           setNotice(
-            `Đã xử lý xoá / ẩn danh PII cho tài khoản ${user.email}. Mọi dữ liệu lịch sử câu lạc bộ vẫn được bảo toàn.`
+            `Đã xử lý xoá / ẩn danh thông tin cá nhân cho tài khoản ${user.email}. Mọi dữ liệu lịch sử câu lạc bộ vẫn được bảo toàn.`
           );
           setDetail(null);
           refresh();

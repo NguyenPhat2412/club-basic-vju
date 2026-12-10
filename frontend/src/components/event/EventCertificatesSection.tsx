@@ -100,7 +100,7 @@ export function EventCertificatesSection({
 
         {!isLocked ? (
           <div className="rounded-lg border border-border bg-muted/30 px-3 py-2.5 text-xs text-muted-foreground">
-            Cần chốt &amp; ký khoá sổ điểm danh SHA-256 ở trên trước khi phát hành chứng nhận.
+            Cần chốt &amp; khoá sổ điểm danh ở trên trước khi phát hành chứng nhận.
           </div>
         ) : certificatesQuery.isPending ? (
           <LoadingRows rows={1} />

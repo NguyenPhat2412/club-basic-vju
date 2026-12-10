@@ -14,7 +14,7 @@ import { DataTable, type Column } from "@/components/shared/DataTable";
 import { FilterPopover } from "@/components/shared/FilterPopover";
 import { Pagination } from "@/components/shared/Pagination";
 import { EmptyState, ErrorState, LoadingRows } from "@/components/shared/States";
-import { Badge, CountBadge, StatusBadge } from "@/components/ui/badge";
+import { CountBadge, StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
@@ -194,7 +194,11 @@ export function ClubCertificatesOverviewSection({
           header: "Đơn vị",
           className: "whitespace-nowrap",
           sortValue: (c) => c.clubCode,
-          render: (c) => <Badge tone={isYouthUnionCode(c.clubCode) ? "primary" : "neutral"} dot={false}>{c.clubCode}</Badge>,
+          render: (c) => (
+            <span className={isYouthUnionCode(c.clubCode) ? "font-mono text-xs font-bold text-primary" : "font-mono text-xs font-semibold text-slate-700"}>
+              {c.clubCode}
+            </span>
+          ),
         }] as Column<EventCertificate>[])
       : []),
     {
@@ -234,16 +238,20 @@ export function ClubCertificatesOverviewSection({
         if (c.status === "REVOKED") return <StatusBadge status="REVOKED" />;
         if (c.acknowledgedAt) {
           return (
-            <span title={`Xác nhận lúc ${formatDateTime(c.acknowledgedAt)}`}>
-              <Badge tone="primary" dot={false}><CheckCircle2 size={11} /> Đã nhận</Badge>
+            <span
+              title={`Xác nhận lúc ${formatDateTime(c.acknowledgedAt)}`}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-primary"
+            >
+              <CheckCircle2 size={12} /> Đã nhận
             </span>
           );
         }
         return (
-          <span title={(c.reminderCount ?? 0) > 0 ? `Đã nhắc ${c.reminderCount} lần` : "Sinh viên chưa xác nhận"}>
-            <Badge tone="neutral" dot={false}>
-              <Clock size={11} /> Chờ{(c.reminderCount ?? 0) > 0 ? ` (${c.reminderCount})` : ""}
-            </Badge>
+          <span
+            title={(c.reminderCount ?? 0) > 0 ? `Đã nhắc ${c.reminderCount} lần` : "Sinh viên chưa xác nhận"}
+            className="inline-flex items-center gap-1 text-xs text-slate-500"
+          >
+            <Clock size={12} /> Chờ{(c.reminderCount ?? 0) > 0 ? ` (${c.reminderCount})` : ""}
           </span>
         );
       },
@@ -278,7 +286,6 @@ export function ClubCertificatesOverviewSection({
     <div className="flex flex-1 flex-col">
       <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-border bg-white px-3 py-1.5 sm:px-4">
         <div className="flex w-full min-w-0 flex-wrap items-center gap-1.5 sm:w-auto sm:flex-1">
-          {clubCode && !scopeAll && <Badge tone="primary" dot={false}>{clubCode}</Badge>}
           {canViewAllUnits && clubId && (
             <div className="inline-flex h-8 items-center rounded-lg border border-border bg-muted/40 p-0.5" role="group" aria-label="Phạm vi thống kê chứng nhận">
               <button type="button" onClick={() => { setScopeAll(false); setOffset(0); }} className={cn("h-full rounded-md px-2.5 text-xs font-semibold transition-colors", !scopeAll ? "bg-white text-primary shadow-2xs" : "text-muted-foreground hover:text-foreground")}>
@@ -318,10 +325,12 @@ export function ClubCertificatesOverviewSection({
         </div>
 
         {summary && (
-          <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-            <Badge tone="neutral" dot={false}>Đã cấp: <strong className="font-mono">{summary.issuedCount}</strong></Badge>
-            <Badge tone="primary" dot={false}>Đã nhận: <strong className="font-mono">{summary.acknowledgedCount} ({summary.acknowledgementRate}%)</strong></Badge>
-            <Badge tone="neutral" dot={false}>Chờ: <strong className="font-mono">{summary.pendingAcknowledgeCount}</strong></Badge>
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500">
+            <span>Đã cấp <strong className="font-mono font-semibold text-slate-900">{summary.issuedCount}</strong></span>
+            <span aria-hidden="true" className="text-slate-300">·</span>
+            <span>Đã nhận <strong className="font-mono font-semibold text-primary">{summary.acknowledgedCount} ({summary.acknowledgementRate}%)</strong></span>
+            <span aria-hidden="true" className="text-slate-300">·</span>
+            <span>Chờ <strong className="font-mono font-semibold text-slate-800">{summary.pendingAcknowledgeCount}</strong></span>
           </div>
         )}
       </div>

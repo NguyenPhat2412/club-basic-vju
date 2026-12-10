@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="22" viewBox="0 0 44 22">
+  <g fill="none" stroke="#ffffff" stroke-width="1.4">
+    <g>
+      <circle cx="22" cy="22" r="4"></circle>
+      <circle cx="22" cy="22" r="9.5"></circle>
+      <circle cx="22" cy="22" r="15"></circle>
+      <circle cx="22" cy="22" r="20.5"></circle>
+    </g>
+    <g>
+      <circle cx="0" cy="22" r="4"></circle>
+      <circle cx="0" cy="22" r="9.5"></circle>
+      <circle cx="0" cy="22" r="15"></circle>
+      <circle cx="0" cy="22" r="20.5"></circle>
+    </g>
+    <g>
+      <circle cx="44" cy="22" r="4"></circle>
+      <circle cx="44" cy="22" r="9.5"></circle>
+      <circle cx="44" cy="22" r="15"></circle>
+      <circle cx="44" cy="22" r="20.5"></circle>
+    </g>
+  </g>
+</svg>

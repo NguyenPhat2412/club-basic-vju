@@ -45,11 +45,11 @@ export function EventAttendanceLockPanel({
       setPendingIssueAfterLock(false);
       onError("");
       if (issuedCount !== null) {
-        onNotice(`Đã chốt sổ SHA-256 & phát hành ${issuedCount} chứng nhận điện tử.`);
+        onNotice(`Đã chốt sổ điểm danh & phát hành ${issuedCount} chứng nhận điện tử.`);
         void qc.invalidateQueries({ queryKey: qk.eventCertificates(event.id) });
         void qc.invalidateQueries({ queryKey: qk.managementCertificates() });
       } else {
-        onNotice("Đã chốt & ký xác nhận điện tử SHA-256 bảng điểm danh.");
+        onNotice("Đã chốt & xác nhận điện tử bảng điểm danh.");
       }
       onLocked(updated);
     },
@@ -82,7 +82,7 @@ export function EventAttendanceLockPanel({
   const copySignature = async () => {
     if (!event.attendanceSignatureSha256) return;
     await navigator.clipboard.writeText(event.attendanceSignatureSha256);
-    toast.success("Đã sao chép mã xác thực SHA-256.");
+    toast.success("Đã sao chép mã xác thực chốt sổ.");
   };
 
   return (
@@ -102,7 +102,7 @@ export function EventAttendanceLockPanel({
           </div>
           <div className="space-y-1">
             <p className="text-[11px] font-medium text-muted-foreground">
-              Chữ ký điện tử SHA-256
+              Mã xác thực chốt sổ
             </p>
             <div className="flex items-center gap-2">
               <code
@@ -126,7 +126,7 @@ export function EventAttendanceLockPanel({
       ) : (
         <div className="space-y-2.5 rounded-lg border border-border bg-muted/30 p-3 text-xs">
           <p className="text-muted-foreground">
-            Sau khi chốt sổ, danh sách điểm danh và mã QR sẽ không thể chỉnh sửa; hệ thống tự động tạo chữ ký SHA-256 để đính kèm trên báo cáo xuất ra.
+            Sau khi chốt sổ, danh sách điểm danh và mã QR sẽ không thể chỉnh sửa; hệ thống tự động tạo mã xác thực chống sửa đổi đính kèm trên báo cáo xuất ra.
           </p>
           <div className="flex flex-wrap items-center gap-2">
             {canIssueCertificates && (
@@ -155,7 +155,7 @@ export function EventAttendanceLockPanel({
               }}
             >
               <Lock size={14} />{" "}
-              {lockMutation.isPending ? "Đang chốt sổ…" : "Chốt & Ký SHA-256"}
+              {lockMutation.isPending ? "Đang chốt sổ…" : "Chốt sổ điểm danh"}
             </Button>
           </div>
         </div>

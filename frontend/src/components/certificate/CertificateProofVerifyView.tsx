@@ -221,7 +221,7 @@ export function CertificateProofVerifyView({ token }: { token: string }) {
                         <th className="px-3.5 py-2.5 font-bold">Sự kiện &amp; Đơn vị cấp</th>
                         <th className="px-3.5 py-2.5 font-bold">Vai trò</th>
                         <th className="px-3.5 py-2.5 font-bold">Học kỳ / Ngày cấp</th>
-                        <th className="px-3.5 py-2.5 font-bold">Mã xác thực &amp; SHA-256</th>
+                        <th className="px-3.5 py-2.5 font-bold">Mã chứng nhận &amp; xác thực</th>
                         <th className="px-3.5 py-2.5 font-bold">Trạng thái</th>
                         <th className="px-3.5 py-2.5 text-right font-bold print:hidden">Tra cứu</th>
                       </tr>
@@ -265,7 +265,7 @@ export function CertificateProofVerifyView({ token }: { token: string }) {
                                 title={item.verificationSha256}
                                 className="mt-0.5 font-mono text-[10px] text-muted-foreground"
                               >
-                                SHA-256: {item.verificationSha256.slice(0, 16)}…
+                                Mã xác thực: {item.verificationSha256.slice(0, 16)}…
                               </p>
                             </td>
                             <td className="px-3.5 py-3 whitespace-nowrap">

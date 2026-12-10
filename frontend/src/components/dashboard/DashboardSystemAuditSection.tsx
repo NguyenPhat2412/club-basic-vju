@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { Activity, ScrollText } from "lucide-react";
 import { AuditLog, SystemStatistics } from "@/lib/api";
-import { Badge } from "@/components/ui/badge";
 import { cn, formatDateTime } from "@/lib/utils";
 import type { ClubItem } from "@/types";
 import { formatAuditAction, formatRoleScopeLabel, resourceLabel } from "@/utils/audit/audit-meta";
@@ -62,15 +61,28 @@ export function DashboardSystemAuditSection({
             </div>
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center gap-1.5">
-            <Badge tone="success">Đang hoạt động: {systemStats.activeUsers}</Badge>
-            <Badge tone={systemStats.lockedUsers > 0 ? "danger" : "neutral"}>
-              Tạm khoá: {systemStats.lockedUsers}
-            </Badge>
-            <Badge tone="neutral">Vô hiệu hoá: {systemStats.inactiveUsers}</Badge>
-            <Badge tone="neutral">Đã ẩn danh: {systemStats.anonymizedUsers}</Badge>
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="size-1.5 rounded-full bg-slate-800" />
+              Đang hoạt động <strong className="font-semibold text-slate-900 tabular-nums">{systemStats.activeUsers}</strong>
+            </span>
+            <span aria-hidden="true" className="text-slate-300">·</span>
+            <span className={systemStats.lockedUsers > 0 ? "font-semibold text-rose-700" : ""}>
+              Tạm khoá <strong className="font-semibold tabular-nums">{systemStats.lockedUsers}</strong>
+            </span>
+            <span aria-hidden="true" className="text-slate-300">·</span>
+            <span>
+              Vô hiệu hoá <strong className="font-semibold text-slate-800 tabular-nums">{systemStats.inactiveUsers}</strong>
+            </span>
+            <span aria-hidden="true" className="text-slate-300">·</span>
+            <span>
+              Đã ẩn danh <strong className="font-semibold text-slate-800 tabular-nums">{systemStats.anonymizedUsers}</strong>
+            </span>
             {systemStats.inactiveClubs > 0 && (
-              <Badge tone="pending">CLB tạm ngừng: {systemStats.inactiveClubs}</Badge>
+              <>
+                <span aria-hidden="true" className="text-slate-300">·</span>
+                <span>CLB tạm ngừng <strong className="font-semibold text-slate-800 tabular-nums">{systemStats.inactiveClubs}</strong></span>
+              </>
             )}
           </div>
 
@@ -143,20 +155,17 @@ export function DashboardSystemAuditSection({
                     className="flex items-center justify-between gap-3 rounded-lg py-2.5 transition-colors first:pt-0 last:pb-0 hover:bg-slate-50/70"
                   >
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <Badge tone="primary" dot={false}>
-                          {formatAuditAction(log.action)}
-                        </Badge>
-                        <span className="truncate text-xs font-bold text-slate-900">
-                          {resourceLabel(log.resourceType)}
-                        </span>
-                      </div>
-                      <p className="mt-0.5 truncate text-[11px] text-slate-500">
+                      <p className="truncate text-[13px] font-semibold text-slate-900">
+                        {formatAuditAction(log.action)}
+                      </p>
+                      <p className="mt-0.5 truncate text-xs text-slate-500">
+                        <span className="font-medium text-slate-600">{resourceLabel(log.resourceType)}</span>
+                        <span aria-hidden="true" className="mx-1.5 text-slate-300">·</span>
                         {scopeText}
                         {actorText ? ` · ${actorText}` : ""}
                       </p>
                     </div>
-                    <span className="shrink-0 text-[11px] text-slate-500 tabular-nums">
+                    <span className="shrink-0 text-[11px] text-slate-400 tabular-nums">
                       {formatDateTime(log.createdAt)}
                     </span>
                   </Link>

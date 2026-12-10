@@ -285,10 +285,10 @@ function EventsPortalContent() {
                   header: "Đối tượng",
                   sortValue: (ev) => Number(isEventPublic(ev)) * 2 + Number(ev.allowCtv),
                   render: (ev) => (
-                    <div className="flex flex-wrap items-center gap-1">
-                      <Badge tone={isEventPublic(ev) ? "pending" : "neutral"}>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-xs text-slate-600">
                         {isEventPublic(ev) ? getEventScopeLabel(ev) : "Nội bộ thành viên CLB"}
-                      </Badge>
+                      </span>
                       {ev.requiresSubmission && <RequiresSubmissionBadge />}
                     </div>
                   ),

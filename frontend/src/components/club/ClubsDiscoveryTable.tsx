@@ -1,12 +1,11 @@
 "use client";
 
-import { CheckCircle2, Clock3, Compass, Eye, LogIn, Send, Settings2, Sparkles, UserPlus, Users } from "lucide-react";
+import { CheckCircle2, Clock3, Eye, LogIn, Send, Settings2, Sparkles, UserPlus, Users } from "lucide-react";
 import { ApplicationSummary, Club, Membership } from "@/lib/api";
 import { ClubMediaItem } from "@/lib/media";
 import { ClubAvatar } from "@/components/shared/ClubMedia";
 import { DataTable } from "@/components/shared/DataTable";
 import { RowAction, TableRowActions } from "@/components/shared/TableRowActions";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 export function ClubDiscoveryGuestBanner({
@@ -139,9 +138,9 @@ export function ClubsDiscoveryTable({
           className: "whitespace-nowrap",
           sortValue: (c) => c.code,
           render: (c) => (
-            <code className="rounded-md bg-primary/8 px-2 py-0.5 font-mono text-[11px] font-bold text-primary">
+            <span className="font-mono text-xs font-semibold text-slate-800">
               {c.code}
-            </code>
+            </span>
           ),
         },
         {
@@ -151,9 +150,7 @@ export function ClubsDiscoveryTable({
           sortValue: (c) => c.activityField ?? "",
           render: (c) =>
             c.activityField ? (
-              <Badge tone="neutral" dot={false}>
-                {c.activityField}
-              </Badge>
+              <span className="text-xs text-slate-600">{c.activityField}</span>
             ) : (
               <span className="text-muted-foreground">—</span>
             ),
@@ -190,22 +187,25 @@ export function ClubsDiscoveryTable({
             const pending = pendingAppByClub.get(c.id);
             if (member) {
               return (
-                <Badge tone="primary">
-                  <CheckCircle2 size={11} /> Thành viên CLB
-                </Badge>
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-800">
+                  <span aria-hidden="true" className="size-1.5 rounded-full bg-slate-800" />
+                  Thành viên CLB
+                </span>
               );
             }
             if (pending) {
               return (
-                <Badge tone="pending">
-                  <Clock3 size={11} /> Chờ duyệt đơn
-                </Badge>
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600">
+                  <span aria-hidden="true" className="size-1.5 rounded-full bg-slate-400" />
+                  Chờ duyệt đơn
+                </span>
               );
             }
             return (
-              <Badge tone="primary" dot={false}>
-                <Compass size={11} /> Mở ứng tuyển
-              </Badge>
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
+                <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
+                Mở ứng tuyển
+              </span>
             );
           },
         },

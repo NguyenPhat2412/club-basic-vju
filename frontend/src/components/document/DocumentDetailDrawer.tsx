@@ -193,7 +193,7 @@ export function DocumentDetailDrawer({
                 ],
                 ["Phân loại", doc.appDetailKey ? formatDocumentCategoryLabel(doc.appDetailKey) : "—"],
                 [
-                  "SHA-256",
+                  "Mã kiểm tra toàn vẹn tệp",
                   <span key="h" className="break-all font-mono text-[11px]">
                     {doc.checksumSha256}
                   </span>,
