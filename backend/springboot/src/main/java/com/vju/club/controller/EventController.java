@@ -348,14 +348,14 @@ public class EventController {
     @Operation(summary = "Bảng Kế hoạch năm học tổng hợp (Hoạt động chung & Hoạt động thường kỳ nội bộ + tổng kinh phí đề xuất)")
     public AnnualPlanResponse listAnnualPlan(
             Actor actor,
-            @RequestParam(required = false) String academicYear,
+            @RequestParam(required = false) @Size(max = 16) String academicYear,
             @RequestParam(required = false) EventPlanCategory planCategory,
             @RequestParam(required = false) UUID clubId,
             @RequestParam(required = false) EventActivityTier activityTier,
             @RequestParam(required = false) EventScale eventScale,
             @RequestParam(required = false) CampusZone campusZone,
             @RequestParam(required = false) EventStatus status,
-            @RequestParam(required = false) String search,
+            @RequestParam(required = false) @Size(max = 200) String search,
             @RequestParam(defaultValue = "0") @Min(0) int offset,
             @RequestParam(defaultValue = "50") @Min(1) @Max(200) int limit) {
         return annualPlanService.listAnnualPlan(
