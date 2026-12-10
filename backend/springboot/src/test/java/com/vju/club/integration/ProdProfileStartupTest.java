@@ -29,6 +29,7 @@ class ProdProfileStartupTest {
         properties.add("CORS_ALLOWED_ORIGINS", () -> "https://vju-club.example.test");
         properties.add("COOKIE_DOMAIN", () -> "example.test");
         properties.add("STORAGE_TYPE", () -> "local");
+        properties.add("SESSION_STORE", () -> "jdbc");
         properties.add("BOOTSTRAP_ADMIN_EMAIL", () -> "prod-admin@example.test");
         properties.add("BOOTSTRAP_ADMIN_PASSWORD", () -> "Prod-Admin-12345");
     }
