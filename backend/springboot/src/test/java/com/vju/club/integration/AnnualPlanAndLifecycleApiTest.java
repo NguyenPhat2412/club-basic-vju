@@ -344,5 +344,25 @@ class AnnualPlanAndLifecycleApiTest extends ApiIntegrationTest {
                 officerToken, null, 200);
         assertThat(officerPlan.path("total").asLong()).isEqualTo(1L);
         assertThat(officerPlan.at("/items/0/status").asText()).isEqualTo("PENDING_APPROVAL");
+
+        // 12. Department-scoped officer (e.g. DEPARTMENT_HEAD) with event.create CAN import their own club's plan
+        UUID deptHead = user("depthead.edge@vju.local");
+        membership(deptHead, clubA);
+        UUID deptId = department(clubA, "Ban Truyền thông");
+        grant(deptHead, "event.create", "DEPARTMENT", null, deptId);
+        grant(deptHead, "event.view", "DEPARTMENT", null, deptId);
+        String deptHeadToken = token(deptHead);
+        JsonNode deptImport = call(post("/api/v1/events/annual-plan/import"), deptHeadToken, Map.of(
+                "academicYear", "2026-2027",
+                "dryRun", false,
+                "items", List.of(Map.of(
+                        "clubCode", clubACode,
+                        "title", "Kế hoạch truyền thông học kỳ 1",
+                        "tentativeTimeLabel", "~ T10/2026",
+                        "status", "PLAN_APPROVED"
+                ))
+        ), 200);
+        assertThat(deptImport.path("createdCount").asInt()).isEqualTo(1);
+        assertThat(deptImport.path("failedCount").asInt()).isZero();
     }
 }

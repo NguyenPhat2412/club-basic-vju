@@ -216,7 +216,12 @@ public class AnnualPlanServiceImpl {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Authentication required");
         }
         String normalizedYear = AcademicTermUtil.normalizeAndValidateAcademicYear(request.academicYear());
-        boolean approver = isCrossUnitViewer(actor);
+        boolean approver = youthUnionAuth.hasYouthUnionPermission(actor, EventConstants.PERMISSION_APPROVE);
+        boolean crossUnitImporter = approver
+                || youthUnionAuth.hasYouthUnionPermission(actor, EventConstants.PERMISSION_CREATE);
+        Set<UUID> permittedCreateClubs = crossUnitImporter
+                ? Set.of()
+                : youthUnionAuth.getPermittedClubsIncludingDepartment(actor, EventConstants.PERMISSION_CREATE);
 
         Map<String, Club> clubsByUpperCode = new HashMap<>();
         for (Club club : clubRepository.findAll()) {
@@ -250,7 +255,7 @@ public class AnnualPlanServiceImpl {
                         "Không tìm thấy đơn vị/CLB khớp mã \"" + item.clubCode() + "\"", null));
                 continue;
             }
-            if (!approver && !authorizationService.hasPermission(actor, EventConstants.PERMISSION_CREATE, club.getId(), null)) {
+            if (!crossUnitImporter && !permittedCreateClubs.contains(club.getId())) {
                 failedCount++;
                 results.add(new ImportAnnualPlanRowResult(rowNum, club.getCode(), item.title(), "FAILED",
                         "Bạn không có quyền nhập kế hoạch năm cho " + club.getCode(), null));

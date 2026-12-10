@@ -47,7 +47,9 @@ export function AnnualPlanTab({
   const session = useSession();
   const canApprove = useCanApproveEvents();
   const qc = useQueryClient();
-  const isCrossUnit = canApprove && isYouthUnionCode(clubCode);
+  const isCrossUnit =
+    isYouthUnionCode(clubCode) &&
+    (canApprove || session.canInClub("event.view", clubId) || session.canInClub("event.create", clubId));
 
   const [academicYear, setAcademicYear] = useState("2026-2027");
   const [planCategory, setPlanCategory] = useState<EventPlanCategory>("GENERAL");
@@ -182,9 +184,12 @@ export function AnnualPlanTab({
   };
 
   const openCreateModal = () => {
+    const deptScope = session.departmentsWith(["event.create"], clubId);
+    const defaultDeptId = !deptScope.all ? ([...deptScope.ids][0] ?? "") : "";
     setEditing(null);
     setForm({
       ...EMPTY_EVENT_FORM,
+      departmentId: defaultDeptId,
       tentativeMode: true,
       academicYear: academicYear || "2026-2027",
       planCategory,
