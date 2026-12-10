@@ -2,7 +2,6 @@
 
 import { ReactNode, useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FileCode2, History, Mail } from "lucide-react";
 import {
   apiModel,
   type EmailTemplateItem,
@@ -10,6 +9,7 @@ import {
   type UpdateEmailTemplateInput,
 } from "@/lib/api";
 import { qk } from "@/lib/api/query-keys";
+import { SegmentedTabs } from "@/components/shared/BreadcrumbToolbar";
 import { describeError } from "@/components/shared/ListPage";
 import { ClubMailConfigCard } from "@/components/mail/ClubMailConfigCard";
 import { MailDeliveryLogsTable } from "@/components/mail/MailDeliveryLogsTable";
@@ -17,7 +17,6 @@ import { MailTemplateEditor } from "@/components/mail/MailTemplateEditor";
 import { MailTemplateList } from "@/components/mail/MailTemplateList";
 import { MailTemplatePreview } from "@/components/mail/MailTemplatePreview";
 import { toast } from "@/components/ui/toast";
-import { cn } from "@/lib/utils";
 
 type MailSubTab = "config" | "templates" | "logs";
 
@@ -216,43 +215,16 @@ export function MailCenterWorkspace({
     onSettled: () => setRetryingId(null),
   });
 
-  const tabs: { id: MailSubTab; label: string; icon: ReactNode }[] = [
-    {
-      id: "config",
-      label: isClub ? "Cấu hình gửi mail CLB" : "Máy chủ SMTP hệ thống",
-      icon: <Mail size={13} />,
-    },
-    {
-      id: "templates",
-      label: isClub ? "Mẫu Email CLB" : "Mẫu Email (Hệ thống & Mặc định)",
-      icon: <FileCode2 size={13} />,
-    },
-    {
-      id: "logs",
-      label: "Nhật ký gửi mail",
-      icon: <History size={13} />,
-    },
+  const tabOptions: { value: MailSubTab; label: string }[] = [
+    { value: "config", label: isClub ? "Cấu hình" : "Máy chủ SMTP" },
+    { value: "templates", label: "Mẫu email" },
+    { value: "logs", label: "Nhật ký gửi" },
   ];
 
   return (
     <div className="space-y-4">
-      <div className="flex w-full items-center gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-slate-50/70 p-1 sm:inline-flex sm:w-auto">
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setSubTab(tab.id)}
-            className={cn(
-              "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
-              subTab === tab.id
-                ? "bg-primary text-white shadow-2xs"
-                : "text-slate-600 hover:bg-white hover:text-slate-900",
-            )}
-          >
-            {tab.icon}
-            {tab.label}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <SegmentedTabs value={subTab} onChange={setSubTab} options={tabOptions} />
       </div>
 
       {subTab === "config" &&

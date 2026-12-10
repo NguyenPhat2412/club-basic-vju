@@ -4,7 +4,7 @@ import { RotateCcw, Save } from "lucide-react";
 import type { EmailTemplateItem, UpdateEmailTemplateInput } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { FormField, Input, Textarea } from "@/components/ui/input";
+import { FormField, Input, Select, Textarea } from "@/components/ui/input";
 
 interface MailTemplateEditorProps {
   template: EmailTemplateItem;
@@ -37,22 +37,20 @@ export function MailTemplateEditor({
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/70 px-4 py-2.5">
+    <div className="overflow-hidden rounded-xl border border-border bg-card shadow-2xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/30 px-4 py-2.5">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <h4 className="text-sm font-bold text-slate-900" title={template.description}>
+          <h4 className="truncate text-sm font-bold text-foreground" title={template.description}>
             {template.displayName}
           </h4>
-          <Badge tone={template.customized ? "primary" : "neutral"}>
-            {template.customized ? "Đã tùy biến" : "Đang dùng mẫu gốc"}
-          </Badge>
-          <Badge tone="pending" dot={false}>
-            Layout: {template.layoutVariant}
-          </Badge>
+          {template.customized && <Badge tone="primary" dot={false}>Đã tùy biến</Badge>}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <label
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-semibold text-foreground"
+            title={draft.enabled ? "Đang bật gửi mẫu email này" : "Đang tắt gửi mẫu email này"}
+          >
             <input
               type="checkbox"
               className="size-3.5 accent-primary"
@@ -60,7 +58,7 @@ export function MailTemplateEditor({
               checked={draft.enabled}
               onChange={(e) => onChange({ ...draft, enabled: e.target.checked })}
             />
-            {draft.enabled ? "Bật gửi mẫu này" : "Đã tắt"}
+            {draft.enabled ? "Bật" : "Tắt"}
           </label>
 
           {canEdit && template.customized && (
@@ -68,12 +66,13 @@ export function MailTemplateEditor({
               type="button"
               size="sm"
               variant="outline"
-              className="h-8"
+              title="Khôi phục mẫu gốc"
+              aria-label="Khôi phục gốc"
+              className="size-8 p-0"
               disabled={resetting}
               onClick={onReset}
             >
-              <RotateCcw size={12} />
-              Khôi phục gốc
+              <RotateCcw size={13} />
             </Button>
           )}
 
@@ -81,12 +80,12 @@ export function MailTemplateEditor({
             <Button
               type="button"
               size="sm"
-              className="h-8"
+              className="h-8 px-2.5 text-xs font-bold"
               disabled={!isDirty || saving}
               onClick={onSave}
             >
               <Save size={13} />
-              {saving ? "Đang lưu…" : "Lưu mẫu"}
+              {saving ? "Đang lưu…" : "Lưu"}
             </Button>
           )}
         </div>
@@ -94,25 +93,26 @@ export function MailTemplateEditor({
 
       <div className="space-y-3.5 p-4">
         {template.variables.length > 0 && (
-          <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-2.5">
-            <p className="mb-1.5 text-[11px] font-semibold text-slate-700">
-              Biến động hỗ trợ (bấm để chèn nhanh vào nội dung):
-            </p>
-            <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/20 px-3 py-2">
+            <span className="text-xs font-medium text-muted-foreground">
+              Chèn nhanh biến động ({template.variables.length} biến)
+            </span>
+            <Select
+              aria-label="Chèn biến động vào nội dung email"
+              value=""
+              disabled={!canEdit}
+              onChange={(e) => {
+                if (e.target.value) appendVariableToBody(e.target.value);
+              }}
+              className="h-8 w-full bg-card text-xs sm:w-64"
+            >
+              <option value="">+ Chọn biến để chèn vào nội dung…</option>
               {template.variables.map((v) => (
-                <button
-                  key={v.key}
-                  type="button"
-                  disabled={!canEdit}
-                  onClick={() => appendVariableToBody(v.key)}
-                  title={`${v.label} (VD: ${v.sampleValue})`}
-                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-slate-700 transition-colors hover:border-primary/40 hover:bg-rose-50/50 hover:text-primary disabled:opacity-60"
-                >
-                  <span>{`{{${v.key}}}`}</span>
-                  <span className="font-sans text-[10px] text-slate-400">· {v.label}</span>
-                </button>
+                <option key={v.key} value={v.key}>
+                  {v.label} ({`{{${v.key}}}`})
+                </option>
               ))}
-            </div>
+            </Select>
           </div>
         )}
 

@@ -2,13 +2,15 @@
 
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { BarChart3, ClipboardList, Download, Plus } from "lucide-react";
+import { Download, FilterX, Plus } from "lucide-react";
 import { directivesApi } from "@/api/directive/directives.api";
 import { apiModel, type Club, type Department } from "@/lib/api";
 import { qk } from "@/lib/api/query-keys";
+import { SegmentedTabs } from "@/components/shared/BreadcrumbToolbar";
+import { FilterPopover } from "@/components/shared/FilterPopover";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Select } from "@/components/ui/input";
+import { FormField, Select } from "@/components/ui/input";
 import { EmptyState, LoadingRows } from "@/components/shared/States";
 import { formatDateTime } from "@/lib/utils";
 import {
@@ -111,70 +113,97 @@ export function DirectivesTab({
     URL.revokeObjectURL(url);
   };
 
+  const activeFilterCount = (sourceFilter ? 1 : 0) + (subView === "directives" && statusFilter ? 1 : 0);
+  const subViewOptions: { value: SubView; label: string }[] = [
+    { value: "directives", label: "Kế hoạch chỉ đạo" },
+    { value: "collab", label: "Đồng tổ chức & Chiến dịch" },
+    ...(isYouthUnionScope ? [{ value: "report" as const, label: "Báo cáo VNU & Xếp loại" }] : []),
+  ];
+
   return (
-    <div className="space-y-4" data-ui="directives-workspace">
-      {/* Compact Icon-First Sub-Navigation & Filters */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4 shadow-2xs">
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            size="sm"
-            variant={subView === "directives" ? "default" : "outline"}
-            onClick={() => setSubView("directives")}
-          >
-            <ClipboardList size={14} /> Kế hoạch chỉ đạo
-          </Button>
-          <Button
-            size="sm"
-            variant={subView === "collab" ? "default" : "outline"}
-            onClick={() => setSubView("collab")}
-          >
-            Đồng tổ chức & Chiến dịch
-          </Button>
-          {isYouthUnionScope && (
+    <div className="flex flex-1 flex-col" data-ui="directives-workspace">
+      {/* Unified Icon-First Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-white px-3 py-2 sm:px-4">
+        <SegmentedTabs value={subView} onChange={setSubView} options={subViewOptions} />
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          {subView !== "collab" && (
+            <>
+              <FilterPopover
+                activeCount={activeFilterCount}
+                onClear={() => {
+                  setSourceFilter("");
+                  setStatusFilter("");
+                }}
+                title="Lọc kế hoạch chỉ đạo"
+              >
+                <FormField label="Nguồn chỉ đạo" hideIndicator>
+                  <Select
+                    value={sourceFilter}
+                    onChange={(e) => setSourceFilter(e.target.value as EventSourceType | "")}
+                    aria-label="Lọc theo nguồn chỉ đạo"
+                    className="h-8 text-xs"
+                  >
+                    <option value="">Tất cả nguồn</option>
+                    <option value="VJU_ANNUAL">Thường niên Đoàn VJU</option>
+                    <option value="VNU_DIRECTIVE">Đoàn – Hội VNU triển khai</option>
+                  </Select>
+                </FormField>
+                {subView === "directives" && (
+                  <FormField label="Trạng thái" hideIndicator>
+                    <Select
+                      value={statusFilter}
+                      onChange={(e) => setStatusFilter(e.target.value as DirectiveStatus | "")}
+                      aria-label="Lọc theo trạng thái"
+                      className="h-8 text-xs"
+                    >
+                      <option value="">Mọi trạng thái</option>
+                      <option value="DRAFT">Bản nháp</option>
+                      <option value="ISSUED">Đã ban hành</option>
+                      <option value="IN_PROGRESS">Đang triển khai</option>
+                      <option value="COMPLETED">Hoàn thành</option>
+                    </Select>
+                  </FormField>
+                )}
+              </FilterPopover>
+              {activeFilterCount > 0 && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setSourceFilter("");
+                    setStatusFilter("");
+                  }}
+                  title="Xoá bộ lọc"
+                  aria-label="Xoá bộ lọc"
+                  className="size-8 p-0"
+                >
+                  <FilterX size={14} />
+                </Button>
+              )}
+            </>
+          )}
+          {subView === "report" && isYouthUnionScope && reportQuery.data && (
             <Button
               size="sm"
-              variant={subView === "report" ? "default" : "outline"}
-              onClick={() => setSubView("report")}
+              variant="outline"
+              onClick={exportReportCsv}
+              title="Xuất báo cáo CSV"
+              aria-label="Xuất báo cáo CSV"
+              className="size-8 p-0"
             >
-              <BarChart3 size={14} /> Báo cáo VNU & Xếp loại
+              <Download size={14} />
             </Button>
           )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {subView !== "collab" && (
-            <Select
-              value={sourceFilter}
-              onChange={(e) => setSourceFilter(e.target.value as EventSourceType | "")}
-              aria-label="Lọc theo nguồn chỉ đạo"
-              className="w-48"
-            >
-              <option value="">Tất cả nguồn</option>
-              <option value="VJU_ANNUAL">Thường niên Đoàn VJU</option>
-              <option value="VNU_DIRECTIVE">Đoàn – Hội VNU triển khai</option>
-            </Select>
-          )}
-          {subView === "directives" && (
-            <Select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as DirectiveStatus | "")}
-              aria-label="Lọc theo trạng thái"
-              className="w-40"
-            >
-              <option value="">Mọi trạng thái</option>
-              <option value="DRAFT">Bản nháp</option>
-              <option value="ISSUED">Đã ban hành</option>
-              <option value="IN_PROGRESS">Đang triển khai</option>
-              <option value="COMPLETED">Hoàn thành</option>
-            </Select>
-          )}
           {isYouthUnionScope && canCreate && (
-            <Button size="sm" onClick={() => setCreating(true)} data-ui="create-directive-btn">
+            <Button size="sm" onClick={() => setCreating(true)} data-ui="create-directive-btn" className="h-8 px-2.5 text-xs font-bold">
               <Plus size={14} /> Lập kế hoạch
             </Button>
           )}
         </div>
       </div>
+
+      <div className="space-y-4 p-3 sm:p-4">
 
       {/* View 1: Directives List */}
       {subView === "directives" && (
@@ -286,14 +315,9 @@ export function DirectivesTab({
                   {reportQuery.data.completedAssignments}/{reportQuery.data.totalAssignments}
                 </p>
               </div>
-              <div className="flex items-center justify-between rounded-xl border border-border bg-card p-4">
-                <div>
-                  <p className="text-xs text-muted-foreground">Quá hạn mở</p>
-                  <p className="mt-1 text-xl font-bold text-rose-600">{reportQuery.data.overdueAssignments}</p>
-                </div>
-                <Button size="sm" variant="outline" onClick={exportReportCsv} aria-label="Xuất báo cáo CSV">
-                  <Download size={14} /> CSV
-                </Button>
+              <div className="rounded-xl border border-border bg-card p-4">
+                <p className="text-xs text-muted-foreground">Quá hạn mở</p>
+                <p className="mt-1 text-xl font-bold text-rose-600">{reportQuery.data.overdueAssignments}</p>
               </div>
             </div>
 
@@ -356,6 +380,7 @@ export function DirectivesTab({
         }}
         onError={onError}
       />
+      </div>
     </div>
   );
 }

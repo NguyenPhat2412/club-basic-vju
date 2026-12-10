@@ -231,15 +231,16 @@ export function ClubDuesTab({
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           {canManage && activeCycle && activeCycle.unpaidCount > 0 && (
-            <Button type="button" variant="outline" size="sm" disabled={remindMutation.isPending} onClick={() => remindMutation.mutate()}>
-              {remindMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Bell size={14} />} Nhắc đóng quỹ ({activeCycle.unpaidCount})
+            <Button type="button" variant="outline" size="sm" className="h-8 gap-1 px-2 text-xs" title={`Nhắc đóng quỹ (${activeCycle.unpaidCount} thành viên chưa đóng)`} aria-label={`Nhắc đóng quỹ (${activeCycle.unpaidCount})`} disabled={remindMutation.isPending} onClick={() => remindMutation.mutate()}>
+              {remindMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Bell size={14} />}
+              <span className="tabular-nums">{activeCycle.unpaidCount}</span>
             </Button>
           )}
           {canManage && (
-            <Button type="button" size="sm" onClick={() => setCreateOpen(true)}>
-              <Plus size={14} /> Tạo đợt thu quỹ
+            <Button type="button" size="sm" className="h-8 px-2.5 text-xs font-bold" onClick={() => setCreateOpen(true)}>
+              <Plus size={14} /> Đợt thu quỹ
             </Button>
           )}
         </div>

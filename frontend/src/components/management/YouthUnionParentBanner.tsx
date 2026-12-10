@@ -1,9 +1,7 @@
 "use client";
 
-import { ClipboardList, Sparkles, Users } from "lucide-react";
 import type { Club } from "@/lib/api";
 import { ClubAvatar } from "@/components/shared/ClubMedia";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { ClubManagementTabKey } from "@/forms/club/club-form";
 
@@ -17,32 +15,32 @@ export function YouthUnionParentBanner({
   onSelectTab: (clubId: string, tab: ClubManagementTabKey) => void;
 }) {
   return (
-    <div className="px-3 pt-3 sm:px-5">
+    <div className="px-3 pt-3 sm:px-4">
       <div
         data-ui="youth-union-parent-card"
-        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/25 bg-primary/4 px-4 py-3 shadow-2xs"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/20 bg-primary/4 px-4 py-2.5"
       >
         <div className="flex min-w-0 items-center gap-3">
           <ClubAvatar name={club.name} code={club.code} logoUrl={club.logoUrl} fallbackUrl={fallbackLogo} size="sm" />
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <Badge tone="primary" dot={false}>Đơn vị quản lý cấp Trường</Badge>
-              <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[10.5px] font-bold text-primary ring-1 ring-primary/20">
-                {club.code}
-              </code>
-            </div>
-            <p className="mt-0.5 truncate text-sm font-bold text-foreground">{club.name}</p>
+            <p className="text-xs font-medium text-muted-foreground">
+              <span className="font-mono font-bold text-primary">{club.code}</span> · Đơn vị quản lý cấp Trường
+            </p>
+            <p className="truncate text-sm font-bold text-foreground">{club.name}</p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
-          <Button size="sm" variant="outline" className="h-8 text-xs" onClick={() => onSelectTab(club.id, "overview")}>
-            <Sparkles size={13} /> Thống kê Đoàn
+          <Button size="sm" variant="outline" className="h-8 bg-card px-2.5 text-xs" onClick={() => onSelectTab(club.id, "directives")}>
+            Chỉ đạo
           </Button>
-          <Button size="sm" variant="outline" className="h-8 text-xs" onClick={() => onSelectTab(club.id, "events")}>
-            <ClipboardList size={13} /> Sự kiện Đoàn
+          <Button size="sm" variant="outline" className="h-8 bg-card px-2.5 text-xs" onClick={() => onSelectTab(club.id, "overview")}>
+            Thống kê
           </Button>
-          <Button size="sm" variant="outline" className="h-8 text-xs" onClick={() => onSelectTab(club.id, "departments")}>
-            <Users size={13} /> Các Ban
+          <Button size="sm" variant="outline" className="h-8 bg-card px-2.5 text-xs" onClick={() => onSelectTab(club.id, "events")}>
+            Sự kiện
+          </Button>
+          <Button size="sm" variant="outline" className="h-8 bg-card px-2.5 text-xs" onClick={() => onSelectTab(club.id, "departments")}>
+            Các Ban
           </Button>
         </div>
       </div>

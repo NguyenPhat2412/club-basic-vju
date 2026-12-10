@@ -92,9 +92,7 @@ export function CoHostAndCampaignSection({
         {/* Invite Partner Club Card */}
         <section className="rounded-xl border border-border bg-card p-4 shadow-2xs space-y-3" data-ui="cohost-invite-card">
           <div className="flex items-center gap-2">
-            <span className="grid size-8 place-items-center rounded-lg bg-primary/10 text-primary">
-              <UserPlus size={16} />
-            </span>
+            <UserPlus size={15} className="text-primary" />
             <h3 className="text-sm font-bold text-foreground">Mời CLB đồng tổ chức</h3>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -133,12 +131,10 @@ export function CoHostAndCampaignSection({
         <section className="rounded-xl border border-border bg-card p-4 shadow-2xs space-y-3" data-ui="cohost-inbox-card">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="grid size-8 place-items-center rounded-lg bg-primary/10 text-primary">
-                <Handshake size={16} />
-              </span>
+              <Handshake size={15} className="text-primary" />
               <h3 className="text-sm font-bold text-foreground">Lời mời & Hoạt động đồng tổ chức</h3>
             </div>
-            <Badge tone="neutral">{invites.length}</Badge>
+            <span className="text-xs font-semibold text-muted-foreground tabular-nums">{invites.length}</span>
           </div>
 
           {invites.length === 0 ? (
@@ -163,27 +159,31 @@ export function CoHostAndCampaignSection({
                           {item.roleNote ? ` · Vai trò: ${item.roleNote}` : ""}
                         </p>
                       </div>
-                      <div className="flex shrink-0 items-center gap-2">
+                      <div className="flex shrink-0 items-center gap-1.5">
                         {item.status === "INVITED" && (
                           <>
                             <Button
                               size="sm"
+                              className="h-8 px-2.5 text-xs"
                               disabled={respondMutation.isPending}
                               onClick={() =>
                                 respondMutation.mutate({ eventId: item.eventId, coHostClubId: item.clubId, status: "ACCEPTED" })
                               }
                             >
-                              <Check size={14} /> Chấp nhận
+                              <Check size={13} /> Chấp nhận
                             </Button>
                             <Button
                               size="sm"
                               variant="outline"
+                              title="Từ chối lời mời"
+                              aria-label="Từ chối"
+                              className="size-8 p-0"
                               onClick={() => {
                                 setDeclineKey(declining ? null : rowKey);
                                 setDeclineReason("");
                               }}
                             >
-                              <X size={14} /> Từ chối
+                              <X size={14} />
                             </Button>
                           </>
                         )}
@@ -191,6 +191,9 @@ export function CoHostAndCampaignSection({
                           <Button
                             size="sm"
                             variant="outline"
+                            title="Rút khỏi đồng tổ chức"
+                            aria-label="Rút phối hợp"
+                            className="size-8 p-0"
                             disabled={respondMutation.isPending}
                             onClick={() =>
                               respondMutation.mutate({
@@ -201,7 +204,7 @@ export function CoHostAndCampaignSection({
                               })
                             }
                           >
-                            <LogOut size={14} /> Rút phối hợp
+                            <LogOut size={14} />
                           </Button>
                         )}
                       </div>
@@ -244,9 +247,7 @@ export function CoHostAndCampaignSection({
       <section className="rounded-xl border border-border bg-card p-4 shadow-2xs space-y-4" data-ui="campaign-rollup-card">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <span className="grid size-8 place-items-center rounded-lg bg-amber-50 text-amber-700">
-              <Coins size={16} />
-            </span>
+            <Coins size={15} className="text-amber-700" />
             <h3 className="text-sm font-bold text-foreground">
               {isYouthUnionScope ? "Tổng hợp Chiến dịch & Gây quỹ liên CLB" : "Theo dõi Chiến dịch chung"}
             </h3>

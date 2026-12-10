@@ -95,32 +95,30 @@ export function ClubMailConfigCard({
   const isCustomSmtp = draft.transportMode === "CLUB_SMTP";
 
   return (
-    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/70 px-4 py-2.5 sm:px-5">
+    <section className="overflow-hidden rounded-xl border border-border bg-card shadow-2xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/30 px-4 py-2.5 sm:px-5">
         <div className="flex items-center gap-2">
           <Mail size={14} className="text-primary" />
-          <h3 className="text-[11px] font-bold uppercase tracking-wider text-primary">
-            Hộp thư gửi đi & Nhận diện Email CLB
-          </h3>
+          <h3 className="text-xs font-bold text-foreground">Cấu hình gửi email</h3>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge tone={config.effectiveTransportSource === "CLUB_SMTP" ? "primary" : "success"}>
+          <Badge tone={config.effectiveTransportSource === "CLUB_SMTP" ? "primary" : "success"} dot={false}>
             {config.effectiveTransportSource === "CLUB_SMTP"
-              ? "Đang dùng SMTP riêng của CLB"
+              ? "SMTP CLB"
               : config.systemSmtpReady
-                ? "Đang dùng SMTP hệ thống (Reply-To CLB)"
-                : "Chưa cấu hình SMTP"}
+                ? "SMTP Hệ thống"
+                : "Chưa cấu hình"}
           </Badge>
           {canEdit && (
             <Button
               type="button"
               size="sm"
-              className="h-8"
+              className="h-8 px-2.5 text-xs font-bold"
               disabled={saveMutation.isPending}
               onClick={() => saveMutation.mutate()}
             >
               <Save size={13} />
-              {saveMutation.isPending ? "Đang lưu…" : "Lưu cấu hình"}
+              {saveMutation.isPending ? "Đang lưu…" : "Lưu"}
             </Button>
           )}
         </div>

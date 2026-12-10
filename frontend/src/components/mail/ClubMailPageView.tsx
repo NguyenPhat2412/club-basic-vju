@@ -2,13 +2,12 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Mail } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { apiModel } from "@/lib/api";
 import { qk } from "@/lib/api/query-keys";
 import { useSession } from "@/hooks/useSession";
 import { MailCenterWorkspace } from "@/components/mail/MailCenterWorkspace";
 import { EmptyState, ErrorState, LoadingRows } from "@/components/shared/States";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { describeError } from "@/components/shared/ListPage";
 
@@ -50,49 +49,46 @@ export function ClubMailPageView({ clubId }: { clubId: string }) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-4 px-3 py-4 sm:px-6 sm:py-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-2xs">
-        <div className="flex min-w-0 items-center gap-3">
+    <div className="flex flex-1 flex-col">
+      <div className="flex items-center justify-between gap-3 border-b border-border bg-white px-3 py-2 sm:px-5">
+        <div className="flex min-w-0 items-center gap-2.5">
           <Link href={backHref}>
-            <Button variant="outline" size="sm" className="h-8 shrink-0">
+            <Button
+              variant="outline"
+              size="sm"
+              title="Quay lại Cài đặt CLB"
+              aria-label="Quay lại Cài đặt CLB"
+              className="size-8 shrink-0 p-0"
+            >
               <ArrowLeft size={14} />
-              <span className="hidden sm:inline">Cài đặt CLB</span>
             </Button>
           </Link>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <Mail size={15} className="shrink-0 text-primary" />
-              <h1 className="truncate text-sm font-bold text-slate-900 sm:text-base">
-                Trung tâm Email CLB
-              </h1>
-              {clubQuery.data && (
-                <Badge tone="primary" dot={false}>
-                  {clubQuery.data.code}
-                </Badge>
-              )}
-            </div>
-            <p className="truncate text-xs text-slate-500">
-              {clubQuery.data
-                ? `${clubQuery.data.name} · Cấu hình SMTP/Reply-To, tùy biến mẫu thư & theo dõi nhật ký gửi`
-                : "Đang tải thông tin câu lạc bộ…"}
-            </p>
+          <div className="flex min-w-0 items-center gap-2">
+            <h1 className="truncate text-sm font-bold text-foreground">Email CLB</h1>
+            {clubQuery.data && (
+              <span className="truncate text-xs text-muted-foreground">
+                · <strong className="font-mono text-primary">{clubQuery.data.code}</strong> {clubQuery.data.name}
+              </span>
+            )}
           </div>
         </div>
       </div>
 
-      {clubQuery.isLoading ? (
-        <LoadingRows rows={4} />
-      ) : clubQuery.isError ? (
-        <ErrorState message={describeError(clubQuery.error)} onRetry={() => clubQuery.refetch()} />
-      ) : clubQuery.data ? (
-        <MailCenterWorkspace
-          scope="club"
-          clubId={clubId}
-          canEdit={canManageClubEmail}
-          defaultTestEmail={session.user?.email ?? clubQuery.data.contactEmail ?? ""}
-          initialSubTab="templates"
-        />
-      ) : null}
+      <div className="mx-auto w-full max-w-7xl flex-1 p-3 sm:p-5">
+        {clubQuery.isLoading ? (
+          <LoadingRows rows={4} />
+        ) : clubQuery.isError ? (
+          <ErrorState message={describeError(clubQuery.error)} onRetry={() => clubQuery.refetch()} />
+        ) : clubQuery.data ? (
+          <MailCenterWorkspace
+            scope="club"
+            clubId={clubId}
+            canEdit={canManageClubEmail}
+            defaultTestEmail={session.user?.email ?? clubQuery.data.contactEmail ?? ""}
+            initialSubTab="templates"
+          />
+        ) : null}
+      </div>
     </div>
   );
 }

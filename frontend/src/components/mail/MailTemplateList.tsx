@@ -1,9 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { MailCheck, Shield, Sparkles } from "lucide-react";
 import type { EmailTemplateItem } from "@/lib/api";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 interface MailTemplateListProps {
@@ -24,7 +22,7 @@ export function MailTemplateList({
     for (const item of templates) {
       const groupTitle =
         scopeMode === "system"
-          ? `${item.scope === "SYSTEM" ? "Hệ thống" : "Mẫu mặc định CLB"} · ${item.category}`
+          ? `${item.scope === "SYSTEM" ? "Hệ thống" : "Mặc định CLB"} · ${item.category}`
           : item.category;
       const list = map.get(groupTitle) ?? [];
       list.push(item);
@@ -34,17 +32,16 @@ export function MailTemplateList({
   }, [templates, scopeMode]);
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs">
-      <div className="border-b border-slate-100 bg-slate-50/70 px-3.5 py-2.5">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-primary">
-          Danh mục mẫu email ({templates.length})
-        </p>
+    <div className="overflow-hidden rounded-xl border border-border bg-card shadow-2xs">
+      <div className="flex items-center justify-between border-b border-border bg-muted/30 px-3.5 py-2.5">
+        <p className="text-xs font-bold text-foreground">Mẫu email</p>
+        <span className="text-xs font-medium text-muted-foreground tabular-nums">{templates.length}</span>
       </div>
 
-      <div className="max-h-[640px] divide-y divide-slate-100 overflow-y-auto">
+      <div className="max-h-[640px] divide-y divide-border/60 overflow-y-auto">
         {groups.map(([groupLabel, items]) => (
           <div key={groupLabel} className="py-1.5">
-            <div className="px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <div className="px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               {groupLabel}
             </div>
             <div className="space-y-0.5 px-1.5">
@@ -56,48 +53,23 @@ export function MailTemplateList({
                     type="button"
                     onClick={() => onSelect(tpl.templateKey)}
                     className={cn(
-                      "w-full rounded-lg px-2.5 py-2 text-left transition-colors",
-                      active
-                        ? "bg-rose-50/80 ring-1 ring-primary/25"
-                        : "hover:bg-slate-50",
+                      "flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left transition-colors",
+                      active ? "bg-primary/8 text-primary ring-1 ring-primary/20" : "text-foreground hover:bg-muted/40",
                     )}
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex min-w-0 items-center gap-1.5">
-                        {tpl.sensitive ? (
-                          <Shield size={13} className="shrink-0 text-primary" />
-                        ) : tpl.customized ? (
-                          <Sparkles size={13} className="shrink-0 text-primary" />
-                        ) : (
-                          <MailCheck size={13} className="shrink-0 text-slate-400" />
-                        )}
-                        <span
-                          className={cn(
-                            "truncate text-xs font-semibold",
-                            active ? "text-primary" : "text-slate-900",
-                          )}
-                        >
-                          {tpl.displayName}
-                        </span>
-                      </div>
+                    <div className="flex min-w-0 items-center gap-2">
                       <span
                         className={cn(
-                          "mt-1 size-2 shrink-0 rounded-full",
-                          tpl.enabled ? "bg-primary" : "bg-slate-300",
+                          "size-1.5 shrink-0 rounded-full",
+                          tpl.enabled ? "bg-primary" : "bg-muted-foreground/35",
                         )}
                         title={tpl.enabled ? "Đang bật" : "Đang tắt"}
                       />
+                      <span className="truncate text-xs font-semibold">{tpl.displayName}</span>
                     </div>
-                    <div className="mt-1 flex flex-wrap items-center gap-1.5 pl-5">
-                      <Badge tone={tpl.customized ? "primary" : "neutral"} dot={false} className="px-1.5 py-0 text-[9.5px]">
-                        {tpl.customized ? "Đã tùy biến" : "Mặc định"}
-                      </Badge>
-                      {!tpl.enabled && (
-                        <Badge tone="danger" dot={false} className="px-1.5 py-0 text-[9.5px]">
-                          Đang tắt
-                        </Badge>
-                      )}
-                    </div>
+                    {tpl.customized && (
+                      <span className="shrink-0 text-[10px] font-semibold text-primary">Tùy biến</span>
+                    )}
                   </button>
                 );
               })}

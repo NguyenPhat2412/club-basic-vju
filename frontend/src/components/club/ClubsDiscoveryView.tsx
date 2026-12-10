@@ -4,7 +4,7 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { qk } from "@/lib/api/query-keys";
-import { CheckCircle2, Clock3, Compass, FilterX, LayoutGrid, Search, Send, Settings2, ShieldCheck, Table2, Users, X } from "lucide-react";
+import { Compass, FilterX, LayoutGrid, Search, Send, Settings2, Table2, X } from "lucide-react";
 import { apiModel, ApplicationSummary, Club, Membership } from "@/lib/api";
 import { isYouthUnion, unitApplyCtaLabel } from "@/lib/club/youth-union";
 import { ClubMediaItem, clubSlugFromCode } from "@/lib/media";
@@ -14,7 +14,7 @@ import { FilterPopover } from "@/components/shared/FilterPopover";
 import { Pagination } from "@/components/shared/Pagination";
 import { EmptyState, LoadingRows } from "@/components/shared/States";
 import { describeError } from "@/components/shared/ListPage";
-import { Badge, CountBadge } from "@/components/ui/badge";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FormField, Input, Select } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -187,20 +187,16 @@ function ClubsDiscoveryContent() {
             )}
           </FilterPopover>
           {hasActiveFilter && (
-            <Button variant="outline" size="sm" className="h-8" onClick={clearFilters}>
-              <FilterX size={13} /> Xoá lọc
+            <Button variant="outline" size="sm" onClick={clearFilters} title="Xoá bộ lọc" aria-label="Xoá bộ lọc" className="size-8 p-0">
+              <FilterX size={14} />
             </Button>
           )}
         </div>
-        <div className="flex shrink-0 items-center gap-1.5">
-          <CountBadge>
-            <span className="inline-flex items-center gap-1 tabular-nums">
-              <Users size={11} className="text-primary" /> {totalFollowers} lượt theo dõi
-            </span>
-          </CountBadge>
-          <CountBadge>
+        <div className="flex shrink-0 items-center gap-2">
+          <span className="hidden text-xs font-medium text-muted-foreground tabular-nums sm:inline">
             {youthUnion ? `${clubItems.length} CLB · 1 ĐTN` : `${clubs.data?.total ?? items.length} CLB`}
-          </CountBadge>
+            {totalFollowers > 0 ? ` · ${totalFollowers} theo dõi` : ""}
+          </span>
           <div className="inline-flex h-8 items-center rounded-lg border border-border bg-muted/40 p-0.5" role="group" aria-label="Chế độ hiển thị">
             <button type="button" title="Xem dạng bảng" aria-label="Xem dạng bảng" onClick={() => setViewMode("table")} className={cn("inline-flex size-7 items-center justify-center rounded-md transition-colors", viewMode === "table" ? "bg-card text-primary shadow-2xs" : "text-muted-foreground hover:text-foreground")}><Table2 size={14} /></button>
             <button type="button" title="Xem dạng thẻ" aria-label="Xem dạng thẻ" onClick={() => setViewMode("cards")} className={cn("inline-flex size-7 items-center justify-center rounded-md transition-colors", viewMode === "cards" ? "bg-card text-primary shadow-2xs" : "text-muted-foreground hover:text-foreground")}><LayoutGrid size={14} /></button>
@@ -230,55 +226,55 @@ function ClubsDiscoveryContent() {
                   size="lg"
                 />
                 <div className="min-w-0 space-y-1">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <Badge tone="primary" dot={false}>
-                      <ShieldCheck size={11} /> Đơn vị điều phối cấp Trường · ĐTN
-                    </Badge>
-                    <code className="rounded-md bg-primary/10 px-2 py-0.5 font-mono text-[11px] font-bold text-primary">
-                      {youthUnion.code}
-                    </code>
-                    <Badge tone="neutral" dot={false}>
-                      <Users size={11} className="text-primary" /> {youthUnion.followersCount ?? 0} theo dõi
-                    </Badge>
-                    {youthUnionMember && (
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                    {youthUnionMember ? (
                       <Badge tone={youthUnionMember.status === "SUSPENDED" ? "pending" : "success"} dot={false}>
-                        <CheckCircle2 size={11} /> {youthUnionMember.status === "SUSPENDED" ? "Tạm đình chỉ" : "Thành viên / Ban ĐTN"}
+                        {youthUnionMember.status === "SUSPENDED" ? "Tạm đình chỉ" : "Thành viên ĐTN"}
                       </Badge>
+                    ) : youthUnionPending ? (
+                      <Badge tone="pending" dot={false}>Đang chờ duyệt đơn</Badge>
+                    ) : (
+                      <Badge tone="primary" dot={false}>Đơn vị điều phối cấp Trường</Badge>
                     )}
-                    {!youthUnionMember && youthUnionPending && (
-                      <Badge tone="pending" dot={false}>
-                        <Clock3 size={11} /> Đang chờ duyệt đơn
-                      </Badge>
-                    )}
+                    <span className="font-mono font-semibold text-primary">{youthUnion.code}</span>
+                    <span>·</span>
+                    <span className="tabular-nums">{youthUnion.followersCount ?? 0} theo dõi</span>
                   </div>
-                  <h2 className="text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
+                  <h2 className="text-base font-extrabold tracking-tight text-foreground sm:text-lg">
                     Đoàn Thanh niên Trường Đại học Việt Nhật
                   </h2>
-                  <p className="line-clamp-2 max-w-2xl text-xs leading-relaxed text-slate-600">
+                  <p className="line-clamp-2 max-w-2xl text-xs leading-relaxed text-muted-foreground">
                     {youthUnion.description ||
                       "Đơn vị điều phối công tác thanh niên, phong trào sinh viên và 12 Câu lạc bộ trực thuộc Trường Đại học Việt Nhật (VJU)."}
                   </p>
                 </div>
               </div>
               <div className="flex shrink-0 flex-wrap items-center gap-2">
-                <Button variant="outline" size="sm" onClick={() => router.push(`/clubs/${youthUnion.id}`)} className="border-slate-300 bg-white font-semibold">
-                  Trang Đoàn Trường
+                <Button variant="outline" size="sm" onClick={() => router.push(`/clubs/${youthUnion.id}`)} className="h-8 bg-card font-semibold">
+                  Xem trang
                 </Button>
                 {canManageClub(youthUnion) && (
-                  <Button variant="outline" size="sm" onClick={() => router.push(`/management?clubId=${youthUnion.id}`)} className="border-slate-300 bg-white font-semibold">
-                    <Settings2 size={13} /> Quản trị ĐTN
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => router.push(`/management?clubId=${youthUnion.id}`)}
+                    title="Quản trị Đoàn Thanh niên"
+                    aria-label="Quản trị Đoàn Thanh niên"
+                    className="size-8 bg-card p-0"
+                  >
+                    <Settings2 size={14} />
                   </Button>
                 )}
                 {youthUnionMember ? (
-                  <Button variant="outline" size="sm" onClick={() => router.push("/memberships")}>
-                    <CheckCircle2 size={13} /> Tư cách thành viên
+                  <Button variant="outline" size="sm" className="h-8 bg-card" onClick={() => router.push("/memberships")}>
+                    Tư cách thành viên
                   </Button>
                 ) : youthUnionPending ? (
-                  <Button variant="outline" size="sm" onClick={() => router.push(`/applications?applicationId=${youthUnionPending.id}`)}>
-                    <Clock3 size={13} /> Theo dõi đơn ĐTN
+                  <Button variant="outline" size="sm" className="h-8 bg-card" onClick={() => router.push(`/applications?applicationId=${youthUnionPending.id}`)}>
+                    Theo dõi đơn
                   </Button>
                 ) : (
-                  <Button size="sm" onClick={() => router.push(`/clubs/${youthUnion.id}/apply`)} disabled={youthUnion.status !== "ACTIVE"} className="font-bold">
+                  <Button size="sm" onClick={() => router.push(`/clubs/${youthUnion.id}/apply`)} disabled={youthUnion.status !== "ACTIVE"} className="h-8 font-bold">
                     <Send size={13} /> {unitApplyCtaLabel(youthUnion.code)}
                   </Button>
                 )}
