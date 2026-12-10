@@ -105,6 +105,9 @@ export const PHRASES_EN_CORE: Record<string, string> = {
 
   // Navigation & Sidebar
   'Tổng quan': 'Overview',
+  'Thu gọn menu': 'Collapse sidebar',
+  'Mở rộng menu': 'Expand sidebar',
+  'Đóng menu': 'Close menu',
   'Trang chủ giới thiệu': 'Public Home Page',
   'Quản lý Câu lạc bộ': 'Club Management',
   'Danh sách & Cơ cấu CLB': 'Clubs & Organization',

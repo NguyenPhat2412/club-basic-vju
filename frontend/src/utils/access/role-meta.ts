@@ -18,6 +18,22 @@ export const SYSTEM_ROLE_META: Record<string, SystemRoleMeta> = {
     scope: "GLOBAL",
     weight: 5,
   },
+  YOUTH_UNION_LEADER: {
+    code: "YOUTH_UNION_LEADER",
+    label: "Thường trực BCH Đoàn",
+    description:
+      "Bí thư, Phó Bí thư và Thường trực BCH Đoàn trường: ban hành kế hoạch chỉ đạo, phê duyệt sự kiện CLB, nghiệm thu kết quả, cấp chứng nhận và quản lý các ban trực thuộc Đoàn.",
+    scope: "CLUB",
+    weight: 4.5,
+  },
+  YOUTH_UNION_OFFICER: {
+    code: "YOUTH_UNION_OFFICER",
+    label: "Ủy viên BCH Đoàn",
+    description:
+      "Ủy viên BCH Đoàn phụ trách mảng: soạn thảo kế hoạch triển khai về CLB, theo dõi tiến độ, nghiệm thu báo cáo và tổ chức hoạt động cấp Đoàn.",
+    scope: "CLUB",
+    weight: 3.5,
+  },
   CLUB_PRESIDENT: {
     code: "CLUB_PRESIDENT",
     label: "Chủ nhiệm CLB",

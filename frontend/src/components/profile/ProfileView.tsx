@@ -21,6 +21,8 @@ import { describeError } from "@/components/shared/ListPage";
 
 const TIER_1_TO_3_ROLE_CODES = new Set([
   "SYSTEM_ADMIN",
+  "YOUTH_UNION_LEADER",
+  "YOUTH_UNION_OFFICER",
   "CLUB_PRESIDENT",
   "CLUB_VICE_PRESIDENT",
 ]);

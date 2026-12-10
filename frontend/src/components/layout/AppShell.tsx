@@ -102,8 +102,9 @@ function AppShellInner({ children }: { children: ReactNode }) {
   const isSystemAdmin = session.can("setting.update") || session.hasGlobal("role.manage");
   const isYouthUnionOfficer =
     !isSystemAdmin &&
-    (units.some((u) => isYouthUnionCode(u.clubCode) && u.isLeadership) ||
-      isYouthUnionCode(activeUnit?.clubCode));
+    (activeUnit
+      ? isYouthUnionCode(activeUnit.clubCode) && activeUnit.isLeadership
+      : units.some((u) => isYouthUnionCode(u.clubCode) && u.isLeadership));
   const managementScope = session.clubsWith(CLUB_MANAGEMENT_KEYS);
   const manageableClubCount =
     isSystemAdmin || managementScope.global || session.can("club.create")
@@ -155,6 +156,7 @@ function AppShellInner({ children }: { children: ReactNode }) {
           pathname={pathname}
           currentTab={currentTab}
           currentTier={currentTier}
+          activeUnitCode={activeUnit?.clubCode}
           user={session.user}
           mustChangePassword={session.mustChangePassword}
           unreadSummary={unreadSummary.data}
@@ -175,6 +177,7 @@ function AppShellInner({ children }: { children: ReactNode }) {
               pathname={pathname}
               currentTab={currentTab}
               currentTier={currentTier}
+              activeUnitCode={activeUnit?.clubCode}
               user={session.user}
               mustChangePassword={session.mustChangePassword}
               unreadSummary={unreadSummary.data}

@@ -6,6 +6,7 @@ import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient } f
 import { qk } from "@/lib/api/query-keys";
 import { ShieldCheck } from "lucide-react";
 import { apiModel, Department, Membership } from "@/lib/api";
+import { isYouthUnion } from "@/lib/club/youth-union";
 import { CLUB_WORKSPACE_KEYS, useSession } from "@/hooks/useSession";
 import { useActiveUnit } from "@/hooks/useActiveUnit";
 import { useUserNames } from "@/hooks/user/useUsers";
@@ -98,6 +99,7 @@ function ClubManagementViewContent() {
       : undefined) ??
     manageable[0];
   const activeClubId = currentClub?.id ?? "";
+  const isActiveClubYouthUnion = Boolean(currentClub && isYouthUnion(currentClub));
 
   const visibleTabs = useMemo(
     () => computeVisibleClubTabs(activeClubId, session.canInClub),
@@ -341,7 +343,7 @@ function ClubManagementViewContent() {
           onError={setErrorMsg}
         />
       ) : activeTab === "directives" ? (
-        <DirectivesTab clubId={activeClubId} allClubs={clubs.data?.items ?? []} departments={activeDepartments} isYouthUnionScope={scope.global || isYouthUnionOfficer} canCreate={scope.global || (isYouthUnionOfficer && session.canInClub("directive.create", activeClubId))} canManage={scope.global || (isYouthUnionOfficer && session.canInClub("directive.manage", activeClubId))} canEvaluate={scope.global || (isYouthUnionOfficer && session.canInClub("directive.evaluate", activeClubId))} onNotice={setNotice} onError={setErrorMsg} />
+        <DirectivesTab clubId={activeClubId} allClubs={clubs.data?.items ?? []} departments={activeDepartments} isYouthUnionScope={isActiveClubYouthUnion && (scope.global || isYouthUnionOfficer)} canCreate={isActiveClubYouthUnion && (scope.global || session.canInClub("directive.create", activeClubId))} canManage={isActiveClubYouthUnion && (scope.global || session.canInClub("directive.manage", activeClubId))} canEvaluate={isActiveClubYouthUnion && (scope.global || session.canInClub("directive.evaluate", activeClubId))} onNotice={setNotice} onError={setErrorMsg} />
       ) : activeTab === "tasks" ? (
         <TasksTab clubId={activeClubId} departments={activeDepartments} members={activeMembersForTasks.data?.items ?? []} onNotice={setNotice} onError={setErrorMsg} />
       ) : activeTab === "finance" ? (

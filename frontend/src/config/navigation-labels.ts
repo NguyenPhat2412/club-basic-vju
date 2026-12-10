@@ -46,6 +46,9 @@ export const NAV_LABEL_FALLBACKS: Record<string, { en: string; ja: string }> = {
   "Quản lý 12 CLB": { en: "Club Oversight", ja: "クラブ管理" },
   "Sự kiện & Chứng nhận": { en: "Events & Certificates", ja: "イベント・証明書" },
   "Quản lý Báo lỗi & Hỗ trợ": { en: "Support & Bug Reports", ja: "不具合報告・サポート管理" },
+  "Thu gọn menu": { en: "Collapse sidebar", ja: "サイドバーを折りたたむ" },
+  "Mở rộng menu": { en: "Expand sidebar", ja: "サイドバーを展開" },
+  "Đóng menu": { en: "Close menu", ja: "メニューを閉じる" },
 };
 
 export function translateNavLabel(text: string, locale: ReturnType<typeof getPresentationLocale>): string {

@@ -1,6 +1,8 @@
 export const PHRASES_JA_PERMISSIONS: Record<string, string> = {
   // System Roles
   'Quản trị hệ thống': 'システム管理',
+  'Thường trực BCH Đoàn': '青年団常任執行委員会',
+  'Ủy viên BCH Đoàn': '青年団執行委員',
   'Chủ nhiệm CLB': 'クラブ代表（部長）',
   'Phó chủ nhiệm CLB': 'クラブ副代表（副部長）',
   'Trưởng ban': '部署リーダー（班長）',
@@ -19,6 +21,10 @@ export const PHRASES_JA_PERMISSIONS: Record<string, string> = {
     'クラブ資金の管理、収支の透明な記録、会計証憑の保管、および運営幹部への定期報告を担当します。',
   'Thành viên tập sự hoặc cộng tác viên sự kiện: xem lịch hoạt động, nhận công việc được giao và trao đổi nhóm.':
     '見習い部員またはイベント協力スタッフとして、活動予定の閲覧、担当タスクの遂行、グループ連絡に参加します。',
+  'Bí thư, Phó Bí thư và Thường trực BCH Đoàn trường: ban hành kế hoạch chỉ đạo, phê duyệt sự kiện CLB, nghiệm thu kết quả, cấp chứng nhận và quản lý các ban trực thuộc Đoàn.':
+    '青年団書記・副書記および常任執行委員会：方針計画の発令、クラブイベント承認、成果評価、電子証明書発行、青年団各部門の管理を担当します。',
+  'Ủy viên BCH Đoàn phụ trách mảng: soạn thảo kế hoạch triển khai về CLB, theo dõi tiến độ, nghiệm thu báo cáo và tổ chức hoạt động cấp Đoàn.':
+    '青年団執行委員：各クラブ向け実施計画の作成、進捗確認、報告書の評価および青年団活動の運営を担当します。',
   'Trưởng ban Truyền thông': '広報・メディア班長',
   'Trưởng ban Sự kiện': 'イベント企画班長',
   'Trưởng ban Nhân sự': '人事・組織班長',

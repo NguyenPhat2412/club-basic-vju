@@ -35,6 +35,7 @@ export function EventApprovalBanner({
   const [revisionNote, setRevisionNote] = useState("");
 
   const canApprove =
+    session.hasGlobal("event.approve") ||
     session.hasGlobal("event.update") ||
     session.hasGlobal("club.update") ||
     session.hasGlobal("user.view") ||

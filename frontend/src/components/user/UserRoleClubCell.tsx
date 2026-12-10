@@ -8,7 +8,9 @@ import { Badge } from "@/components/ui/badge";
 
 function roleWeight(roleCode: string): number {
   if (roleCode === "SYSTEM_ADMIN") return 5;
+  if (roleCode === "YOUTH_UNION_LEADER") return 4.5;
   if (roleCode === "CLUB_PRESIDENT") return 4;
+  if (roleCode === "YOUTH_UNION_OFFICER") return 3.5;
   if (roleCode === "CLUB_VICE_PRESIDENT") return 3;
   if (roleCode === "DEPARTMENT_HEAD") return 2;
   return 1;

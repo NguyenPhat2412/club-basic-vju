@@ -58,7 +58,8 @@ class RoleApiTest extends ApiIntegrationTest {
         JsonNode roles = call(get("/api/v1/roles"), adminToken, null, 200);
         List<String> codes = new ArrayList<>();
         roles.forEach(r -> codes.add(r.path("code").asText()));
-        assertThat(codes).containsExactlyInAnyOrder("SYSTEM_ADMIN", "CLUB_PRESIDENT", "CLUB_VICE_PRESIDENT",
+        assertThat(codes).containsExactlyInAnyOrder("SYSTEM_ADMIN", "YOUTH_UNION_LEADER", "YOUTH_UNION_OFFICER",
+                "CLUB_PRESIDENT", "CLUB_VICE_PRESIDENT",
                 "DEPARTMENT_HEAD", "DEPARTMENT_DEPUTY", "CLUB_SECRETARY", "CLUB_TREASURER", "CLUB_COLLABORATOR",
                 "CLUB_MEMBER");
 
@@ -68,6 +69,25 @@ class RoleApiTest extends ApiIntegrationTest {
         assertThat(head.path("scope").asText()).isEqualTo("DEPARTMENT");
         assertThat(head.path("system").asBoolean()).isTrue();
         assertThat(head.path("permissionKeys").toString()).contains("department.update").doesNotContain("club.update");
+
+        // V79 strict separation: Youth Union-only permissions live exclusively on YOUTH_UNION_* and SYSTEM_ADMIN
+        JsonNode yuLeader = call(get("/api/v1/roles/" + role("YOUTH_UNION_LEADER")), adminToken, null, 200);
+        assertThat(yuLeader.path("permissionKeys").toString())
+                .contains("directive.create", "directive.manage", "directive.evaluate", "event.approve");
+        JsonNode yuOfficer = call(get("/api/v1/roles/" + role("YOUTH_UNION_OFFICER")), adminToken, null, 200);
+        assertThat(yuOfficer.path("permissionKeys").toString())
+                .contains("directive.view", "directive.create", "directive.evaluate")
+                .doesNotContain("directive.manage", "event.approve");
+        for (String clubRoleCode : List.of("CLUB_PRESIDENT", "CLUB_VICE_PRESIDENT", "CLUB_SECRETARY", "DEPARTMENT_HEAD", "DEPARTMENT_DEPUTY")) {
+            JsonNode clubRole = call(get("/api/v1/roles/" + role(clubRoleCode)), adminToken, null, 200);
+            assertThat(clubRole.path("permissionKeys").toString())
+                    .as("Club role %s must not carry Youth Union-only permissions", clubRoleCode)
+                    .doesNotContain("directive.create", "directive.manage", "directive.evaluate", "event.approve");
+        }
+        JsonNode president = call(get("/api/v1/roles/" + role("CLUB_PRESIDENT")), adminToken, null, 200);
+        assertThat(president.path("permissionKeys").toString())
+                .contains("directive.view", "directive.respond", "event.cohost");
+
         problem(get("/api/v1/roles/" + UUID.randomUUID()), adminToken, null, 404, "ROLE_NOT_FOUND");
     }
 

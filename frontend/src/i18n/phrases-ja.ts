@@ -105,6 +105,9 @@ export const PHRASES_JA_CORE: Record<string, string> = {
 
   // Navigation & Sidebar
   'Tổng quan': 'ダッシュボード概要',
+  'Thu gọn menu': 'サイドバーを折りたたむ',
+  'Mở rộng menu': 'サイドバーを展開',
+  'Đóng menu': 'メニューを閉じる',
   'Trang chủ giới thiệu': '紹介ホームページ',
   'Quản lý Câu lạc bộ': 'クラブ管理',
   'Danh sách & Cơ cấu CLB': 'クラブ一覧・組織構造',
