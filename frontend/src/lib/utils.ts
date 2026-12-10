@@ -133,10 +133,10 @@ export function validateVaultFile(file: Pick<File, "name" | "size">, expectedExt
   return null;
 }
 
-export const formatDay = (value?: string) => (value ? new Date(value).toLocaleDateString("sv-SE") : "—");
-export const formatTime = (value?: string) =>
+export const formatDay = (value?: string | null) => (value ? new Date(value).toLocaleDateString("sv-SE") : "—");
+export const formatTime = (value?: string | null) =>
   value ? new Date(value).toLocaleTimeString(getIntlLocale(), { hour: "2-digit", minute: "2-digit" }) : "";
-export const formatDateTime = (value?: string) => (value ? new Date(value).toLocaleString(getIntlLocale()) : "—");
+export const formatDateTime = (value?: string | null) => (value ? new Date(value).toLocaleString(getIntlLocale()) : "—");
 
 export function shortDisplayName(fullName?: string | null, email?: string | null): string {
   const cleaned = (fullName ?? "")

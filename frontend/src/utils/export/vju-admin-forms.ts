@@ -19,8 +19,8 @@ export interface VjuAdminFormInput {
   clubCode?: string;
   eventTitle: string;
   departmentName?: string;
-  startTime?: string;
-  endTime?: string;
+  startTime?: string | null;
+  endTime?: string | null;
   location?: string;
   expectedParticipants?: number | string;
   description?: string;
@@ -61,7 +61,7 @@ export function getVjuAdminFormTemplate(key: VjuAdminFormTemplateKey): VjuAdminF
   return VJU_ADMIN_FORM_TEMPLATES.find((t) => t.key === key) ?? VJU_ADMIN_FORM_TEMPLATES[0];
 }
 
-function formatViDateTime(raw?: string): string {
+function formatViDateTime(raw?: string | null): string {
   if (!raw?.trim()) return "Chưa xác định";
   const parsed = new Date(raw);
   if (Number.isNaN(parsed.getTime())) return raw.trim();

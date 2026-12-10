@@ -44,6 +44,7 @@ export function EventApprovalBanner({
   const invalidate = () => {
     void qc.invalidateQueries({ queryKey: qk.eventApprovalQueue() });
     void qc.invalidateQueries({ queryKey: qk.clubEvents() });
+    void qc.invalidateQueries({ queryKey: qk.annualPlan() });
     void qc.invalidateQueries({ queryKey: qk.eventsTimeline() });
     void qc.invalidateQueries({ queryKey: qk.home() });
   };
@@ -61,10 +62,25 @@ export function EventApprovalBanner({
   });
 
   const approveMutation = useMutation({
-    mutationFn: () => apiModel.approveEvent(event.id),
+    mutationFn: (planOnly: boolean) => apiModel.approveEvent(event.id, undefined, planOnly),
+    onSuccess: (updated, planOnly) => {
+      onError("");
+      onNotice(
+        planOnly || updated.status === "PLAN_APPROVED"
+          ? `Đã phê duyệt kế hoạch "${updated.title}". CLB có thể chốt lịch cụ thể và mở đăng ký khi sẵn sàng.`
+          : `Đã phê duyệt sự kiện "${updated.title}" và mở đăng ký.`,
+      );
+      onUpdated(updated);
+      invalidate();
+    },
+    onError: (e) => onError(describeError(e)),
+  });
+
+  const openFromPlanMutation = useMutation({
+    mutationFn: () => apiModel.openApprovedEventRegistration(clubId, event.id),
     onSuccess: (updated) => {
       onError("");
-      onNotice(`Đã phê duyệt sự kiện "${updated.title}" và mở đăng ký.`);
+      onNotice(`Đã mở đăng ký cho sự kiện "${updated.title}".`);
       onUpdated(updated);
       invalidate();
     },
@@ -113,7 +129,39 @@ export function EventApprovalBanner({
     );
   }
 
+  if (event.status === "PLAN_APPROVED") {
+    const hasConcreteTimes = Boolean(event.startTime && event.endTime);
+    return (
+      <div
+        data-ui="event-approval-banner"
+        className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/25 bg-primary/5 p-3 text-xs"
+      >
+        <div className="space-y-0.5">
+          <p className="flex items-center gap-1.5 font-bold text-primary">
+            <CheckCircle2 size={14} /> Đã được Đoàn Thanh niên duyệt kế hoạch
+          </p>
+          <p className="text-muted-foreground">
+            {hasConcreteTimes
+              ? "Đã chốt ngày giờ cụ thể — có thể mở đăng ký ngay."
+              : "Cập nhật ngày bắt đầu/kết thúc cụ thể trên sự kiện trước khi bấm Mở đăng ký."}
+          </p>
+        </div>
+        {(canUpdate || canApprove) && (
+          <Button
+            size="sm"
+            className="h-8 shrink-0 text-xs"
+            disabled={!hasConcreteTimes || openFromPlanMutation.isPending}
+            onClick={() => openFromPlanMutation.mutate()}
+          >
+            <Send size={13} /> {openFromPlanMutation.isPending ? "Đang mở…" : "Mở đăng ký"}
+          </Button>
+        )}
+      </div>
+    );
+  }
+
   if (event.status === "PENDING_APPROVAL") {
+    const hasConcreteTimes = Boolean(event.startTime && event.endTime);
     return (
       <div
         data-ui="event-approval-banner"
@@ -124,10 +172,26 @@ export function EventApprovalBanner({
             <Clock size={14} /> Đang chờ Đoàn Thanh niên phê duyệt
           </div>
           {canApprove && (
-            <div className="flex items-center gap-1.5">
-              <Button size="sm" className="h-8 text-xs" disabled={approveMutation.isPending} onClick={() => approveMutation.mutate()}>
-                <CheckCircle2 size={13} /> Duyệt mở ĐK
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-8 text-xs"
+                disabled={approveMutation.isPending}
+                onClick={() => approveMutation.mutate(true)}
+              >
+                <CheckCircle2 size={13} /> Duyệt kế hoạch
               </Button>
+              {hasConcreteTimes && (
+                <Button
+                  size="sm"
+                  className="h-8 text-xs"
+                  disabled={approveMutation.isPending}
+                  onClick={() => approveMutation.mutate(false)}
+                >
+                  <CheckCircle2 size={13} /> Duyệt & Mở ĐK
+                </Button>
+              )}
               <Button size="sm" variant="outline" className="h-8 text-xs" onClick={() => setRevisionOpen((v) => !v)}>
                 {revisionOpen ? <X size={13} /> : <MessageSquareWarning size={13} />}
                 {revisionOpen ? "Đóng" : "Yêu cầu sửa"}

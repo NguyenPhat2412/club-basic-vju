@@ -2,6 +2,9 @@ package com.vju.club.controller;
 
 import com.vju.club.annotation.PublicEndpoint;
 import com.vju.club.common.ApiPaths;
+import com.vju.club.dto.AnnualPlanDtos.AnnualPlanResponse;
+import com.vju.club.dto.AnnualPlanDtos.ImportAnnualPlanRequest;
+import com.vju.club.dto.AnnualPlanDtos.ImportAnnualPlanResponse;
 import com.vju.club.dto.AttendanceImportDtos.ImportAttendanceRequest;
 import com.vju.club.dto.AttendanceImportDtos.ImportAttendanceResponse;
 import com.vju.club.dto.EventApprovalDtos.ApproveEventRequest;
@@ -26,12 +29,17 @@ import com.vju.club.dto.response.EventRegistrationResponse;
 import com.vju.club.dto.response.EventResponse;
 import com.vju.club.dto.response.MyEventParticipationResponse;
 import com.vju.club.dto.response.PageResponse;
+import com.vju.club.enums.CampusZone;
+import com.vju.club.enums.EventActivityTier;
 import com.vju.club.enums.EventParticipantType;
+import com.vju.club.enums.EventPlanCategory;
 import com.vju.club.enums.EventRegistrationStatus;
+import com.vju.club.enums.EventScale;
 import com.vju.club.enums.EventStatus;
 import com.vju.club.security.Actor;
 import com.vju.club.service.EventAttendanceQrService;
 import com.vju.club.service.EventService;
+import com.vju.club.service.impl.AnnualPlanServiceImpl;
 import com.vju.club.service.impl.EventApprovalServiceImpl;
 import com.vju.club.service.impl.EventAttendanceCsvImportServiceImpl;
 import com.vju.club.service.impl.EventAttendanceLockServiceImpl;
@@ -79,6 +87,7 @@ public class EventController {
     private final EventApprovalServiceImpl eventApprovalService;
     private final EventAttendanceCsvImportServiceImpl eventAttendanceCsvImportService;
     private final EventFeedbackServiceImpl eventFeedbackService;
+    private final AnnualPlanServiceImpl annualPlanService;
 
     @PublicEndpoint(reason = "Public events discovery on landing page")
     @GetMapping(ApiPaths.PUBLIC_EVENTS)
@@ -324,6 +333,42 @@ public class EventController {
             @PathVariable UUID eventId,
             @Valid @RequestBody RequestRevisionRequest request) {
         return eventApprovalService.requestRevision(actor, eventId, request);
+    }
+
+    @PostMapping(ApiPaths.CLUB_EVENT_OPEN_REGISTRATION)
+    @Operation(summary = "Chốt lịch & mở đăng ký cho kế hoạch sự kiện đã được Đoàn phê duyệt (PLAN_APPROVED -> OPEN_REGISTRATION)")
+    public EventResponse openRegistrationFromApprovedPlan(
+            Actor actor,
+            @PathVariable UUID clubId,
+            @PathVariable UUID eventId) {
+        return eventApprovalService.openRegistrationFromApprovedPlan(actor, clubId, eventId);
+    }
+
+    @GetMapping(ApiPaths.EVENTS_ANNUAL_PLAN)
+    @Operation(summary = "Bảng Kế hoạch năm học tổng hợp (Hoạt động chung & Hoạt động thường kỳ nội bộ + tổng kinh phí đề xuất)")
+    public AnnualPlanResponse listAnnualPlan(
+            Actor actor,
+            @RequestParam(required = false) String academicYear,
+            @RequestParam(required = false) EventPlanCategory planCategory,
+            @RequestParam(required = false) UUID clubId,
+            @RequestParam(required = false) EventActivityTier activityTier,
+            @RequestParam(required = false) EventScale eventScale,
+            @RequestParam(required = false) CampusZone campusZone,
+            @RequestParam(required = false) EventStatus status,
+            @RequestParam(required = false) String search,
+            @RequestParam(defaultValue = "0") @Min(0) int offset,
+            @RequestParam(defaultValue = "50") @Min(1) @Max(200) int limit) {
+        return annualPlanService.listAnnualPlan(
+                actor, academicYear, planCategory, clubId, activityTier,
+                eventScale, campusZone, status, search, offset, limit);
+    }
+
+    @PostMapping(ApiPaths.EVENTS_ANNUAL_PLAN_IMPORT)
+    @Operation(summary = "Nhập hàng loạt Kế hoạch năm học từ bảng tính/CSV (hỗ trợ xem trước dryRun, tự tách co-host nội bộ & đối tác ngoài VJU)")
+    public ImportAnnualPlanResponse importAnnualPlan(
+            Actor actor,
+            @Valid @RequestBody ImportAnnualPlanRequest request) {
+        return annualPlanService.importAnnualPlan(actor, request);
     }
 
     @PostMapping(ApiPaths.EVENT_ATTENDANCES_LOCK)

@@ -68,9 +68,11 @@ export function EventAttendanceLockPanel({
   const isLocked = Boolean(event.attendanceLockedAt && event.attendanceSignatureSha256);
   const canAttemptLock =
     canLock &&
+    Boolean(event.startTime) &&
     event.status !== "DRAFT" &&
     event.status !== "PENDING_APPROVAL" &&
     event.status !== "REVISION_REQUESTED" &&
+    event.status !== "PLAN_APPROVED" &&
     event.status !== "CANCELLED";
 
   if (!isLocked && !canAttemptLock) {

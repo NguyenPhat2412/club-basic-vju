@@ -11,11 +11,27 @@ import { Badge } from "@/components/ui/badge";
 import { FormField, Input, Select, Textarea } from "@/components/ui/input";
 import { EventCoverUploadField } from "@/components/event/EventCoverUploadField";
 import { EventFestivalCampaignFields } from "@/components/event/EventFestivalCampaignFields";
+import { EventPlanningFields } from "@/components/event/EventPlanningFields";
 import { EVENT_TYPE_LABELS, EventFormValues, getEventScopeLabel, isEventPublic, toCreateEventPayload } from "@/forms/event/event-form";
 
 export { NotifyEventModal, UpdateParticipantModal } from "@/components/event/EventParticipantAndNotifyModals";
 
 const ACADEMIC_TERM_RE = /^\d{4}-[123]$/;
+const ACADEMIC_YEAR_RE = /^(\d{4})-(\d{4})$/;
+const SAFE_DOC_URL_RE = /^(https?:\/\/|\/api\/v1\/documents\/)/i;
+
+function validateAcademicYear(raw: string): string | undefined {
+  const s = raw.trim();
+  if (!s) return undefined;
+  const m = ACADEMIC_YEAR_RE.exec(s);
+  if (!m || Number(m[2]) !== Number(m[1]) + 1) return "Năm học phải có dạng YYYY-YYYY liên tiếp (ví dụ: 2026-2027).";
+  return undefined;
+}
+
+function validateDocUrl(raw: string): string | undefined {
+  const s = raw.trim();
+  return s && !SAFE_DOC_URL_RE.test(s) ? "Link phải bắt đầu bằng https://, http:// hoặc /api/v1/documents/." : undefined;
+}
 
 function deriveAcademicTermFromLocal(startTimeStr: string): string {
   if (!startTimeStr) return "";
@@ -116,7 +132,7 @@ function UpsertEventModalForm({
       const updated = await apiModel.updateEvent(
         clubId,
         editing!.id,
-        toCreateEventPayload(form, trimmedTerm, editing?.parentEventId),
+        toCreateEventPayload(form, trimmedTerm, editing?.parentEventId, true),
       );
       return syncEventCover(updated);
     },
@@ -132,26 +148,35 @@ function UpsertEventModalForm({
   const endMs = form.endTime ? new Date(form.endTime).getTime() : NaN;
   const deadlineMs = form.registrationDeadline ? new Date(form.registrationDeadline).getTime() : NaN;
   const endTimeError =
-    !Number.isNaN(startMs) && !Number.isNaN(endMs) && endMs <= startMs
+    !form.tentativeMode && !Number.isNaN(startMs) && !Number.isNaN(endMs) && endMs <= startMs
       ? "Thời gian kết thúc phải sau thời gian bắt đầu."
       : undefined;
   const deadlineError =
-    !Number.isNaN(startMs) && !Number.isNaN(deadlineMs) && deadlineMs > startMs
+    !form.tentativeMode && !Number.isNaN(startMs) && !Number.isNaN(deadlineMs) && deadlineMs > startMs
       ? "Hạn đăng ký không được muộn hơn thời gian bắt đầu."
       : undefined;
   const pointsValue = form.trainingPoints.trim() ? Number(form.trainingPoints) : 0;
   const pointsError = pointsValue < 0 || pointsValue > 100 ? "Định mức ĐRL phải từ 0 đến 100 điểm." : undefined;
+  const academicYearError = validateAcademicYear(form.academicYear);
+  const budgetTrim = form.requestedBudgetVnd.trim();
+  const budgetNum = budgetTrim ? Number(budgetTrim) : 0;
+  const budgetError = budgetTrim && (!Number.isFinite(budgetNum) || budgetNum < 0 || !Number.isInteger(budgetNum))
+    ? "Kinh phí phải là số nguyên không âm." : undefined;
+  const planUrlError = validateDocUrl(form.planDocumentUrl);
+  const budgetUrlError = validateDocUrl(form.budgetDocumentUrl);
+  const reportUrlError = validateDocUrl(form.postReportUrl);
+  const missingTime = form.tentativeMode ? !form.tentativeTimeLabel.trim() : (!form.startTime || !form.endTime);
 
   return (
     <ModalShell
       open
       onClose={onClose}
-      title={editing ? "Cập nhật sự kiện" : "Tạo sự kiện & lịch sinh hoạt"}
+      title={editing ? "Cập nhật sự kiện" : "Tạo sự kiện & kế hoạch năm"}
       icon={<Calendar />}
       onSubmit={() => (editing ? update.mutate() : create.mutate())}
       submitLabel={editing ? "Lưu thay đổi" : "Tạo sự kiện"}
       submitLoading={create.isPending || update.isPending}
-      submitDisabled={!form.title.trim() || !form.startTime || !form.endTime || termInvalid || Boolean(endTimeError || deadlineError || pointsError)}
+      submitDisabled={!form.title.trim() || missingTime || termInvalid || Boolean(endTimeError || deadlineError || pointsError || academicYearError || budgetError || planUrlError || budgetUrlError || reportUrlError)}
     >
       {modalError && (
         <div role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
@@ -228,42 +253,17 @@ function UpsertEventModalForm({
           </Select>
         </FormField>
       </div>
-      <div className="grid items-start gap-4 sm:grid-cols-2">
-        <FormField label="Bắt đầu" required>
-          <Input
-            type="datetime-local"
-            value={form.startTime}
-            onChange={(e) => setForm((f) => ({ ...f, startTime: e.target.value }))}
-          />
-        </FormField>
-        <FormField label="Kết thúc" required error={endTimeError}>
-          <Input
-            type="datetime-local"
-            value={form.endTime}
-            onChange={(e) => setForm((f) => ({ ...f, endTime: e.target.value }))}
-          />
-        </FormField>
-      </div>
-      <div className="grid items-start gap-4 sm:grid-cols-2">
-        <FormField label="Hạn đăng ký" error={deadlineError}>
-          <Input
-            type="datetime-local"
-            value={form.registrationDeadline}
-            onChange={(e) => setForm((f) => ({ ...f, registrationDeadline: e.target.value }))}
-          />
-        </FormField>
-        <FormField label="Số lượng tối đa">
-          <Input
-            type="number"
-            min={1}
-            max={100000}
-            step={1}
-            value={form.maxParticipants}
-            onChange={(e) => setForm((f) => ({ ...f, maxParticipants: e.target.value }))}
-            placeholder="Không giới hạn"
-          />
-        </FormField>
-      </div>
+      <EventPlanningFields
+        form={form}
+        setForm={setForm}
+        endTimeError={endTimeError}
+        deadlineError={deadlineError}
+        academicYearError={academicYearError}
+        budgetError={budgetError}
+        planUrlError={planUrlError}
+        budgetUrlError={budgetUrlError}
+        reportUrlError={reportUrlError}
+      />
       <div className="grid items-start gap-4 sm:grid-cols-2">
         <FormField label="Địa điểm">
           <Input
@@ -279,6 +279,7 @@ function UpsertEventModalForm({
               { value: "DRAFT", label: "Bản nháp" },
               { value: "PENDING_APPROVAL", label: "Gửi Đoàn duyệt" },
               { value: "REVISION_REQUESTED", label: "Yêu cầu sửa" },
+              { value: "PLAN_APPROVED", label: "Đã duyệt kế hoạch" },
               { value: "OPEN_REGISTRATION", label: "Đang mở đăng ký" },
               { value: "CLOSED_REGISTRATION", label: "Đã đóng đăng ký" },
               { value: "COMPLETED", label: "Đã hoàn thành" },
@@ -286,12 +287,14 @@ function UpsertEventModalForm({
             ]
               .filter((opt) => {
                 const awaitingApproval = !editing || ["DRAFT", "PENDING_APPROVAL", "REVISION_REQUESTED"].includes(editing.status);
-                if (opt.value === "OPEN_REGISTRATION" && awaitingApproval && !canOpenDirectly) return false;
-                if (!editing) return ["DRAFT", "PENDING_APPROVAL", "OPEN_REGISTRATION"].includes(opt.value);
+                if (form.tentativeMode && ["OPEN_REGISTRATION", "CLOSED_REGISTRATION", "COMPLETED"].includes(opt.value)) return false;
+                if ((opt.value === "OPEN_REGISTRATION" || opt.value === "PLAN_APPROVED") && awaitingApproval && !canOpenDirectly) return false;
+                if (!editing) return ["DRAFT", "PENDING_APPROVAL", "PLAN_APPROVED", "OPEN_REGISTRATION"].includes(opt.value);
                 const cur = editing.status;
-                if (cur === "DRAFT") return ["DRAFT", "PENDING_APPROVAL", "OPEN_REGISTRATION", "CANCELLED"].includes(opt.value);
+                if (cur === "DRAFT") return ["DRAFT", "PENDING_APPROVAL", "PLAN_APPROVED", "OPEN_REGISTRATION", "CANCELLED"].includes(opt.value);
                 if (cur === "REVISION_REQUESTED") return ["REVISION_REQUESTED", "PENDING_APPROVAL", "DRAFT", "CANCELLED"].includes(opt.value);
                 if (cur === "PENDING_APPROVAL") return ["PENDING_APPROVAL", "DRAFT", "CANCELLED"].includes(opt.value);
+                if (cur === "PLAN_APPROVED") return ["PLAN_APPROVED", "OPEN_REGISTRATION", "COMPLETED", "DRAFT", "CANCELLED"].includes(opt.value);
                 if (cur === "OPEN_REGISTRATION")
                   return ["OPEN_REGISTRATION", "CLOSED_REGISTRATION", "COMPLETED", "CANCELLED"].includes(opt.value);
                 if (cur === "CLOSED_REGISTRATION")

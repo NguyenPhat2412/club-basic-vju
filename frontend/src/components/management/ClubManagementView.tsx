@@ -323,7 +323,7 @@ function ClubManagementViewContent() {
             onConfirmLeave: setConfirmingLeave,
           }}
         />
-      ) : activeTab === "events" || activeTab === "activity-types" || activeTab === "certificates" ? (
+      ) : activeTab === "events" || activeTab === "annual-plan" || activeTab === "activity-types" || activeTab === "certificates" ? (
         <ClubEventsWorkspaceTab
           clubId={activeClubId}
           clubCode={currentClub?.code}

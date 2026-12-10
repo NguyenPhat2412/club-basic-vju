@@ -1,5 +1,9 @@
 package com.vju.club.entity;
 
+import com.vju.club.enums.CampusZone;
+import com.vju.club.enums.EventActivityTier;
+import com.vju.club.enums.EventPlanCategory;
+import com.vju.club.enums.EventScale;
 import com.vju.club.enums.EventStatus;
 import com.vju.club.enums.EventType;
 import jakarta.persistence.Column;
@@ -57,13 +61,13 @@ public class Event extends TimestampedEntity {
     @Column(length = 300)
     private String location;
 
-    @Column(name = "start_time", nullable = false)
+    @Column(name = "start_time")
     private OffsetDateTime startTime;
 
-    @Column(name = "end_time", nullable = false)
+    @Column(name = "end_time")
     private OffsetDateTime endTime;
 
-    @Column(name = "registration_deadline", nullable = false)
+    @Column(name = "registration_deadline")
     private OffsetDateTime registrationDeadline;
 
     @Column(name = "allow_ctv", nullable = false)
@@ -87,6 +91,49 @@ public class Event extends TimestampedEntity {
 
     @Column(name = "academic_term", length = 16)
     private String academicTerm;
+
+    @Column(name = "academic_year", length = 16)
+    private String academicYear;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "plan_category", nullable = false, length = 24)
+    private EventPlanCategory planCategory = EventPlanCategory.GENERAL;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "activity_tier", length = 16)
+    private EventActivityTier activityTier;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "event_scale", nullable = false, length = 16)
+    private EventScale eventScale = EventScale.CAMPUS;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "campus_zone", length = 16)
+    private CampusZone campusZone;
+
+    @Column(name = "tentative_time_label", length = 160)
+    private String tentativeTimeLabel;
+
+    @Column(name = "duration_label", length = 80)
+    private String durationLabel;
+
+    @Column(name = "requested_budget_vnd")
+    private Long requestedBudgetVnd;
+
+    @Column(name = "external_co_hosts", length = 300)
+    private String externalCoHosts;
+
+    @Column(name = "plan_document_url", length = 500)
+    private String planDocumentUrl;
+
+    @Column(name = "budget_document_url", length = 500)
+    private String budgetDocumentUrl;
+
+    @Column(name = "post_report_url", length = 500)
+    private String postReportUrl;
+
+    @Column(name = "plan_notes", length = 1000)
+    private String planNotes;
 
     @Column(name = "attendance_locked_at")
     private OffsetDateTime attendanceLockedAt;

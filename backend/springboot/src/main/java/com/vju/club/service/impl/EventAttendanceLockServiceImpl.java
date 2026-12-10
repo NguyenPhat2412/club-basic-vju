@@ -64,9 +64,11 @@ public class EventAttendanceLockServiceImpl {
         if (event.getStatus() == EventStatus.DRAFT
                 || event.getStatus() == EventStatus.PENDING_APPROVAL
                 || event.getStatus() == EventStatus.REVISION_REQUESTED
-                || event.getStatus() == EventStatus.CANCELLED) {
+                || event.getStatus() == EventStatus.PLAN_APPROVED
+                || event.getStatus() == EventStatus.CANCELLED
+                || event.getStartTime() == null) {
             throw new ApiException(HttpStatus.CONFLICT, "EVENT_NOT_HELD",
-                    "Không thể chốt điểm danh cho sự kiện nháp, chờ duyệt hoặc đã huỷ");
+                    "Không thể chốt điểm danh cho sự kiện nháp, chờ duyệt, chưa chốt lịch hoặc đã huỷ");
         }
         if (event.getAttendanceLockedAt() != null) {
             throw new ApiException(HttpStatus.CONFLICT, "ATTENDANCE_LOCKED",

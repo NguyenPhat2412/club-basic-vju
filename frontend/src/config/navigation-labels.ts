@@ -49,6 +49,8 @@ export const NAV_LABEL_FALLBACKS: Record<string, { en: string; ja: string }> = {
   "Thu gọn menu": { en: "Collapse sidebar", ja: "サイドバーを折りたたむ" },
   "Mở rộng menu": { en: "Expand sidebar", ja: "サイドバーを展開" },
   "Đóng menu": { en: "Close menu", ja: "メニューを閉じる" },
+  "Kế hoạch năm": { en: "Annual Plan", ja: "年間計画" },
+  "Kế hoạch năm học": { en: "Academic Year Plan", ja: "年間活動計画" },
 };
 
 export function translateNavLabel(text: string, locale: ReturnType<typeof getPresentationLocale>): string {

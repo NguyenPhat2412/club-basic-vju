@@ -165,8 +165,11 @@ public final class ApiPaths {
     public static final String PUBLIC_EVENT_BOOTHS = "/public/events/{eventId}/booths";
     public static final String EVENTS_DISCOVER = "/events/discover";
     public static final String EVENTS_TIMELINE = "/events/timeline";
+    public static final String EVENTS_ANNUAL_PLAN = "/events/annual-plan";
+    public static final String EVENTS_ANNUAL_PLAN_IMPORT = "/events/annual-plan/import";
     public static final String EVENTS_APPROVAL_QUEUE = "/events/approval-queue";
     public static final String CLUB_EVENT_SUBMIT_APPROVAL = "/clubs/{clubId}/events/{eventId}/submit-approval";
+    public static final String CLUB_EVENT_OPEN_REGISTRATION = "/clubs/{clubId}/events/{eventId}/open-registration";
     public static final String EVENT_APPROVE = "/events/{eventId}/approve";
     public static final String EVENT_REQUEST_REVISION = "/events/{eventId}/request-revision";
     public static final String CLUB_EVENT_COHOSTS = "/clubs/{clubId}/events/{eventId}/co-hosts";

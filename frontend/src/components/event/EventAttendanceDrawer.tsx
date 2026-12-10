@@ -59,6 +59,9 @@ export function EventAttendanceDrawer({
 
   const effectiveSelected = selected && lockedSnapshot?.id === selected.id ? lockedSnapshot : selected;
   const isAttendanceLocked = Boolean(effectiveSelected?.attendanceLockedAt);
+  const canRunAttendance =
+    Boolean(effectiveSelected?.startTime) &&
+    !["DRAFT", "PENDING_APPROVAL", "REVISION_REQUESTED", "PLAN_APPROVED", "CANCELLED"].includes(effectiveSelected?.status ?? "");
   const participantQuery = filterState.eventId === selected?.id ? filterState.query : "";
   const participantStatus: ParticipantStatusFilter = filterState.eventId === selected?.id ? filterState.status : "ALL";
   const updateFilter = (next: Partial<{ query: string; status: ParticipantStatusFilter }>) =>
@@ -164,7 +167,7 @@ export function EventAttendanceDrawer({
       footer={
         effectiveSelected ? (
           <div className="flex max-h-28 flex-wrap items-center gap-1.5 overflow-y-auto sm:max-h-none sm:gap-2">
-            {canAttend && !isAttendanceLocked && !["DRAFT", "PENDING_APPROVAL", "REVISION_REQUESTED", "CANCELLED"].includes(effectiveSelected.status) && (
+            {canAttend && !isAttendanceLocked && canRunAttendance && (
               <>
                 <Button size="sm" onClick={() => setQrModalOpen(true)}><QrCode size={14} /> Mã QR điểm danh</Button>
                 <Button size="sm" variant="outline" onClick={() => setCsvModalOpen(true)}><FileSpreadsheet size={14} /> Nhập .CSV</Button>
@@ -228,10 +231,13 @@ export function EventAttendanceDrawer({
               ["Ban phụ trách", effectiveSelected.departmentName || "Toàn câu lạc bộ"],
               ...(effectiveSelected.academicTerm ? ([["Học kỳ ĐRL", effectiveSelected.academicTerm]] as [string, React.ReactNode][]) : []),
               ...(effectiveSelected.trainingPoints != null ? ([["Định mức ĐRL", `+${effectiveSelected.trainingPoints} điểm`]] as [string, React.ReactNode][]) : []),
+              ...(effectiveSelected.academicYear ? ([["Năm học", effectiveSelected.academicYear]] as [string, React.ReactNode][]) : []),
               ["Địa điểm", effectiveSelected.location ? <span key="l" className="inline-flex items-center gap-1"><MapPin size={13} /> {effectiveSelected.location}</span> : "—"],
-              ["Bắt đầu", formatDateTime(effectiveSelected.startTime)],
-              ["Kết thúc", formatDateTime(effectiveSelected.endTime)],
-              ["Hạn đăng ký", formatDateTime(effectiveSelected.registrationDeadline)],
+              ...(effectiveSelected.startTime
+                ? ([["Bắt đầu", formatDateTime(effectiveSelected.startTime)], ["Kết thúc", formatDateTime(effectiveSelected.endTime)], ["Hạn đăng ký", formatDateTime(effectiveSelected.registrationDeadline)]] as [string, React.ReactNode][])
+                : ([["Thời gian dự kiến", effectiveSelected.tentativeTimeLabel || "Chưa chốt lịch"], ...(effectiveSelected.durationLabel ? [["Thời lượng", effectiveSelected.durationLabel]] : [])] as [string, React.ReactNode][])),
+              ...(effectiveSelected.requestedBudgetVnd != null ? ([["Kinh phí đề xuất", `${effectiveSelected.requestedBudgetVnd.toLocaleString("vi-VN")} đ`]] as [string, React.ReactNode][]) : []),
+              ...(effectiveSelected.externalCoHosts ? ([["Đối tác ngoài VJU", effectiveSelected.externalCoHosts]] as [string, React.ReactNode][]) : []),
               ...(effectiveSelected.completedAt ? ([["Hoàn thành lúc", formatDateTime(effectiveSelected.completedAt)]] as [string, React.ReactNode][]) : []),
               ["Giới hạn", effectiveSelected.maxParticipants ? `${effectiveSelected.maxParticipants} người` : "Không giới hạn"],
               ["Phạm vi", effectiveSelected.allowCtv ? "Công khai toàn trường (SV & CTV)" : "Nội bộ thành viên CLB"],
@@ -304,7 +310,7 @@ export function EventAttendanceDrawer({
             onError={onError}
           />
 
-          {canAttend && !isAttendanceLocked && activeRegistrations.length > 0 && !["DRAFT", "PENDING_APPROVAL", "REVISION_REQUESTED", "CANCELLED"].includes(effectiveSelected.status) && (
+          {canAttend && !isAttendanceLocked && canRunAttendance && activeRegistrations.length > 0 && (
             <Section title="Điểm danh & Hậu kiểm sự kiện" icon={<CheckCheck />}>
               <div className="space-y-2.5">
                 <div className="max-h-64 space-y-2 overflow-y-auto pr-0.5">

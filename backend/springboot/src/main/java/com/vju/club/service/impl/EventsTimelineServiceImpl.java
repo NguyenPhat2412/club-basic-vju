@@ -149,6 +149,8 @@ public class EventsTimelineServiceImpl {
                 JOIN clubs c ON c.id = e.club_id
                 WHERE c.status = 'ACTIVE'
                   AND e.status <> 'CANCELLED'
+                  AND e.start_time IS NOT NULL
+                  AND e.end_time IS NOT NULL
                 """);
 
         if (scopedClubIds != null) {

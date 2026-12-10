@@ -95,7 +95,7 @@ export function buildNavigationSections(params: {
                   {
                     href: "/management?tab=events",
                     tab: "events",
-                    tabs: ["events", "activity-types"],
+                    tabs: ["events", "annual-plan", "activity-types"],
                     label: "Sự kiện",
                     visible: canClubOps,
                   },
@@ -171,7 +171,7 @@ export function buildNavigationSections(params: {
                   {
                     href: "/management?tab=events",
                     tab: "events",
-                    tabs: ["events", "certificates", "activity-types"],
+                    tabs: ["events", "annual-plan", "certificates", "activity-types"],
                     label: "Sự kiện",
                     visible: canClubOps,
                   },
@@ -328,6 +328,7 @@ const MANAGEMENT_TAB_TITLES: Record<string, string> = {
   applications: "Tuyển thành viên & Hồ sơ",
   forms: "Tuyển thành viên & Đợt tuyển",
   events: "Sự kiện & Điểm danh",
+  "annual-plan": "Kế hoạch năm học",
   "activity-types": "Danh mục loại hoạt động",
   certificates: "Quản lý & Thống kê Chứng nhận",
   tasks: "Báo cáo công việc",

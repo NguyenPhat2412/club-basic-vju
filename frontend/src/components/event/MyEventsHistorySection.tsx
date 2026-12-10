@@ -53,7 +53,7 @@ export function MyEventsHistorySection({
   setHistoryLimit: (limit: number) => void;
   onDiscoverTab: () => void;
   onSelectParticipation: (item: MyEventParticipation) => void;
-  canCancelNow: (eventStatus: string, registrationStatus: string, deadline?: string) => boolean;
+  canCancelNow: (eventStatus: string, registrationStatus: string, deadline?: string | null) => boolean;
   cancelPending: boolean;
   onCancelRegistration: (eventId: string) => void;
 }) {

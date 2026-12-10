@@ -30,7 +30,7 @@ interface EventParticipationDrawersProps {
   selectedParticipation: MyEventParticipation | null;
   setSelectedParticipation: (item: MyEventParticipation | null) => void;
   canRegisterNow: (ev: PublicEvent) => boolean;
-  canCancelNow: (eventStatus: string, registrationStatus: string, deadline?: string) => boolean;
+  canCancelNow: (eventStatus: string, registrationStatus: string, deadline?: string | null) => boolean;
   registerPending: boolean;
   onRegister: (ev: PublicEvent, participantType: EventParticipantRole, needsShuttleBus?: boolean) => void;
   cancelPending: boolean;

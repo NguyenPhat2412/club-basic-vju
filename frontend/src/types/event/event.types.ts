@@ -1,5 +1,10 @@
 export type EventParticipantRole = 'MEMBER' | 'ORGANIZER' | 'CTV' | 'ATTENDEE';
 
+export type EventPlanCategory = 'GENERAL' | 'RECURRING_INTERNAL';
+export type EventActivityTier = 'MAJOR' | 'MINOR' | 'RECURRING';
+export type EventScale = 'INTERNAL' | 'CAMPUS' | 'VNU' | 'EXTERNAL';
+export type CampusZone = 'HOA_LAC' | 'MY_DINH' | 'BOTH' | 'EXTERNAL' | 'TBD';
+
 export type EventCoHostItem = {
   clubId: string;
   clubCode: string;
@@ -20,7 +25,7 @@ export type PublicEvent = {
   location?: string;
   startTime: string;
   endTime: string;
-  registrationDeadline?: string;
+  registrationDeadline?: string | null;
   allowCtv: boolean;
   allowPublicAttendees?: boolean;
   requiresSubmission?: boolean;
@@ -48,9 +53,26 @@ export type PublicEvent = {
   approvedBy?: string | null;
   approvedAt?: string | null;
   trainingPoints?: number | null;
+  sourceType?: string | null;
+  directiveId?: string | null;
+  academicYear?: string | null;
+  planCategory?: EventPlanCategory | null;
+  activityTier?: EventActivityTier | null;
+  eventScale?: EventScale | null;
+  campusZone?: CampusZone | null;
+  tentativeTimeLabel?: string | null;
+  durationLabel?: string | null;
+  requestedBudgetVnd?: number | null;
+  externalCoHosts?: string | null;
+  planDocumentUrl?: string | null;
+  budgetDocumentUrl?: string | null;
+  postReportUrl?: string | null;
+  planNotes?: string | null;
 };
 
-export type ClubEvent = PublicEvent & {
+export type ClubEvent = Omit<PublicEvent, 'startTime' | 'endTime'> & {
+  startTime?: string | null;
+  endTime?: string | null;
   clubCode?: string;
   createdAt?: string;
   updatedAt?: string;
@@ -92,9 +114,10 @@ export type CreateEventInput = {
   description?: string;
   eventType?: string;
   location?: string;
-  startTime: string;
-  endTime: string;
-  registrationDeadline: string;
+  startTime?: string;
+  endTime?: string;
+  registrationDeadline?: string;
+  clearConcreteTimes?: boolean;
   allowCtv?: boolean;
   allowPublicAttendees?: boolean;
   requiresSubmission?: boolean;
@@ -111,6 +134,97 @@ export type CreateEventInput = {
   allowShuttleBus?: boolean;
   coHostClubIds?: string[];
   trainingPoints?: number | null;
+  academicYear?: string;
+  planCategory?: EventPlanCategory;
+  activityTier?: EventActivityTier;
+  eventScale?: EventScale;
+  campusZone?: CampusZone;
+  tentativeTimeLabel?: string;
+  durationLabel?: string;
+  requestedBudgetVnd?: number | null;
+  clearRequestedBudget?: boolean;
+  externalCoHosts?: string;
+  planDocumentUrl?: string;
+  budgetDocumentUrl?: string;
+  postReportUrl?: string;
+  planNotes?: string;
+};
+
+export type AnnualPlanUnitSummary = {
+  clubId: string;
+  clubCode: string;
+  clubName: string;
+  totalActivities: number;
+  generalCount: number;
+  recurringInternalCount: number;
+  completedCount: number;
+  approvedOrActiveCount: number;
+  totalRequestedBudgetVnd: number;
+};
+
+export type AnnualPlanResponse = {
+  academicYear?: string | null;
+  totalActivities: number;
+  generalCount: number;
+  recurringInternalCount: number;
+  totalRequestedBudgetVnd: number;
+  byStatus: Record<string, number>;
+  byScale: Record<string, number>;
+  byUnit: AnnualPlanUnitSummary[];
+  items: ClubEvent[];
+  total: number;
+  offset: number;
+  limit: number;
+};
+
+export type ImportAnnualPlanItem = {
+  clubCode: string;
+  title: string;
+  description?: string;
+  planCategory?: EventPlanCategory;
+  activityTier?: EventActivityTier;
+  eventScale?: EventScale;
+  campusZone?: CampusZone;
+  location?: string;
+  startTime?: string;
+  endTime?: string;
+  registrationDeadline?: string;
+  tentativeTimeLabel?: string;
+  durationLabel?: string;
+  requestedBudgetVnd?: number;
+  coHostClubCodes?: string[];
+  externalCoHosts?: string;
+  planDocumentUrl?: string;
+  budgetDocumentUrl?: string;
+  postReportUrl?: string;
+  planNotes?: string;
+  status?: string;
+};
+
+export type ImportAnnualPlanRequest = {
+  academicYear: string;
+  dryRun: boolean;
+  items: ImportAnnualPlanItem[];
+};
+
+export type ImportAnnualPlanRowResult = {
+  rowIndex: number;
+  clubCode: string;
+  title: string;
+  action: 'WOULD_CREATE' | 'CREATED' | 'SKIPPED_DUPLICATE' | 'FAILED';
+  message: string;
+  eventId?: string | null;
+};
+
+export type ImportAnnualPlanResponse = {
+  academicYear: string;
+  dryRun: boolean;
+  totalRows: number;
+  createdCount: number;
+  skippedDuplicateCount: number;
+  failedCount: number;
+  totalRequestedBudgetVnd: number;
+  results: ImportAnnualPlanRowResult[];
 };
 
 export type EventRegistration = {
@@ -204,7 +318,7 @@ export type MyEventParticipation = {
   location?: string;
   startTime: string;
   endTime: string;
-  registrationDeadline?: string;
+  registrationDeadline?: string | null;
   participantType: string;
   eventRole?: string;
   registrationStatus: string;

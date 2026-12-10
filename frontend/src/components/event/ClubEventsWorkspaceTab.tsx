@@ -1,12 +1,13 @@
 "use client";
 
-import { Award, Calendar } from "lucide-react";
+import { Award, Calendar, FileSpreadsheet } from "lucide-react";
 import type { Department } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { AnnualPlanTab } from "@/components/event/AnnualPlanTab";
 import { EventsTab } from "@/components/event/EventsTab";
 import { ClubCertificatesOverviewSection } from "@/components/management/ClubCertificatesOverviewSection";
 
-export type ClubEventsSubTab = "events" | "certificates" | "activity-types";
+export type ClubEventsSubTab = "events" | "annual-plan" | "certificates" | "activity-types";
 
 export function ClubEventsWorkspaceTab({
   clubId,
@@ -31,11 +32,16 @@ export function ClubEventsWorkspaceTab({
   onNotice: (msg: string) => void;
   onError: (msg: string) => void;
 }) {
-  const effectiveSubTab: "events" | "certificates" =
-    subTab === "certificates" && canViewCertificates ? "certificates" : "events";
+  const effectiveSubTab: "events" | "annual-plan" | "certificates" =
+    subTab === "certificates" && canViewCertificates
+      ? "certificates"
+      : subTab === "annual-plan"
+        ? "annual-plan"
+        : "events";
 
-  const tabs: { key: "events" | "certificates"; label: string; icon: React.ReactNode }[] = [
+  const tabs: { key: "events" | "annual-plan" | "certificates"; label: string; icon: React.ReactNode }[] = [
     { key: "events", label: "Sự kiện", icon: <Calendar size={13} /> },
+    { key: "annual-plan", label: "Kế hoạch năm", icon: <FileSpreadsheet size={13} /> },
     ...(canViewCertificates
       ? [{ key: "certificates" as const, label: "Chứng nhận", icon: <Award size={13} /> }]
       : []),
@@ -78,6 +84,15 @@ export function ClubEventsWorkspaceTab({
           mode="page"
           initialSearch={initialCertSearch}
           canViewAllUnits={canViewAllUnitsCertificates}
+        />
+      ) : effectiveSubTab === "annual-plan" ? (
+        <AnnualPlanTab
+          key={clubId}
+          clubId={clubId}
+          clubCode={clubCode}
+          departments={departments}
+          onNotice={onNotice}
+          onError={onError}
         />
       ) : (
         <EventsTab

@@ -591,7 +591,7 @@ public class TaskServiceImpl implements TaskService {
                     "Cannot create or reschedule tasks on a completed or cancelled event");
         }
         int graceDays = settingsService != null ? settingsService.current().eventTaskGraceDays() : 7;
-        if (deadline.isAfter(event.getEndTime().plusDays(graceDays))) {
+        if (event.getEndTime() != null && deadline.isAfter(event.getEndTime().plusDays(graceDays))) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "TASK_DEADLINE_OUTSIDE_EVENT_WINDOW",
                     "Event task deadline cannot be more than " + graceDays + " days after the event endTime");
         }

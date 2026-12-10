@@ -163,7 +163,8 @@ public class EventCertificateServiceImpl implements EventCertificateService {
 
         List<EventAttendance> attendances = attendanceRepository.findByEvent_IdOrderByCheckedAtAsc(eventId);
         OffsetDateTime now = OffsetDateTime.now(clock);
-        int eventYear = event.getStartTime().atZoneSameInstant(VJU_ZONE).getYear();
+        OffsetDateTime certStartRef = event.getStartTime() != null ? event.getStartTime() : now;
+        int eventYear = certStartRef.atZoneSameInstant(VJU_ZONE).getYear();
         String sanitizedClubCode = sanitizeClubCode(club.getCode());
 
         List<EventCertificate> newlyCreated = new ArrayList<>();

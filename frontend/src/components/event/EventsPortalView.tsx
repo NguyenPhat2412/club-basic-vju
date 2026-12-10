@@ -198,7 +198,7 @@ function EventsPortalContent() {
     return activeClubIds.has(ev.clubId) || isEventPublic(ev);
   };
 
-  const canCancelNow = (eventStatus: string, registrationStatus: string, deadline?: string) => {
+  const canCancelNow = (eventStatus: string, registrationStatus: string, deadline?: string | null) => {
     if (registrationStatus !== "REGISTERED") return false;
     if (eventStatus !== "OPEN_REGISTRATION") return false;
     if (deadline && new Date(deadline).getTime() < now) return false;

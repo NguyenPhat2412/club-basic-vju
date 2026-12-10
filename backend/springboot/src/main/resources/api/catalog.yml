@@ -1854,6 +1854,27 @@ entries:
   status: IMPLEMENTED
   authRequired: true
   permission: event.update | event.create
+- method: POST
+  path: /api/v1/clubs/{clubId}/events/{eventId}/open-registration
+  module: event
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: event.update
+- method: GET
+  path: /api/v1/events/annual-plan
+  module: event
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: event.view | event.create | event.update
+- method: POST
+  path: /api/v1/events/annual-plan/import
+  module: event
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: event.create
 - method: GET
   path: /api/v1/events/approval-queue
   module: event

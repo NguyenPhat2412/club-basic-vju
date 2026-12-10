@@ -123,7 +123,9 @@ public class NotificationMailContextResolver {
                 vars.put("clubName", event.getClub().getName());
             }
             vars.put("eventTitle", safe(event.getTitle()));
-            vars.put("eventTime", formatTime(event.getStartTime()));
+            vars.put("eventTime", event.getStartTime() != null
+                    ? formatTime(event.getStartTime())
+                    : safe(event.getTentativeTimeLabel()));
             vars.put("eventLocation", safe(event.getLocation()));
         } else {
             vars.put("eventTitle", title);

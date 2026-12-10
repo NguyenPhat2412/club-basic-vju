@@ -35,16 +35,21 @@ export function buildEventRowActions({
 
   actions.push({ icon: <Pencil />, label: "Cập nhật thông tin", onClick: onEdit });
 
+  const hasConcreteTimes = Boolean(ev.startTime && ev.endTime);
+
   if (ev.status === "OPEN_REGISTRATION") {
     actions.push({
       icon: <Lock />,
       label: "Khoá đăng ký",
       onClick: () => onStatusChange(ev, "CLOSED_REGISTRATION", `Đã khoá đăng ký sự kiện "${ev.title}".`),
     });
-  } else if (ev.status === "CLOSED_REGISTRATION" || ev.status === "DRAFT") {
+  } else if (
+    ev.status === "CLOSED_REGISTRATION" ||
+    ((ev.status === "DRAFT" || ev.status === "PLAN_APPROVED") && hasConcreteTimes)
+  ) {
     actions.push({
       icon: <LockOpen />,
-      label: ev.status === "DRAFT" ? "Mở đăng ký ngay" : "Mở khoá đăng ký",
+      label: ev.status === "CLOSED_REGISTRATION" ? "Mở khoá đăng ký" : "Mở đăng ký ngay",
       onClick: () => onStatusChange(ev, "OPEN_REGISTRATION", `Đã mở đăng ký sự kiện "${ev.title}".`),
     });
   }
@@ -57,7 +62,13 @@ export function buildEventRowActions({
     });
   }
 
-  if (!ev.attendanceLockedAt && (ev.status === "DRAFT" || ev.status === "OPEN_REGISTRATION" || ev.status === "CLOSED_REGISTRATION")) {
+  if (
+    !ev.attendanceLockedAt &&
+    (ev.status === "DRAFT" ||
+      ev.status === "PLAN_APPROVED" ||
+      ev.status === "OPEN_REGISTRATION" ||
+      ev.status === "CLOSED_REGISTRATION")
+  ) {
     actions.push({
       icon: <Ban />,
       label: "Huỷ sự kiện",

@@ -35,6 +35,10 @@ public interface EventMapper {
     @Mapping(target = "coHosts", expression = "java(mapCoHosts(event.getCoHosts()))")
     @Mapping(target = "sourceType", expression = "java(event.getSourceType() == null ? \"CLUB_INITIATIVE\" : event.getSourceType().name())")
     @Mapping(target = "directiveId", source = "directive.id")
+    @Mapping(target = "planCategory", expression = "java(event.getPlanCategory() == null ? \"GENERAL\" : event.getPlanCategory().name())")
+    @Mapping(target = "activityTier", expression = "java(event.getActivityTier() == null ? null : event.getActivityTier().name())")
+    @Mapping(target = "eventScale", expression = "java(event.getEventScale() == null ? \"CAMPUS\" : event.getEventScale().name())")
+    @Mapping(target = "campusZone", expression = "java(event.getCampusZone() == null ? null : event.getCampusZone().name())")
     EventResponse toResponse(Event event);
 
     default String resolveEffectiveStatus(Event event) {

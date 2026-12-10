@@ -11,8 +11,13 @@ public final class EventApprovalDtos {
     ) {}
 
     public record ApproveEventRequest(
-            @Size(max = 1000) String note
-    ) {}
+            @Size(max = 1000) String note,
+            Boolean planOnly
+    ) {
+        public ApproveEventRequest(String note) {
+            this(note, false);
+        }
+    }
 
     public record RequestRevisionRequest(
             @NotBlank(message = "Vui lòng nhập lý do hoặc nội dung cần chỉnh sửa")

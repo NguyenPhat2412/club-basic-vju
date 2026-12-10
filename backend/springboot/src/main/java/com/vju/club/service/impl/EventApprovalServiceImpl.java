@@ -106,9 +106,13 @@ public class EventApprovalServiceImpl {
 
         OffsetDateTime now = OffsetDateTime.now(clock);
         EventStatus previous = event.getStatus();
-        EventStatus targetStatus = (event.getRegistrationDeadline() != null && !event.getRegistrationDeadline().isAfter(now))
-                ? EventStatus.CLOSED_REGISTRATION
-                : EventStatus.OPEN_REGISTRATION;
+        boolean planOnly = Boolean.TRUE.equals(request != null ? request.planOnly() : null)
+                || event.getStartTime() == null || event.getEndTime() == null || event.getRegistrationDeadline() == null;
+        EventStatus targetStatus = planOnly
+                ? EventStatus.PLAN_APPROVED
+                : ((event.getRegistrationDeadline() != null && !event.getRegistrationDeadline().isAfter(now))
+                        ? EventStatus.CLOSED_REGISTRATION
+                        : EventStatus.OPEN_REGISTRATION);
         String note = request != null && request.note() != null && !request.note().isBlank()
                 ? request.note().strip() : null;
 
@@ -118,13 +122,60 @@ public class EventApprovalServiceImpl {
         event.setApprovalNote(note);
         Event saved = eventRepository.saveAndFlush(event);
 
-        notifySubmitter(saved,
-                "Đoàn đã phê duyệt sự kiện: " + saved.getTitle(),
-                "Sự kiện \"" + saved.getTitle() + "\" của " + saved.getClub().getName() + " đã được Đoàn Thanh niên phê duyệt và mở đăng ký."
-                        + (note != null ? " Ghi chú: " + note : ""),
+        String notifTitle = planOnly
+                ? "Đoàn đã duyệt kế hoạch: " + saved.getTitle()
+                : "Đoàn đã phê duyệt sự kiện: " + saved.getTitle();
+        String notifBody = planOnly
+                ? "Kế hoạch \"" + saved.getTitle() + "\" của " + saved.getClub().getName()
+                        + " đã được Đoàn Thanh niên phê duyệt. CLB có thể chốt ngày/giờ cụ thể và mở đăng ký khi sẵn sàng."
+                        + (note != null ? " Ghi chú: " + note : "")
+                : "Sự kiện \"" + saved.getTitle() + "\" của " + saved.getClub().getName()
+                        + " đã được Đoàn Thanh niên phê duyệt và mở đăng ký."
+                        + (note != null ? " Ghi chú: " + note : "");
+        notifySubmitter(saved, notifTitle, notifBody,
                 "EVENT_APPROVED:" + saved.getId() + ":" + now.toEpochSecond());
 
         recordAudit(actor.id(), AuditAction.EVENT_APPROVED, saved, previous, note);
+        return eventMapper.toResponse(saved);
+    }
+
+    @Transactional
+    @CacheEvict(cacheNames = CacheConfig.CACHE_PUBLIC_EVENTS, allEntries = true)
+    public EventResponse openRegistrationFromApprovedPlan(Actor actor, UUID clubId, UUID eventId) {
+        Event event = eventRepository.findWithRelationsById(eventId)
+                .filter(e -> e.getClub().getId().equals(clubId))
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "EVENT_NOT_FOUND", "Event not found"));
+        UUID deptId = event.getDepartment() == null ? null : event.getDepartment().getId();
+        boolean allowed = isApprover(actor)
+                || authorizationService.hasPermission(actor, EventConstants.PERMISSION_UPDATE, clubId, deptId);
+        if (!allowed) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "PERMISSION_DENIED", "Permission denied");
+        }
+        if (event.getStatus() != EventStatus.PLAN_APPROVED) {
+            throw new ApiException(HttpStatus.CONFLICT, "INVALID_EVENT_STATUS_TRANSITION",
+                    "Chỉ kế hoạch ở trạng thái Đã duyệt kế hoạch mới có thể mở đăng ký theo luồng này");
+        }
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        EventPlanningSupport.validateTimestampsForStatus(
+                event.getStartTime(),
+                event.getEndTime(),
+                event.getRegistrationDeadline(),
+                event.getTentativeTimeLabel(),
+                EventStatus.OPEN_REGISTRATION,
+                false,
+                now
+        );
+        if (!event.getEndTime().isAfter(now)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_EVENT_TIME",
+                    "Thời gian kết thúc sự kiện đã qua, vui lòng cập nhật lịch mới trước khi mở đăng ký");
+        }
+        EventStatus previous = event.getStatus();
+        EventStatus targetStatus = !event.getRegistrationDeadline().isAfter(now)
+                ? EventStatus.CLOSED_REGISTRATION
+                : EventStatus.OPEN_REGISTRATION;
+        event.setStatus(targetStatus);
+        Event saved = eventRepository.saveAndFlush(event);
+        recordAudit(actor.id(), AuditAction.EVENT_UPDATED, saved, previous, "OPENED_FROM_APPROVED_PLAN");
         return eventMapper.toResponse(saved);
     }
 

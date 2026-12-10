@@ -40,7 +40,7 @@ export function EventSubmissionBlock({
   eventId: string;
   registrationId: string;
   eventStatus: string;
-  registrationDeadline?: string;
+  registrationDeadline?: string | null;
   requiresSubmission?: boolean;
   submissionFileName?: string;
   submissionUploadedAt?: string;

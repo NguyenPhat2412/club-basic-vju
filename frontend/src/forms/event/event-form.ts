@@ -1,4 +1,11 @@
-import type { ClubEvent, CreateEventInput } from '@/types/event/event.types';
+import type {
+  CampusZone,
+  ClubEvent,
+  CreateEventInput,
+  EventActivityTier,
+  EventPlanCategory,
+  EventScale,
+} from '@/types/event/event.types';
 
 export interface EventFormValues {
   departmentId: string;
@@ -22,6 +29,20 @@ export interface EventFormValues {
   allowShuttleBus: boolean;
   coHostClubIds: string[];
   trainingPoints: string;
+  tentativeMode: boolean;
+  academicYear: string;
+  planCategory: EventPlanCategory;
+  activityTier: EventActivityTier | '';
+  eventScale: EventScale;
+  campusZone: CampusZone | '';
+  tentativeTimeLabel: string;
+  durationLabel: string;
+  requestedBudgetVnd: string;
+  externalCoHosts: string;
+  planDocumentUrl: string;
+  budgetDocumentUrl: string;
+  postReportUrl: string;
+  planNotes: string;
 }
 
 export type EventFormState = EventFormValues;
@@ -82,6 +103,20 @@ export const EMPTY_EVENT_FORM: EventFormValues = {
   allowShuttleBus: false,
   coHostClubIds: [],
   trainingPoints: '',
+  tentativeMode: false,
+  academicYear: '2026-2027',
+  planCategory: 'GENERAL',
+  activityTier: '',
+  eventScale: 'CAMPUS',
+  campusZone: '',
+  tentativeTimeLabel: '',
+  durationLabel: '',
+  requestedBudgetVnd: '',
+  externalCoHosts: '',
+  planDocumentUrl: '',
+  budgetDocumentUrl: '',
+  postReportUrl: '',
+  planNotes: '',
 };
 
 export function isEventPublic(ev: { allowPublicAttendees?: boolean; allowCtv: boolean }): boolean {
@@ -132,6 +167,20 @@ export function toEventFormValues(ev: ClubEvent): EventFormValues {
     allowShuttleBus: Boolean(ev.allowShuttleBus),
     coHostClubIds: (ev.coHosts ?? []).map((c) => c.clubId),
     trainingPoints: ev.trainingPoints != null ? String(ev.trainingPoints) : '',
+    tentativeMode: !ev.startTime,
+    academicYear: ev.academicYear ?? '2026-2027',
+    planCategory: ev.planCategory ?? 'GENERAL',
+    activityTier: ev.activityTier ?? '',
+    eventScale: ev.eventScale ?? 'CAMPUS',
+    campusZone: ev.campusZone ?? '',
+    tentativeTimeLabel: ev.tentativeTimeLabel ?? '',
+    durationLabel: ev.durationLabel ?? '',
+    requestedBudgetVnd: ev.requestedBudgetVnd != null ? String(ev.requestedBudgetVnd) : '',
+    externalCoHosts: ev.externalCoHosts ?? '',
+    planDocumentUrl: ev.planDocumentUrl ?? '',
+    budgetDocumentUrl: ev.budgetDocumentUrl ?? '',
+    postReportUrl: ev.postReportUrl ?? '',
+    planNotes: ev.planNotes ?? '',
   };
 }
 
@@ -164,6 +213,7 @@ export function toCreateEventPayload(
   draft: EventFormValues,
   academicTerm?: string,
   editingParentId?: string | null,
+  isUpdate = false,
 ): CreateEventInput {
   const nextParentId = draft.parentEventId.trim() || undefined;
   const clearParent = Boolean(editingParentId && !nextParentId);
@@ -173,9 +223,12 @@ export function toCreateEventPayload(
     description: draft.description.trim() || undefined,
     eventType: draft.eventType || 'CLUB_EVENT',
     location: draft.location.trim() || undefined,
-    startTime: toIso(draft.startTime),
-    endTime: toIso(draft.endTime),
-    registrationDeadline: toIso(draft.registrationDeadline || draft.startTime),
+    startTime: draft.tentativeMode ? undefined : toIso(draft.startTime) || undefined,
+    endTime: draft.tentativeMode ? undefined : toIso(draft.endTime) || undefined,
+    registrationDeadline: draft.tentativeMode
+      ? undefined
+      : toIso(draft.registrationDeadline || draft.startTime) || undefined,
+    clearConcreteTimes: isUpdate && draft.tentativeMode ? true : undefined,
     allowCtv: draft.allowCtv,
     allowPublicAttendees: draft.allowPublicAttendees,
     requiresSubmission: draft.requiresSubmission,
@@ -191,5 +244,21 @@ export function toCreateEventPayload(
     allowShuttleBus: draft.allowShuttleBus,
     coHostClubIds: draft.coHostClubIds,
     trainingPoints: draft.trainingPoints.trim() ? Number(draft.trainingPoints) : undefined,
+    academicYear: draft.academicYear.trim() || undefined,
+    planCategory: draft.planCategory,
+    activityTier: draft.activityTier || undefined,
+    eventScale: draft.eventScale,
+    campusZone: draft.campusZone || undefined,
+    tentativeTimeLabel: draft.tentativeTimeLabel.trim() || undefined,
+    durationLabel: draft.durationLabel.trim() || undefined,
+    requestedBudgetVnd: draft.requestedBudgetVnd.trim()
+      ? Number(draft.requestedBudgetVnd.replace(/[^\d]/g, ''))
+      : undefined,
+    clearRequestedBudget: isUpdate && !draft.requestedBudgetVnd.trim() ? true : undefined,
+    externalCoHosts: draft.externalCoHosts.trim() || undefined,
+    planDocumentUrl: draft.planDocumentUrl.trim(),
+    budgetDocumentUrl: draft.budgetDocumentUrl.trim(),
+    postReportUrl: draft.postReportUrl.trim(),
+    planNotes: draft.planNotes.trim() || undefined,
   };
 }

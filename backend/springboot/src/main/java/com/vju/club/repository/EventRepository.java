@@ -115,4 +115,13 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
     @EntityGraph(attributePaths = {"club", "department", "parentEvent", "coHosts", "activityType"})
     @Query("SELECT e FROM Event e WHERE e.status = :status ORDER BY e.submittedForApprovalAt DESC, e.createdAt DESC")
     Page<Event> findByStatusOrderByApprovalQueue(@Param("status") EventStatus status, Pageable pageable);
+
+    @EntityGraph(attributePaths = {"club", "department", "coHosts", "activityType"})
+    @Query("SELECT e FROM Event e WHERE e.club.status = com.vju.club.enums.ClubStatus.ACTIVE "
+            + "AND (:academicYear IS NULL OR e.academicYear = :academicYear) "
+            + "AND (:clubId IS NULL OR e.club.id = :clubId) "
+            + "AND (:clubIds IS NULL OR e.club.id IN :clubIds)")
+    List<Event> findAllForAnnualPlan(@Param("academicYear") String academicYear,
+                                     @Param("clubId") UUID clubId,
+                                     @Param("clubIds") Collection<UUID> clubIds);
 }

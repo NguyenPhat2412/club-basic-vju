@@ -182,9 +182,14 @@ public class EventAttendanceQrServiceImpl implements EventAttendanceQrService {
     }
 
     private void validateEventAttendanceWindow(Event event, OffsetDateTime now) {
-        if (event.getStatus() == EventStatus.DRAFT || event.getStatus() == EventStatus.CANCELLED) {
+        if (event.getStatus() == EventStatus.DRAFT
+                || event.getStatus() == EventStatus.PENDING_APPROVAL
+                || event.getStatus() == EventStatus.REVISION_REQUESTED
+                || event.getStatus() == EventStatus.PLAN_APPROVED
+                || event.getStatus() == EventStatus.CANCELLED
+                || event.getStartTime() == null) {
             throw new ApiException(HttpStatus.CONFLICT, "EVENT_NOT_HELD",
-                    "Attendance cannot be recorded for a draft or cancelled event");
+                    "Attendance cannot be recorded for a draft, unscheduled, or cancelled event");
         }
         if (event.getAttendanceLockedAt() != null) {
             throw new ApiException(HttpStatus.CONFLICT, "ATTENDANCE_LOCKED",

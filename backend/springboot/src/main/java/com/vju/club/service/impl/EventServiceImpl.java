@@ -101,9 +101,10 @@ public class EventServiceImpl implements EventService {
             EventStatus.COMPLETED,
             EventStatus.CANCELLED);
     private static final Map<EventStatus, Set<EventStatus>> ALLOWED_TRANSITIONS = Map.of(
-            EventStatus.DRAFT, Set.of(EventStatus.PENDING_APPROVAL, EventStatus.OPEN_REGISTRATION, EventStatus.CANCELLED),
-            EventStatus.PENDING_APPROVAL, Set.of(EventStatus.DRAFT, EventStatus.OPEN_REGISTRATION, EventStatus.REVISION_REQUESTED, EventStatus.CANCELLED),
-            EventStatus.REVISION_REQUESTED, Set.of(EventStatus.DRAFT, EventStatus.PENDING_APPROVAL, EventStatus.OPEN_REGISTRATION, EventStatus.CANCELLED),
+            EventStatus.DRAFT, Set.of(EventStatus.PENDING_APPROVAL, EventStatus.PLAN_APPROVED, EventStatus.OPEN_REGISTRATION, EventStatus.CANCELLED),
+            EventStatus.PENDING_APPROVAL, Set.of(EventStatus.DRAFT, EventStatus.PLAN_APPROVED, EventStatus.OPEN_REGISTRATION, EventStatus.REVISION_REQUESTED, EventStatus.CANCELLED),
+            EventStatus.REVISION_REQUESTED, Set.of(EventStatus.DRAFT, EventStatus.PENDING_APPROVAL, EventStatus.PLAN_APPROVED, EventStatus.OPEN_REGISTRATION, EventStatus.CANCELLED),
+            EventStatus.PLAN_APPROVED, Set.of(EventStatus.DRAFT, EventStatus.OPEN_REGISTRATION, EventStatus.COMPLETED, EventStatus.CANCELLED),
             EventStatus.OPEN_REGISTRATION, Set.of(EventStatus.CLOSED_REGISTRATION, EventStatus.COMPLETED, EventStatus.CANCELLED),
             EventStatus.CLOSED_REGISTRATION, Set.of(EventStatus.OPEN_REGISTRATION, EventStatus.COMPLETED, EventStatus.CANCELLED));
     /** Statuses before Youth Union approval: leaving them for OPEN_REGISTRATION needs an approver. */
@@ -242,12 +243,31 @@ public class EventServiceImpl implements EventService {
                     "Mỗi câu lạc bộ chỉ được mở tối đa " + maxActiveEvents + " sự kiện đang hoạt động cùng lúc.");
         }
 
-        validateTimes(request.startTime(), request.endTime(), request.registrationDeadline());
         OffsetDateTime createdAt = OffsetDateTime.now(clock);
-        if (!request.startTime().isAfter(createdAt) || !request.registrationDeadline().isAfter(createdAt)) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_EVENT_TIME",
-                    "A new event must start, and close registration, in the future");
+        boolean approver = isEventApprover(actor);
+        boolean unscheduled = request.startTime() == null && request.endTime() == null && request.registrationDeadline() == null;
+        EventStatus initialStatus = request.status() != null ? request.status()
+                : (unscheduled ? EventStatus.DRAFT : (approver ? EventStatus.OPEN_REGISTRATION : EventStatus.PENDING_APPROVAL));
+        if ((initialStatus == EventStatus.OPEN_REGISTRATION || initialStatus == EventStatus.PLAN_APPROVED) && !approver) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "EVENT_APPROVAL_REQUIRED",
+                    "Sự kiện CLB phải được Đoàn Thanh niên phê duyệt trước khi mở đăng ký hoặc duyệt kế hoạch");
         }
+        if (initialStatus != EventStatus.DRAFT
+                && initialStatus != EventStatus.PENDING_APPROVAL
+                && initialStatus != EventStatus.PLAN_APPROVED
+                && initialStatus != EventStatus.OPEN_REGISTRATION) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_EVENT_STATUS",
+                    "New events must start in DRAFT, PENDING_APPROVAL, PLAN_APPROVED, or OPEN_REGISTRATION status");
+        }
+        EventPlanningSupport.validateTimestampsForStatus(
+                request.startTime(),
+                request.endTime(),
+                request.registrationDeadline(),
+                request.tentativeTimeLabel(),
+                initialStatus,
+                !unscheduled,
+                createdAt
+        );
 
         Event event = new Event();
         event.setClub(club);
@@ -264,7 +284,7 @@ public class EventServiceImpl implements EventService {
         event.setAllowPublicAttendees(Boolean.TRUE.equals(request.allowPublicAttendees()));
         event.setRequiresSubmission(Boolean.TRUE.equals(request.requiresSubmission()));
         event.setMaxParticipants(request.maxParticipants());
-        boolean approver = isEventApprover(actor);
+        EventPlanningSupport.applyPlanningFieldsOnCreate(event, request);
         event.setTrainingPoints(request.trainingPoints());
         if (request.sourceType() != null) {
             event.setSourceType(request.sourceType());
@@ -286,22 +306,13 @@ public class EventServiceImpl implements EventService {
         if (festivalSupport != null) {
             festivalSupport.applyOnCreate(event, request);
         }
-        EventStatus initialStatus = request.status() != null ? request.status()
-                : approver ? EventStatus.OPEN_REGISTRATION : EventStatus.PENDING_APPROVAL;
-        if (initialStatus == EventStatus.OPEN_REGISTRATION && !approver) {
-            throw new ApiException(HttpStatus.FORBIDDEN, "EVENT_APPROVAL_REQUIRED",
-                    "Sự kiện CLB phải được Đoàn Thanh niên phê duyệt trước khi mở đăng ký");
-        }
-        if (initialStatus != EventStatus.DRAFT
-                && initialStatus != EventStatus.PENDING_APPROVAL
-                && initialStatus != EventStatus.OPEN_REGISTRATION) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_EVENT_STATUS",
-                    "New events must start in DRAFT, PENDING_APPROVAL, or OPEN_REGISTRATION status");
-        }
         event.setStatus(initialStatus);
         if (initialStatus == EventStatus.PENDING_APPROVAL) {
             event.setSubmittedForApprovalAt(createdAt);
             event.setSubmittedForApprovalBy(actor.id());
+        } else if (initialStatus == EventStatus.PLAN_APPROVED) {
+            event.setApprovedAt(createdAt);
+            event.setApprovedBy(actor.id());
         }
 
         Event saved = eventRepository.save(event);
@@ -371,10 +382,15 @@ public class EventServiceImpl implements EventService {
         if (request.location() != null) {
             event.setLocation(request.location().strip());
         }
-        OffsetDateTime startTime = request.startTime() != null ? request.startTime() : event.getStartTime();
-        OffsetDateTime endTime = request.endTime() != null ? request.endTime() : event.getEndTime();
-        OffsetDateTime deadline = request.registrationDeadline() != null ? request.registrationDeadline() : event.getRegistrationDeadline();
-        validateTimes(startTime, endTime, deadline);
+        boolean clearTimes = Boolean.TRUE.equals(request.clearConcreteTimes());
+        OffsetDateTime startTime = clearTimes ? null : (request.startTime() != null ? request.startTime() : event.getStartTime());
+        OffsetDateTime endTime = clearTimes ? null : (request.endTime() != null ? request.endTime() : event.getEndTime());
+        OffsetDateTime deadline = clearTimes ? null : (request.registrationDeadline() != null ? request.registrationDeadline() : event.getRegistrationDeadline());
+        EventStatus targetStatus = request.status() != null ? request.status() : previousStatus;
+        String nextTentative = request.tentativeTimeLabel() != null
+                ? EventPlanningSupport.cleanText(request.tentativeTimeLabel())
+                : event.getTentativeTimeLabel();
+        EventPlanningSupport.validateTimestampsForStatus(startTime, endTime, deadline, nextTentative, targetStatus, false, now);
         String nextAcademicTerm = request.academicTerm() != null
                 ? AcademicTermUtil.resolveOrDerive(request.academicTerm(), startTime)
                 : (event.getAcademicTerm() == null || event.getAcademicTerm().isBlank()
@@ -382,10 +398,10 @@ public class EventServiceImpl implements EventService {
                         : event.getAcademicTerm());
         if (event.getAttendanceLockedAt() != null) {
             boolean cancelling = request.status() == EventStatus.CANCELLED && previousStatus != EventStatus.CANCELLED;
-            boolean changingStartTime = request.startTime() != null
-                    && !request.startTime().toInstant().equals(event.getStartTime().toInstant());
-            boolean changingEndTime = request.endTime() != null
-                    && !request.endTime().toInstant().equals(event.getEndTime().toInstant());
+            boolean changingStartTime = clearTimes || (request.startTime() != null
+                    && (event.getStartTime() == null || !request.startTime().toInstant().equals(event.getStartTime().toInstant())));
+            boolean changingEndTime = clearTimes || (request.endTime() != null
+                    && (event.getEndTime() == null || !request.endTime().toInstant().equals(event.getEndTime().toInstant())));
             boolean changingTerm = request.academicTerm() != null
                     && !Objects.equals(nextAcademicTerm, event.getAcademicTerm());
             if (cancelling || changingStartTime || changingEndTime || changingTerm) {
@@ -397,6 +413,7 @@ public class EventServiceImpl implements EventService {
         event.setEndTime(endTime);
         event.setRegistrationDeadline(deadline);
         event.setAcademicTerm(nextAcademicTerm);
+        EventPlanningSupport.applyPlanningFieldsOnUpdate(event, request);
 
         if (request.allowCtv() != null) {
             event.setAllowCtv(request.allowCtv());
@@ -434,7 +451,8 @@ public class EventServiceImpl implements EventService {
                 throw new ApiException(HttpStatus.CONFLICT, "INVALID_EVENT_STATUS_TRANSITION",
                         "An event cannot move from " + previousStatus + " to " + request.status());
             }
-            if (request.status() == EventStatus.OPEN_REGISTRATION && AWAITING_APPROVAL_STATUSES.contains(previousStatus)
+            if ((request.status() == EventStatus.OPEN_REGISTRATION || request.status() == EventStatus.PLAN_APPROVED)
+                    && AWAITING_APPROVAL_STATUSES.contains(previousStatus)
                     && !isEventApprover(actor)) {
                 throw new ApiException(HttpStatus.FORBIDDEN, "EVENT_APPROVAL_REQUIRED",
                         "Sự kiện CLB phải được Đoàn Thanh niên phê duyệt trước khi mở đăng ký");
@@ -989,8 +1007,10 @@ public class EventServiceImpl implements EventService {
         User checker = userRepository.findById(actor.id())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found"));
         OffsetDateTime now = OffsetDateTime.now(clock);
-        if (event.getStatus() == EventStatus.DRAFT || event.getStatus() == EventStatus.CANCELLED) {
-            throw new ApiException(HttpStatus.CONFLICT, "EVENT_NOT_HELD", "Attendance cannot be recorded for a draft or cancelled event");
+        if (event.getStatus() == EventStatus.DRAFT || event.getStatus() == EventStatus.PENDING_APPROVAL
+                || event.getStatus() == EventStatus.REVISION_REQUESTED || event.getStatus() == EventStatus.PLAN_APPROVED
+                || event.getStatus() == EventStatus.CANCELLED || event.getStartTime() == null) {
+            throw new ApiException(HttpStatus.CONFLICT, "EVENT_NOT_HELD", "Attendance cannot be recorded for a draft, pending, unscheduled, or cancelled event");
         }
         if (event.getAttendanceLockedAt() != null) {
             throw new ApiException(HttpStatus.CONFLICT, "ATTENDANCE_LOCKED",

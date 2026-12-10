@@ -68,9 +68,11 @@ public class EventAttendanceCsvImportServiceImpl {
         if (loaded.getStatus() == EventStatus.DRAFT
                 || loaded.getStatus() == EventStatus.PENDING_APPROVAL
                 || loaded.getStatus() == EventStatus.REVISION_REQUESTED
-                || loaded.getStatus() == EventStatus.CANCELLED) {
+                || loaded.getStatus() == EventStatus.PLAN_APPROVED
+                || loaded.getStatus() == EventStatus.CANCELLED
+                || loaded.getStartTime() == null) {
             throw new ApiException(HttpStatus.CONFLICT, "EVENT_NOT_HELD",
-                    "Không thể nhập điểm danh cho sự kiện nháp, chờ duyệt hoặc đã huỷ");
+                    "Không thể nhập điểm danh cho sự kiện nháp, chờ duyệt, chưa chốt lịch hoặc đã huỷ");
         }
         if (loaded.getAttendanceLockedAt() != null) {
             throw new ApiException(HttpStatus.CONFLICT, "ATTENDANCE_LOCKED",

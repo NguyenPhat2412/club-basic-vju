@@ -28,14 +28,19 @@ export function DashboardApprovalQueueSection({ enabled }: { enabled: boolean })
   const invalidate = () => {
     void qc.invalidateQueries({ queryKey: qk.eventApprovalQueue() });
     void qc.invalidateQueries({ queryKey: qk.clubEvents() });
+    void qc.invalidateQueries({ queryKey: qk.annualPlan() });
     void qc.invalidateQueries({ queryKey: qk.eventsTimeline() });
     void qc.invalidateQueries({ queryKey: qk.home() });
   };
 
   const approveMutation = useMutation({
-    mutationFn: (ev: ClubEvent) => apiModel.approveEvent(ev.id),
+    mutationFn: (ev: ClubEvent) => apiModel.approveEvent(ev.id, undefined, !(ev.startTime && ev.endTime)),
     onSuccess: (updated) => {
-      toast.success(`Đã phê duyệt sự kiện "${updated.title}" và mở đăng ký.`);
+      toast.success(
+        updated.status === "PLAN_APPROVED"
+          ? `Đã phê duyệt kế hoạch "${updated.title}".`
+          : `Đã phê duyệt sự kiện "${updated.title}" và mở đăng ký.`,
+      );
       invalidate();
     },
     onError: (err) => toast.error(describeError(err)),
@@ -109,7 +114,8 @@ export function DashboardApprovalQueueSection({ enabled }: { enabled: boolean })
                       </div>
                       <div className="flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
                         <span className="inline-flex items-center gap-1">
-                          <Calendar size={11} /> {formatDateTime(ev.startTime)}
+                          <Calendar size={11} />{" "}
+                          {ev.startTime ? formatDateTime(ev.startTime) : (ev.tentativeTimeLabel || "Chưa chốt lịch")}
                         </span>
                         {ev.location && (
                           <span className="inline-flex items-center gap-1 truncate">
@@ -129,7 +135,7 @@ export function DashboardApprovalQueueSection({ enabled }: { enabled: boolean })
                         disabled={approveMutation.isPending}
                         onClick={() => approveMutation.mutate(ev)}
                       >
-                        <CheckCircle2 size={13} /> Duyệt mở ĐK
+                        <CheckCircle2 size={13} /> {ev.startTime && ev.endTime ? "Duyệt mở ĐK" : "Duyệt kế hoạch"}
                       </Button>
                       <Button
                         size="sm"

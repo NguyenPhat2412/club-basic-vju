@@ -290,7 +290,7 @@ export function EventsTab({
             ariaLabel="Sự kiện CLB" minWidth="min-w-[780px]" rows={visibleRows} rowKey={(ev) => ev.id} onRowClick={(ev) => setSelected(ev)}
             columns={[
               { key: "index", header: "STT", className: "w-10 text-center font-mono text-muted-foreground", render: (ev) => <span>{offset + visibleRows.indexOf(ev) + 1}</span> },
-              { key: "date", header: "Thời gian", className: "whitespace-nowrap", sortValue: (ev) => ev.startTime, render: (ev) => <span className="font-mono font-bold text-primary">{formatDay(ev.startTime)}</span> },
+              { key: "date", header: "Thời gian", className: "whitespace-nowrap", sortValue: (ev) => ev.startTime ?? "", render: (ev) => <span className="font-mono font-bold text-primary">{ev.startTime ? formatDay(ev.startTime) : (ev.tentativeTimeLabel || "Chưa chốt")}</span> },
               {
                 key: "title", header: "Sự kiện / Hoạt động", className: "min-w-[230px] max-w-[330px]", sortValue: (ev) => ev.title,
                 render: (ev) => (

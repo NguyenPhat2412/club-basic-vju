@@ -8454,6 +8454,111 @@ paths:
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
         '409': {$ref: '#/components/responses/Conflict'}
+  /clubs/{clubId}/events/{eventId}/open-registration:
+    post:
+      operationId: event.openRegistrationFromApprovedPlan
+      summary: Transition an approved annual-plan event (PLAN_APPROVED) to OPEN_REGISTRATION once concrete timestamps are set
+      tags: [Event]
+      x-permission: event.update
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      - name: eventId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Event moved from PLAN_APPROVED to OPEN_REGISTRATION
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Event'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /events/annual-plan:
+    get:
+      operationId: event.listAnnualPlan
+      summary: List annual plan activities across general and recurring internal tabs with requested budget totals
+      tags: [Event]
+      x-permission: event.view | event.create | event.update
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: academicYear
+        in: query
+        required: false
+        schema: {type: string}
+      - name: planCategory
+        in: query
+        required: false
+        schema: {type: string, enum: [GENERAL, RECURRING_INTERNAL]}
+      - name: clubId
+        in: query
+        required: false
+        schema: {type: string, format: uuid}
+      - name: activityTier
+        in: query
+        required: false
+        schema: {type: string, enum: [MAJOR, MINOR, RECURRING]}
+      - name: eventScale
+        in: query
+        required: false
+        schema: {type: string, enum: [INTERNAL, CAMPUS, VNU, EXTERNAL]}
+      - name: campusZone
+        in: query
+        required: false
+        schema: {type: string, enum: [HOA_LAC, MY_DINH, BOTH, EXTERNAL, TBD]}
+      - name: status
+        in: query
+        required: false
+        schema: {type: string}
+      - name: search
+        in: query
+        required: false
+        schema: {type: string}
+      - name: offset
+        in: query
+        required: false
+        schema: {type: integer, minimum: 0, default: 0}
+      - name: limit
+        in: query
+        required: false
+        schema: {type: integer, minimum: 1, maximum: 200, default: 50}
+      responses:
+        '200':
+          description: Annual plan summary and paginated items
+          content:
+            application/json:
+              schema: {type: object}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /events/annual-plan/import:
+    post:
+      operationId: event.importAnnualPlan
+      summary: Batch import annual plan activities from spreadsheet/CSV rows with dry-run preview and deduplication
+      tags: [Event]
+      x-permission: event.create
+      x-implementation-status: IMPLEMENTED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        '200':
+          description: Import preview or execution results
+          content:
+            application/json:
+              schema: {type: object}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
   /events/approval-queue:
     get:
       operationId: event.listApprovalQueue
