@@ -13,7 +13,7 @@ import { EmptyState, ErrorState, LoadingRows } from "@/components/shared/States"
 import { describeError } from "@/components/shared/ListPage";
 import { Button } from "@/components/ui/button";
 import { FormField, Input, Select } from "@/components/ui/input";
-import { buildTaskAssigneeCandidates, EMPTY_TASK_FORM, TaskFormValues, toLocalInput } from "@/forms/task/task-form";
+import { EMPTY_TASK_FORM, TaskFormValues, toLocalInput } from "@/forms/task/task-form";
 import { CreateTaskModal, EditTaskModal, NotifyTaskModal } from "@/components/task/TaskFormModals";
 import { TaskDetailDrawer } from "@/components/task/TaskDetailDrawer";
 import { TaskScopeFilter, TaskScopeFilterValue } from "@/components/task/TaskScopeFilter";
@@ -21,6 +21,7 @@ import { TaskKanbanPanel, TaskViewToggle } from "@/components/task/TaskKanbanCon
 import { TaskListTable } from "@/components/task/TaskListTable";
 import type { TaskViewMode } from "@/components/task/TaskKanbanControls";
 import { useTaskKanbanActions } from "@/components/task/useTaskKanbanActions";
+import { useTaskAssigneeCandidates } from "@/components/task/useTaskAssigneeCandidates";
 
 export function TasksTab({
   clubId,
@@ -102,16 +103,15 @@ export function TasksTab({
   });
 
   const activeEventIdForCandidates = creating ? form.eventId : editingTask?.eventId ?? "";
-  const eventRegsForTask = useQuery({
-    queryKey: qk.eventRegistrations(activeEventIdForCandidates, "for-task-candidates"),
-    queryFn: () => apiModel.eventRegistrations(activeEventIdForCandidates),
-    enabled: !!activeEventIdForCandidates && (creating || !!editingTask),
+  const activeDepartmentIdForCandidates = creating ? form.departmentId : editingTask?.departmentId ?? "";
+  const canAssignCtv = session.canInClub("task.create", clubId) || session.canInClub("task.update", clubId);
+  const { candidates: candidateAssignees, membersPage, ctvPage } = useTaskAssigneeCandidates({
+    clubId,
+    departmentId: activeDepartmentIdForCandidates,
+    eventId: activeEventIdForCandidates,
+    enabled: creating || !!editingTask,
+    canAssignCtv,
   });
-
-  const candidateAssignees = useMemo(
-    () => buildTaskAssigneeCandidates(members, activeEventIdForCandidates, eventRegsForTask.data?.items),
-    [members, activeEventIdForCandidates, eventRegsForTask.data?.items]
-  );
 
   const hasActiveFilter = Boolean(search.trim() || scopeFilter !== "ALL" || deptFilter || assigneeFilter || priorityFilter || statusFilter || overdueOnly);
 
@@ -343,14 +343,14 @@ export function TasksTab({
         clubId={clubId} open={creating} onClose={() => setCreating(false)} form={form} setForm={setForm}
         createDeptScopeAll={createDeptScope.all} allowedCreateDepts={allowedCreateDepts}
         parentTaskCandidates={parentTaskCandidates} clubEvents={clubEvents.data?.items ?? []}
-        candidateAssignees={candidateAssignees}
+        candidateAssignees={candidateAssignees} membersPage={membersPage} ctvPage={ctvPage}
         onCreated={(task) => { onNotice(`Đã giao công việc "${task.title}".`); onError(""); setForm(EMPTY_TASK_FORM); refresh(); }}
         onError={onError}
       />
 
       <EditTaskModal
         key={editingTask?.id ?? "edit-none"} editingTask={editingTask} onClose={() => setEditingTask(null)}
-        candidateAssignees={candidateAssignees}
+        candidateAssignees={candidateAssignees} membersPage={membersPage} ctvPage={ctvPage}
         onSaved={(updated) => { onNotice(`Đã cập nhật công việc "${updated.title}".`); onError(""); if (selected?.id === updated.id) setSelected(updated); refresh(); }}
         onError={onError}
       />

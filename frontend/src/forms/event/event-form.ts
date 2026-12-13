@@ -114,7 +114,27 @@ export function isEventSubmissionLocked(
   if (eventStatus !== 'OPEN_REGISTRATION') return true;
   if (!registrationDeadline) return false;
   const deadlineMs = new Date(registrationDeadline).getTime();
-  return !Number.isNaN(deadlineMs) && nowMs > deadlineMs;
+  return !Number.isNaN(deadlineMs) && nowMs >= deadlineMs;
+}
+
+export function getRegistrationStatus(eventStatus: string, registrationDeadline?: string | null, nowMs = Date.now()): string {
+  if (eventStatus !== 'OPEN_REGISTRATION' || !registrationDeadline) return eventStatus;
+  const deadlineMs = new Date(registrationDeadline).getTime();
+  return !Number.isNaN(deadlineMs) && nowMs >= deadlineMs ? 'CLOSED_REGISTRATION' : eventStatus;
+}
+
+export function getRegistrationCountdown(registrationDeadline?: string | null, nowMs = Date.now()): string | null {
+  if (!registrationDeadline) return null;
+  const deadlineMs = new Date(registrationDeadline).getTime();
+  if (Number.isNaN(deadlineMs)) return null;
+  const remainingSeconds = Math.ceil((deadlineMs - nowMs) / 1000);
+  if (remainingSeconds <= 0) return 'Đã hết hạn';
+  const days = Math.floor(remainingSeconds / 86_400);
+  const hours = Math.floor((remainingSeconds % 86_400) / 3_600);
+  const minutes = Math.floor((remainingSeconds % 3_600) / 60);
+  const seconds = remainingSeconds % 60;
+  const clock = [hours, minutes, seconds].map((value) => String(value).padStart(2, '0')).join(':');
+  return days ? `Còn ${days} ngày ${clock}` : `Còn ${clock}`;
 }
 
 export function toIso(localStr: string): string {

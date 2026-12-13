@@ -8,7 +8,8 @@ import { ModalShell } from "@/components/shared/Overlays";
 import { describeError } from "@/components/shared/ListPage";
 import { FormField, Input, Select, Textarea } from "@/components/ui/input";
 import { formatDay } from "@/lib/utils";
-import { TaskFormValues, toIso, toLocalInput } from "@/forms/task/task-form";
+import { TaskAssigneeCandidate, TaskFormValues, toIso, toLocalInput } from "@/forms/task/task-form";
+import { TaskAssigneePicker, TaskCandidatePageState } from "@/components/task/TaskAssigneePicker";
 
 export function CreateTaskModal({
   clubId,
@@ -21,6 +22,8 @@ export function CreateTaskModal({
   parentTaskCandidates,
   clubEvents,
   candidateAssignees,
+  membersPage,
+  ctvPage,
   onCreated,
   onError,
 }: {
@@ -33,7 +36,9 @@ export function CreateTaskModal({
   allowedCreateDepts: Department[];
   parentTaskCandidates: TaskItem[];
   clubEvents: ClubEvent[];
-  candidateAssignees: { userId: string; label: string }[];
+  candidateAssignees: TaskAssigneeCandidate[];
+  membersPage: TaskCandidatePageState;
+  ctvPage?: TaskCandidatePageState;
   onCreated: (task: TaskItem) => void;
   onError: (msg: string) => void;
 }) {
@@ -87,6 +92,7 @@ export function CreateTaskModal({
                 departmentId: parent?.departmentId ?? f.departmentId,
                 eventId: parent?.eventId ?? f.eventId,
                 deadline: parent ? toLocalInput(parent.deadline) : f.deadline,
+                assigneeId: "",
               }));
             }}
           >
@@ -99,7 +105,7 @@ export function CreateTaskModal({
           </Select>
         </FormField>
         <FormField label="Sự kiện liên quan">
-          <Select value={form.eventId} onChange={(e) => setForm((f) => ({ ...f, eventId: e.target.value }))}>
+          <Select value={form.eventId} onChange={(e) => setForm((f) => ({ ...f, eventId: e.target.value, assigneeId: "" }))}>
             <option value="">Không gắn sự kiện</option>
             {clubEvents
               .filter((ev) => ev.status !== "CANCELLED" && ev.status !== "COMPLETED")
@@ -118,7 +124,7 @@ export function CreateTaskModal({
         >
           <Select
             value={form.departmentId}
-            onChange={(e) => setForm((f) => ({ ...f, departmentId: e.target.value }))}
+            onChange={(e) => setForm((f) => ({ ...f, departmentId: e.target.value, assigneeId: "" }))}
           >
             {createDeptScopeAll && <option value="">Toàn CLB</option>}
             {allowedCreateDepts.map((d) => (
@@ -138,14 +144,13 @@ export function CreateTaskModal({
       </div>
       <div className="grid items-start gap-3 sm:grid-cols-2">
         <FormField label="Người nhận việc" required>
-          <Select value={form.assigneeId} onChange={(e) => setForm((f) => ({ ...f, assigneeId: e.target.value }))}>
-            <option value="">Chọn người nhận…</option>
-            {candidateAssignees.map((c) => (
-              <option key={c.userId} value={c.userId}>
-                {c.label}
-              </option>
-            ))}
-          </Select>
+          <TaskAssigneePicker
+            candidates={candidateAssignees}
+            value={form.assigneeId}
+            onChange={(userId) => setForm((f) => ({ ...f, assigneeId: userId }))}
+            membersPage={membersPage}
+            ctvPage={ctvPage}
+          />
         </FormField>
         <FormField label="Hạn hoàn thành" required>
           <Input
@@ -170,12 +175,16 @@ export function EditTaskModal({
   editingTask,
   onClose,
   candidateAssignees,
+  membersPage,
+  ctvPage,
   onSaved,
   onError,
 }: {
   editingTask: TaskItem | null;
   onClose: () => void;
-  candidateAssignees: { userId: string; label: string }[];
+  candidateAssignees: TaskAssigneeCandidate[];
+  membersPage: TaskCandidatePageState;
+  ctvPage?: TaskCandidatePageState;
   onSaved: (updated: TaskItem) => void;
   onError: (msg: string) => void;
 }) {
@@ -224,13 +233,13 @@ export function EditTaskModal({
       )}
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField label="Người nhận việc" required>
-          <Select value={editAssigneeId} onChange={(e) => setEditAssigneeId(e.target.value)}>
-            {candidateAssignees.map((c) => (
-              <option key={c.userId} value={c.userId}>
-                {c.label}
-              </option>
-            ))}
-          </Select>
+          <TaskAssigneePicker
+            candidates={candidateAssignees}
+            value={editAssigneeId}
+            onChange={setEditAssigneeId}
+            membersPage={membersPage}
+            ctvPage={ctvPage}
+          />
         </FormField>
         <FormField label="Hạn hoàn thành" required>
           <Input type="datetime-local" value={editDeadline} onChange={(e) => setEditDeadline(e.target.value)} />

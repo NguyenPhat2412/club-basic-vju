@@ -10,11 +10,12 @@ import { FormField, Textarea } from "@/components/ui/input";
 import { participantRoleLabel } from "@/lib/club/youth-union";
 import { cn, formatDateTime } from "@/lib/utils";
 import { resolveMediaUrl } from "@/lib/media";
-import { EVENT_TYPE_LABELS, getEventScopeLabel } from "@/forms/event/event-form";
+import { EVENT_TYPE_LABELS, getEventScopeLabel, getRegistrationStatus } from "@/forms/event/event-form";
 import { EventParticipantRole, MyEventParticipation, PublicEvent } from "@/types";
 import { EventSubmissionBlock } from "./EventSubmissionBlock";
 import { EventFeedbackSection } from "./EventFeedbackSection";
 import { EventFestivalDetailSection } from "./EventFestivalDetailSection";
+import { EventRegistrationDeadline } from "./EventRegistrationDeadline";
 
 interface EventParticipationDrawersProps {
   isLoggedIn: boolean;
@@ -30,6 +31,7 @@ interface EventParticipationDrawersProps {
   setSelectedParticipation: (item: MyEventParticipation | null) => void;
   canRegisterNow: (ev: PublicEvent) => boolean;
   canCancelNow: (eventStatus: string, registrationStatus: string, deadline?: string) => boolean;
+  nowMs: number;
   registerPending: boolean;
   onRegister: (ev: PublicEvent, participantType: EventParticipantRole, needsShuttleBus?: boolean) => void;
   cancelPending: boolean;
@@ -53,6 +55,7 @@ export function EventParticipationDrawers({
   setSelectedParticipation,
   canRegisterNow,
   canCancelNow,
+  nowMs,
   registerPending,
   onRegister,
   cancelPending,
@@ -103,6 +106,7 @@ export function EventParticipationDrawers({
         onSubmit={() => registeringEvent && onRegister(registeringEvent, chosenRole, needsShuttleBus)}
         submitLabel={`Đăng ký (${participantRoleLabel(chosenRole)})`}
         submitLoading={registerPending}
+        submitDisabled={registeringEvent ? !canRegisterNow(registeringEvent) : false}
       >
         {registeringEvent && (
           <div className="space-y-3 text-sm">
@@ -221,14 +225,14 @@ export function EventParticipationDrawers({
             <DetailList
               rows={[
                 ["Câu lạc bộ", selectedDiscover.clubName],
-                ["Trạng thái", <StatusBadge key="s" status={selectedDiscover.status} />],
+                ["Trạng thái", <StatusBadge key="s" status={getRegistrationStatus(selectedDiscover.status, selectedDiscover.registrationDeadline, nowMs)} />],
                 ["Loại hoạt động", EVENT_TYPE_LABELS[selectedDiscover.eventType] ?? selectedDiscover.eventType],
                 ["Đối tượng", getEventScopeLabel(selectedDiscover)],
                 ["Hồ sơ xét tuyển", selectedDiscover.requiresSubmission ? "Yêu cầu nộp tệp hồ sơ (tự khoá khi hết hạn)" : "Không yêu cầu"],
                 ["Địa điểm", selectedDiscover.location || "—"],
                 ["Bắt đầu", formatDateTime(selectedDiscover.startTime)],
                 ["Kết thúc", formatDateTime(selectedDiscover.endTime)],
-                ["Hạn đăng ký", formatDateTime(selectedDiscover.registrationDeadline)],
+                ["Hạn đăng ký", <EventRegistrationDeadline key="deadline" deadline={selectedDiscover.registrationDeadline} eventStatus={selectedDiscover.status} nowMs={nowMs} />],
                 ["Số chỗ tối đa", selectedDiscover.maxParticipants ? `${selectedDiscover.maxParticipants} người` : "Không giới hạn"],
                 ["Nội dung", <p key="d" className="whitespace-pre-line">{selectedDiscover.description || "—"}</p>],
               ]}
@@ -330,7 +334,7 @@ export function EventParticipationDrawers({
           <>
             <DetailList
               rows={[
-                ["Trạng thái sự kiện", <StatusBadge key="es" status={selectedParticipation.eventStatus} />],
+                ["Trạng thái sự kiện", <StatusBadge key="es" status={getRegistrationStatus(selectedParticipation.eventStatus, selectedParticipation.registrationDeadline, nowMs)} />],
                 ["Tư cách tham gia", <StatusBadge key="pt" status={selectedParticipation.participantType} />],
                 ["Vai trò phân công", selectedParticipation.eventRole || "Tham gia chung"],
                 ["Trạng thái đăng ký", <StatusBadge key="rs" status={selectedParticipation.registrationStatus} />],

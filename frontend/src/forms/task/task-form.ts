@@ -13,6 +13,13 @@ export interface TaskFormValues {
   assigneeId: string;
 }
 
+export type TaskAssigneeCandidate = {
+  userId: string;
+  label: string;
+  participation: 'MEMBER' | 'CTV';
+  searchText: string;
+};
+
 export type TaskFormDraft = TaskFormValues;
 
 export const EMPTY_TASK_FORM: TaskFormValues = {
@@ -65,20 +72,24 @@ export function buildTaskAssigneeCandidates(
   members: Membership[],
   activeEventId: string,
   eventRegs: EventRegistration[] = []
-): { userId: string; label: string }[] {
-  const map = new Map<string, { userId: string; label: string }>();
+): TaskAssigneeCandidate[] {
+  const map = new Map<string, TaskAssigneeCandidate>();
   for (const m of members) {
     map.set(m.userId, {
       userId: m.userId,
       label: `${m.userFullName || m.userStudentCode || m.userId.slice(0, 8)} (Thành viên CLB)`,
+      participation: 'MEMBER',
+      searchText: `${m.userFullName ?? ''} ${m.userStudentCode ?? ''} ${m.userId}`,
     });
   }
   if (activeEventId) {
     for (const r of eventRegs) {
-      if (r.status === 'REGISTERED' && !map.has(r.userId)) {
+      if (r.eventId === activeEventId && r.status === 'REGISTERED' && r.participantType === 'CTV' && !map.has(r.userId)) {
         map.set(r.userId, {
           userId: r.userId,
           label: `${r.userFullName || r.studentCode || r.userEmail || r.userId.slice(0, 8)} (CTV sự kiện${r.eventRole ? ` · ${r.eventRole}` : ''})`,
+          participation: 'CTV',
+          searchText: `${r.userFullName ?? ''} ${r.studentCode ?? ''} ${r.userEmail ?? ''} ${r.eventRole ?? ''} ${r.userId}`,
         });
       }
     }

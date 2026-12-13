@@ -14,14 +14,16 @@ import { EmptyState, ErrorState, LoadingRows, Notice } from "@/components/shared
 import { TableRowActions } from "@/components/shared/TableRowActions";
 import { describeError, ListPage } from "@/components/shared/ListPage";
 import { Badge, StatusBadge } from "@/components/ui/badge";
-import { formatDateTime, formatDay } from "@/lib/utils";
-import { EVENT_TYPE_LABELS, getEventScopeLabel, isEventPublic } from "@/forms/event/event-form";
+import { formatDay } from "@/lib/utils";
+import { EVENT_TYPE_LABELS, getEventScopeLabel, getRegistrationStatus, isEventPublic } from "@/forms/event/event-form";
 import { EventParticipationDrawers } from "./EventParticipationDrawers";
 import { EventsPortalToolbar } from "./EventsPortalToolbar";
 import { EventQrSelfCheckInModal } from "./EventQrModals";
 import { RequiresSubmissionBadge } from "./EventSubmissionBlock";
 import { MyEventsHistorySection } from "./MyEventsHistorySection";
 import { TrainingPointsReportDialog } from "./TrainingPointsReportDialog";
+import { EventRegistrationDeadline } from "./EventRegistrationDeadline";
+import { useEventRegistrationClock } from "./useEventRegistrationClock";
 
 export function EventsPortalView() {
   return (
@@ -63,7 +65,7 @@ function EventsPortalContent() {
   const [regNote, setRegNote] = useState("");
   const [notice, setNotice] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
-  const [now] = useState(() => Date.now());
+  const now = useEventRegistrationClock();
   const urlQrKey = qrCheckinEventId && qrCheckinToken ? `${qrCheckinEventId}:${qrCheckinToken}` : null;
   const qrCheckinOpen = manualQrOpen || Boolean(urlQrKey && dismissedQrKey !== urlQrKey);
 
@@ -194,15 +196,13 @@ function EventsPortalContent() {
   });
 
   const canRegisterNow = (ev: PublicEvent) => {
-    if (ev.status !== "OPEN_REGISTRATION") return false;
-    if (ev.registrationDeadline && new Date(ev.registrationDeadline).getTime() < now) return false;
+    if (getRegistrationStatus(ev.status, ev.registrationDeadline, now) !== "OPEN_REGISTRATION") return false;
     return activeClubIds.has(ev.clubId) || isEventPublic(ev);
   };
 
   const canCancelNow = (eventStatus: string, registrationStatus: string, deadline?: string) => {
     if (registrationStatus !== "REGISTERED") return false;
-    if (eventStatus !== "OPEN_REGISTRATION") return false;
-    if (deadline && new Date(deadline).getTime() < now) return false;
+    if (getRegistrationStatus(eventStatus, deadline, now) !== "OPEN_REGISTRATION") return false;
     return true;
   };
 
@@ -303,7 +303,9 @@ function EventsPortalContent() {
                   key: "deadline",
                   header: "Hạn đăng ký",
                   sortValue: (ev) => ev.registrationDeadline ?? "",
-                  render: (ev) => <span className="font-mono text-xs">{formatDateTime(ev.registrationDeadline)}</span>,
+                  render: (ev) => (
+                    <EventRegistrationDeadline deadline={ev.registrationDeadline} eventStatus={ev.status} nowMs={now} />
+                  ),
                 },
                 {
                   key: "status",
@@ -313,7 +315,7 @@ function EventsPortalContent() {
                     const myReg = activeRegByEvent.get(ev.id);
                     return (
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <StatusBadge status={ev.status} />
+                        <StatusBadge status={getRegistrationStatus(ev.status, ev.registrationDeadline, now)} />
                         {myReg && <Badge tone="primary">Đã ĐK ({participantRoleLabel(myReg.participantType)})</Badge>}
                       </div>
                     );
@@ -363,6 +365,7 @@ function EventsPortalContent() {
         selectedDiscover={activeSelectedDiscover} setSelectedDiscover={handleSetSelectedDiscover}
         selectedParticipation={selectedParticipation} setSelectedParticipation={setSelectedParticipation}
         canRegisterNow={canRegisterNow} canCancelNow={canCancelNow}
+        nowMs={now}
         registerPending={registerMutation.isPending}
         onRegister={(ev, participantType, needsShuttleBus) => registerMutation.mutate({ ev, participantType, needsShuttleBus })}
         cancelPending={cancelMutation.isPending} onCancel={(eventId) => cancelMutation.mutate(eventId)}

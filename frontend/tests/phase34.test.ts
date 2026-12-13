@@ -3,7 +3,12 @@ import assert from "node:assert/strict";
 import { ApiError, apiModel } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { CLUB_WORKSPACE_KEYS } from "@/hooks/useSession";
-import { EMPTY_EVENT_FORM, EVENT_TYPE_LABELS } from "@/forms/event/event-form";
+import {
+  EMPTY_EVENT_FORM,
+  EVENT_TYPE_LABELS,
+  getRegistrationCountdown,
+  getRegistrationStatus,
+} from "@/forms/event/event-form";
 import { buildTaskAssigneeCandidates } from "@/forms/task/task-form";
 import { shortDisplayName } from "@/lib/utils";
 
@@ -148,12 +153,39 @@ test("Phase 3 event types and CTV task candidate builder match backend enum and 
       status: "CANCELLED",
       registeredAt: "2026-01-02T00:00:00Z",
     },
+    {
+      id: "r-3",
+      eventId: "ev-1",
+      userId: "u-attendee",
+      userFullName: "Người tham dự",
+      participantType: "ATTENDEE",
+      status: "REGISTERED",
+      registeredAt: "2026-01-02T00:00:00Z",
+    },
+    {
+      id: "r-4",
+      eventId: "ev-other",
+      userId: "u-ctv-other-event",
+      userFullName: "CTV sự kiện khác",
+      participantType: "CTV",
+      status: "REGISTERED",
+      registeredAt: "2026-01-02T00:00:00Z",
+    },
   ] as never[];
 
   assert.equal(buildTaskAssigneeCandidates(members, "", regs).length, 1);
   const withEvent = buildTaskAssigneeCandidates(members, "ev-1", regs);
   assert.deepEqual(withEvent.map((c) => c.userId), ["u-member", "u-ctv-active"]);
   assert.match(withEvent[1].label, /CTV sự kiện · Check-in/);
+  assert.equal(withEvent.some((candidate) => candidate.userId === "u-attendee"), false);
+  assert.equal(withEvent.some((candidate) => candidate.userId === "u-ctv-other-event"), false);
+
+  const deadline = "2026-12-01T10:00:02.000Z";
+  const now = new Date("2026-12-01T10:00:00.000Z").getTime();
+  assert.equal(getRegistrationCountdown(deadline, now), "Còn 00:00:02");
+  assert.equal(getRegistrationCountdown(deadline, now + 2_000), "Đã hết hạn");
+  assert.equal(getRegistrationStatus("OPEN_REGISTRATION", deadline, now + 2_000), "CLOSED_REGISTRATION");
+  assert.equal(getRegistrationStatus("CLOSED_REGISTRATION", deadline, now), "CLOSED_REGISTRATION");
 
   assert.equal(shortDisplayName("Local Administrator"), "Admin");
   assert.equal(shortDisplayName("Nguyễn Thùy Linh"), "Linh");
