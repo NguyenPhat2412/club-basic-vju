@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Eye, Pencil } from "lucide-react";
+import { CheckCircle2, Eye, Pencil, XCircle } from "lucide-react";
 import { DataTable } from "@/components/shared/DataTable";
 import { TableRowActions } from "@/components/shared/TableRowActions";
 import { StatusBadge } from "@/components/ui/badge";
@@ -15,6 +15,7 @@ export function TaskListTable({
   canVerifyTask,
   onEditTask,
   onVerifyTask,
+  onCancelTask,
 }: {
   tasks: TaskItem[];
   offset: number;
@@ -23,6 +24,7 @@ export function TaskListTable({
   canVerifyTask: (task: TaskItem) => boolean;
   onEditTask: (task: TaskItem) => void;
   onVerifyTask: (task: TaskItem) => void;
+  onCancelTask: (task: TaskItem) => void;
 }) {
   return (
     <DataTable
@@ -104,6 +106,7 @@ export function TaskListTable({
                 { icon: <Eye />, label: "Xem chi tiết", onClick: () => onOpenTask(task) },
                 ...(canManageTask(task) ? [{ icon: <Pencil />, label: "Sửa / Giao lại", onClick: () => onEditTask(task) }] : []),
                 ...(canVerifyTask(task) ? [{ icon: <CheckCircle2 />, label: "Nghiệm thu", onClick: () => onVerifyTask(task) }] : []),
+                ...(canManageTask(task) ? [{ icon: <XCircle />, label: "Huỷ công việc", danger: true, onClick: () => onCancelTask(task) }] : []),
               ]}
             />
           ),

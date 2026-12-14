@@ -55,5 +55,20 @@ export function useTaskKanbanActions({
     onError: (error) => onError(describeError(error)),
   });
 
-  return { canVerifyTask, canMoveTask, moveTask };
+  const cancelTask = useMutation({
+    mutationFn: (task: TaskItem) => apiModel.updateTask(task.id, { status: "CANCELLED" }),
+    onSuccess: (updated) => {
+      onNotice(`Đã huỷ công việc "${updated.title}".`);
+      onError("");
+      if (selected?.id === updated.id) setSelected(updated);
+      refresh();
+    },
+    onError: (error) => onError(describeError(error)),
+  });
+
+  const requestCancelTask = (task: TaskItem) => {
+    if (confirm(`Huỷ công việc "${task.title}"?`)) cancelTask.mutate(task);
+  };
+
+  return { canVerifyTask, canMoveTask, moveTask, cancelTask, requestCancelTask };
 }

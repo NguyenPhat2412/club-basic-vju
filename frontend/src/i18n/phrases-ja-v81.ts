@@ -187,4 +187,5 @@ export const PHRASES_JA_V81: Record<string, string> = {
   'Hàng đợi duyệt Sự kiện / KH': 'イベント・計画承認待ち',
   'Tình trạng Service': 'サービス稼働状況',
   'Telegram Admin User IDs': 'Telegram管理者ユーザーID',
+  'Huỷ công việc': 'タスクをキャンセル',
 };

@@ -179,23 +179,35 @@ export function EditTaskModal({
   onSaved: (updated: TaskItem) => void;
   onError: (msg: string) => void;
 }) {
+  const initialDeadline = toLocalInput(editingTask?.deadline);
   const [editTitle, setEditTitle] = useState(editingTask?.title ?? "");
   const [editPriority, setEditPriority] = useState(editingTask?.priority ?? "MEDIUM");
-  const [editDeadline, setEditDeadline] = useState(toLocalInput(editingTask?.deadline));
+  const [editDeadline, setEditDeadline] = useState(initialDeadline);
   const [editAssigneeId, setEditAssigneeId] = useState(editingTask?.assigneeId ?? "");
   const [editStatus, setEditStatus] = useState(editingTask?.status ?? "");
   const [editDescription, setEditDescription] = useState(editingTask?.description ?? "");
 
+  const isCancelling = editStatus === "CANCELLED";
+  const assigneeOptions =
+    editingTask?.assigneeId && !candidateAssignees.some((c) => c.userId === editingTask.assigneeId)
+      ? [{ userId: editingTask.assigneeId, label: editingTask.assigneeFullName || editingTask.assigneeId.slice(0, 8) }, ...candidateAssignees]
+      : candidateAssignees;
+
   const saveTaskEdit = useMutation({
     mutationFn: () =>
-      apiModel.updateTask(editingTask!.id, {
-        title: editTitle.trim(),
-        priority: editPriority,
-        deadline: toIso(editDeadline),
-        assigneeId: editAssigneeId,
-        status: editStatus || undefined,
-        description: editDescription.trim(),
-      }),
+      apiModel.updateTask(
+        editingTask!.id,
+        isCancelling
+          ? { status: "CANCELLED" }
+          : {
+              title: editTitle.trim(),
+              priority: editPriority,
+              ...(editDeadline && editDeadline !== initialDeadline ? { deadline: toIso(editDeadline) } : {}),
+              ...(editAssigneeId && editAssigneeId !== editingTask?.assigneeId ? { assigneeId: editAssigneeId } : {}),
+              status: editStatus || undefined,
+              description: editDescription.trim(),
+            },
+      ),
     onSuccess: (updated) => {
       onSaved(updated);
       onClose();
@@ -210,9 +222,10 @@ export function EditTaskModal({
       title="Chỉnh sửa / Đổi người nhận / Mở lại công việc"
       icon={<Pencil />}
       onSubmit={() => saveTaskEdit.mutate()}
-      submitLabel="Lưu cập nhật"
+      submitLabel={isCancelling ? "Huỷ công việc" : "Lưu cập nhật"}
+      submitDanger={isCancelling}
       submitLoading={saveTaskEdit.isPending}
-      submitDisabled={!editTitle.trim() || !editDeadline || !editAssigneeId}
+      submitDisabled={!isCancelling && (!editTitle.trim() || !editDeadline || !editAssigneeId)}
     >
       <FormField label="Tên công việc" required>
         <Input value={editTitle} maxLength={200} onChange={(e) => setEditTitle(e.target.value)} />
@@ -225,7 +238,7 @@ export function EditTaskModal({
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField label="Người nhận việc" required>
           <Select value={editAssigneeId} onChange={(e) => setEditAssigneeId(e.target.value)}>
-            {candidateAssignees.map((c) => (
+            {assigneeOptions.map((c) => (
               <option key={c.userId} value={c.userId}>
                 {c.label}
               </option>

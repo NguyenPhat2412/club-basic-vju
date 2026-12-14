@@ -189,4 +189,5 @@ export const PHRASES_EN_V81: Record<string, string> = {
   'Hàng đợi duyệt Sự kiện / KH': 'Event / Plan Approval Queue',
   'Tình trạng Service': 'Service Health',
   'Telegram Admin User IDs': 'Telegram Admin User IDs',
+  'Huỷ công việc': 'Cancel task',
 };
