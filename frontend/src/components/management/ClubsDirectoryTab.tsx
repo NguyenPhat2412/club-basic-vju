@@ -34,7 +34,7 @@ import { describeError } from "@/components/shared/ListPage";
 import { Pagination } from "@/components/shared/Pagination";
 import { EmptyState } from "@/components/shared/States";
 import { TableRowActions } from "@/components/shared/TableRowActions";
-import { Badge, StatusBadge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FormField, Input, Select } from "@/components/ui/input";
 import { ClubManagementTabKey } from "@/forms/club/club-form";
@@ -226,9 +226,7 @@ export function ClubsDirectoryTab({
                           {c.name}
                         </p>
                         {isSelected && (
-                          <Badge tone="primary" dot={false}>
-                            Đang chọn
-                          </Badge>
+                          <span className="shrink-0 text-[10.5px] font-semibold text-primary">· Đang chọn</span>
                         )}
                       </div>
                       {c.contactEmail && (
@@ -245,14 +243,12 @@ export function ClubsDirectoryTab({
               className: "whitespace-nowrap",
               sortValue: (c) => c.code,
               render: (c) => (
-                <div className="flex flex-wrap items-center gap-1">
-                  <code className="rounded-md bg-primary/8 px-2 py-0.5 font-mono text-[11px] font-bold text-primary">
+                <div className="flex items-center gap-1.5">
+                  <span className={isYouthUnion(c) ? "font-mono text-xs font-bold text-primary" : "font-mono text-xs font-semibold text-slate-800"}>
                     {c.code}
-                  </code>
+                  </span>
                   {isYouthUnion(c) && (
-                    <Badge tone="primary" dot={false}>
-                      ĐTN cấp Trường
-                    </Badge>
+                    <span className="text-[11px] font-medium text-slate-500">· ĐTN</span>
                   )}
                 </div>
               ),
@@ -260,13 +256,13 @@ export function ClubsDirectoryTab({
             {
               key: "field",
               header: "Lĩnh vực",
-              className: "max-w-[120px] whitespace-nowrap",
+              className: "max-w-[160px] whitespace-nowrap",
               sortValue: (c) => c.activityField ?? "",
               render: (c) =>
                 c.activityField ? (
-                  <Badge tone="neutral" dot={false}>
-                    <span className="max-w-[100px] truncate">{c.activityField}</span>
-                  </Badge>
+                  <span className="block max-w-[150px] truncate text-xs text-slate-600" title={c.activityField}>
+                    {c.activityField}
+                  </span>
                 ) : (
                   <span className="text-muted-foreground">—</span>
                 ),
@@ -283,15 +279,16 @@ export function ClubsDirectoryTab({
               header: "Điều phối nhanh",
               className: "whitespace-nowrap",
               render: (c) => {
-                const pillCls = "inline-flex items-center gap-1 rounded-md border border-border bg-muted/40 px-1.5 py-0.5 text-[11px] font-semibold text-foreground hover:border-primary/40 hover:bg-primary/8 hover:text-primary";
+                const iconBtnCls =
+                  "inline-flex size-7 items-center justify-center rounded-md border border-border bg-white text-slate-600 transition-colors hover:border-primary/40 hover:bg-primary/8 hover:text-primary";
                 return (
-                  <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
-                    <button type="button" onClick={() => onSelectClubAndTab(c.id, "overview")} className={pillCls}><Sparkles size={11} /> Tổng quan</button>
-                    <button type="button" onClick={() => onSelectClubAndTab(c.id, "members")} className={pillCls}><Users size={11} /> Thành viên</button>
+                  <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                    <button type="button" title="Tổng quan" aria-label="Tổng quan" onClick={() => onSelectClubAndTab(c.id, "overview")} className={iconBtnCls}><Sparkles size={14} /></button>
+                    <button type="button" title="Thành viên" aria-label="Thành viên" onClick={() => onSelectClubAndTab(c.id, "members")} className={iconBtnCls}><Users size={14} /></button>
                     {(canInClub("application.view", c.id) || canInClub("application.review", c.id)) ? (
-                      <button type="button" onClick={() => onSelectClubAndTab(c.id, "applications")} className={pillCls}><ClipboardList size={11} /> Đơn</button>
+                      <button type="button" title="Đơn ứng tuyển" aria-label="Đơn ứng tuyển" onClick={() => onSelectClubAndTab(c.id, "applications")} className={iconBtnCls}><ClipboardList size={14} /></button>
                     ) : (canInClub("chat.view", c.id) || canInClub("chat.send", c.id)) ? (
-                      <button type="button" onClick={() => onSelectClubAndTab(c.id, "chat")} className={pillCls}><MessageSquare size={11} /> Chat</button>
+                      <button type="button" title="Kênh Chat & AI" aria-label="Kênh Chat & AI" onClick={() => onSelectClubAndTab(c.id, "chat")} className={iconBtnCls}><MessageSquare size={14} /></button>
                     ) : null}
                   </div>
                 );

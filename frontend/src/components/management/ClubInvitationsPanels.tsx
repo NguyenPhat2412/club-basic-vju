@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import QRCode from "qrcode";
 import { Check, Copy, Download, Link2, RefreshCw, Trash2 } from "lucide-react";
@@ -65,7 +66,7 @@ export function ClubShareLinkQrPanel({
       <div className="flex flex-col items-center gap-4 rounded-xl border border-border bg-secondary/30 p-4 sm:flex-row">
         <div className="flex shrink-0 flex-col items-center gap-2 rounded-xl border border-border bg-white p-3">
           {qrDataUrl ? (
-            <img src={qrDataUrl} alt="QR tuyển thành viên" className="size-40 rounded-md" />
+            <Image src={qrDataUrl} alt="QR tuyển thành viên" width={160} height={160} unoptimized className="size-40 rounded-md" />
           ) : (
             <div className="flex size-40 items-center justify-center text-xs text-muted-foreground">
               Đang tạo mã QR...

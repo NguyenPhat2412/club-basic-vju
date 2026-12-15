@@ -77,7 +77,7 @@ export function ProfileCertificateSharePanel({
         <div className="flex items-center gap-2">
           <Link2 size={14} className="text-primary" />
           <h4 className="text-xs font-bold text-foreground">
-            Chia sẻ link Hồ sơ minh chứng ĐRL (cho Lớp phó / Cố vấn / CTSV)
+            Chia sẻ liên kết Hồ sơ minh chứng hoạt động (cho Đoàn Thanh niên / Ban tổ chức)
           </h4>
         </div>
         <Badge tone="primary" dot={false}>Xác thực công khai</Badge>

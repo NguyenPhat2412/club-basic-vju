@@ -1,6 +1,8 @@
 import { PHRASES_JA_PHASE5 } from './phrases-ja-phase5';
+import { PHRASES_JA_V81 } from './phrases-ja-v81';
 
 export const PHRASES_JA_SPRINT4: Record<string, string> = {
+  ...PHRASES_JA_V81,
   // Workspace Shell, Multi-Tab Bar, Quick Search & Action Center
   'Tổng quan CLB': 'クラブ概要',
   'Thống kê CLB': 'クラブ統計',

@@ -45,7 +45,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -276,23 +278,31 @@ public class TaskServiceImpl implements TaskService {
         if (request.priority() != null) {
             task.setPriority(request.priority());
         }
-        if (request.deadline() != null) {
-            if (!request.deadline().isAfter(now)) {
-                throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_TASK_DEADLINE", "Task deadline must be in the future");
+        boolean cancelling = request.status() == TaskStatus.CANCELLED;
+        if (request.deadline() != null && !cancelling) {
+            Instant requestedInstant = request.deadline().toInstant();
+            Instant existingInstant = task.getDeadline() == null ? null : task.getDeadline().toInstant();
+            boolean deadlineUnchanged = existingInstant != null
+                    && (requestedInstant.equals(existingInstant)
+                        || requestedInstant.equals(existingInstant.truncatedTo(ChronoUnit.MINUTES)));
+            if (!deadlineUnchanged) {
+                if (!request.deadline().isAfter(now)) {
+                    throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_TASK_DEADLINE", "Task deadline must be in the future");
+                }
+                if (task.getParentTask() != null && request.deadline().isAfter(task.getParentTask().getDeadline())) {
+                    throw new ApiException(HttpStatus.BAD_REQUEST, "SUBTASK_DEADLINE_EXCEEDS_PARENT",
+                            "Subtask deadline must not exceed parent task deadline");
+                }
+                if (taskRepository.existsByParentTask_IdAndDeadlineAfter(task.getId(), request.deadline())) {
+                    throw new ApiException(HttpStatus.BAD_REQUEST, "PARENT_DEADLINE_BEFORE_SUBTASK",
+                            "Parent task deadline cannot be earlier than its subtask deadlines");
+                }
+                validateEventDeadlineAndState(task.getEvent(), request.deadline());
+                task.setDeadline(request.deadline());
+                task.setOverdueNotifiedAt(null);
             }
-            if (task.getParentTask() != null && request.deadline().isAfter(task.getParentTask().getDeadline())) {
-                throw new ApiException(HttpStatus.BAD_REQUEST, "SUBTASK_DEADLINE_EXCEEDS_PARENT",
-                        "Subtask deadline must not exceed parent task deadline");
-            }
-            if (taskRepository.existsByParentTask_IdAndDeadlineAfter(task.getId(), request.deadline())) {
-                throw new ApiException(HttpStatus.BAD_REQUEST, "PARENT_DEADLINE_BEFORE_SUBTASK",
-                        "Parent task deadline cannot be earlier than its subtask deadlines");
-            }
-            validateEventDeadlineAndState(task.getEvent(), request.deadline());
-            task.setDeadline(request.deadline());
-            task.setOverdueNotifiedAt(null);
         }
-        if (request.assigneeId() != null && !request.assigneeId().equals(previousAssigneeId)) {
+        if (request.assigneeId() != null && !cancelling && !request.assigneeId().equals(previousAssigneeId)) {
             User newAssignee = userRepository.findById(request.assigneeId())
                     .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "Assignee not found"));
             validateAssigneeEligibility(task.getClub(), task.getDepartment(), task.getEvent(), newAssignee, hasClubScope);

@@ -131,18 +131,25 @@ export function DashboardActivitySection({
                       className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
                     >
                       <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="truncate text-xs font-bold text-foreground">{app.clubName}</span>
-                          <Badge>{app.clubCode}</Badge>
+                        <p className="truncate text-[13px] font-semibold text-foreground">{app.clubName}</p>
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                          <span className="font-semibold text-slate-700">{app.clubCode}</span>
                           {app.preferredDepartmentName && (
-                            <Badge tone="primary">NV1: {app.preferredDepartmentName}</Badge>
+                            <>
+                              <span aria-hidden="true" className="mx-1.5 text-slate-300">·</span>
+                              <span className="font-medium text-slate-700">NV1: {app.preferredDepartmentName}</span>
+                            </>
                           )}
-                        </div>
-                        <p className="mt-1 text-[11px] text-muted-foreground">
-                          {app.facultyMajor ? `${app.facultyMajor} · ` : ""}
+                          {app.facultyMajor && (
+                            <>
+                              <span aria-hidden="true" className="mx-1.5 text-slate-300">·</span>
+                              {app.facultyMajor}
+                            </>
+                          )}
+                          <span aria-hidden="true" className="mx-1.5 text-slate-300">·</span>
                           Nộp lúc {formatDateTime(app.createdAt)}
                           {typeof app.attachmentCount === "number" && app.attachmentCount > 0
-                            ? ` · ${app.attachmentCount} tệp đính kèm`
+                            ? ` · ${app.attachmentCount} tệp`
                             : ""}
                         </p>
                       </div>

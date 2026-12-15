@@ -14,7 +14,6 @@ import { FilterPopover } from "@/components/shared/FilterPopover";
 import { Pagination } from "@/components/shared/Pagination";
 import { EmptyState, LoadingRows } from "@/components/shared/States";
 import { describeError } from "@/components/shared/ListPage";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FormField, Input, Select } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -226,18 +225,17 @@ function ClubsDiscoveryContent() {
                   size="lg"
                 />
                 <div className="min-w-0 space-y-1">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                    {youthUnionMember ? (
-                      <Badge tone={youthUnionMember.status === "SUSPENDED" ? "pending" : "success"} dot={false}>
-                        {youthUnionMember.status === "SUSPENDED" ? "Tạm đình chỉ" : "Thành viên ĐTN"}
-                      </Badge>
-                    ) : youthUnionPending ? (
-                      <Badge tone="pending" dot={false}>Đang chờ duyệt đơn</Badge>
-                    ) : (
-                      <Badge tone="primary" dot={false}>Đơn vị điều phối cấp Trường</Badge>
-                    )}
-                    <span className="font-mono font-semibold text-primary">{youthUnion.code}</span>
-                    <span>·</span>
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
+                      {youthUnionMember
+                        ? (youthUnionMember.status === "SUSPENDED" ? "Tạm đình chỉ" : "Thành viên ĐTN")
+                        : youthUnionPending
+                          ? "Đang chờ duyệt đơn"
+                          : "Đơn vị điều phối cấp Trường"}
+                    </span>
+                    <span aria-hidden="true" className="text-slate-300">·</span>
+                    <span className="font-mono font-semibold text-slate-700">{youthUnion.code}</span>
+                    <span aria-hidden="true" className="text-slate-300">·</span>
                     <span className="tabular-nums">{youthUnion.followersCount ?? 0} theo dõi</span>
                   </div>
                   <h2 className="text-base font-extrabold tracking-tight text-foreground sm:text-lg">

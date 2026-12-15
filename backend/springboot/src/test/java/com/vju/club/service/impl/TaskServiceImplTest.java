@@ -2,11 +2,14 @@ package com.vju.club.service.impl;
 
 import com.vju.club.common.TaskConstants;
 import com.vju.club.dto.request.UpdateTaskProgressRequest;
+import com.vju.club.dto.request.UpdateTaskRequest;
 import com.vju.club.dto.response.TaskResponse;
 import com.vju.club.entity.Club;
 import com.vju.club.entity.Department;
+import com.vju.club.entity.Event;
 import com.vju.club.entity.Task;
 import com.vju.club.entity.User;
+import com.vju.club.enums.EventStatus;
 import com.vju.club.enums.MembershipStatus;
 import com.vju.club.enums.TaskPriority;
 import com.vju.club.enums.TaskStatus;
@@ -202,6 +205,97 @@ class TaskServiceImplTest {
                     ApiException api = (ApiException) ex;
                     assertThat(api.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
                     assertThat(api.getCode()).isEqualTo("PERMISSION_DENIED");
+                });
+    }
+
+    @Test
+    void managerCanCancelOverdueTaskEvenWhenPastDeadlineIsSubmitted() {
+        Actor manager = new Actor(managerId);
+        OffsetDateTime pastDeadline = FIXED_NOW.minusHours(3).plusSeconds(42);
+        task.setStatus(TaskStatus.IN_PROGRESS);
+        task.setDeadline(pastDeadline);
+        when(authorizationService.hasPermission(manager, TaskConstants.PERMISSION_UPDATE, clubId, null))
+                .thenReturn(true);
+
+        TaskResponse cancelled = service.update(
+                manager,
+                taskId,
+                new UpdateTaskRequest(
+                        task.getTitle(),
+                        null,
+                        TaskPriority.MEDIUM,
+                        pastDeadline.withSecond(0).withNano(0),
+                        assigneeId,
+                        TaskStatus.CANCELLED
+                )
+        );
+
+        assertThat(cancelled.status()).isEqualTo("CANCELLED");
+        assertThat(cancelled.deadline()).isEqualTo(pastDeadline);
+    }
+
+    @Test
+    void managerCanCancelTaskLinkedToCompletedEvent() {
+        Actor manager = new Actor(managerId);
+        Event completedEvent = new Event();
+        completedEvent.setId(UUID.randomUUID());
+        completedEvent.setStatus(EventStatus.COMPLETED);
+        task.setEvent(completedEvent);
+        task.setDeadline(FIXED_NOW.minusDays(1));
+        when(authorizationService.hasPermission(manager, TaskConstants.PERMISSION_UPDATE, clubId, null))
+                .thenReturn(true);
+
+        TaskResponse cancelled = service.update(
+                manager,
+                taskId,
+                new UpdateTaskRequest(null, null, null, null, null, TaskStatus.CANCELLED)
+        );
+
+        assertThat(cancelled.status()).isEqualTo("CANCELLED");
+    }
+
+    @Test
+    void managerCanUpdateMetadataWithoutChangingMinuteTruncatedPastDeadline() {
+        Actor manager = new Actor(managerId);
+        OffsetDateTime pastDeadline = FIXED_NOW.minusMinutes(15).plusSeconds(35);
+        task.setDeadline(pastDeadline);
+        when(authorizationService.hasPermission(manager, TaskConstants.PERMISSION_UPDATE, clubId, null))
+                .thenReturn(true);
+
+        TaskResponse updated = service.update(
+                manager,
+                taskId,
+                new UpdateTaskRequest(
+                        "Cập nhật tên việc",
+                        null,
+                        TaskPriority.HIGH,
+                        pastDeadline.withSecond(0).withNano(0),
+                        assigneeId,
+                        null
+                )
+        );
+
+        assertThat(updated.title()).isEqualTo("Cập nhật tên việc");
+        assertThat(updated.priority()).isEqualTo("HIGH");
+        assertThat(updated.deadline()).isEqualTo(pastDeadline);
+    }
+
+    @Test
+    void managerReschedulingTaskToNewPastDeadlineIsStillRejected() {
+        Actor manager = new Actor(managerId);
+        when(authorizationService.hasPermission(manager, TaskConstants.PERMISSION_UPDATE, clubId, null))
+                .thenReturn(true);
+
+        assertThatThrownBy(() -> service.update(
+                manager,
+                taskId,
+                new UpdateTaskRequest(null, null, null, FIXED_NOW.minusHours(1), null, null)
+        ))
+                .isInstanceOf(ApiException.class)
+                .satisfies(ex -> {
+                    ApiException api = (ApiException) ex;
+                    assertThat(api.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
+                    assertThat(api.getCode()).isEqualTo("INVALID_TASK_DEADLINE");
                 });
     }
 }

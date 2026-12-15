@@ -2,14 +2,14 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Award, FilterX, Lock, Search, ShieldCheck, X } from "lucide-react";
+import { Award, FilterX, Search, ShieldCheck, X } from "lucide-react";
 import { apiModel, type Club } from "@/lib/api";
 import { qk } from "@/lib/api/query-keys";
 import { useOptionalSession } from "@/hooks/useOptionalSession";
 import { describeError } from "@/components/shared/ListPage";
 import { ExportReportMenu } from "@/components/shared/ExportReportMenu";
 import { EmptyState, ErrorState, LoadingRows, Notice } from "@/components/shared/States";
-import { Badge, CountBadge } from "@/components/ui/badge";
+import { CountBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import {
@@ -138,6 +138,7 @@ export function TrainingPointsReportDialog({
         onMouseDown={(e) => e.stopPropagation()}
         className="flex h-full w-full max-w-5xl flex-col overflow-hidden bg-card shadow-2xl slide-in-right"
       >
+        <div aria-hidden="true" className="vju-seigaiha-bar relative h-1.5 w-full shrink-0" />
         <div className="flex min-h-15 items-center justify-between gap-3 border-b border-border/50 px-5 py-3.5 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -264,12 +265,12 @@ export function TrainingPointsReportDialog({
                 </p>
               </div>
               <div className="rounded-lg border border-slate-200 bg-card px-3 py-2.5">
-                <p className="text-[11px] font-medium text-muted-foreground">Chứng thực SHA-256</p>
+                <p className="text-[11px] font-medium text-muted-foreground">Xác thực khoá sổ</p>
                 <div className="mt-1 flex items-center gap-1.5">
                   {signatures.length > 0 ? (
-                    <Badge tone="primary">
-                      <ShieldCheck size={11} /> {signatures.length} chữ ký khoá sổ
-                    </Badge>
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
+                      <ShieldCheck size={13} /> {signatures.length} sự kiện đã chốt sổ
+                    </span>
                   ) : (
                     <span className="text-xs text-muted-foreground">Chưa khoá sổ</span>
                   )}
@@ -325,22 +326,22 @@ export function TrainingPointsReportDialog({
                         </td>
                         <td className="px-3 py-2.5">
                           {item.attendedEvents && item.attendedEvents.length > 0 ? (
-                            <ul className="space-y-1">
+                            <ul className="space-y-1.5">
                               {item.attendedEvents.map((ev) => (
-                                <li
-                                  key={ev.eventId}
-                                  className="flex flex-wrap items-center gap-1.5 text-[11px]"
-                                >
-                                  <span className="font-semibold text-slate-800">{ev.title}</span>
-                                  {ev.academicTerm && (
-                                    <Badge tone="neutral" dot={false}>
-                                      {ev.academicTerm}
-                                    </Badge>
-                                  )}
-                                  {ev.attendanceSignatureSha256 && (
-                                    <Badge tone="primary" dot={false}>
-                                      <Lock size={10} /> {ev.attendanceSignatureSha256.slice(0, 10)}…
-                                    </Badge>
+                                <li key={ev.eventId} className="text-xs">
+                                  <p className="font-semibold text-slate-800">{ev.title}</p>
+                                  {(ev.academicTerm || ev.attendanceSignatureSha256) && (
+                                    <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px] text-slate-500">
+                                      {ev.academicTerm && <span className="font-mono">{ev.academicTerm}</span>}
+                                      {ev.academicTerm && ev.attendanceSignatureSha256 && (
+                                        <span aria-hidden="true" className="text-slate-300">·</span>
+                                      )}
+                                      {ev.attendanceSignatureSha256 && (
+                                        <span className="inline-flex items-center gap-1 font-medium text-primary">
+                                          <ShieldCheck size={11} /> Đã chốt sổ xác nhận
+                                        </span>
+                                      )}
+                                    </p>
                                   )}
                                 </li>
                               ))}
@@ -351,9 +352,9 @@ export function TrainingPointsReportDialog({
                                 {item.attendedEventTitles.join("; ") || "—"}
                               </p>
                               {itemSigs.length > 0 && (
-                                <Badge tone="primary" dot={false}>
-                                  <Lock size={10} /> {itemSigs[0].slice(0, 12)}…
-                                </Badge>
+                                <p className="inline-flex items-center gap-1 text-[11px] font-medium text-primary">
+                                  <ShieldCheck size={11} /> Đã chốt sổ xác nhận
+                                </p>
                               )}
                             </div>
                           )}
@@ -369,7 +370,7 @@ export function TrainingPointsReportDialog({
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-slate-50/70 px-4 py-3 sm:px-6">
           <span className="text-[11px] text-muted-foreground">
-            Xuất Excel (.csv UTF-8 BOM) hoặc bản in A4 chuẩn Phòng CTSV VJU
+            Xuất file Excel hoặc bản in A4 chuẩn Đoàn Thanh niên VJU
           </span>
           <div className="flex flex-wrap items-center gap-2">
             <ExportReportMenu

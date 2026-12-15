@@ -3,7 +3,7 @@
 import { CheckCircle2, ExternalLink, Send } from "lucide-react";
 import type { ClubEvent } from "@/lib/api";
 import { DataTable } from "@/components/shared/DataTable";
-import { Badge, StatusBadge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   ACTIVITY_TIER_LABELS,
@@ -44,11 +44,18 @@ export function AnnualPlanTable({
         {
           key: "unit",
           header: "Đơn vị",
+          className: "whitespace-nowrap",
           sortValue: (ev) => ev.clubCode ?? "",
           render: (ev) => (
-            <Badge tone={isYouthUnionCode(ev.clubCode) ? "primary" : "neutral"} dot={false}>
+            <span
+              className={
+                isYouthUnionCode(ev.clubCode)
+                  ? "font-mono text-xs font-bold text-primary"
+                  : "font-mono text-xs font-semibold text-slate-700"
+              }
+            >
               {ev.clubCode ?? "CLB"}
-            </Badge>
+            </span>
           ),
         },
         {
@@ -75,20 +82,25 @@ export function AnnualPlanTable({
         {
           key: "tierScale",
           header: "Phân loại / Quy mô",
-          render: (ev) => (
-            <div className="flex flex-wrap gap-1">
-              {ev.activityTier && (
-                <Badge tone={ev.activityTier === "MAJOR" ? "primary" : "neutral"} dot={false}>
-                  {ACTIVITY_TIER_LABELS[ev.activityTier]}
-                </Badge>
-              )}
-              {ev.eventScale && (
-                <Badge tone={ev.eventScale === "VNU" ? "primary" : "pending"} dot={false}>
-                  {EVENT_SCALE_LABELS[ev.eventScale]}
-                </Badge>
-              )}
-            </div>
-          ),
+          render: (ev) => {
+            const tier = ev.activityTier ? ACTIVITY_TIER_LABELS[ev.activityTier] : null;
+            const scale = ev.eventScale ? EVENT_SCALE_LABELS[ev.eventScale] : null;
+            if (!tier && !scale) return <span className="text-xs text-muted-foreground">—</span>;
+            return (
+              <div className="space-y-0.5 text-xs">
+                {tier && (
+                  <p className={ev.activityTier === "MAJOR" ? "font-semibold text-primary" : "font-medium text-slate-700"}>
+                    {tier}
+                  </p>
+                )}
+                {scale && (
+                  <p className={ev.eventScale === "VNU" ? "text-[11px] font-semibold text-primary" : "text-[11px] text-slate-500"}>
+                    {scale}
+                  </p>
+                )}
+              </div>
+            );
+          },
         },
         {
           key: "schedule",

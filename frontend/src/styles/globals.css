@@ -60,10 +60,10 @@
   --card-foreground: #0f172a;
   --popover: #ffffff;
   --popover-foreground: #0f172a;
-  /* VJU Crimson primary and clean Light Academic Slate neutrals (60/30/10) */
-  --primary: #8e1f32;
-  --primary-hover: #741828;
-  --primary-active: #681523;
+  /* Official VJU Student Portal Crimson primary + Light Academic Slate neutrals (60/30/10) */
+  --primary: oklch(49.4% 0.199 24.7);
+  --primary-hover: oklch(43.5% 0.185 24.7);
+  --primary-active: oklch(38.5% 0.170 24.7);
   --primary-on-dark: #fecdd3;
   --primary-foreground: #ffffff;
   --secondary: #f1f5f9;
@@ -71,7 +71,7 @@
   --muted: #f1f5f9;
   --muted-foreground: #475569;
   --accent: #fff1f2;
-  --accent-foreground: #8e1f32;
+  --accent-foreground: var(--primary);
   --destructive: #dc2626;
   --border: #e2e8f0;
   --input: #94a3b8;
@@ -241,7 +241,7 @@
     background-color: #ffffff;
     background-image:
       radial-gradient(circle at 92% 10%, rgb(142 31 50 / 0.045), transparent 30rem),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32' viewBox='0 0 64 32'%3E%3Cg fill='none' stroke='%238e1f32' stroke-opacity='0.055' stroke-width='1'%3E%3Cpath d='M0 32a16 16 0 0 1 32 0M8 32a8 8 0 0 1 16 0M32 32a16 16 0 0 1 32 0M40 32a8 8 0 0 1 16 0M-16 16a16 16 0 0 1 32 0M-8 16a8 8 0 0 1 16 0M16 16a16 16 0 0 1 32 0M24 16a8 8 0 0 1 16 0M48 16a16 16 0 0 1 32 0M56 16a8 8 0 0 1 16 0'/%3E%3C/g%3E%3C/svg%3E");
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32' viewBox='0 0 64 32'%3E%3Cg fill='none' stroke='%23b8031e' stroke-opacity='0.055' stroke-width='1'%3E%3Cpath d='M0 32a16 16 0 0 1 32 0M8 32a8 8 0 0 1 16 0M32 32a16 16 0 0 1 32 0M40 32a8 8 0 0 1 16 0M-16 16a16 16 0 0 1 32 0M-8 16a8 8 0 0 1 16 0M16 16a16 16 0 0 1 32 0M24 16a8 8 0 0 1 16 0M48 16a16 16 0 0 1 32 0M56 16a8 8 0 0 1 16 0'/%3E%3C/g%3E%3C/svg%3E");
     background-size: 100% 100%, 64px 32px;
   }
   .home-band-washi {
@@ -321,6 +321,29 @@
 
 ::-webkit-scrollbar { width: 4px; height: 4px; }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+/* Official VJU Student Portal crimson top header with Japanese Seigaiha wave motif */
+.vju-seigaiha-bar {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  border-bottom: 1px solid rgb(255 255 255 / 12%);
+}
+.vju-seigaiha-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("/patterns/seigaiha-white.svg");
+  background-size: 44px 22px;
+  background-repeat: repeat;
+  background-position: 0 0;
+  opacity: 0.13;
+}
+@media (min-width: 768px) {
+  .vju-seigaiha-bar-offset::before {
+    background-position: -56px 0;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }

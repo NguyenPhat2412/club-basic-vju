@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -93,9 +94,12 @@ export function ClubInviteLandingView({ token }: { token: string }) {
           <div className="space-y-5">
             <div className="flex items-start gap-3.5">
               {inv.clubLogoUrl ? (
-                <img
+                <Image
                   src={inv.clubLogoUrl}
                   alt={inv.clubName}
+                  width={48}
+                  height={48}
+                  unoptimized
                   className="size-12 shrink-0 rounded-xl border border-border object-cover"
                 />
               ) : (

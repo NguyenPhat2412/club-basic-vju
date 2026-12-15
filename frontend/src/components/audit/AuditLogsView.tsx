@@ -14,7 +14,7 @@ import { Pagination } from "@/components/shared/Pagination";
 import { EmptyState, ErrorState, LoadingRows } from "@/components/shared/States";
 import { TableRowActions } from "@/components/shared/TableRowActions";
 import { describeError, ListPage } from "@/components/shared/ListPage";
-import { Badge, CountBadge } from "@/components/ui/badge";
+import { CountBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FormField, Input, Select } from "@/components/ui/input";
 import { formatDateTime, formatDay, formatTime } from "@/lib/utils";
@@ -210,9 +210,9 @@ export function AuditLogsView() {
               header: "Phân hệ",
               sortValue: (l) => resourceLabel(l.resourceType),
               render: (l) => (
-                <Badge tone="primary" dot={false}>
+                <span className="text-xs font-medium text-slate-700">
                   {resourceLabel(l.resourceType)}
-                </Badge>
+                </span>
               ),
             },
             {

@@ -19,6 +19,7 @@ app:
     password: ${BOOTSTRAP_ADMIN_PASSWORD:}
   session:
     cookie-secure: true
+    store: ${SESSION_STORE:redis}
   security:
     # Parent domain shared by the frontend and the API, so the frontend can read XSRF-TOKEN.
     cookie-domain: ${COOKIE_DOMAIN:}

@@ -27,8 +27,8 @@ Nhánh `stagging` là môi trường **tiền phát hành tách biệt hoàn to�
 | Thành phần | URL / Cấu hình Staging |
 |---|---|
 | **Frontend Web** | `https://staging.vju-club.all1.vn` |
-| **Backend API** | `https://api-staging.vju-club.all1.vn` |
-| **API Catalog** | `https://api-staging.vju-club.all1.vn/api/v1/api-catalog` |
+| **Backend API** | `https://staging.vju-club.all1.vn` |
+| **API Catalog** | `https://staging.vju-club.all1.vn/api/v1/api-catalog` |
 | **GitHub Actions CD** | [`.github/workflows/deploy-stagging.yml`](.github/workflows/deploy-stagging.yml) |
 | **Deploy Script** | [`deploy/deploy-stagging.sh`](deploy/deploy-stagging.sh) |
 
@@ -44,7 +44,7 @@ Nhánh `stagging` là môi trường **tiền phát hành tách biệt hoàn to�
 - [ ] **Smoke Test trực tiếp trên Staging**:
   - Đăng nhập mật khẩu / Google `@st.vju.ac.vn` và kiểm tra phân quyền đúng vai trò (`DOANVJU`, Chủ nhiệm, Trưởng ban, Thành viên).
   - Kiểm tra các luồng vừa thay đổi trên cả Desktop và Mobile (`390×844`) cùng đa ngôn ngữ `VI / EN / JA`.
-  - Xác minh `GET https://api-staging.vju-club.all1.vn/api/v1/api-catalog` và `GET /api/v1/public/clubs` trả `HTTP 200`.
+  - Xác minh `GET https://staging.vju-club.all1.vn/api/v1/api-catalog` và `GET /api/v1/public/clubs` trả `HTTP 200`.
 
 ---
 

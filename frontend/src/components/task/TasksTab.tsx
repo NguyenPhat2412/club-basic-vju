@@ -203,7 +203,7 @@ export function TasksTab({
     (session.canInDepartment("task.update", clubId, t.departmentId) ||
       session.canInDepartment("task.create", clubId, t.departmentId));
 
-  const { canVerifyTask, canMoveTask, moveTask } = useTaskKanbanActions({
+  const { canVerifyTask, canMoveTask, moveTask, cancelTask, requestCancelTask } = useTaskKanbanActions({
     clubId, session, selected, setSelected, refresh, onNotice, onError,
   });
 
@@ -344,6 +344,7 @@ export function TasksTab({
             canVerifyTask={canVerifyTask}
             onEditTask={setEditingTask}
             onVerifyTask={(task) => verify.mutate(task.id)}
+            onCancelTask={requestCancelTask}
           />
           <Pagination offset={offset} limit={limit} total={effectiveTotal} onOffset={setOffset} onLimit={setLimit} />
         </>
@@ -387,6 +388,7 @@ export function TasksTab({
         canCreate={canCreate} canManage={selected ? canManageTask(selected) : false}
         onClose={() => setSelected(null)} onOpenEdit={setEditingTask}
         onOpenNotify={() => setNotifyingTask(true)} onOpenCreateSubtask={openCreateSubtask}
+        onCancelTask={requestCancelTask} cancelling={cancelTask.isPending}
         onUpdated={(updated) => { onNotice(`Đã cập nhật tiến độ "${updated.title}".`); onError(""); setSelected(updated); refresh(); }}
         onVerified={(updated) => { onNotice(`Đã nghiệm thu hoàn thành công việc "${updated.title}".`); onError(""); setSelected(updated); refresh(); }}
         onError={onError}

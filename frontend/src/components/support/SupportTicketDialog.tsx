@@ -112,7 +112,8 @@ function SupportTicketDialogBody({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex h-full w-full max-w-[500px] flex-col bg-card shadow-2xl slide-in-right">
+      <div className="flex h-full w-full max-w-[500px] flex-col overflow-hidden bg-card shadow-2xl slide-in-right">
+        <div aria-hidden="true" className="vju-seigaiha-bar relative h-1.5 w-full shrink-0" />
         <div className="flex min-h-15 items-center justify-between border-b border-border/50 px-5 py-3.5 sm:px-6">
           <div className="flex items-center gap-2.5">
             <span className="grid size-8 place-items-center rounded-lg bg-primary/10 text-primary">

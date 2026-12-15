@@ -1,0 +1,4 @@
+# Installed as /etc/cron.d/vju-club-healthcheck. Server time zone is Asia/Ho_Chi_Minh.
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+*/5 * * * * root /srv/vju-club/bin/healthcheck.sh >> /var/log/vju-club-healthcheck.log 2>&1

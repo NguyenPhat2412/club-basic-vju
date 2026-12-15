@@ -13,10 +13,9 @@ git archive --format=tar "$REF" | ssh "$HOST" "rm -rf $APP/releases/next && mkdi
 ssh "$HOST" "flock /var/lock/vju-club-deploy.lock bash -c 'set -e
   cp $APP/deploy/.env $APP/releases/next/deploy/.env
   install -d -m 700 $APP/bin
-  install -m 700 $APP/releases/next/deploy/backup/backup-db.sh $APP/releases/next/deploy/backup/restore-db.sh $APP/bin/
+  install -m 700 $APP/releases/next/deploy/backup/backup-db.sh $APP/releases/next/deploy/backup/restore-db.sh $APP/releases/next/deploy/monitoring/healthcheck.sh $APP/bin/
   install -m 644 $APP/releases/next/deploy/backup/vju-club-backup.cron /etc/cron.d/vju-club-backup
-  printf '*/5 * * * * root %s/releases/current/deploy/monitoring/healthcheck.sh >> /var/log/vju-health.log 2>&1\n' "$APP" > /etc/cron.d/vju-club-healthcheck
-  chmod 644 /etc/cron.d/vju-club-healthcheck
+  install -m 644 $APP/releases/next/deploy/monitoring/vju-club-healthcheck.cron /etc/cron.d/vju-club-healthcheck
   BACKUP_TAG=predeploy $APP/bin/backup-db.sh || echo \"INFO: skipping pre-deploy DB dump (postgres not yet initialized)\"
   cd $APP/releases/next/deploy
   # Build sequentially with explicit RAM caps so the shared 8GB VPS never thrashes swap.
@@ -25,5 +24,6 @@ ssh "$HOST" "flock /var/lock/vju-club-deploy.lock bash -c 'set -e
   docker compose -f compose.prod.yml --env-file .env up -d --no-build --remove-orphans
   docker image prune -f >/dev/null 2>&1 || true
   cd $APP/releases && rm -rf previous && { [ -d current ] && mv current previous || true; } && mv next current
+  bash $APP/releases/current/deploy/nginx/sync-security-dedupe.sh /etc/nginx/sites-available/vju-club || true
   grep -q \"api/v1/ws\" /etc/nginx/sites-available/vju-club 2>/dev/null || echo \"WARNING: /etc/nginx/sites-available/vju-club is missing api/v1/ws WebSocket Upgrade block\" >&2
   docker compose -f $APP/releases/current/deploy/compose.prod.yml --env-file $APP/deploy/.env ps'"

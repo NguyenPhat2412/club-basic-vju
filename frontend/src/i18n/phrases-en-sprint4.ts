@@ -1,6 +1,8 @@
 import { PHRASES_EN_PHASE5 } from './phrases-en-phase5';
+import { PHRASES_EN_V81 } from './phrases-en-v81';
 
 export const PHRASES_EN_SPRINT4: Record<string, string> = {
+  ...PHRASES_EN_V81,
   // Workspace Shell, Multi-Tab Bar, Quick Search & Action Center
   'Tổng quan CLB': 'Club Overview',
   'Thống kê CLB': 'Club Analytics',
