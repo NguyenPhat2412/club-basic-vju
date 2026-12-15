@@ -1,6 +1,5 @@
 "use client";
 
-import { SegmentedTabs } from "@/components/shared/BreadcrumbToolbar";
 import { Pagination } from "@/components/shared/Pagination";
 import { Columns3, Table2 } from "lucide-react";
 import { TaskKanbanBoard } from "@/components/task/TaskKanbanBoard";
