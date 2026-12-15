@@ -1,10 +1,8 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
 import { useState } from "react";
 import {
-  ArrowRight, Bell, Building2, Calendar, ClipboardCheck, ClipboardList, Users, UsersRound,
+  Bell, Building2, Calendar, ClipboardCheck, ClipboardList, Users, UsersRound,
 } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { qk } from "@/lib/api/query-keys";
@@ -17,7 +15,7 @@ import { BreadcrumbToolbar } from "@/components/shared/BreadcrumbToolbar";
 import { useClubMediaCatalog } from "@/components/shared/ClubMedia";
 import { StatKpiGrid } from "@/components/shared/StatCards";
 import { LoadingRows } from "@/components/shared/States";
-import { Badge, CountBadge, StatusBadge } from "@/components/ui/badge";
+import { CountBadge } from "@/components/ui/badge";
 import { toast } from "@/components/ui/toast";
 import { StudentDashboard } from "@/components/dashboard/StudentDashboard";
 import {
@@ -30,6 +28,9 @@ import { ClubCertificatesOverviewSection } from "@/components/management/ClubCer
 import { DashboardActivitySection } from "@/components/dashboard/DashboardActivitySection";
 import { DashboardSystemAuditSection } from "@/components/dashboard/DashboardSystemAuditSection";
 import { UpcomingInterviewsBanner } from "@/components/application/UpcomingInterviewsBanner";
+import { DashboardPersonalization } from "@/components/dashboard/DashboardPersonalization";
+import { buildDashboardWelcomeWidget } from "@/components/dashboard/DashboardWelcomeWidget";
+import { DashboardWidget } from "@/components/dashboard/dashboard-preferences";
 
 const APPLICATION_PERMISSIONS = ["application.view", "application.review", "application.approve", "application.reject"];
 
@@ -287,58 +288,25 @@ export function DashboardView() {
         session.canInClub(k, dtnClubId!),
       ));
 
-  return (
-    <div className="flex min-h-full w-full min-w-0 max-w-full flex-1 flex-col">
-      <BreadcrumbToolbar
-        crumbs={[{ label: "Trang chủ", href: "/clubs" }, { label: "Tổng quan hệ thống" }]}
-        titleBadge={<CountBadge>Trực tiếp</CountBadge>}
-        refreshing={isRefreshing}
-        onRefresh={handleRefresh}
-      />
-
-      <div className="mx-auto w-full min-w-0 max-w-[1440px] space-y-5 px-4 py-5 sm:px-6">
-        <section className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs sm:flex-row sm:items-center sm:p-5">
-          <div className="flex min-w-0 items-center gap-3.5">
-            <Image
-              src="/images/vju-logo.png"
-              alt="Logo VJU"
-              width={48}
-              height={48}
-              className="size-12 shrink-0 rounded-full bg-white p-0.5 object-contain ring-1 ring-slate-200"
-            />
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
-                  BẢNG ĐIỀU KHIỂN TRUNG TÂM · VJU CLUBHUB
-                </span>
-                <StatusBadge status={session.user.status || "ACTIVE"} />
-                {session.user.studentCode && <Badge tone="primary">{session.user.studentCode}</Badge>}
-              </div>
-              <h1 className="mt-1 line-clamp-2 wrap-break-word text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
-                Xin chào, {session.user.fullName || session.user.email}
-              </h1>
-            </div>
-          </div>
-
-          {(canManageClubs || canAdminUsers) && (
-            <Link
-              href="/management?tab=clubs"
-              className="inline-flex h-9 w-full shrink-0 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-xs font-bold text-primary-foreground transition-opacity hover:opacity-90 sm:w-auto"
-            >
-              Không gian CLB <ArrowRight size={13} />
-            </Link>
-          )}
-        </section>
-
-        <StatKpiGrid items={kpiCards} />
-
-        <DashboardChartsSection
-          canViewTimeline={canViewTimeline}
-          primaryClub={visibleManagedClubs[0]}
-        />
-
-        {canViewTimeline && <ClubCertificatesOverviewSection mode="summary" />}
-
+  const dashboardWidgets: DashboardWidget[] = [
+    buildDashboardWelcomeWidget(session.user, canManageClubs || canAdminUsers),
+    { id: "statistics", label: "Chỉ số tổng quan", content: <StatKpiGrid items={kpiCards} /> },
+    {
+      id: "charts",
+      label: "Biểu đồ & hoạt động",
+      content: <DashboardChartsSection canViewTimeline={canViewTimeline} primaryClub={visibleManagedClubs[0]} />,
+    },
+    ...(canViewTimeline
+      ? [{
+          id: "certificates",
+          label: "Chứng nhận",
+          content: <ClubCertificatesOverviewSection mode="summary" />,
+        }]
+      : []),
+    {
+      id: "notifications",
+      label: "Thông báo",
+      content: (
         <DashboardLatestNotifications
           notifications={notifList}
           loading={notifications.isPending}
@@ -347,9 +315,17 @@ export function DashboardView() {
           onMarkAllRead={() => markAllRead.mutate()}
           onMarkOneRead={(id) => markOneRead.mutate(id)}
         />
-
-        <UpcomingInterviewsBanner applications={myAppsList} nowMs={now} />
-
+      ),
+    },
+    {
+      id: "interviews",
+      label: "Lịch phỏng vấn",
+      content: <UpcomingInterviewsBanner applications={myAppsList} nowMs={now} />,
+    },
+    {
+      id: "activity",
+      label: "Hoạt động gần đây",
+      content: (
         <DashboardActivitySection
           activeFeedTab={activeFeedTab}
           setActiveFeedTab={setActiveFeedTab}
@@ -362,7 +338,12 @@ export function DashboardView() {
           mediaCatalog={mediaCatalog.data}
           upcomingEvents={upcomingEvents}
         />
-
+      ),
+    },
+    {
+      id: "analytics",
+      label: "Phân tích",
+      content: (
         <DashboardAnalyticsCards
           publicClubsPending={publicClubs.isPending}
           totalClubsCount={totalClubsCount}
@@ -373,7 +354,12 @@ export function DashboardView() {
           approvedAppsCount={approvedAppsCount}
           rejectedAppsCount={rejectedAppsCount}
         />
-
+      ),
+    },
+    {
+      id: "audit",
+      label: "Thống kê & nhật ký hệ thống",
+      content: (
         <DashboardSystemAuditSection
           canAdminUsers={canAdminUsers}
           systemStats={systemStats.data}
@@ -384,7 +370,23 @@ export function DashboardView() {
           currentUserId={session.user.id}
           currentUserLabel={session.user.fullName || session.user.email}
         />
-      </div>
-    </div>
+      ),
+    },
+  ];
+
+  return (
+    <DashboardPersonalization
+      key={session.user.id}
+      storageKey={`clubhub:dashboard:${session.user.id}:v1`}
+      widgets={dashboardWidgets}
+      toolbar={
+        <BreadcrumbToolbar
+          crumbs={[{ label: "Trang chủ", href: "/clubs" }, { label: "Tổng quan hệ thống" }]}
+          titleBadge={<CountBadge>Trực tiếp</CountBadge>}
+          refreshing={isRefreshing}
+          onRefresh={handleRefresh}
+        />
+      }
+    />
   );
 }

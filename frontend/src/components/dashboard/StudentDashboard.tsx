@@ -24,6 +24,8 @@ import {
   DashboardSectionPanel,
   StudentDashboardSidebar,
 } from "./StudentDashboardSidebar";
+import { DashboardPersonalization } from "./DashboardPersonalization";
+import { DashboardWidget } from "./dashboard-preferences";
 
 const DONE_TASKS = new Set(["DONE", "COMPLETED", "VERIFIED", "CANCELLED"]);
 
@@ -134,24 +136,14 @@ export function StudentDashboard({ user }: { user: User }) {
     toast.success("Đã làm mới dữ liệu tổng quan.");
   };
 
-  return (
-    <div className="flex min-h-full flex-1 flex-col">
-      <BreadcrumbToolbar
-        crumbs={[{ label: "Trang chủ", href: "/home" }, { label: "Tổng quan của tôi" }]}
-        refreshing={isRefreshing}
-        onRefresh={handleRefresh}
-      />
-
-      <div className="mx-auto w-full max-w-[1200px] space-y-5 px-4 py-5 sm:px-6">
+  const dashboardWidgets: DashboardWidget[] = [
+    {
+      id: "welcome",
+      label: "Lời chào",
+      content: (
         <section className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div className="flex min-w-0 items-start gap-3.5 sm:items-center">
-            <Image
-              src="/images/vju-logo.png"
-              alt="Logo VJU"
-              width={48}
-              height={48}
-              className="size-11 shrink-0 rounded-full bg-white p-0.5 object-contain ring-1 ring-slate-200 sm:size-12"
-            />
+            <Image src="/images/vju-logo.png" alt="Logo VJU" width={48} height={48} className="size-11 shrink-0 rounded-full bg-white p-0.5 object-contain ring-1 ring-slate-200 sm:size-12" />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="break-words text-base font-bold tracking-tight text-slate-900 sm:truncate sm:text-xl">
@@ -160,48 +152,35 @@ export function StudentDashboard({ user }: { user: User }) {
                 <StatusBadge status={user.status || "ACTIVE"} />
                 {user.studentCode && <Badge tone="primary">{user.studentCode}</Badge>}
               </div>
-              <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                {nextStep?.text ?? "Đang tải…"}
-              </p>
+              <p className="mt-1 text-xs leading-relaxed text-slate-600">{nextStep?.text ?? "Đang tải…"}</p>
             </div>
           </div>
           {nextStep && (
-            <Link
-              href={nextStep.href}
-              className="inline-flex h-9 w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-xs font-bold text-primary-foreground transition-opacity hover:opacity-90 sm:w-auto"
-            >
+            <Link href={nextStep.href} className="inline-flex h-9 w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-xs font-bold text-primary-foreground transition-opacity hover:opacity-90 sm:w-auto">
               {nextStep.action} <ArrowRight size={14} />
             </Link>
           )}
         </section>
-
+      ),
+    },
+    {
+      id: "statistics",
+      label: "Chỉ số của tôi",
+      content: (
         <StatSummaryStrip
           items={[
-            {
-              label: "CLB đang tham gia",
-              value: memberships.isPending ? "—" : activeClubs.length,
-              href: "/memberships",
-            },
-            {
-              label: "Đơn chờ xét duyệt",
-              value: applications.isPending ? "—" : pendingApps.length,
-              valueClassName: "text-primary",
-              href: "/applications",
-            },
-            {
-              label: "Việc cần thực hiện",
-              value: tasks.isPending ? "—" : openTasks.length,
-              href: "/schedule",
-            },
-            {
-              label: "Sự kiện sắp tới",
-              value: calendar.isPending && publicEvents.isPending ? "—" : events.length,
-              valueClassName: "text-slate-900",
-              href: "/events",
-            },
+            { label: "CLB đang tham gia", value: memberships.isPending ? "—" : activeClubs.length, href: "/memberships" },
+            { label: "Đơn chờ xét duyệt", value: applications.isPending ? "—" : pendingApps.length, valueClassName: "text-primary", href: "/applications" },
+            { label: "Việc cần thực hiện", value: tasks.isPending ? "—" : openTasks.length, href: "/schedule" },
+            { label: "Sự kiện sắp tới", value: calendar.isPending && publicEvents.isPending ? "—" : events.length, valueClassName: "text-slate-900", href: "/events" },
           ]}
         />
-
+      ),
+    },
+    {
+      id: "notifications",
+      label: "Thông báo",
+      content: (
         <DashboardLatestNotifications
           notifications={notifList}
           loading={notifications.isPending}
@@ -210,37 +189,34 @@ export function StudentDashboard({ user }: { user: User }) {
           onMarkAllRead={() => markAllRead.mutate()}
           onMarkOneRead={(id) => markOneRead.mutate(id)}
         />
-
-        <UpcomingInterviewsBanner applications={myApps} nowMs={now} />
-
+      ),
+    },
+    {
+      id: "interviews",
+      label: "Lịch phỏng vấn",
+      content: <UpcomingInterviewsBanner applications={myApps} nowMs={now} />,
+    },
+    {
+      id: "activity",
+      label: "Câu lạc bộ & công việc",
+      content: (
         <div className="grid gap-5 @4xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
           <div className="min-w-0 space-y-5">
             {myApps.length > 0 && (
-              <DashboardSectionPanel
-                icon={<ClipboardList size={15} />}
-                title="Đơn đăng ký của tôi"
-                href="/applications"
-                linkLabel="Tất cả đơn"
-              >
+              <DashboardSectionPanel icon={<ClipboardList size={15} />} title="Đơn đăng ký của tôi" href="/applications" linkLabel="Tất cả đơn">
                 <ul className="divide-y divide-slate-100">
                   {myApps.slice(0, 5).map((app) => (
                     <li key={app.id} className="flex flex-wrap items-center justify-between gap-2.5 py-3 sm:gap-4">
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold text-slate-900">{app.clubName}</p>
                         <p className="mt-0.5 text-xs text-slate-500">
-                          Nộp ngày {formatDay(app.createdAt)}
-                          {app.reviewedAt && ` · Xét ngày ${formatDay(app.reviewedAt)}`}
+                          Nộp ngày {formatDay(app.createdAt)}{app.reviewedAt && ` · Xét ngày ${formatDay(app.reviewedAt)}`}
                         </p>
                       </div>
                       <div className="flex shrink-0 items-center gap-2">
                         <StatusBadge status={app.status} />
                         {app.status === "PENDING" && (
-                          <button
-                            type="button"
-                            onClick={() => confirmCancel(app)}
-                            disabled={cancel.isPending}
-                            className="rounded-md px-2 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
-                          >
+                          <button type="button" onClick={() => confirmCancel(app)} disabled={cancel.isPending} className="rounded-md px-2 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50">
                             Huỷ đơn
                           </button>
                         )}
@@ -248,53 +224,27 @@ export function StudentDashboard({ user }: { user: User }) {
                     </li>
                   ))}
                 </ul>
-                {cancel.isError && (
-                  <p role="alert" className="mt-2 text-xs text-rose-700">
-                    {describeError(cancel.error)}
-                  </p>
-                )}
+                {cancel.isError && <p role="alert" className="mt-2 text-xs text-rose-700">{describeError(cancel.error)}</p>}
               </DashboardSectionPanel>
             )}
-
             {activeClubs.length === 0 && !memberships.isPending ? (
-              <DashboardSectionPanel
-                icon={<Compass size={15} />}
-                title="Câu lạc bộ gợi ý cho bạn"
-                href="/clubs"
-                linkLabel="Xem tất cả"
-              >
+              <DashboardSectionPanel icon={<Compass size={15} />} title="Câu lạc bộ gợi ý cho bạn" href="/clubs" linkLabel="Xem tất cả">
                 {suggestedClubs.length === 0 ? (
-                  <DashboardEmptyHint>
-                    {publicClubs.isPending ? "Đang tải…" : "Hiện chưa có câu lạc bộ nào đang nhận thành viên."}
-                  </DashboardEmptyHint>
+                  <DashboardEmptyHint>{publicClubs.isPending ? "Đang tải…" : "Hiện chưa có câu lạc bộ nào đang nhận thành viên."}</DashboardEmptyHint>
                 ) : (
                   <ul className="divide-y divide-slate-100">
                     {suggestedClubs.map((club) => {
                       const media = mediaCatalog.data?.clubs[clubSlugFromCode(club.code)];
                       return (
-                        <li
-                          key={club.id}
-                          className="flex flex-col items-start justify-between gap-2.5 py-3 sm:flex-row sm:items-center sm:gap-4"
-                        >
+                        <li key={club.id} className="flex flex-col items-start justify-between gap-2.5 py-3 sm:flex-row sm:items-center sm:gap-4">
                           <div className="flex min-w-0 items-center gap-3">
-                            <ClubAvatar
-                              name={club.name}
-                              code={club.code}
-                              logoUrl={club.logoUrl}
-                              fallbackUrl={media?.logo}
-                              size="sm"
-                            />
+                            <ClubAvatar name={club.name} code={club.code} logoUrl={club.logoUrl} fallbackUrl={media?.logo} size="sm" />
                             <div className="min-w-0">
                               <p className="truncate text-sm font-semibold text-slate-900">{club.name}</p>
-                              <p className="mt-0.5 line-clamp-1 text-xs text-slate-500">
-                                {club.activityField || club.description || club.code}
-                              </p>
+                              <p className="mt-0.5 line-clamp-1 text-xs text-slate-500">{club.activityField || club.description || club.code}</p>
                             </div>
                           </div>
-                          <Link
-                            href={`/clubs?clubId=${club.id}`}
-                            className="w-full shrink-0 rounded-lg border border-primary/30 px-3 py-1.5 text-center text-[11px] font-bold text-primary hover:bg-primary/5 sm:w-auto"
-                          >
+                          <Link href={`/clubs?clubId=${club.id}`} className="w-full shrink-0 rounded-lg border border-primary/30 px-3 py-1.5 text-center text-[11px] font-bold text-primary hover:bg-primary/5 sm:w-auto">
                             Xem & nộp đơn
                           </Link>
                         </li>
@@ -304,64 +254,43 @@ export function StudentDashboard({ user }: { user: User }) {
                 )}
               </DashboardSectionPanel>
             ) : (
-              <DashboardSectionPanel
-                icon={<UsersRound size={15} />}
-                title="Câu lạc bộ của tôi"
-                href="/memberships"
-                linkLabel="Chi tiết"
-              >
+              <DashboardSectionPanel icon={<UsersRound size={15} />} title="Câu lạc bộ của tôi" href="/memberships" linkLabel="Chi tiết">
                 <ul className="divide-y divide-slate-100">
-                  {myClubs.map((m) => {
-                    const media = mediaCatalog.data?.clubs[clubSlugFromCode(m.clubCode)];
+                  {myClubs.map((membership) => {
+                    const media = mediaCatalog.data?.clubs[clubSlugFromCode(membership.clubCode)];
                     return (
-                      <li key={m.id} className="flex items-center justify-between gap-2.5 py-3 sm:gap-4">
+                      <li key={membership.id} className="flex items-center justify-between gap-2.5 py-3 sm:gap-4">
                         <div className="flex min-w-0 flex-1 items-center gap-3">
-                          <ClubAvatar name={m.clubName} code={m.clubCode} fallbackUrl={media?.logo} size="sm" />
+                          <ClubAvatar name={membership.clubName} code={membership.clubCode} fallbackUrl={media?.logo} size="sm" />
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-semibold text-slate-900">{m.clubName}</p>
+                            <p className="truncate text-sm font-semibold text-slate-900">{membership.clubName}</p>
                             <p className="mt-0.5 truncate text-xs text-slate-500">
-                              {m.departments.length
-                                ? `Ban: ${m.departments.map((d) => d.name).join(", ")}`
-                                : "Chưa thuộc ban nào"}
-                              {m.joinedAt && ` · Tham gia ${formatDay(m.joinedAt)}`}
+                              {membership.departments.length ? `Ban: ${membership.departments.map((department) => department.name).join(", ")}` : "Chưa thuộc ban nào"}
+                              {membership.joinedAt && ` · Tham gia ${formatDay(membership.joinedAt)}`}
                             </p>
                           </div>
                         </div>
-                        <div className="shrink-0">
-                          <StatusBadge status={m.status} />
-                        </div>
+                        <div className="shrink-0"><StatusBadge status={membership.status} /></div>
                       </li>
                     );
                   })}
                 </ul>
               </DashboardSectionPanel>
             )}
-
             {openTasks.length > 0 && (
-              <DashboardSectionPanel
-                icon={<ClipboardCheck size={15} />}
-                title="Việc được giao cho tôi"
-                href="/schedule"
-                linkLabel="Xem tất cả"
-              >
+              <DashboardSectionPanel icon={<ClipboardCheck size={15} />} title="Việc được giao cho tôi" href="/schedule" linkLabel="Xem tất cả">
                 <ul className="divide-y divide-slate-100">
                   {openTasks.slice(0, 5).map((task) => (
                     <li key={task.id} className="py-3">
                       <div className="flex min-w-0 items-center justify-between gap-4">
                         <p className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-900">{task.title}</p>
                         <div className="flex shrink-0 items-center gap-1.5">
-                          <StatusBadge status={task.status} />
-                          {task.overdue && <StatusBadge status="OVERDUE" />}
+                          <StatusBadge status={task.status} />{task.overdue && <StatusBadge status="OVERDUE" />}
                         </div>
                       </div>
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        {task.clubName} · Hạn {formatDateTime(task.deadline)}
-                      </p>
+                      <p className="mt-0.5 text-xs text-slate-500">{task.clubName} · Hạn {formatDateTime(task.deadline)}</p>
                       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
-                        <div
-                          className="h-full rounded-full bg-primary"
-                          style={{ width: `${task.progressPercent}%` }}
-                        />
+                        <div className="h-full rounded-full bg-primary" style={{ width: `${task.progressPercent}%` }} />
                       </div>
                     </li>
                   ))}
@@ -369,13 +298,25 @@ export function StudentDashboard({ user }: { user: User }) {
               </DashboardSectionPanel>
             )}
           </div>
-
-          <StudentDashboardSidebar
-            events={events}
-            eventsLoading={calendar.isPending || publicEvents.isPending}
-          />
+          <StudentDashboardSidebar events={events} eventsLoading={calendar.isPending || publicEvents.isPending} />
         </div>
-      </div>
-    </div>
+      ),
+    },
+  ];
+
+  return (
+    <DashboardPersonalization
+      key={user.id}
+      storageKey={`clubhub:dashboard:${user.id}:v1`}
+      widgets={dashboardWidgets}
+      maxWidthClassName="max-w-[1200px]"
+      toolbar={
+        <BreadcrumbToolbar
+          crumbs={[{ label: "Trang chủ", href: "/home" }, { label: "Tổng quan của tôi" }]}
+          refreshing={isRefreshing}
+          onRefresh={handleRefresh}
+        />
+      }
+    />
   );
 }

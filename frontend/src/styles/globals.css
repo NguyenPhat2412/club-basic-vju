@@ -73,6 +73,39 @@
   --shadow-modal: 0 24px 48px rgb(15 23 42 / 12%), 0 8px 20px rgb(15 23 42 / 6%);
 }
 
+.dashboard-theme[data-dashboard-theme="ocean"] {
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
+  --primary-active: #1e3a8a;
+  --primary-on-dark: #bfdbfe;
+  --primary-foreground: #ffffff;
+  --accent: #eff6ff;
+  --accent-foreground: #1e40af;
+  --ring: var(--primary);
+}
+
+.dashboard-theme[data-dashboard-theme="forest"] {
+  --primary: #166534;
+  --primary-hover: #14532d;
+  --primary-active: #052e16;
+  --primary-on-dark: #bbf7d0;
+  --primary-foreground: #ffffff;
+  --accent: #f0fdf4;
+  --accent-foreground: #14532d;
+  --ring: var(--primary);
+}
+
+.dashboard-theme[data-dashboard-theme="gold"] {
+  --primary: #a16207;
+  --primary-hover: #854d0e;
+  --primary-active: #713f12;
+  --primary-on-dark: #fef08a;
+  --primary-foreground: #ffffff;
+  --accent: #fefce8;
+  --accent-foreground: #854d0e;
+  --ring: var(--primary);
+}
+
 @layer base {
   /* Even out heading lines and avoid a lone last word in paragraphs. */
   h1, h2, h3 { text-wrap: balance; }
@@ -107,6 +140,14 @@
 }
 
 @layer utilities {
+  .dashboard-theme[data-dashboard-density="compact"] .dashboard-widget-grid,
+  .dashboard-theme[data-dashboard-density="compact"] .gap-5 {
+    gap: 0.75rem;
+  }
+  .dashboard-theme[data-dashboard-density="compact"] .space-y-5 > :not(:last-child) {
+    margin-block-start: 0;
+    margin-block-end: 0.75rem;
+  }
   .workspace-canvas {
     background-color: var(--background);
     background-image:

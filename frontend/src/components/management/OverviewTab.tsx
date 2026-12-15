@@ -297,6 +297,8 @@ export function OverviewTab({
 
         <ClubFacebookInsightsCard
           clubId={clubId}
+          from={toStartIso(fromDate)}
+          to={toEndIso(toDate)}
           canManage={canManageFacebook ?? canCustomize}
           onOpenSettings={onOpenFacebookSettings ?? onOpenCustomize}
         />
