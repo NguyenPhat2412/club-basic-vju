@@ -293,6 +293,13 @@ export function AuthModalForgotForm({
         </span>
       </button>
 
+      <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-[11.5px] leading-relaxed text-slate-600">
+        <p className="font-semibold text-slate-800">Không truy cập được email @st.vju.ac.vn?</p>
+        <p className="mt-0.5">
+          Liên hệ Ban quản trị CLB hoặc Quản trị viên hệ thống để được cấp <b>mật khẩu tạm dùng một lần</b>. Vì lý do bảo mật, hệ thống không lưu hoặc hiển thị lại mật khẩu cũ.
+        </p>
+      </div>
+
       <button
         type="button"
         onClick={onBackToLogin}

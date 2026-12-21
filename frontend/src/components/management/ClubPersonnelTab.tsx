@@ -10,6 +10,7 @@ export type PersonnelSubTab = "members" | "departments";
 
 export function ClubPersonnelTab({
   clubId,
+  isYouthUnion = false,
   subTab,
   canViewMembersTab,
   canViewDepartmentsTab,
@@ -19,6 +20,7 @@ export function ClubPersonnelTab({
   membersProps,
 }: {
   clubId: string;
+  isYouthUnion?: boolean;
   subTab: PersonnelSubTab;
   canViewMembersTab: boolean;
   canViewDepartmentsTab: boolean;
@@ -76,7 +78,7 @@ export function ClubPersonnelTab({
       )}
 
       {effectiveSubTab === "departments" ? (
-        <DepartmentsTab clubId={clubId} onNotice={onNotice} onError={onError} />
+        <DepartmentsTab clubId={clubId} isYouthUnion={isYouthUnion} onNotice={onNotice} onError={onError} />
       ) : (
         <ClubMembersTab {...membersProps} />
       )}

@@ -38,7 +38,7 @@ function ClubsDiscoveryContent() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [relationFilter, setRelationFilter] = useState<"" | "OPEN" | "MEMBER" | "PENDING">("");
-  const [viewMode, setViewMode] = useState<"table" | "cards">("table");
+  const [viewMode, setViewMode] = useState<"table" | "cards">("cards");
   const [offset, setOffset] = useState(0);
   const [limit, setLimit] = useState(DEFAULT_LIMIT);
 

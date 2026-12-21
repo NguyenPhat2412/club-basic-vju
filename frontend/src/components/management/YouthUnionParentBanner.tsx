@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { ExternalLink } from "lucide-react";
 import type { Club } from "@/lib/api";
 import { ClubAvatar } from "@/components/shared/ClubMedia";
 import { Button } from "@/components/ui/button";
@@ -42,6 +44,12 @@ export function YouthUnionParentBanner({
           <Button size="sm" variant="outline" className="h-8 bg-card px-2.5 text-xs" onClick={() => onSelectTab(club.id, "departments")}>
             Các Ban
           </Button>
+          <Link
+            href={`/clubs/${club.id}`}
+            className="inline-flex h-8 items-center gap-1 rounded-lg border border-primary/30 bg-card px-2.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/10"
+          >
+            <ExternalLink size={12} /> Trang giới thiệu
+          </Link>
         </div>
       </div>
     </div>

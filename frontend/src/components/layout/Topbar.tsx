@@ -28,6 +28,7 @@ export function Topbar({
   onLogin,
   onRegister,
   notificationsActive,
+  chatEnabled = false,
   onOpenHref,
 }: {
   groupLabel?: string;
@@ -46,6 +47,7 @@ export function Topbar({
   onLogin: () => void;
   onRegister: () => void;
   notificationsActive: boolean;
+  chatEnabled?: boolean;
   onOpenHref?: (href: string) => void;
 }) {
   void pathname;
@@ -83,7 +85,7 @@ export function Topbar({
       <div className="relative z-10 flex min-w-0 flex-1 items-center justify-end gap-1 sm:flex-none sm:shrink-0 sm:gap-2">
         {authenticated && <UnitSwitcher compact tone="onPrimary" />}
 
-        {authenticated && <TopbarChatMenu size="sm" tone="onPrimary" />}
+        {authenticated && chatEnabled && <TopbarChatMenu size="sm" tone="onPrimary" />}
 
         {authenticated && <NotificationBellDrawer active={notificationsActive} size="sm" tone="onPrimary" />}
 

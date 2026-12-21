@@ -1,25 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { qk } from "@/lib/api/query-keys";
 import {
-  Building2,
-  ClipboardList,
-  FileText,
-  FilterX,
-  LayoutGrid,
-  Lock,
-  LockOpen,
-  MessageSquare,
-  Plus,
-  Search,
-  Settings,
-  Sparkles,
-  Table2,
-  Trash2,
-  Users,
-  X,
+  Building2, ClipboardList, ExternalLink, FileText, FilterX, LayoutGrid, Lock, LockOpen,
+  MessageSquare, Plus, Search, Settings, Sparkles, Table2, Trash2, Users, X,
 } from "lucide-react";
 import { apiModel, Club } from "@/lib/api";
 import { isYouthUnion } from "@/lib/club/youth-union";
@@ -28,6 +15,7 @@ import { ClubAvatar, useClubMediaCatalog } from "@/components/shared/ClubMedia";
 import { ClubDeleteModal } from "@/components/management/ClubDeleteModal";
 import { ClubsDirectoryCards } from "@/components/management/ClubsDirectoryCards";
 import { YouthUnionParentBanner } from "@/components/management/YouthUnionParentBanner";
+import { usePublicSystemStatus } from "@/components/layout/SystemGlobalBanner";
 import { DataTable } from "@/components/shared/DataTable";
 import { FilterPopover } from "@/components/shared/FilterPopover";
 import { describeError } from "@/components/shared/ListPage";
@@ -63,6 +51,8 @@ export function ClubsDirectoryTab({
 }: ClubsDirectoryTabProps) {
   const queryClient = useQueryClient();
   const mediaCatalog = useClubMediaCatalog(true);
+  const publicStatus = usePublicSystemStatus();
+  const chatEnabled = Boolean(publicStatus.data?.chatEnabled);
 
   const [search, setSearch] = useState("");
   const [fieldFilter, setFieldFilter] = useState("");
@@ -283,11 +273,12 @@ export function ClubsDirectoryTab({
                   "inline-flex size-7 items-center justify-center rounded-md border border-border bg-white text-slate-600 transition-colors hover:border-primary/40 hover:bg-primary/8 hover:text-primary";
                 return (
                   <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                    <Link href={`/clubs/${c.id}`} title="Trang giới thiệu CLB" aria-label="Trang giới thiệu CLB" className={iconBtnCls}><ExternalLink size={14} /></Link>
                     <button type="button" title="Tổng quan" aria-label="Tổng quan" onClick={() => onSelectClubAndTab(c.id, "overview")} className={iconBtnCls}><Sparkles size={14} /></button>
                     <button type="button" title="Thành viên" aria-label="Thành viên" onClick={() => onSelectClubAndTab(c.id, "members")} className={iconBtnCls}><Users size={14} /></button>
                     {(canInClub("application.view", c.id) || canInClub("application.review", c.id)) ? (
                       <button type="button" title="Đơn ứng tuyển" aria-label="Đơn ứng tuyển" onClick={() => onSelectClubAndTab(c.id, "applications")} className={iconBtnCls}><ClipboardList size={14} /></button>
-                    ) : (canInClub("chat.view", c.id) || canInClub("chat.send", c.id)) ? (
+                    ) : chatEnabled && (canInClub("chat.view", c.id) || canInClub("chat.send", c.id)) ? (
                       <button type="button" title="Kênh Chat & AI" aria-label="Kênh Chat & AI" onClick={() => onSelectClubAndTab(c.id, "chat")} className={iconBtnCls}><MessageSquare size={14} /></button>
                     ) : null}
                   </div>
@@ -309,7 +300,7 @@ export function ClubsDirectoryTab({
                       ...(canInClub("document.view", c.id)
                         ? [{ icon: <FileText />, label: "Kho tài liệu CLB", onClick: () => onSelectClubAndTab(c.id, "documents") }]
                         : []),
-                      ...((canInClub("chat.view", c.id) || canInClub("chat.send", c.id))
+                      ...(chatEnabled && (canInClub("chat.view", c.id) || canInClub("chat.send", c.id))
                         ? [{ icon: <MessageSquare />, label: "Kênh Chat & AI", onClick: () => onSelectClubAndTab(c.id, "chat") }]
                         : []),
                       ...(canEditSettings

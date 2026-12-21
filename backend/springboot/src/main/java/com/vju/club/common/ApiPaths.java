@@ -296,6 +296,8 @@ public final class ApiPaths {
 
     // Support Channel & Bug Report Tickets
     public static final String SUPPORT_TICKETS = "/support/tickets";
+    public static final String SUPPORT_TICKET_SCREENSHOTS = "/support/tickets/screenshots";
+    public static final String SUPPORT_TICKET_SCREENSHOT = "/support/tickets/{ticketId}/screenshot";
     public static final String MY_SUPPORT_TICKETS = "/support/tickets/me";
     public static final String ADMIN_SUPPORT_TICKETS = "/admin/support/tickets";
     public static final String ADMIN_SUPPORT_TICKET_BY_ID = "/admin/support/tickets/{ticketId}";

@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/utils";
 import { SupportTicketDialog } from "./SupportTicketDialog";
+import { SupportScreenshotPreview } from "./SupportScreenshotPreview";
 import {
   sanitizeExternalSupportHref,
   SUPPORT_CATEGORY_LABELS,
@@ -157,6 +158,8 @@ export function SupportUserView() {
                       </code>
                     </p>
                   )}
+
+                  <SupportScreenshotPreview ticket={ticket} />
 
                   {ticket.adminNote && (
                     <div className="mt-3 rounded-xl border border-primary/20 bg-accent/60 p-3 text-xs">

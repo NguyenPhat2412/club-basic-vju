@@ -84,6 +84,7 @@ function sampleSettings(): SystemSettings {
     supportChannelLabel: null,
     supportContactEmail: null,
     homeEventsMarqueeSecondsPerCard: 9,
+    chatEnabled: false,
   };
 }
 

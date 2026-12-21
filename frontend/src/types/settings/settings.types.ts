@@ -77,6 +77,7 @@ export type SystemSettingsInput = {
   supportChannelLabel: string | null;
   supportContactEmail: string | null;
   homeEventsMarqueeSecondsPerCard: number;
+  chatEnabled: boolean;
 };
 
 export type SystemSettings = Omit<
@@ -123,6 +124,7 @@ export type PublicSystemStatus = {
   supportChannelLabel?: string | null;
   supportContactEmail?: string | null;
   homeEventsMarqueeSecondsPerCard?: number;
+  chatEnabled?: boolean;
 };
 
 export type InfraServiceStatus = {

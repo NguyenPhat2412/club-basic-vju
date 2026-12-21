@@ -140,7 +140,8 @@ export const CLUB_MANAGEMENT_TAB_KEYS: ClubManagementTabKey[] = [
 
 export function computeVisibleClubTabs(
   activeClubId: string,
-  canInClub: (permissionKey: string, clubId: string) => boolean
+  canInClub: (permissionKey: string, clubId: string) => boolean,
+  options?: { chatEnabled?: boolean }
 ): { value: ClubManagementTabKey; label: string }[] {
   const hasAny = (keys: string[]) => Boolean(activeClubId && keys.some((k) => canInClub(k, activeClubId)));
   const list: { value: ClubManagementTabKey; label: string }[] = [];
@@ -214,7 +215,7 @@ export function computeVisibleClubTabs(
   if (hasAny(['document.view', 'document.upload', 'document.update', 'document.delete', 'document.restore'])) {
     list.push({ value: 'documents', label: 'Tài liệu CLB' });
   }
-  if (hasAny(['chat.view', 'chat.send', 'chat.summarize'])) {
+  if (options?.chatEnabled && hasAny(['chat.view', 'chat.send', 'chat.summarize'])) {
     list.push({ value: 'chat', label: 'Chat & AI' });
   }
   if (hasAny(['club.update', 'club.post.manage', 'club.active', 'club.inactive', 'club.facebook.manage', 'notification.send'])) {

@@ -51,11 +51,14 @@ test("both ClubsDiscoveryView (/clubs) and ClubsDirectoryTab (/management?tab=cl
   const discoveryTable = fs.readFileSync(path.join(SRC_ROOT, "components/club/ClubsDiscoveryTable.tsx"), "utf8");
   const directory = fs.readFileSync(path.join(SRC_ROOT, "components/management/ClubsDirectoryTab.tsx"), "utf8");
 
-  for (const [name, content] of [
-    ["ClubsDiscoveryView.tsx", discovery],
-    ["ClubsDirectoryTab.tsx", directory],
+  for (const [name, content, expectedDefault] of [
+    ["ClubsDiscoveryView.tsx", discovery, "cards"],
+    ["ClubsDirectoryTab.tsx", directory, "table"],
   ] as const) {
-    assert.ok(content.includes('useState<"table" | "cards">("table")'), `${name} must default viewMode to "table"`);
+    assert.ok(
+      content.includes(`useState<"table" | "cards">("${expectedDefault}")`),
+      `${name} must default viewMode to "${expectedDefault}"`
+    );
     assert.ok(content.includes('setViewMode("table")'), `${name} must allow switching to Table view`);
     assert.ok(content.includes('setViewMode("cards")'), `${name} must allow switching to Cards view`);
     assert.ok(content.split("\n").length < 400, `${name} must stay < 400 lines`);

@@ -115,9 +115,10 @@ class EventApprovalAndCsvImportTest {
         draftEvent.setClub(club);
         draftEvent.setTitle("Đêm nhạc Mùa Đông");
         draftEvent.setStatus(EventStatus.DRAFT);
-        draftEvent.setStartTime(OffsetDateTime.parse("2026-12-20T12:00:00Z"));
-        draftEvent.setEndTime(OffsetDateTime.parse("2026-12-20T15:00:00Z"));
-        draftEvent.setRegistrationDeadline(OffsetDateTime.parse("2026-12-19T12:00:00Z"));
+        OffsetDateTime futureStart = OffsetDateTime.now().plusDays(10);
+        draftEvent.setStartTime(futureStart);
+        draftEvent.setEndTime(futureStart.plusHours(3));
+        draftEvent.setRegistrationDeadline(futureStart.minusDays(1));
     }
 
     @Test
