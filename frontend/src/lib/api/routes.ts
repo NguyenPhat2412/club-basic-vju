@@ -134,6 +134,8 @@ export const API_ROUTES = {
   },
   support: {
     tickets: '/support/tickets',
+    screenshots: '/support/tickets/screenshots',
+    screenshot: (ticketId: string) => `/support/tickets/${ticketId}/screenshot`,
     myTickets: '/support/tickets/me',
     adminTickets: '/admin/support/tickets',
     adminTicketById: (ticketId: string) => `/admin/support/tickets/${ticketId}`,

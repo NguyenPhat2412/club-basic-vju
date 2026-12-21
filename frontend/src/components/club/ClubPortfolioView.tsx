@@ -28,6 +28,7 @@ import { normalizeClubOverviewConfig } from "@/forms/club/club-overview-config";
 export function ClubPortfolioView({ clubId }: { clubId: string }) {
   const session = useOptionalSession();
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [activeTab, setActiveTab] = useState<"portfolio" | "posts">("portfolio");
 
   const clubQuery = useQuery({
     queryKey: qk.publicClubDetail(clubId),
@@ -116,43 +117,36 @@ export function ClubPortfolioView({ clubId }: { clubId: string }) {
       session.can("club.create"));
 
   const fbHref = getSafeFacebookPageUrl(club.facebookUrl ?? fbFeed.data?.pageLink);
-  const boardHolders = (positionsQuery.data?.clubPositions ?? [])
-    .flatMap((slot) =>
-      slot.holders.map((h) => ({ ...h, roleName: slot.roleName, roleCode: slot.roleCode })),
-    );
+  const positionSlots = isDtn
+    ? (positionsQuery.data?.departmentPositions ?? [])
+    : (positionsQuery.data?.clubPositions ?? []);
+  const boardHolders = positionSlots.flatMap((slot) =>
+    slot.holders.map((h) => ({
+      ...h,
+      roleName: slot.departmentName ? `${slot.roleName} · ${slot.departmentName}` : slot.roleName,
+      roleCode: slot.roleCode,
+    })),
+  );
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-5 px-4 py-5 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href={session.user ? "/dashboard" : "/clubs"}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
-          >
+          <Link href={session.user ? "/dashboard" : "/clubs"} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted">
             <ArrowLeft size={14} /> Quay lại Bảng điều khiển
           </Link>
-          <Link
-            href="/clubs"
-            className="inline-flex h-9 items-center rounded-lg border border-border/70 bg-background px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-          >
+          <Link href="/clubs" className="inline-flex h-9 items-center rounded-lg border border-border/70 bg-background px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground">
             Danh sách CLB
           </Link>
         </div>
-
         <div className="flex flex-wrap items-center gap-2">
           {canManage && isDtn && (
-            <Link
-              href="/management?tab=events"
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-primary/30 bg-rose-50 px-3 text-xs font-semibold text-primary hover:bg-rose-100/70"
-            >
+            <Link href="/management?tab=events" className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-primary/30 bg-rose-50 px-3 text-xs font-semibold text-primary hover:bg-rose-100/70">
               <CalendarRange size={14} /> Lịch tổng hợp sự kiện
             </Link>
           )}
           {canManage && (
-            <Link
-              href={`/management?clubId=${club.id}`}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground hover:bg-muted"
-            >
+            <Link href={`/management?clubId=${club.id}`} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground hover:bg-muted">
               <Settings2 size={14} /> {isDtn ? "Quản trị đơn vị" : "Quản lý CLB"}
             </Link>
           )}
@@ -260,36 +254,45 @@ export function ClubPortfolioView({ clubId }: { clubId: string }) {
       </section>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="min-w-0 space-y-5">
-          <ClubOverviewShowcase club={club} variant="workspace" />
-          <ClubPublicPostsFeed clubId={club.id} clubName={club.name} isAuthenticated={Boolean(session.user)} canManage={canManage} />
-
-          <section className="rounded-2xl border border-border bg-card p-5">
-            <h2 className="text-sm font-bold text-foreground">{isDtn ? "Giới thiệu Đoàn Thanh niên Trường" : "Giới thiệu Câu lạc bộ"}</h2>
-            <p className="mt-2 whitespace-pre-line text-sm leading-6 text-muted-foreground">
-              {club.description || (isDtn ? "Đoàn Trường đang cập nhật thông tin giới thiệu chi tiết." : "CLB đang cập nhật thông tin giới thiệu chi tiết.")}
-            </p>
-
-            {showGallery && (
-              <Section title={`Khoảnh khắc hoạt động (${gallery.length})`} icon={<Images />}>
-                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                  {gallery.slice(0, 6).map((imgSrc, idx) => (
-                    <button
-                      key={imgSrc}
-                      type="button"
-                      onClick={() => setLightboxIdx(idx)}
-                      className="group relative aspect-4/3 overflow-hidden rounded-xl border border-border/70 bg-muted"
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={imgSrc} alt={`${club.name} ${idx + 1}`} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
-                    </button>
-                  ))}
-                </div>
-              </Section>
-            )}
-
-            <ClubPublicFacebookFeed clubId={club.id} facebookUrl={club.facebookUrl} />
-          </section>
+        <div className="min-w-0 space-y-4">
+          <div className="inline-flex rounded-xl border border-border bg-card p-1 shadow-2xs" role="tablist" aria-label="Nội dung hồ sơ câu lạc bộ">
+            <button type="button" role="tab" aria-selected={activeTab === "portfolio"} onClick={() => setActiveTab("portfolio")} className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition-colors ${activeTab === "portfolio" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+              Hồ sơ &amp; Giới thiệu
+            </button>
+            <button type="button" role="tab" aria-selected={activeTab === "posts"} onClick={() => setActiveTab("posts")} className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition-colors ${activeTab === "posts" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+              Bài đăng &amp; Fanpage
+            </button>
+          </div>
+          {activeTab === "portfolio" ? (
+            <>
+              <section className="rounded-2xl border border-border bg-card p-5">
+                <h2 className="text-sm font-bold text-foreground">{isDtn ? "Giới thiệu Đoàn Thanh niên Trường" : "Giới thiệu Câu lạc bộ"}</h2>
+                <p className="mt-2 whitespace-pre-line text-sm leading-6 text-muted-foreground">
+                  {club.description || (isDtn ? "Đoàn Trường đang cập nhật thông tin giới thiệu chi tiết." : "CLB đang cập nhật thông tin giới thiệu chi tiết.")}
+                </p>
+                {showGallery && (
+                  <Section title={`Khoảnh khắc hoạt động (${gallery.length})`} icon={<Images />}>
+                    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                      {gallery.slice(0, 6).map((imgSrc, idx) => (
+                        <button key={imgSrc} type="button" onClick={() => setLightboxIdx(idx)} className="group relative aspect-4/3 overflow-hidden rounded-xl border border-border/70 bg-muted">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={imgSrc} alt={`${club.name} ${idx + 1}`} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                        </button>
+                      ))}
+                    </div>
+                  </Section>
+                )}
+              </section>
+              <ClubOverviewShowcase club={club} variant="workspace" />
+            </>
+          ) : (
+            <div className="space-y-4">
+              <ClubPublicPostsFeed clubId={club.id} clubName={club.name} isAuthenticated={Boolean(session.user)} canManage={canManage} />
+              <section className="rounded-2xl border border-border bg-card p-5">
+                <ClubPublicFacebookFeed clubId={club.id} facebookUrl={club.facebookUrl} />
+              </section>
+            </div>
+          )}
         </div>
 
         <aside className="space-y-4">
@@ -297,7 +300,7 @@ export function ClubPortfolioView({ clubId }: { clubId: string }) {
             <div className="flex items-center gap-2 border-b border-border/60 pb-2.5">
               <Users size={15} className="text-primary" />
               <h2 className="text-sm font-bold text-foreground">
-                {isDtn ? "Đại diện Ban Chấp hành Đoàn Trường" : "Đại diện Ban Chủ nhiệm"}
+                {isDtn ? "Trưởng các ban chuyên môn Đoàn Trường" : "Đại diện Ban Chủ nhiệm"}
               </h2>
             </div>
             {boardHolders.length > 0 ? (

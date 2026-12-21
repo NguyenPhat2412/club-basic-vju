@@ -24,11 +24,7 @@ import { MyEventsHistorySection } from "./MyEventsHistorySection";
 import { TrainingPointsReportDialog } from "./TrainingPointsReportDialog";
 
 export function EventsPortalView() {
-  return (
-    <Suspense fallback={<LoadingRows />}>
-      <EventsPortalContent />
-    </Suspense>
-  );
+  return <Suspense fallback={<LoadingRows />}><EventsPortalContent /></Suspense>;
 }
 
 function EventsPortalContent() {
@@ -271,13 +267,22 @@ function EventsPortalContent() {
                 },
                 {
                   key: "title",
-                  header: "Sự kiện & Câu lạc bộ",
+                  header: "Tên sự kiện",
                   sortValue: (ev) => ev.title,
                   render: (ev) => (
-                    <div>
-                      <p className="font-bold text-foreground">{ev.boothCode ? `[Gian ${ev.boothCode}] ` : ""}{ev.title}</p>
-                      <p className="text-xs text-muted-foreground">{ev.clubName} · {resolveEventTypeLabel(ev)}{(ev.childBoothCount ?? 0) > 0 ? ` · ${ev.childBoothCount} gian hàng` : ""}</p>
-                    </div>
+                    <p className="font-bold text-foreground">
+                      {ev.boothCode ? `[Gian ${ev.boothCode}] ` : ""}{ev.title}
+                    </p>
+                  ),
+                },
+                {
+                  key: "club",
+                  header: "Đơn vị tổ chức",
+                  sortValue: (ev) => ev.clubName,
+                  render: (ev) => (
+                    <span className="text-xs text-muted-foreground">
+                      {ev.clubName} · {resolveEventTypeLabel(ev)}{(ev.childBoothCount ?? 0) > 0 ? ` · ${ev.childBoothCount} gian hàng` : ""}
+                    </span>
                   ),
                 },
                 {

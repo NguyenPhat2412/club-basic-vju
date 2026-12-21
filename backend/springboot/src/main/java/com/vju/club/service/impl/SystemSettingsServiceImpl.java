@@ -85,7 +85,8 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
                 s.getSupportChannelUrl(),
                 s.getSupportChannelLabel(),
                 s.getSupportContactEmail(),
-                s.getHomeEventsMarqueeSecondsPerCard());
+                s.getHomeEventsMarqueeSecondsPerCard(),
+                s.isChatEnabled());
     }
 
     @Override
@@ -264,6 +265,9 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
         if (request.homeEventsMarqueeSecondsPerCard() != null) {
             settings.setHomeEventsMarqueeSecondsPerCard(request.homeEventsMarqueeSecondsPerCard());
         }
+        if (request.chatEnabled() != null) {
+            settings.setChatEnabled(request.chatEnabled());
+        }
 
         SystemSettings saved = repository.saveAndFlush(settings);
         auditService.record(actor.id(), AuditAction.SYSTEM_SETTINGS_UPDATED, saved.getId(), null, before, values(saved));
@@ -364,6 +368,7 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
                 base.telegramBotInteractiveEnabled(),
                 base.telegramWebhookConfigured(),
                 base.telegramAdminUserIds(),
+                base.chatEnabled(),
                 base.updatedAt(),
                 base.updatedBy());
     }
@@ -496,6 +501,7 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
         values.put("supportChannelLabel", s.getSupportChannelLabel());
         values.put("supportContactEmail", s.getSupportContactEmail());
         values.put("homeEventsMarqueeSecondsPerCard", s.getHomeEventsMarqueeSecondsPerCard());
+        values.put("chatEnabled", s.isChatEnabled());
         return values;
     }
 }

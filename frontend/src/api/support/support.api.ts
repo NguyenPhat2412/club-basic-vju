@@ -1,10 +1,11 @@
-import { api } from '@/lib/api/client';
+import { api, apiBlob, apiForm } from '@/lib/api/client';
 import { API_ROUTES } from '@/lib/api/routes';
 import type {
   AdminSupportTicketsPage,
   CreateSupportTicketInput,
   Page,
   SupportTicketItem,
+  SupportTicketScreenshotUpload,
   UpdateSupportTicketInput,
 } from '@/types';
 
@@ -25,6 +26,15 @@ export const supportApi = {
       method: 'POST',
       body: JSON.stringify(body),
     }),
+
+  uploadSupportTicketScreenshot: (file: File) => {
+    const form = new FormData();
+    form.append('file', file);
+    return apiForm<SupportTicketScreenshotUpload>(API_ROUTES.support.screenshots, form);
+  },
+
+  getSupportTicketScreenshotBlob: (ticketId: string) =>
+    apiBlob(API_ROUTES.support.screenshot(ticketId)),
 
   mySupportTickets: (offset = 0, limit = 20) =>
     api<Page<SupportTicketItem>>(

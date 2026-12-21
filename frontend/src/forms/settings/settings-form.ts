@@ -59,6 +59,7 @@ export const SYSTEM_SETTINGS_GROUPS: SystemSettingsGroup[] = [
   {
     title: 'Chat & AI',
     fields: [
+      { kind: 'toggle', key: 'chatEnabled', label: 'Bật kênh Chat nội bộ', hint: 'Tắt để ẩn toàn bộ mục Chat trên hệ thống và ưu tiên trao đổi qua Zalo; có thể bật lại bất cứ lúc nào.' },
       { kind: 'number', key: 'chatSummariesPerHour', label: 'Lượt tóm tắt AI mỗi giờ', hint: 'Số lần mỗi người được yêu cầu AI tóm tắt trong một giờ (0 = tắt tóm tắt AI).', unit: 'lượt', min: 0, max: 100 },
       { kind: 'number', key: 'chatMaxMessageLength', label: 'Độ dài tin nhắn tối đa', hint: 'Số ký tự tối đa của một tin nhắn trong kênh CLB.', unit: 'ký tự', min: 100, max: 4000 },
       { kind: 'number', key: 'chatMessagesPerMinute', label: 'Tin nhắn tối đa mỗi phút', hint: 'Giới hạn số tin nhắn mỗi người được gửi trong 1 phút để chống spam kênh chat.', unit: 'tin', min: 1, max: 200 },
@@ -182,6 +183,7 @@ export function defaultSystemSettingsInput(): SystemSettingsInput {
     supportChannelLabel: null,
     supportContactEmail: null,
     homeEventsMarqueeSecondsPerCard: 9,
+    chatEnabled: false,
   };
 }
 
@@ -246,6 +248,7 @@ export function createSystemSettingsDraft(settings?: SystemSettings | null): Sys
   draft.supportChannelUrl = settings.supportChannelUrl ?? null;
   draft.supportChannelLabel = settings.supportChannelLabel ?? null;
   draft.supportContactEmail = settings.supportContactEmail ?? null;
+  draft.chatEnabled = settings.chatEnabled ?? false;
   return draft;
 }
 
@@ -372,5 +375,6 @@ export function toSystemSettingsPayload(draft: SystemSettingsInput): SystemSetti
       3,
       Math.min(30, Math.round(draft.homeEventsMarqueeSecondsPerCard || 9)),
     ),
+    chatEnabled: Boolean(draft.chatEnabled),
   };
 }

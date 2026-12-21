@@ -292,15 +292,9 @@ export function EventsTab({
               { key: "index", header: "STT", className: "w-10 text-center font-mono text-muted-foreground", render: (ev) => <span>{offset + visibleRows.indexOf(ev) + 1}</span> },
               { key: "date", header: "Thời gian", className: "whitespace-nowrap", sortValue: (ev) => ev.startTime ?? "", render: (ev) => <span className="font-mono font-bold text-primary">{ev.startTime ? formatDay(ev.startTime) : (ev.tentativeTimeLabel || "Chưa chốt")}</span> },
               {
-                key: "title", header: "Sự kiện / Hoạt động", className: "min-w-[230px] max-w-[330px]", sortValue: (ev) => ev.title,
+                key: "title", header: "Tên sự kiện", className: "min-w-[230px] max-w-[330px]", sortValue: (ev) => ev.title,
                 render: (ev) => (
-                  <div className="min-w-0">
-                    <p className="truncate font-bold text-foreground" title={ev.title}>{ev.title}</p>
-                    <p className="truncate text-[11px] text-muted-foreground">
-                      {resolveEventTypeLabel(ev, typeLabelMap)}
-                      {ev.departmentName ? ` · ${ev.departmentName}` : ""}
-                    </p>
-                  </div>
+                  <p className="truncate font-bold text-foreground" title={ev.title}>{ev.title}</p>
                 ),
               },
               {

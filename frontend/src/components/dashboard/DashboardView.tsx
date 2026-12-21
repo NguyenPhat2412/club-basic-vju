@@ -323,11 +323,20 @@ export function DashboardView() {
             </div>
           </div>
 
-          {(canManageClubs || canAdminUsers) && (
-            <Link href="/management?tab=clubs" className="group relative inline-flex h-9 w-full shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-lg border border-primary-on-dark/30 bg-primary px-4 text-xs font-bold text-primary-foreground ring-1 ring-inset ring-white/15 transition-colors hover:bg-primary-hover sm:w-auto">
-              <VjuButtonOrnament variant="pill" tone="onPrimary" />
-              <span className="relative z-10 inline-flex items-center gap-1.5">Không gian CLB <ArrowRight size={13} /></span>
-            </Link>
+          {(canManageClubs || canAdminUsers || canReviewApps) && (
+            <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto">
+              {canReviewApps && (
+                <Link href="/management?tab=applications" className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-primary/35 bg-accent px-3.5 text-xs font-bold text-primary transition-colors hover:bg-primary/15 sm:flex-none">
+                  <ClipboardList size={13} /> Duyệt đơn ngay{pendingAppsCount > 0 ? ` (${pendingAppsCount} chờ)` : ""}
+                </Link>
+              )}
+              {(canManageClubs || canAdminUsers) && (
+                <Link href="/management?tab=clubs" className="group relative inline-flex h-9 flex-1 items-center justify-center gap-1.5 overflow-hidden rounded-lg border border-primary-on-dark/30 bg-primary px-4 text-xs font-bold text-primary-foreground ring-1 ring-inset ring-white/15 transition-colors hover:bg-primary-hover sm:flex-none">
+                  <VjuButtonOrnament variant="pill" tone="onPrimary" />
+                  <span className="relative z-10 inline-flex items-center gap-1.5">Không gian CLB <ArrowRight size={13} /></span>
+                </Link>
+              )}
+            </div>
           )}
         </section>
 

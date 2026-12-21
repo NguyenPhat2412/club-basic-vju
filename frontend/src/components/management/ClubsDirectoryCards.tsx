@@ -1,6 +1,7 @@
 "use client";
 
-import { Mail, Sparkles, Users } from "lucide-react";
+import Link from "next/link";
+import { ExternalLink, Mail, Sparkles, Users } from "lucide-react";
 import type { Club } from "@/lib/api";
 import { isYouthUnion } from "@/lib/club/youth-union";
 import { clubSlugFromCode, type ClubMediaItem } from "@/lib/media";
@@ -65,10 +66,18 @@ export function ClubsDirectoryCards({
                 <p className="line-clamp-2 text-muted-foreground">{club.description || "Chưa có mô tả."}</p>
               </div>
             </div>
-            <div className="flex items-center justify-between border-t border-border/60 bg-muted/20 px-3.5 py-2">
-              <Button size="sm" variant={isSelected ? "default" : "outline"} onClick={() => onSelectClubAndTab(club.id, "overview")}>
-                <Sparkles size={12} /> Mở CLB
-              </Button>
+            <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-border/60 bg-muted/20 px-3.5 py-2">
+              <div className="flex items-center gap-1.5">
+                <Button size="sm" variant={isSelected ? "default" : "outline"} onClick={() => onSelectClubAndTab(club.id, "overview")}>
+                  <Sparkles size={12} /> Mở CLB
+                </Button>
+                <Link
+                  href={`/clubs/${club.id}`}
+                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-card px-2.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                >
+                  <ExternalLink size={12} /> Trang giới thiệu
+                </Link>
+              </div>
               <Button size="sm" variant="ghost" onClick={() => onSelectClubAndTab(club.id, "members")}>
                 <Users size={12} /> Thành viên
               </Button>

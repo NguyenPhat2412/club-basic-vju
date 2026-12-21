@@ -1,13 +1,16 @@
 package com.vju.club.service.impl;
 
 import com.vju.club.annotation.RequirePermission;
+import com.vju.club.common.ApiPaths;
 import com.vju.club.common.OffsetLimitRequest;
 import com.vju.club.common.SupportConstants;
 import com.vju.club.dto.SupportTicketDtos.AdminSupportTicketsPageResponse;
 import com.vju.club.dto.SupportTicketDtos.CreateSupportTicketRequest;
 import com.vju.club.dto.SupportTicketDtos.SupportTicketResponse;
+import com.vju.club.dto.SupportTicketDtos.SupportTicketScreenshotResponse;
 import com.vju.club.dto.SupportTicketDtos.SupportTicketSummary;
 import com.vju.club.dto.SupportTicketDtos.UpdateSupportTicketRequest;
+import com.vju.club.dto.record.UploadedFile;
 import com.vju.club.dto.response.PageResponse;
 import com.vju.club.entity.SupportTicket;
 import com.vju.club.entity.User;
@@ -19,11 +22,14 @@ import com.vju.club.error.ApiException;
 import com.vju.club.repository.SupportTicketRepository;
 import com.vju.club.repository.UserRepository;
 import com.vju.club.security.Actor;
+import com.vju.club.security.PermissionAuthorizationService;
 import com.vju.club.config.RuntimeIntegrationConfig;
 import com.vju.club.service.AuditService;
 import com.vju.club.service.SupportTicketService;
 import com.vju.club.service.TelegramAlertService;
 import com.vju.club.service.TelegramAlertService.InlineButton;
+import com.vju.club.storage.DocumentStorage;
+import com.vju.club.storage.ImageUploads;
 import org.springframework.beans.factory.annotation.Autowired;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
@@ -33,6 +39,9 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.ByteArrayInputStream;
 
 import java.security.SecureRandom;
 import java.time.Clock;
@@ -56,6 +65,10 @@ public class SupportTicketServiceImpl implements SupportTicketService {
     private static final DateTimeFormatter CODE_MONTH_FMT = DateTimeFormatter.ofPattern("yyyyMM");
     private static final String CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private static final SecureRandom RANDOM = new SecureRandom();
+    private static final long MAX_SCREENSHOT_BYTES = 5L * 1024 * 1024;
+    private static final Set<String> ALLOWED_SCREENSHOT_TYPES = Set.of(
+            "image/png", "image/jpeg", "image/webp", "image/gif"
+    );
 
     private final SupportTicketRepository ticketRepository;
     private final UserRepository userRepository;
@@ -67,6 +80,12 @@ public class SupportTicketServiceImpl implements SupportTicketService {
 
     @Autowired(required = false)
     private RuntimeIntegrationConfig runtimeIntegrationConfig;
+
+    @Autowired(required = false)
+    private DocumentStorage documentStorage;
+
+    @Autowired(required = false)
+    private PermissionAuthorizationService authorizationService;
 
     @Override
     @Transactional
@@ -92,6 +111,9 @@ public class SupportTicketServiceImpl implements SupportTicketService {
         SupportTicketSeverity severity = parseSeverity(request.severity(), SupportTicketSeverity.MEDIUM);
         String pagePath = sanitizePagePath(request.pagePath());
         String cleanUa = sanitizeUserAgent(userAgent);
+        String screenshotKey = sanitizeScreenshotStorageKey(actor.id(), request.screenshotStorageKey());
+        String screenshotFileName = screenshotKey == null ? null : sanitizeScreenshotFileName(request.screenshotFileName());
+        String screenshotContentType = screenshotKey == null ? null : sanitizeScreenshotContentType(request.screenshotContentType());
 
         OffsetDateTime now = OffsetDateTime.now(clock);
         SupportTicket ticket = new SupportTicket();
@@ -105,6 +127,9 @@ public class SupportTicketServiceImpl implements SupportTicketService {
         ticket.setDescription(description);
         ticket.setPagePath(pagePath);
         ticket.setUserAgent(cleanUa);
+        ticket.setScreenshotStorageKey(screenshotKey);
+        ticket.setScreenshotFileName(screenshotFileName);
+        ticket.setScreenshotContentType(screenshotContentType);
         ticket.setCreatedAt(now);
         ticket.setUpdatedAt(now);
 
@@ -118,6 +143,59 @@ public class SupportTicketServiceImpl implements SupportTicketService {
         auditService.record(actor.id(), AuditAction.SUPPORT_TICKET_CREATED, saved.getId(), null, null, after);
         notifyTelegramNewTicket(saved);
         return toResponse(saved);
+    }
+
+    @Override
+    public SupportTicketScreenshotResponse uploadScreenshot(Actor actor, MultipartFile file) {
+        if (actor == null) {
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Authentication required");
+        }
+        if (documentStorage == null) {
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "STORAGE_UNAVAILABLE", "Hệ thống lưu trữ ảnh chưa sẵn sàng");
+        }
+        if (file == null || file.isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "EMPTY_IMAGE", "Vui lòng chọn hoặc chụp ảnh lỗi trước khi tải lên");
+        }
+        String originalName = file.getOriginalFilename();
+        String fallbackName = (originalName == null || originalName.isBlank()) ? "screenshot.png" : originalName;
+        ImageUploads.ValidatedImage img = ImageUploads.read(
+                new UploadedFile(fallbackName, file::getInputStream),
+                MAX_SCREENSHOT_BYTES
+        );
+        String storageKey = "support/" + actor.id() + "/" + UUID.randomUUID() + img.extension();
+        documentStorage.put(storageKey, new ByteArrayInputStream(img.bytes()), img.bytes().length, img.contentType());
+        String cleanFileName = sanitizeScreenshotFileName(fallbackName);
+        if (cleanFileName == null) {
+            cleanFileName = "screenshot" + img.extension();
+        }
+        return new SupportTicketScreenshotResponse(storageKey, cleanFileName, img.contentType(), img.bytes().length);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public StoredScreenshot openScreenshot(Actor actor, UUID ticketId) {
+        if (actor == null) {
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Authentication required");
+        }
+        if (documentStorage == null) {
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "STORAGE_UNAVAILABLE", "Hệ thống lưu trữ ảnh chưa sẵn sàng");
+        }
+        SupportTicket ticket = ticketRepository.findById(ticketId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "SUPPORT_TICKET_NOT_FOUND", "Support ticket not found"));
+        boolean isOwner = ticket.getReporter() != null && actor.id().equals(ticket.getReporter().getId());
+        boolean isStaff = authorizationService != null
+                && authorizationService.hasPermission(actor, SupportConstants.PERMISSION_TICKET_VIEW, null, null);
+        if (!isOwner && !isStaff) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Bạn không có quyền xem ảnh đính kèm phiếu hỗ trợ này");
+        }
+        String key = ticket.getScreenshotStorageKey();
+        if (key == null || key.isBlank()) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "SCREENSHOT_NOT_FOUND", "Phiếu hỗ trợ này không có ảnh đính kèm");
+        }
+        DocumentStorage.StoredObject stored = documentStorage.open(key);
+        String fileName = ticket.getScreenshotFileName() != null ? ticket.getScreenshotFileName() : "screenshot.png";
+        String contentType = ticket.getScreenshotContentType() != null ? ticket.getScreenshotContentType() : "image/png";
+        return new StoredScreenshot(stored, fileName, contentType);
     }
 
     private void notifyTelegramNewTicket(SupportTicket ticket) {
@@ -360,9 +438,50 @@ public class SupportTicketServiceImpl implements SupportTicketService {
         return "SUP-" + CODE_MONTH_FMT.format(now) + "-" + suffix;
     }
 
+    public static String sanitizeScreenshotStorageKey(UUID actorId, String raw) {
+        if (raw == null || raw.isBlank()) return null;
+        String trimmed = raw.trim();
+        String expectedPrefix = "support/" + actorId + "/";
+        if (trimmed.length() > 512
+                || !trimmed.startsWith(expectedPrefix)
+                || trimmed.contains("..")
+                || trimmed.contains("\\")
+                || trimmed.chars().anyMatch(c -> c < 0x20 || c == 0x7F || Character.isWhitespace(c))) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_SCREENSHOT_KEY",
+                    "Mã ảnh đính kèm không hợp lệ hoặc không thuộc phiên làm việc hiện tại");
+        }
+        String suffix = trimmed.substring(expectedPrefix.length());
+        if (suffix.isEmpty() || suffix.contains("/")) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_SCREENSHOT_KEY",
+                    "Mã ảnh đính kèm không hợp lệ");
+        }
+        return trimmed;
+    }
+
+    private static String sanitizeScreenshotFileName(String raw) {
+        if (raw == null || raw.isBlank()) return null;
+        String cleaned = stripControlChars(raw).replace('\\', '/');
+        int slash = cleaned.lastIndexOf('/');
+        if (slash >= 0) cleaned = cleaned.substring(slash + 1);
+        cleaned = cleaned.trim();
+        if (cleaned.isEmpty()) return null;
+        return cleaned.length() > 255 ? cleaned.substring(0, 255) : cleaned;
+    }
+
+    private static String sanitizeScreenshotContentType(String raw) {
+        if (raw == null || raw.isBlank()) return "image/png";
+        String lower = raw.trim().toLowerCase(Locale.ROOT);
+        if (!ALLOWED_SCREENSHOT_TYPES.contains(lower)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "UNSUPPORTED_IMAGE_TYPE",
+                    "Định dạng ảnh chụp không hợp lệ");
+        }
+        return lower;
+    }
+
     private static SupportTicketResponse toResponse(SupportTicket t) {
         User reporter = t.getReporter();
         User resolver = t.getResolvedBy();
+        boolean hasScreenshot = t.getScreenshotStorageKey() != null && !t.getScreenshotStorageKey().isBlank();
         return new SupportTicketResponse(
                 t.getId(),
                 t.getTicketCode(),
@@ -376,6 +495,9 @@ public class SupportTicketServiceImpl implements SupportTicketService {
                 t.getTitle(),
                 t.getDescription(),
                 t.getPagePath(),
+                hasScreenshot,
+                hasScreenshot ? t.getScreenshotFileName() : null,
+                hasScreenshot ? ApiPaths.API_V1 + "/support/tickets/" + t.getId() + "/screenshot" : null,
                 t.getAdminNote(),
                 resolver != null ? resolver.getId() : null,
                 resolver != null ? resolver.getFullName() : null,

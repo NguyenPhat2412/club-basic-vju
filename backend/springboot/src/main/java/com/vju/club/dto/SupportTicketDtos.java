@@ -16,7 +16,26 @@ public final class SupportTicketDtos {
             @NotBlank @Size(min = 10, max = 3000) String description,
             @Size(max = 32) String category,
             @Size(max = 16) String severity,
-            @Size(max = 300) String pagePath
+            @Size(max = 300) String pagePath,
+            @Size(max = 500) String screenshotStorageKey,
+            @Size(max = 255) String screenshotFileName,
+            @Size(max = 100) String screenshotContentType
+    ) {
+        public CreateSupportTicketRequest(
+                String title,
+                String description,
+                String category,
+                String severity,
+                String pagePath) {
+            this(title, description, category, severity, pagePath, null, null, null);
+        }
+    }
+
+    public record SupportTicketScreenshotResponse(
+            String screenshotStorageKey,
+            String fileName,
+            String contentType,
+            long sizeBytes
     ) {
     }
 
@@ -40,6 +59,9 @@ public final class SupportTicketDtos {
             String title,
             String description,
             String pagePath,
+            boolean hasScreenshot,
+            String screenshotFileName,
+            String screenshotUrl,
             String adminNote,
             UUID resolvedById,
             String resolvedByName,

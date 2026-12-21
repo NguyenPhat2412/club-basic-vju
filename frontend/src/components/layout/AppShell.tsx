@@ -111,6 +111,11 @@ function AppShellInner({ children }: { children: ReactNode }) {
       ? Math.max(units.length, 2)
       : managementScope.ids.size;
 
+  const realtimeReady = Boolean(session.user && !session.mustChangePassword);
+  const publicSystemStatus = usePublicSystemStatus();
+  const chatEnabled = Boolean(publicSystemStatus.data?.chatEnabled);
+  const maintenanceBlocked = Boolean(publicSystemStatus.data?.maintenanceMode && !isSystemAdmin);
+
   const sections = buildNavigationSections({
     authenticated: Boolean(session.user),
     mustChangePassword: Boolean(session.mustChangePassword),
@@ -118,15 +123,13 @@ function AppShellInner({ children }: { children: ReactNode }) {
     hasGlobal: session.hasGlobal,
     isYouthUnionOfficer,
     manageableClubCount,
+    chatEnabled,
   });
 
   const activeNavMeta = resolveActiveNavMeta(sections, pathname, currentTab, currentTier);
   const canManageWorkspace = sections.some((s) =>
     s.groups.some((g) => g.items.some((i) => i.href.startsWith("/management")))
   );
-  const realtimeReady = Boolean(session.user && !session.mustChangePassword);
-  const publicSystemStatus = usePublicSystemStatus();
-  const maintenanceBlocked = Boolean(publicSystemStatus.data?.maintenanceMode && !isSystemAdmin);
   useGlobalRealtimeNotifications({
     enabled: realtimeReady,
     currentUserId: session.user?.id,
@@ -205,6 +208,7 @@ function AppShellInner({ children }: { children: ReactNode }) {
           onLogin={() => openAuthModal("login")}
           onRegister={() => openAuthModal("register")}
           notificationsActive={pathname === "/notifications"}
+          chatEnabled={chatEnabled}
         />
 
         <SystemGlobalBanner isAdmin={isSystemAdmin} />
@@ -224,7 +228,7 @@ function AppShellInner({ children }: { children: ReactNode }) {
         </main>
       </div>
 
-      <FloatingChatDock enabled={realtimeReady} />
+      <FloatingChatDock enabled={realtimeReady && chatEnabled} />
       <SupportFloatingWidget
         authenticated={Boolean(session.user)}
         placement="workspace"

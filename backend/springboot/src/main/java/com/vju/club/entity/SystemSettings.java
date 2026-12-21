@@ -233,4 +233,7 @@ public class SystemSettings extends TimestampedEntity {
 
     @Column(name = "home_events_marquee_seconds_per_card", nullable = false)
     private int homeEventsMarqueeSecondsPerCard = 9;
+
+    @Column(name = "chat_enabled", nullable = false)
+    private boolean chatEnabled = false;
 }

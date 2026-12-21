@@ -12,6 +12,7 @@ import { useActiveUnit } from "@/hooks/useActiveUnit";
 import { useUserNames } from "@/hooks/user/useUsers";
 import { BreadcrumbToolbar } from "@/components/shared/BreadcrumbToolbar";
 import { EmptyState, LoadingRows, Notice } from "@/components/shared/States";
+import { usePublicSystemStatus } from "@/components/layout/SystemGlobalBanner";
 import { UserIdentityCell } from "@/components/shared/TableRowActions";
 import { describeError, ListPage } from "@/components/shared/ListPage";
 import { Badge } from "@/components/ui/badge";
@@ -49,6 +50,8 @@ function ClubManagementViewContent() {
   const urlTab = searchParams.get("tab") as ClubManagementTabKey | null;
   const urlClubId = searchParams.get("clubId");
   const session = useSession();
+  const publicStatus = usePublicSystemStatus();
+  const chatEnabled = Boolean(publicStatus.data?.chatEnabled);
   const unitCtx = useActiveUnit();
   const queryClient = useQueryClient();
   const canViewUsers = session.can("user.view");
@@ -95,16 +98,16 @@ function ClubManagementViewContent() {
   const currentClub =
     explicitClub ??
     (!requestedClubId
-      ? manageable.find((c) => computeVisibleClubTabs(c.id, session.canInClub).some((t) => t.value === tab))
+      ? manageable.find((c) => computeVisibleClubTabs(c.id, session.canInClub, { chatEnabled }).some((t) => t.value === tab))
       : undefined) ??
     manageable[0];
   const activeClubId = currentClub?.id ?? "";
   const isActiveClubYouthUnion = Boolean(currentClub && isYouthUnion(currentClub));
 
   const visibleTabs = useMemo(
-    () => computeVisibleClubTabs(activeClubId, session.canInClub),
+    () => computeVisibleClubTabs(activeClubId, session.canInClub, { chatEnabled }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [activeClubId, session.permissions],
+    [activeClubId, session.permissions, chatEnabled],
   );
 
   const activeTab: ClubManagementTabKey = visibleTabs.some((t) => t.value === tab)
@@ -126,7 +129,7 @@ function ClubManagementViewContent() {
     setMemberSearch("");
     setNotice("");
     setErrorMsg("");
-    const targetVisible = nextClubId ? computeVisibleClubTabs(nextClubId, session.canInClub) : null;
+    const targetVisible = nextClubId ? computeVisibleClubTabs(nextClubId, session.canInClub, { chatEnabled }) : null;
     const resolvedTab = !targetVisible || targetVisible.some((t) => t.value === nextTab)
       ? nextTab : (targetVisible[0]?.value ?? "clubs");
     const params = new URLSearchParams(searchParams.toString());
@@ -300,6 +303,7 @@ function ClubManagementViewContent() {
       ) : activeTab === "members" || activeTab === "departments" ? (
         <ClubPersonnelTab
           clubId={activeClubId}
+          isYouthUnion={isActiveClubYouthUnion}
           subTab={activeTab === "departments" ? "departments" : "members"}
           canViewMembersTab={visibleTabs.some((t) => t.value === "members")}
           canViewDepartmentsTab={visibleTabs.some((t) => t.value === "departments")}
@@ -353,7 +357,15 @@ function ClubManagementViewContent() {
       ) : activeTab === "documents" ? (
         <DocumentsView key={activeClubId} embeddedClubId={activeClubId} />
       ) : activeTab === "chat" ? (
-        <ChatTab key={activeClubId} clubId={activeClubId} departments={activeDepartments} onNotice={setNotice} onError={setErrorMsg} />
+        chatEnabled ? (
+          <ChatTab key={activeClubId} clubId={activeClubId} departments={activeDepartments} onNotice={setNotice} onError={setErrorMsg} />
+        ) : (
+          <EmptyState
+            icon={<ShieldCheck />}
+            title="Kênh Chat nội bộ đang tạm ẩn"
+            description="Hệ thống hiện ưu tiên trao đổi qua kênh Zalo của CLB. Quản trị viên có thể bật lại trong Cài đặt hệ thống."
+          />
+        )
       ) : currentClub ? (
         <ClubSettingsTab key={currentClub.id} club={currentClub} departments={activeDepartments} onNotice={setNotice} onError={setErrorMsg} />
       ) : null}

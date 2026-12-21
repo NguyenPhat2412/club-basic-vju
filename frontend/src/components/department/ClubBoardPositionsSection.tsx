@@ -44,6 +44,7 @@ function HolderAvatar({ holder }: { holder: ClubPositionHolder }) {
 
 export function ClubBoardPositionsSection({
   slots,
+  sectionHeading,
   isPending,
   isError,
   error,
@@ -53,6 +54,7 @@ export function ClubBoardPositionsSection({
   onRevokeAssignment,
 }: {
   slots: ClubPositionSlot[];
+  sectionHeading?: string;
   isPending: boolean;
   isError: boolean;
   error: unknown;
@@ -76,16 +78,20 @@ export function ClubBoardPositionsSection({
   if (!slots.length) return null;
 
   return (
-    <div className="grid gap-3 px-4 pt-3 sm:px-6 md:grid-cols-2">
+    <div className="space-y-2 px-4 pt-3 sm:px-6">
+      {sectionHeading && (
+        <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{sectionHeading}</p>
+      )}
+      <div className="grid gap-3 md:grid-cols-2">
       {slots.map((slot) => (
         <div
-          key={slot.roleId}
+          key={`${slot.roleId}-${slot.departmentId ?? "club"}`}
           className="flex flex-col gap-2.5 rounded-xl border border-border bg-card px-3.5 py-3 shadow-2xs"
         >
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2">
               <span className="truncate text-xs font-extrabold uppercase tracking-wider text-primary">
-                {slot.roleName}
+                {slot.departmentName ? `${slot.roleName} · ${slot.departmentName}` : slot.roleName}
               </span>
               <Badge tone="neutral" dot={false}>
                 {slot.holders.length}/{slot.maxHolders}
@@ -143,6 +149,7 @@ export function ClubBoardPositionsSection({
           )}
         </div>
       ))}
+      </div>
     </div>
   );
 }

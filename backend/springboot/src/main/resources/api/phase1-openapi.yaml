@@ -7717,6 +7717,62 @@ paths:
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '429': {$ref: '#/components/responses/BadRequest'}
+  /support/tickets/screenshots:
+    post:
+      operationId: support.uploadScreenshot
+      summary: Upload a screenshot image (PNG, JPG, WEBP, GIF, max 5MB) to attach to a support ticket
+      tags: [Support]
+      x-permission: null
+      x-implementation-status: IMPLEMENTED
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: {type: string, format: binary}
+      responses:
+        '201':
+          description: Uploaded screenshot metadata
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SupportTicketScreenshotResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '413': {$ref: '#/components/responses/BadRequest'}
+        '415': {$ref: '#/components/responses/BadRequest'}
+  /support/tickets/{ticketId}/screenshot:
+    get:
+      operationId: support.downloadScreenshot
+      summary: Download or preview the screenshot attached to a support ticket (owner or support.ticket.view)
+      tags: [Support]
+      x-permission: null
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: ticketId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Screenshot binary stream
+          content:
+            application/octet-stream:
+              schema: {type: string, format: binary}
+            image/png:
+              schema: {type: string, format: binary}
+            image/jpeg:
+              schema: {type: string, format: binary}
+            image/webp:
+              schema: {type: string, format: binary}
+            image/gif:
+              schema: {type: string, format: binary}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
   /support/tickets/me:
     get:
       operationId: support.listMyTickets
@@ -9645,6 +9701,7 @@ components:
         announcementMessage: {type: [string, 'null'], maxLength: 500, description: Nội dung banner thông báo toàn trường}
         announcementTone: {type: string, enum: [info, warning, danger], description: Mức độ hiển thị của banner thông báo}
         announcementExpiresAt: {type: [string, 'null'], format: date-time, description: Thời điểm tự động ẩn banner (null = không hết hạn)}
+        chatEnabled: {type: boolean, description: Bật hoặc ẩn toàn bộ tính năng Chat nội bộ trên cổng sinh viên và quản trị}
         updatedAt: {type: string, format: date-time}
         updatedBy: {type: [string, 'null'], format: uuid}
     UpdateSystemSettingsRequest:
@@ -9725,6 +9782,7 @@ components:
         announcementTone: {type: [string, 'null'], maxLength: 16}
         announcementExpiresAt: {type: [string, 'null'], format: date-time}
         clearAnnouncementExpiresAt: {type: [boolean, 'null']}
+        chatEnabled: {type: [boolean, 'null']}
     TestSmtpEmailRequest:
       type: object
       required: [recipientEmail]
@@ -9794,6 +9852,7 @@ components:
         announcementMessage: {type: [string, 'null']}
         announcementTone: {type: string}
         announcementExpiresAt: {type: [string, 'null'], format: date-time}
+        chatEnabled: {type: boolean}
     SystemInfraHealth:
       type: object
       required: [checkedAt, services, storage]
@@ -13034,6 +13093,17 @@ components:
         category: {type: [string, 'null'], maxLength: 32}
         severity: {type: [string, 'null'], maxLength: 16}
         pagePath: {type: [string, 'null'], maxLength: 300}
+        screenshotStorageKey: {type: [string, 'null'], maxLength: 500}
+        screenshotFileName: {type: [string, 'null'], maxLength: 255}
+        screenshotContentType: {type: [string, 'null'], maxLength: 100}
+    SupportTicketScreenshotResponse:
+      type: object
+      required: [screenshotStorageKey, fileName, contentType, sizeBytes]
+      properties:
+        screenshotStorageKey: {type: string}
+        fileName: {type: string}
+        contentType: {type: string}
+        sizeBytes: {type: integer, format: int64}
     UpdateSupportTicketRequest:
       type: object
       properties:
@@ -13055,6 +13125,9 @@ components:
         title: {type: string}
         description: {type: string}
         pagePath: {type: [string, 'null']}
+        hasScreenshot: {type: boolean}
+        screenshotFileName: {type: [string, 'null']}
+        screenshotUrl: {type: [string, 'null']}
         adminNote: {type: [string, 'null']}
         resolvedById: {type: [string, 'null'], format: uuid}
         resolvedByName: {type: [string, 'null']}

@@ -1,10 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { qk } from "@/lib/api/query-keys";
-import { ClipboardList, Eye, FilterX, Paperclip, Search, X, XCircle } from "lucide-react";
+import { ClipboardList, Eye, FilterX, Paperclip, Search, Send, X, XCircle } from "lucide-react";
 import { apiModel, Application, ApplicationSummary } from "@/lib/api";
 import { DataTable } from "@/components/shared/DataTable";
 import { FilterPopover } from "@/components/shared/FilterPopover";
@@ -224,8 +225,14 @@ function MyApplicationsContent() {
             </Button>
           )}
         </div>
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-2">
           <CountBadge>{list.data?.total ?? 0} đơn</CountBadge>
+          <Link
+            href="/clubs"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-bold text-primary-foreground transition-colors hover:bg-primary-hover"
+          >
+            <Send size={13} /> Điền đơn ứng tuyển
+          </Link>
         </div>
       </div>
       {notice && <Notice tone="success">{notice}</Notice>}

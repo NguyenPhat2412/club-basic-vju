@@ -33,8 +33,17 @@ export function buildNavigationSections(params: {
   hasGlobal?: (permissionKey: string) => boolean;
   isYouthUnionOfficer?: boolean;
   manageableClubCount?: number;
+  chatEnabled?: boolean;
 }): NavSection[] {
-  const { authenticated, mustChangePassword, can, hasGlobal, isYouthUnionOfficer = false, manageableClubCount } = params;
+  const {
+    authenticated,
+    mustChangePassword,
+    can,
+    hasGlobal,
+    isYouthUnionOfficer = false,
+    manageableClubCount,
+    chatEnabled = false,
+  } = params;
   const hasAnyPerm = (keys: string[]) => keys.some(can);
   const canGlobalRoleView = can("role.manage") || (hasGlobal ? hasGlobal("role.view") : can("role.view"));
   const canGlobalBroadcast = hasGlobal ? hasGlobal("notification.send") : can("notification.send");
@@ -58,7 +67,11 @@ export function buildNavigationSections(params: {
     hasAnyPerm(["event.view", "event.create", "event.update", "event.attendance", "event.attendance_edit", "task.view", "task.create", "task.update", "task.verify", "chat.view", "chat.send", "chat.summarize"]);
   const canClubFinance = canManageClub && hasAnyPerm(["finance.view", "finance.manage"]);
   const canClubPolls = canManageClub && hasAnyPerm(["poll.view", "poll.create", "poll.vote"]);
-  const canStudentClubSpace = hasAnyPerm(["club.view", "member.view", "department.view", "event.view", "task.view", "chat.view", "chat.send"]);
+  const canStudentClubSpace = hasAnyPerm(
+    chatEnabled
+      ? ["club.view", "member.view", "department.view", "event.view", "task.view", "chat.view", "chat.send"]
+      : ["club.view", "member.view", "department.view", "event.view", "task.view"]
+  );
   const showClubDirectory =
     canClubOrg &&
     (canSystemAdmin || can("club.create") || manageableClubCount === undefined || manageableClubCount > 1);
@@ -224,10 +237,12 @@ export function buildNavigationSections(params: {
                   { href: "/clubs", label: "Khám phá câu lạc bộ", visible: true },
                   { href: "/memberships", label: "CLB đang tham gia", visible: authenticated },
                   {
-                    href: "/management?tab=chat",
-                    tab: "chat",
-                    tabs: ["clubs", "overview", "members", "departments", "events", "tasks", "documents", "chat"],
-                    label: "Không gian & Chat CLB",
+                    href: chatEnabled ? "/management?tab=chat" : "/management?tab=overview",
+                    tab: chatEnabled ? "chat" : "overview",
+                    tabs: chatEnabled
+                      ? ["clubs", "overview", "members", "departments", "events", "tasks", "documents", "chat"]
+                      : ["clubs", "overview", "members", "departments", "events", "tasks", "documents"],
+                    label: chatEnabled ? "Không gian & Chat CLB" : "Không gian CLB",
                     visible: authenticated && canStudentClubSpace,
                   },
                   { href: "/applications", label: "Đơn ứng tuyển của tôi", visible: authenticated },

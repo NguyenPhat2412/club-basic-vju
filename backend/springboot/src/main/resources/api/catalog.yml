@@ -1672,6 +1672,20 @@ entries:
   status: IMPLEMENTED
   authRequired: true
   permission: null
+- method: POST
+  path: /api/v1/support/tickets/screenshots
+  module: support
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: null
+- method: GET
+  path: /api/v1/support/tickets/{ticketId}/screenshot
+  module: support
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: null
 - method: GET
   path: /api/v1/support/tickets/me
   module: support

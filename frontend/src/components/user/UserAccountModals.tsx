@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { KeyRound, Plus, Trash2, UserPlus } from "lucide-react";
+import { Check, Copy, KeyRound, Plus, Sparkles, Trash2, UserPlus } from "lucide-react";
 import { apiModel, Club, Role, User } from "@/lib/api";
 import { useCriticalActionOtp } from "@/hooks/useCriticalActionOtp";
 import { Otp2FaChallengeModal } from "@/components/auth/Otp2FaChallengeModal";
@@ -12,6 +12,26 @@ import { describeError } from "@/components/shared/ListPage";
 import { Button } from "@/components/ui/button";
 import { FormField, Input } from "@/components/ui/input";
 import { CreateUserFormValues, EMPTY_CREATE_USER_FORM } from "@/forms/user/user-form";
+
+function generateTempPassword(length = 12): string {
+  const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const lower = "abcdefghijkmnpqrstuvwxyz";
+  const digits = "23456789";
+  const all = upper + lower + digits + "@#$%";
+  const bytes = new Uint32Array(length);
+  if (typeof window !== "undefined" && window.crypto?.getRandomValues) {
+    window.crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < length; i += 1) bytes[i] = Math.floor(Math.random() * 10000);
+  }
+  const chars = [
+    upper[bytes[0] % upper.length],
+    lower[bytes[1] % lower.length],
+    digits[bytes[2] % digits.length],
+  ];
+  for (let i = 3; i < length; i += 1) chars.push(all[bytes[i] % all.length]);
+  return chars.join("");
+}
 
 function Checkbox({
   checked,
@@ -214,48 +234,99 @@ export function ResetUserPasswordModal({
 }) {
   const [newPassword, setNewPassword] = useState("");
   const [resetForceChange, setResetForceChange] = useState(true);
+  const [issuedPassword, setIssuedPassword] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const handleClose = () => {
+    setNewPassword("");
+    setResetForceChange(true);
+    setIssuedPassword(null);
+    setCopied(false);
+    onClose();
+  };
+
+  const handleCopy = async (value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard API unavailable
+    }
+  };
 
   const reset = useMutation({
     mutationFn: () => apiModel.resetPassword(user!.id, newPassword, resetForceChange),
     onSuccess: () => {
       if (user) onSuccess(user);
+      setIssuedPassword(newPassword);
       setNewPassword("");
-      setResetForceChange(true);
-      onClose();
     },
   });
 
   return (
     <ModalShell
       open={!!user}
-      onClose={onClose}
+      onClose={handleClose}
       title="Đặt lại mật khẩu"
       icon={<KeyRound />}
       size="sm"
-      onSubmit={() => reset.mutate()}
-      submitLabel="Đặt lại"
+      onSubmit={issuedPassword ? undefined : () => reset.mutate()}
+      submitLabel={issuedPassword ? undefined : "Đặt lại"}
       submitLoading={reset.isPending}
       submitDisabled={newPassword.length < 8}
     >
       <p className="text-sm">
         Tài khoản: <b>{user?.email}</b>
       </p>
-      <FormField label="Mật khẩu mới" required hint="Mọi phiên đăng nhập hiện có của người này sẽ bị đăng xuất.">
-        <Input
-          type="text"
-          minLength={8}
-          maxLength={72}
-          autoComplete="new-password"
-          value={newPassword}
-          onChange={(e) => setNewPassword(e.target.value)}
-        />
-      </FormField>
-      <Checkbox
-        checked={resetForceChange}
-        onChange={setResetForceChange}
-        label="Bắt buộc đổi lại mật khẩu ở lần đăng nhập tiếp theo"
-      />
-      {reset.error && <p className="text-xs text-destructive">{describeError(reset.error)}</p>}
+      {issuedPassword ? (
+        <div className="space-y-3 rounded-xl border border-primary/25 bg-accent/60 p-3.5 text-xs">
+          <p className="font-bold text-primary">Đã cấp mật khẩu tạm thành công</p>
+          <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 py-2">
+            <code className="select-all font-mono text-sm font-bold text-foreground" data-no-i18n="true">
+              {issuedPassword}
+            </code>
+            <Button type="button" variant="outline" size="sm" onClick={() => handleCopy(issuedPassword)}>
+              {copied ? <Check size={13} /> : <Copy size={13} />}
+              {copied ? "Đã chép" : "Sao chép"}
+            </Button>
+          </div>
+          <p className="leading-relaxed text-muted-foreground">
+            Mật khẩu tạm chỉ hiển thị <b>một lần duy nhất</b>. Hệ thống không lưu mật khẩu dạng rõ và người dùng sẽ được yêu cầu đổi lại mật khẩu sau khi đăng nhập.
+          </p>
+        </div>
+      ) : (
+        <>
+          <FormField label="Mật khẩu mới" required hint="Mọi phiên đăng nhập hiện có của người này sẽ bị đăng xuất.">
+            <div className="flex gap-2">
+              <Input
+                type="text"
+                minLength={8}
+                maxLength={72}
+                autoComplete="new-password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="Nhập hoặc sinh mật khẩu tạm"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="shrink-0"
+                onClick={() => setNewPassword(generateTempPassword())}
+              >
+                <Sparkles size={13} /> Sinh ngẫu nhiên
+              </Button>
+            </div>
+          </FormField>
+          <Checkbox
+            checked={resetForceChange}
+            onChange={setResetForceChange}
+            label="Bắt buộc đổi lại mật khẩu ở lần đăng nhập tiếp theo"
+          />
+          {reset.error && <p className="text-xs text-destructive">{describeError(reset.error)}</p>}
+        </>
+      )}
     </ModalShell>
   );
 }
