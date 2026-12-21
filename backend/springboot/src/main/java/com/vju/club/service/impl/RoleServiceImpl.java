@@ -69,8 +69,6 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class RoleServiceImpl implements RoleService {
     private static final String YOUTH_UNION_CLUB_CODE = "DOANVJU";
-    private static final Set<String> YOUTH_UNION_DISALLOWED_CLUB_POSITIONS = Set.of("CLUB_PRESIDENT", "CLUB_VICE_PRESIDENT");
-    private static final String ROLE_DEPARTMENT_HEAD = "DEPARTMENT_HEAD";
     private static final String ROLE_YOUTH_UNION_LEADER = "YOUTH_UNION_LEADER";
     private static final String ROLE_YOUTH_UNION_OFFICER = "YOUTH_UNION_OFFICER";
 
@@ -441,7 +439,7 @@ public class RoleServiceImpl implements RoleService {
         for (Department department : departments) {
             for (Role role : positions) {
                 if (role.getScope() != PermissionScope.DEPARTMENT) continue;
-                if (isYouthUnion && !ROLE_DEPARTMENT_HEAD.equalsIgnoreCase(role.getCode())) continue;
+                if (isYouthUnion && !Integer.valueOf(1).equals(role.getMaxHolders())) continue;
                 List<ClubPositionHolderResponse> holders = activeAssignments.stream()
                         .filter(ur -> ur.getScope() == PermissionScope.DEPARTMENT
                                 && ur.getDepartment() != null
@@ -489,12 +487,11 @@ public class RoleServiceImpl implements RoleService {
         }
         boolean isYouthUnion = YOUTH_UNION_CLUB_CODE.equalsIgnoreCase(club.getCode());
         if (isYouthUnion) {
-            String roleCode = role.getCode() == null ? "" : role.getCode().toUpperCase(Locale.ROOT);
-            if (role.getScope() == PermissionScope.CLUB && YOUTH_UNION_DISALLOWED_CLUB_POSITIONS.contains(roleCode)) {
+            if (role.getScope() == PermissionScope.CLUB) {
                 throw new ApiException(HttpStatus.BAD_REQUEST, "YOUTH_UNION_POSITION_NOT_APPLICABLE",
                         "Đoàn Thanh niên theo cơ cấu mới không có chức danh Chủ nhiệm / Phó chủ nhiệm; vui lòng bổ nhiệm Trưởng ban chuyên môn.");
             }
-            if (role.getScope() == PermissionScope.DEPARTMENT && !ROLE_DEPARTMENT_HEAD.equalsIgnoreCase(roleCode)) {
+            if (role.getScope() == PermissionScope.DEPARTMENT && !Integer.valueOf(1).equals(role.getMaxHolders())) {
                 throw new ApiException(HttpStatus.BAD_REQUEST, "YOUTH_UNION_POSITION_NOT_APPLICABLE",
                         "Các ban chuyên môn thuộc Đoàn Thanh niên chỉ áp dụng chức danh Trưởng ban.");
             }
@@ -582,7 +579,7 @@ public class RoleServiceImpl implements RoleService {
         auditService.record(actorUser.getId(), AuditAction.ROLE_ASSIGNED, saved.getId(), clubId, null,
                 assignmentValues(saved, request.reason()));
         if (isYouthUnion && targetScope == PermissionScope.DEPARTMENT
-                && ROLE_DEPARTMENT_HEAD.equalsIgnoreCase(role.getCode())) {
+                && Integer.valueOf(1).equals(role.getMaxHolders())) {
             ensureYouthUnionOfficerForDepartmentHead(actorUser, club, target, request.reason());
         }
         if (notificationService != null && !target.getId().equals(actor.id())) {
