@@ -4,19 +4,40 @@
 |---|---|---|
 | Frontend | https://vju-club.all1.vn → `127.0.0.1:3110` | https://staging.vju-club.all1.vn → `127.0.0.1:3111` |
 | Backend | https://api.vju-club.all1.vn → `127.0.0.1:8110` | https://staging.vju-club.all1.vn/api/v1 → `127.0.0.1:8111` |
-| VPS | `root@160.22.123.184`, Ubuntu 24.04 (`Asia/Ho_Chi_Minh`) | `/srv/vju-club-stagging` (cùng VPS, project Docker độc lập) |
+| Máy chủ | `prod02.vju.ac.vn` (Virtualmin, tài khoản `vju-club`), mã nguồn ở `~/prod`, ra ngoài qua Cloudflare Tunnel | VPS `root@160.22.123.184`, Ubuntu 24.04, `/srv/vju-club-stagging` |
 
-nginx trên máy chủ (`deploy/nginx/vju-club.conf` và `deploy/nginx/vju-club-stagging.conf`) nhận HTTPS (Let's Encrypt, certbot tự gia hạn) rồi chuyển vào từng cụm Docker Compose độc lập (`deploy/compose.prod.yml`: postgres, redis, backend, frontend).
+> Production chuyển sang prod02 từ 16/12/2026. Các lệnh `ssh root@160.22.123.184 … /srv/vju-club/…` bên dưới viết cho máy cũ, **không** tác động tới production hiện tại.
+>
+> `api.vju-club.all1.vn` vẫn trỏ DNS về VPS cũ và được chuyển tiếp từ đó, nên chưa được tắt VPS cũ.
+
+nginx trên VPS staging (`deploy/nginx/vju-club.conf` và `deploy/nginx/vju-club-stagging.conf`) nhận HTTPS (Let's Encrypt, certbot tự gia hạn) rồi chuyển vào từng cụm Docker Compose độc lập (`deploy/compose.prod.yml`: postgres, redis, backend, frontend).
 
 ## Deploy
 
 ```bash
 deploy/deploy-stagging.sh             # đẩy HEAD hiện tại lên https://staging.vju-club.all1.vn
 deploy/deploy-stagging.sh root@160.22.123.184 <git-ref>
-
-deploy/deploy.sh                      # đẩy main lên Production (https://vju-club.all1.vn)
-deploy/deploy.sh root@160.22.123.184 <git-ref>
 ```
+
+### Production (prod02)
+
+prod02 nằm trong mạng nội bộ, nên máy chủ tự kéo bản mới thay vì để GitHub SSH vào:
+
+1. Push `main` → workflow *Deploy Production* chạy test backend và frontend.
+2. Test đạt → workflow chuyển nhánh `production` tới commit đó. Không push tay vào nhánh này.
+3. Cron trên prod02 chạy `deploy/pull-deploy.sh` mỗi 2 phút: thấy commit mới thì sao lưu database, build, khởi động lại.
+4. Workflow chờ `https://vju-club.all1.vn/version.txt` trả đúng commit rồi mới báo thành công.
+
+Cài một lần trên prod02 (sau khi nhánh `production` đã có):
+
+```bash
+cd ~/prod && git fetch --depth 1 origin production && git checkout FETCH_HEAD -- deploy/pull-deploy.sh
+(crontab -l; echo '*/2 * * * * $HOME/prod/deploy/pull-deploy.sh >> $HOME/logs/deploy.log 2>&1') | crontab -
+```
+
+Xem log: `tail ~/logs/deploy.log`. Build lỗi thì không tự thử lại; chạy `~/prod/deploy/pull-deploy.sh --force`. Sao lưu tự động lúc 02:00 UTC, lưu ở `~/backups/db`.
+
+### Script staging
 
 Script đóng gói commit bằng `git archive`, gửi qua SSH (chỉ dùng SSH key) vào `/srv/vju-club/releases/next`, build và khởi động lại, rồi đổi `next` → `current` (bản cũ giữ ở `previous`). Mỗi lần deploy cũng cài lại script sao lưu và lịch cron.
 
