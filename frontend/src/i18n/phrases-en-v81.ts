@@ -214,4 +214,9 @@ export const PHRASES_EN_V81: Record<string, string> = {
   'Không truy cập được email @st.vju.ac.vn?': 'Cannot access @st.vju.ac.vn email?',
   'Trưởng các ban chuyên môn Đoàn Trường': 'Youth Union Department Heads',
   'Trưởng các ban chuyên môn — Đoàn Thanh niên Trường': 'Department Heads — Youth Union',
+
+  // CSV attendance import
+  'Có trạng thái điểm danh không nhận diện được': 'Some attendance statuses were not recognised',
+  'Sửa lại trong tệp (Có mặt, Đi muộn, Có phép hoặc Vắng) rồi chọn lại tệp, hoặc chọn đúng cột Trạng thái.':
+    'Correct the file (Present, Late, Excused or Absent) and choose it again, or pick the right Status column.',
 };

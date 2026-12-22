@@ -12,6 +12,7 @@ import { FormField, Select } from "@/components/ui/input";
 import {
   buildAttendanceCsvTemplate,
   detectAttendanceCsvColumns,
+  findUnrecognizedStatusRows,
   mapCsvRowsToAttendancePayload,
   parseCsvText,
   type CsvColumnMapping,
@@ -47,6 +48,8 @@ export function AttendanceCsvImportModal({
   const [localError, setLocalError] = useState("");
 
   const payloadRows = useMemo(() => mapCsvRowsToAttendancePayload(table.rows, mapping), [table.rows, mapping]);
+
+  const unrecognizedRows = useMemo(() => findUnrecognizedStatusRows(table.rows, mapping), [table.rows, mapping]);
 
   const importMutation = useMutation({
     mutationFn: () =>
@@ -113,7 +116,7 @@ export function AttendanceCsvImportModal({
       onSubmit={result ? resetAndClose : () => importMutation.mutate()}
       submitLabel={result ? "Đóng" : `Đồng bộ điểm danh (${payloadRows.length})`}
       submitLoading={importMutation.isPending}
-      submitDisabled={!result && payloadRows.length === 0}
+      submitDisabled={!result && (payloadRows.length === 0 || unrecognizedRows.length > 0)}
     >
       <div className="space-y-3 text-xs">
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/30 px-3 py-2">
@@ -128,7 +131,10 @@ export function AttendanceCsvImportModal({
           type="file"
           accept=".csv,text/csv"
           className="hidden"
-          onChange={(e) => void handleFileChange(e.target.files?.[0])}
+          onChange={(e) => {
+            void handleFileChange(e.target.files?.[0]);
+            e.target.value = "";
+          }}
         />
         <button
           type="button"
@@ -203,6 +209,18 @@ export function AttendanceCsvImportModal({
               />
               <span>Tự động ghi danh bổ sung nếu sinh viên chưa đăng ký trước trên hệ thống</span>
             </label>
+
+            {unrecognizedRows.length > 0 && !result && (
+              <div role="alert" className="space-y-1 rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">
+                <p className="font-semibold">Có trạng thái điểm danh không nhận diện được</p>
+                <p>Sửa lại trong tệp (Có mặt, Đi muộn, Có phép hoặc Vắng) rồi chọn lại tệp, hoặc chọn đúng cột Trạng thái.</p>
+                <ul className="max-h-28 overflow-y-auto">
+                  {unrecognizedRows.map((row, i) => (
+                    <li key={i}><b>{row.identifier}</b>: “{row.value}”</li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {payloadRows.length > 0 && !result && (
               <div className="max-h-40 overflow-auto rounded-lg border border-border">

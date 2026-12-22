@@ -30,7 +30,6 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.attribute.PosixFilePermissions;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.text.Normalizer;
@@ -145,7 +144,8 @@ public class ChatMediaService {
         String storageKey = "chat/" + channel.getClub().getId() + "/" + channelId + "/" + attachmentId + "." + ext;
         Path tempFile = null;
         try {
-            tempFile = createOwnerOnlyTempFile("chat-att-", "." + ext);
+            // The JDK already creates it owner-only on POSIX; an explicit attribute makes Windows throw.
+            tempFile = Files.createTempFile("chat-att-", "." + ext);
             byte[] head = new byte[32];
             int headLen = 0;
             long totalBytes = 0;
@@ -339,11 +339,6 @@ public class ChatMediaService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "DOCUMENT_CONTENT_MISMATCH",
                     "File content does not match ." + ext + " format");
         }
-    }
-
-    private static Path createOwnerOnlyTempFile(String prefix, String suffix) throws IOException {
-        return Files.createTempFile(prefix, suffix,
-                PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
     }
 
     private static MessageDigest sha256() {

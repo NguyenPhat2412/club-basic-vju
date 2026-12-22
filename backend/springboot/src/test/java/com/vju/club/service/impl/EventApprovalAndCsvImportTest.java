@@ -30,6 +30,7 @@ import com.vju.club.security.PermissionAuthorizationService;
 import com.vju.club.service.AuditService;
 import com.vju.club.service.NotificationService;
 import com.vju.club.service.OtpMailService;
+import com.vju.club.service.SystemSettingsService;
 import com.vju.club.storage.DocumentStorage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -70,6 +71,7 @@ class EventApprovalAndCsvImportTest {
     @Mock private PermissionAuthorizationService authorizationService;
     @Mock private NotificationService notificationService;
     @Mock private AuditService auditService;
+    @Mock private SystemSettingsService systemSettingsService;
     @Mock private DocumentStorage documentStorage;
     @Mock private OtpMailService otpMailService;
 
@@ -91,7 +93,7 @@ class EventApprovalAndCsvImportTest {
         );
         csvImportService = new EventAttendanceCsvImportServiceImpl(
                 eventRepository, registrationRepository, attendanceRepository,
-                membershipRepository, userRepository, authorizationService, auditService, FIXED_CLOCK
+                membershipRepository, userRepository, authorizationService, auditService, systemSettingsService, FIXED_CLOCK
         );
         certificateService = new EventCertificateServiceImpl(
                 eventRepository, attendanceRepository, registrationRepository, certificateRepository,
@@ -189,6 +191,7 @@ class EventApprovalAndCsvImportTest {
         when(eventRepository.lockById(draftEvent.getId())).thenReturn(Optional.of(draftEvent));
         when(eventRepository.findWithRelationsById(draftEvent.getId())).thenReturn(Optional.of(draftEvent));
         when(authorizationService.hasPermission(officer, EventConstants.PERMISSION_ATTENDANCE, club.getId(), null)).thenReturn(true);
+        when(authorizationService.hasPermission(officer, EventConstants.PERMISSION_ATTENDANCE_EDIT, club.getId(), null)).thenReturn(false);
         when(userRepository.findById(officer.id())).thenReturn(Optional.of(checker));
         when(registrationRepository.findByEvent_Id(draftEvent.getId())).thenReturn(List.of());
         when(attendanceRepository.findByEvent_IdOrderByCheckedAtAsc(draftEvent.getId())).thenReturn(List.of());
@@ -219,6 +222,7 @@ class EventApprovalAndCsvImportTest {
         when(eventRepository.lockById(draftEvent.getId())).thenReturn(Optional.of(draftEvent));
         when(eventRepository.findWithRelationsById(draftEvent.getId())).thenReturn(Optional.of(draftEvent));
         when(authorizationService.hasPermission(officer, EventConstants.PERMISSION_ATTENDANCE, club.getId(), null)).thenReturn(true);
+        when(authorizationService.hasPermission(officer, EventConstants.PERMISSION_ATTENDANCE_EDIT, club.getId(), null)).thenReturn(false);
 
         ApiException ex = assertThrows(ApiException.class, () -> csvImportService.importAttendance(
                 officer, draftEvent.getId(),
@@ -234,6 +238,7 @@ class EventApprovalAndCsvImportTest {
         when(eventRepository.lockById(draftEvent.getId())).thenReturn(Optional.of(draftEvent));
         when(eventRepository.findWithRelationsById(draftEvent.getId())).thenReturn(Optional.of(draftEvent));
         when(authorizationService.hasPermission(officer, EventConstants.PERMISSION_ATTENDANCE, club.getId(), null)).thenReturn(true);
+        when(authorizationService.hasPermission(officer, EventConstants.PERMISSION_ATTENDANCE_EDIT, club.getId(), null)).thenReturn(false);
 
         ApiException ex = assertThrows(ApiException.class, () -> csvImportService.importAttendance(
                 officer, draftEvent.getId(),
