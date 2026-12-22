@@ -30,6 +30,8 @@ main() {
   cd deploy
   local compose=(docker compose -f compose.prod.yml -f compose.tunnel.yml --env-file .env)
   COMPOSE_PARALLEL_LIMIT=1 "${compose[@]}" build backend frontend
+  # Backend must be healthy before the new frontend (and its version.txt) goes live.
+  "${compose[@]}" up -d --no-build --wait --wait-timeout 300 backend
   "${compose[@]}" up -d --no-build --remove-orphans
   docker image prune -f >/dev/null 2>&1 || true
   echo "$(date '+%F %T') Done $target"

@@ -25,7 +25,7 @@ prod02 nằm trong mạng nội bộ, nên máy chủ tự kéo bản mới thay
 
 1. Push `main` → workflow *Deploy Production* chạy test backend và frontend.
 2. Test đạt → workflow chuyển nhánh `production` tới commit đó. Không push tay vào nhánh này.
-3. Cron trên prod02 chạy `deploy/pull-deploy.sh` mỗi 2 phút: thấy commit mới thì sao lưu database, build, khởi động lại.
+3. Cron trên prod02 chạy `deploy/pull-deploy.sh` mỗi 2 phút: thấy commit mới thì sao lưu database, build, chờ backend khoẻ rồi mới đổi frontend.
 4. Workflow chờ `https://vju-club.all1.vn/version.txt` trả đúng commit rồi mới báo thành công.
 
 Cài một lần trên prod02 (sau khi nhánh `production` đã có):
