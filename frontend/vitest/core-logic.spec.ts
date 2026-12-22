@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildAttendanceCsvTemplate,
   detectAttendanceCsvColumns,
+  findUnrecognizedStatusRows,
   mapCsvRowsToAttendancePayload,
   parseAttendanceStatusValue,
   parseCsvText,
@@ -75,6 +76,23 @@ describe("event-attendance-csv", () => {
     expect(parseAttendanceStatusValue("Đi trễ")).toBe("LATE");
     expect(parseAttendanceStatusValue("Có mặt")).toBe("PRESENT");
     expect(buildAttendanceCsvTemplate()).toContain("23110001");
+  });
+
+  it("never treats a negative or unknown status as present (BUG-P4-05)", () => {
+    const cases: Record<string, string | null> = {
+      "Không có mặt": "ABSENT", "Không tham gia": "ABSENT", "Nghỉ": "ABSENT", "Chưa đến": "ABSENT",
+      "Vắng không phép": "ABSENT", "Không": "ABSENT", "Not present": "ABSENT", "No": "ABSENT",
+      "Vắng có phép": "EXCUSED", "Đến muộn": "LATE", "Đã tham gia": "PRESENT", "Đúng giờ": "PRESENT", "Có": "PRESENT",
+      "Không đi muộn": null, "Không vắng": null, "Có lẽ": null, "???": null, "abc": null,
+    };
+    for (const [value, expected] of Object.entries(cases)) {
+      expect(parseAttendanceStatusValue(value), value).toBe(expected);
+    }
+    const mapping = detectAttendanceCsvColumns(["MSSV", "Thời gian điểm danh", "Điểm danh"]);
+    expect(mapping.statusIdx).toBe(2);
+    const rows = [["1", "8:00", "Có mặt"], ["2", "8:00", "abc"], ["", "", "abc"]];
+    expect(mapCsvRowsToAttendancePayload(rows, mapping)).toHaveLength(1);
+    expect(findUnrecognizedStatusRows(rows, mapping)).toEqual([{ identifier: "2", value: "abc" }]);
   });
 });
 

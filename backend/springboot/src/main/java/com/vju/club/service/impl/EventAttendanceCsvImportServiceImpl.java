@@ -24,6 +24,7 @@ import com.vju.club.repository.UserRepository;
 import com.vju.club.security.Actor;
 import com.vju.club.security.PermissionAuthorizationService;
 import com.vju.club.service.AuditService;
+import com.vju.club.service.SystemSettingsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -34,6 +35,7 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -50,6 +52,7 @@ public class EventAttendanceCsvImportServiceImpl {
     private final UserRepository userRepository;
     private final PermissionAuthorizationService authorizationService;
     private final AuditService auditService;
+    private final SystemSettingsService systemSettingsService;
     private final Clock clock;
 
     @Transactional
@@ -60,9 +63,9 @@ public class EventAttendanceCsvImportServiceImpl {
         UUID clubId = loaded.getClub().getId();
         UUID deptId = loaded.getDepartment() == null ? null : loaded.getDepartment().getId();
 
-        boolean allowed = authorizationService.hasPermission(actor, EventConstants.PERMISSION_ATTENDANCE, clubId, deptId)
-                || authorizationService.hasPermission(actor, EventConstants.PERMISSION_ATTENDANCE_EDIT, clubId, deptId);
-        if (!allowed) {
+        boolean hasAttendanceEdit = authorizationService.hasPermission(actor, EventConstants.PERMISSION_ATTENDANCE_EDIT, clubId, deptId);
+        if (!hasAttendanceEdit
+                && !authorizationService.hasPermission(actor, EventConstants.PERMISSION_ATTENDANCE, clubId, deptId)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "PERMISSION_DENIED", "Permission denied");
         }
         if (loaded.getStatus() == EventStatus.DRAFT
@@ -81,6 +84,20 @@ public class EventAttendanceCsvImportServiceImpl {
         if (OffsetDateTime.now(clock).isBefore(loaded.getStartTime())) {
             throw new ApiException(HttpStatus.CONFLICT, "EVENT_NOT_STARTED",
                     "Chỉ nhập điểm danh sau khi sự kiện đã bắt đầu");
+        }
+        // Same post-completion rules as EventServiceImpl#recordAttendance.
+        boolean postCompletion = loaded.getStatus() == EventStatus.COMPLETED;
+        if (postCompletion) {
+            if (!hasAttendanceEdit) {
+                throw new ApiException(HttpStatus.FORBIDDEN, "PERMISSION_DENIED",
+                        "Cần quyền event.attendance_edit để điều chỉnh điểm danh sau khi sự kiện kết thúc");
+            }
+            OffsetDateTime completedRef = loaded.getCompletedAt() != null ? loaded.getCompletedAt() : loaded.getEndTime();
+            int windowHours = systemSettingsService.current().attendanceEditWindowHours();
+            if (OffsetDateTime.now(clock).isAfter(completedRef.plusHours(windowHours))) {
+                throw new ApiException(HttpStatus.CONFLICT, "ATTENDANCE_EDIT_WINDOW_EXPIRED",
+                        "Đã quá thời hạn " + windowHours + " giờ để điều chỉnh điểm danh sau khi sự kiện kết thúc");
+            }
         }
 
         User checker = userRepository.findById(actor.id())
@@ -111,6 +128,7 @@ public class EventAttendanceCsvImportServiceImpl {
 
         List<EventRegistration> regsToSave = new ArrayList<>();
         List<EventAttendance> attsToSave = new ArrayList<>();
+        Map<EventAttendance, Map<String, Object>> beforeByUpdated = new IdentityHashMap<>();
 
         List<AttendanceImportRow> rows = request.rows();
         for (int i = 0; i < rows.size(); i++) {
@@ -171,12 +189,20 @@ public class EventAttendanceCsvImportServiceImpl {
                 att.setUser(user);
                 att.setStatus(targetStatus);
                 att.setNote("Nhập CSV điểm danh");
+                if (postCompletion) {
+                    att.setEditReason(editReason);
+                }
                 att.setCheckedBy(checker);
                 att.setCheckedAt(now);
                 existingAtts.put(user.getId(), att);
                 attsToSave.add(att);
                 importedCount++;
             } else {
+                if (!hasAttendanceEdit) {
+                    throw new ApiException(HttpStatus.FORBIDDEN, "PERMISSION_DENIED",
+                            "Dòng " + rowNumber + " (" + identifier + ") đã có điểm danh; cần quyền event.attendance_edit để sửa");
+                }
+                beforeByUpdated.put(existing, EventServiceImpl.attendanceSnapshot(existing));
                 existing.setStatus(targetStatus);
                 existing.setEditReason(editReason);
                 existing.setCheckedBy(checker);
@@ -191,6 +217,13 @@ public class EventAttendanceCsvImportServiceImpl {
         }
         if (!attsToSave.isEmpty()) {
             attendanceRepository.saveAllAndFlush(attsToSave);
+        }
+        for (EventAttendance att : attsToSave) {
+            Map<String, Object> before = beforeByUpdated.get(att);
+            if (before != null || postCompletion) {
+                auditService.record(actor.id(), AuditAction.EVENT_ATTENDANCE_UPDATED, eventId, clubId,
+                        before, EventServiceImpl.attendanceSnapshot(att));
+            }
         }
 
         Map<String, Object> after = new LinkedHashMap<>();

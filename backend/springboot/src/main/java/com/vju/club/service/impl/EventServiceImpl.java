@@ -1422,7 +1422,7 @@ public class EventServiceImpl implements EventService {
         event.setEventType(code);
     }
 
-    private static Map<String, Object> attendanceSnapshot(EventAttendance attendance) {
+    static Map<String, Object> attendanceSnapshot(EventAttendance attendance) {
         Map<String, Object> values = new LinkedHashMap<>();
         values.put("userId", attendance.getUser().getId());
         values.put("status", attendance.getStatus());

@@ -65,6 +65,7 @@ function normalizeHeader(h: string): string {
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
+    .replace(/đ/g, "d") // NFD does not decompose "đ"
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 }
@@ -83,7 +84,7 @@ export function detectAttendanceCsvColumns(headers: string[]): CsvColumnMapping 
       emailIdx = idx;
     } else if (fullNameIdx === -1 && (norm.includes("ho ten") || norm.includes("ho va ten") || norm.includes("full name") || norm === "ten" || norm === "name")) {
       fullNameIdx = idx;
-    } else if (statusIdx === -1 && (norm.includes("trang thai") || norm.includes("diem danh") || norm.includes("status") || norm.includes("attendance"))) {
+    } else if (statusIdx === -1 && !norm.includes("thoi gian") && (norm.includes("trang thai") || norm.includes("diem danh") || norm.includes("status") || norm.includes("attendance"))) {
       statusIdx = idx;
     }
   });
@@ -91,27 +92,58 @@ export function detectAttendanceCsvColumns(headers: string[]): CsvColumnMapping 
   return { studentCodeIdx, emailIdx, fullNameIdx, statusIdx };
 }
 
-export function parseAttendanceStatusValue(raw?: string): AttendanceStatus {
+const NEGATION = /\b(khong|chua|not|no)\b/;
+const NEGATED_PRESENCE = /\b(khong|chua) (co mat|co phep|co ly do|tham gia|tham du|den|di|du|phep|xin phep|ly do)\b|\b(not|no) (present|attended|attend|show)\b|^(khong|chua|no)$/;
+const LATE = /\b(muon|tre|late)\b/;
+const EXCUSED = /\b(phep|excused)\b/;
+const ABSENT = /\b(vang|nghi|absent)\b|^(0|false)$/;
+const PRESENT = /\b(co mat|co di|tham gia|tham du|den|dung gio|present|attended)\b|^(co|x|1|yes|true)$/;
+
+/** Returns null when the value is not recognised, so an absentee is never silently marked present. */
+export function parseAttendanceStatusValue(raw?: string): AttendanceStatus | null {
   const norm = normalizeHeader(raw ?? "");
-  if (!norm) return "PRESENT";
-  if (norm === "late" || norm.includes("muon") || norm.includes("tre")) return "LATE";
-  if (norm === "excused" || norm.includes("co phep") || norm.includes("phep")) return "EXCUSED";
-  if (norm === "absent" || norm.includes("vang") || norm === "khong") return "ABSENT";
-  return "PRESENT";
+  if (!norm) return raw?.trim() ? null : "PRESENT";
+  if (NEGATION.test(norm)) {
+    if (LATE.test(norm)) return null;
+    return NEGATED_PRESENCE.test(norm) || /^(vang|nghi|absent)\b/.test(norm) ? "ABSENT" : null;
+  }
+  if (LATE.test(norm)) return "LATE";
+  if (EXCUSED.test(norm)) return "EXCUSED";
+  if (ABSENT.test(norm)) return "ABSENT";
+  if (PRESENT.test(norm)) return "PRESENT";
+  return null;
+}
+
+function toImportRow(cells: string[], mapping: CsvColumnMapping) {
+  const cell = (idx: number) => (idx >= 0 ? (cells[idx] ?? "").trim() || undefined : undefined);
+  return {
+    studentCode: cell(mapping.studentCodeIdx),
+    email: cell(mapping.emailIdx),
+    fullName: cell(mapping.fullNameIdx),
+    status: mapping.statusIdx >= 0 ? parseAttendanceStatusValue(cells[mapping.statusIdx]) : ("PRESENT" as const),
+  };
 }
 
 export function mapCsvRowsToAttendancePayload(
   rows: string[][],
   mapping: CsvColumnMapping,
 ): AttendanceImportRowInput[] {
-  return rows
-    .map((cells) => ({
-      studentCode: mapping.studentCodeIdx >= 0 ? (cells[mapping.studentCodeIdx] ?? "").trim() || undefined : undefined,
-      email: mapping.emailIdx >= 0 ? (cells[mapping.emailIdx] ?? "").trim() || undefined : undefined,
-      fullName: mapping.fullNameIdx >= 0 ? (cells[mapping.fullNameIdx] ?? "").trim() || undefined : undefined,
-      status: mapping.statusIdx >= 0 ? parseAttendanceStatusValue(cells[mapping.statusIdx]) : "PRESENT",
-    }))
-    .filter((r) => Boolean(r.studentCode || r.email));
+  return rows.flatMap((cells) => {
+    const { status, ...row } = toImportRow(cells, mapping);
+    return status && (row.studentCode || row.email) ? [{ ...row, status }] : [];
+  });
+}
+
+/** Rows naming a student whose status needs a human to correct the file. */
+export function findUnrecognizedStatusRows(
+  rows: string[][],
+  mapping: CsvColumnMapping,
+): { identifier: string; value: string }[] {
+  return rows.flatMap((cells) => {
+    const row = toImportRow(cells, mapping);
+    const identifier = row.studentCode || row.email;
+    return identifier && !row.status ? [{ identifier, value: cells[mapping.statusIdx] ?? "" }] : [];
+  });
 }
 
 export function buildAttendanceCsvTemplate(): string {
