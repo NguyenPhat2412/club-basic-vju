@@ -112,7 +112,7 @@ export function buildNavigationSections(params: {
                     label: "Sự kiện",
                     visible: canClubOps,
                   },
-                  mgmt("certificates", "Chứng nhận", canClubOps || hasAnyPerm(["certificate.view", "certificate.issue"])),
+                  mgmt("certificates", "Chứng nhận", hasAnyPerm(["certificate.view", "certificate.issue"])),
                 ],
               },
               {

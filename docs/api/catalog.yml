@@ -1538,7 +1538,7 @@ entries:
   backend: backend/springboot
   status: IMPLEMENTED
   authRequired: true
-  permission: certificate.view | certificate.issue | certificate.template | certificate.revoke | event.view
+  permission: certificate.view | certificate.issue | certificate.template | certificate.revoke
 - method: POST
   path: /api/v1/events/{eventId}/certificates/remind
   module: event
@@ -1587,7 +1587,7 @@ entries:
   backend: backend/springboot
   status: IMPLEMENTED
   authRequired: true
-  permission: certificate.view | certificate.issue | certificate.template | certificate.revoke | event.view | club.view
+  permission: certificate.view | certificate.issue | certificate.template | certificate.revoke
 - method: GET
   path: /api/v1/public/certificates/verify/{certificateCode}
   module: event

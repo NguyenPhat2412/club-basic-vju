@@ -356,7 +356,7 @@ export function DashboardView() {
         <DashboardApprovalQueueSection enabled={canViewTimeline} />
         <DashboardChartsSection canViewTimeline={canViewTimeline} managedClubs={visibleManagedClubs} />
 
-        {canViewTimeline && <ClubCertificatesOverviewSection mode="summary" />}
+        {canViewTimeline && (canAdminUsers || Boolean(dtnClubId && session.canClubWide("event.update", dtnClubId))) && <ClubCertificatesOverviewSection mode="summary" />}
 
         <DashboardActivitySection
           activeFeedTab={activeFeedTab}
