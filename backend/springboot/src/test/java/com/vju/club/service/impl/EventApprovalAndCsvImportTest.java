@@ -250,9 +250,7 @@ class EventApprovalAndCsvImportTest {
     void certificateListManagement_allowsDoanVjuOfficerCrossUnitAccess() {
         Actor dtnOfficer = new Actor(UUID.randomUUID());
         when(clubRepository.findByCodeIgnoreCase("DOANVJU")).thenReturn(Optional.of(dtnClub));
-        when(authorizationService.hasPermission(dtnOfficer, CertificateConstants.PERMISSION_VIEW, dtnClub.getId(), null)).thenReturn(false);
-        when(authorizationService.hasPermission(dtnOfficer, CertificateConstants.PERMISSION_ISSUE, dtnClub.getId(), null)).thenReturn(false);
-        when(authorizationService.hasPermission(dtnOfficer, EventConstants.PERMISSION_VIEW, dtnClub.getId(), null)).thenReturn(true);
+        when(authorizationService.hasPermission(dtnOfficer, CertificateConstants.PERMISSION_VIEW, dtnClub.getId(), null)).thenReturn(true);
         when(certificateRepository.findAllByOrderByIssuedAtDesc()).thenReturn(List.of());
 
         var res = certificateService.listManagement(dtnOfficer, null, null, null, null, null, 0, 10);

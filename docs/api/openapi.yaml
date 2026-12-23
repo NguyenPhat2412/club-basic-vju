@@ -6088,7 +6088,7 @@ paths:
       operationId: certificate.listForEvent
       summary: List e-certificates issued for an event
       tags: [Event]
-      x-permission: certificate.view | certificate.issue | certificate.template | certificate.revoke | event.view
+      x-permission: certificate.view | certificate.issue | certificate.template | certificate.revoke
       x-implementation-status: IMPLEMENTED
       parameters:
       - name: eventId
@@ -6239,7 +6239,7 @@ paths:
       operationId: certificate.managementList
       summary: List and summarize issued certificates across club or all 13 units
       tags: [Event]
-      x-permission: certificate.view | certificate.issue | certificate.template | certificate.revoke | event.view | club.view
+      x-permission: certificate.view | certificate.issue | certificate.template | certificate.revoke
       x-implementation-status: IMPLEMENTED
       responses:
         '200':

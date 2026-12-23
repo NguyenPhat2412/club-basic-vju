@@ -39,6 +39,8 @@ Web: `http://localhost:3001`, API: `http://localhost:8080/api/v1`.
 | `kiemnhiem.t@vju.club` | Ủy viên Đoàn kiêm Phó chủ nhiệm BIGHEART |
 | `student@vju.club` | Sinh viên chưa vào CLB |
 
+Hệ thống chỉ cho 15 lần đăng nhập mỗi phút. Bị trả 429 hoặc bị đẩy về trang đăng nhập khi đổi vai trò liên tục thì chờ một phút.
+
 ## 3. Test
 
 1. Gọi API trước cho từng vai trò: việc được làm phải trả 2xx, việc bị cấm phải trả 403. Thử cả CLB khác và ban khác.
