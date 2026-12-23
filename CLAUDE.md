@@ -5,14 +5,8 @@ Tệp này tóm tắt các ràng buộc kiến trúc bắt buộc và những đ
 ## 1. Các Lệnh Xác minh Bắt buộc Trước Khi Commit / Mở PR
 
 ```bash
-# 1. Cổng hợp đồng OpenAPI 3.1 + API Catalog + Controller Java (16/16 tests, < 1s)
-python3 -m unittest discover -s docs/api/tests -v
-
-# 2. Cổng Frontend: lint + typecheck + 36 unit tests (màu 60/30/10, <= 400 dòng/tệp, i18n, form)
-pnpm --dir frontend run lint && pnpm --dir frontend run typecheck && pnpm --dir frontend test
-
-# 3. Cổng Backend: unit + migration + concurrency + integration trên PostgreSQL 16 Testcontainers
-cd backend/springboot && ./mvnw test
+.claude/skills/kiem-tra/scripts/gates.sh            # hợp đồng API, lint, typecheck, test frontend
+.claude/skills/kiem-tra/scripts/gates.sh --backend  # thêm test backend trên PostgreSQL 16 Testcontainers
 ```
 
 ## 2. Ràng buộc Bất biến Không Được Vi phạm
@@ -30,7 +24,7 @@ cd backend/springboot && ./mvnw test
 4. **RBAC 3 Phạm vi & AOP Self-Invocation ([ADR-002](docs/decisions/ADR-002-three-scope-rbac-and-effective-permissions-view.md)):**
    - Mọi kiểm tra quyền đi qua `@RequirePermission` hoặc `PermissionAuthorizationService` (đọc view `effective_user_permissions`, thứ bậc `GLOBAL > CLUB > DEPARTMENT`).
    - **Gotcha:** `@RequirePermission` không chạy khi gọi nội bộ `this.otherMethod()` trong cùng một class Service, và tên tham số `clubId`/`departmentId` trong annotation phải trùng khớp tuyệt đối tên tham số method (được kiểm tra tự động bởi `RequirePermissionUsageTest`).
-5. **Toàn vẹn Lịch sử & CSDL (`Flyway V1..V29` — [ADR-004](docs/decisions/ADR-004-pessimistic-event-capacity-and-pii-anonymization.md)):**
+5. **Toàn vẹn Lịch sử & CSDL (Flyway — [ADR-004](docs/decisions/ADR-004-pessimistic-event-capacity-and-pii-anonymization.md)):**
    - Không bao giờ sửa tệp migration Flyway đã tồn tại; luôn tạo bản `V<tiếp_theo>__*.sql` mới (tránh dùng khối dollar-quote `$$` nếu bên trong có ký tự dễ đụng bộ phân tích placeholder của Flyway).
    - Không dùng `@Data` của Lombok trên JPA Entity (chỉ dùng `@Getter`/`@Setter`) để tránh lỗi lazy-loading vòng lặp.
    - Cộng tác viên (`CTV`) đăng ký sự kiện **không** được tạo `Membership` hay `user_roles`; tài khoản đã phát sinh lịch sử khi xóa phải ẩn danh PII (`UserAccountPurgeSupport`), không xóa cứng.
@@ -42,8 +36,16 @@ cd backend/springboot && ./mvnw test
 ## 3. Bản đồ Tài liệu Nhanh
 
 - Kiến trúc tổng thể & luồng thời gian thực: [`docs/archi/README.md`](docs/archi/README.md)
-- Sơ đồ ERD (`V1..V29`): [`docs/erd/README.md`](docs/erd/README.md)
-- Hồ sơ Quyết định Kiến trúc (`ADR-001`..`ADR-006`): [`docs/decisions/README.md`](docs/decisions/README.md)
-- Danh mục `156` REST API & STOMP WebSocket: [`docs/api/README.md`](docs/api/README.md)
+- Sơ đồ ERD (chưa có các bảng từ `V46` trở đi; bản đúng nhất là thư mục `db/migration`): [`docs/erd/README.md`](docs/erd/README.md)
+- Hồ sơ Quyết định Kiến trúc (`ADR-001`..`ADR-008`): [`docs/decisions/README.md`](docs/decisions/README.md)
+- REST API & STOMP WebSocket: [`docs/api/catalog.yml`](docs/api/catalog.yml) (đầy đủ), [`docs/api/README.md`](docs/api/README.md) (bảng tóm tắt, còn thiếu nhiều endpoint)
 - Schema & ràng buộc PostgreSQL: [`docs/database/README.md`](docs/database/README.md)
 - Triển khai Stagging/Production & Sao lưu: [`docs/deploy/README.md`](docs/deploy/README.md)
+- Nhu cầu của Đoàn và CLB: [`docs/feedback/`](docs/feedback/), [`docs/interview/`](docs/interview/). Backlog và bằng chứng QA: [`docs/baseline/`](docs/baseline/) (số liệu tại thời điểm viết, phải đối chiếu lại với code)
+
+## 4. Skill cho Agent (`.claude/skills/`)
+
+- `/kiem-tra`: chạy các cổng kiểm tra ở mục 1.
+- `/test-vai-tro`: dựng localhost với database tạm, có tài khoản cho từng vai trò.
+- `/doi-api`: danh sách nơi phải sửa khi thêm hoặc đổi API, database.
+- `/phat-hanh`: commit, PR, gộp, theo dõi triển khai. Chỉ chạy khi người dùng gọi.
