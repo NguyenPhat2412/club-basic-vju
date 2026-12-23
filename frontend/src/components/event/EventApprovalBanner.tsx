@@ -5,9 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Clock, MessageSquareWarning, Send, X } from "lucide-react";
 import { apiModel, type ClubEvent } from "@/lib/api";
 import { qk } from "@/lib/api/query-keys";
-import { isYouthUnionCode } from "@/lib/club/youth-union";
-import { useActiveUnit } from "@/hooks/useActiveUnit";
-import { useSession } from "@/hooks/useSession";
+import { useCanApproveEvents } from "@/hooks/useCanApproveEvents";
 import { describeError } from "@/components/shared/ListPage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,18 +27,11 @@ export function EventApprovalBanner({
   onError: (msg: string) => void;
 }) {
   const qc = useQueryClient();
-  const session = useSession();
-  const { units } = useActiveUnit();
   const [submitNote, setSubmitNote] = useState("");
   const [revisionOpen, setRevisionOpen] = useState(false);
   const [revisionNote, setRevisionNote] = useState("");
 
-  const canApprove =
-    session.hasGlobal("event.approve") ||
-    session.hasGlobal("event.update") ||
-    session.hasGlobal("club.update") ||
-    session.hasGlobal("user.view") ||
-    units.some((u) => isYouthUnionCode(u.clubCode) && u.isLeadership);
+  const canApprove = useCanApproveEvents();
 
   const invalidate = () => {
     void qc.invalidateQueries({ queryKey: qk.eventApprovalQueue() });

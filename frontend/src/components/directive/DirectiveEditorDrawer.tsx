@@ -46,6 +46,7 @@ export function DirectiveEditorDrawer({
   open,
   clubs,
   departments,
+  canIssue,
   campaignEvents,
   onClose,
   onSaved,
@@ -54,6 +55,8 @@ export function DirectiveEditorDrawer({
   open: boolean;
   clubs: Club[];
   departments: Department[];
+  /** False for officers who may only prepare drafts for the Standing Committee to issue. */
+  canIssue: boolean;
   campaignEvents: ClubEvent[];
   onClose: () => void;
   onSaved: (directive: YouthUnionDirective) => void;
@@ -61,6 +64,7 @@ export function DirectiveEditorDrawer({
 }) {
   const [draft, setDraft] = useState<Draft>(EMPTY);
   const [errors, setErrors] = useState<Partial<Record<keyof Draft, string>>>({});
+  const issueNow = canIssue && draft.issueImmediately;
   const targetableClubs = clubs.filter((c) => c.status === "ACTIVE" && !isYouthUnion(c));
 
   const createMutation = useMutation({
@@ -75,7 +79,7 @@ export function DirectiveEditorDrawer({
         academicTerm: draft.academicTerm.trim() || null,
         dueAt: new Date(`${draft.dueDate}T23:59:00`).toISOString(),
         targetClubIds: draft.targetClubIds,
-        issueImmediately: draft.issueImmediately,
+        issueImmediately: issueNow,
       }),
     onSuccess: (created) => {
       setDraft(EMPTY());
@@ -98,7 +102,7 @@ export function DirectiveEditorDrawer({
     const next: Partial<Record<keyof Draft, string>> = {};
     if (!draft.title.trim()) next.title = "Nhập tên kế hoạch chỉ đạo.";
     if (!draft.dueDate) next.dueDate = "Chọn hạn hoàn thành.";
-    if (draft.issueImmediately && draft.targetClubIds.length === 0) {
+    if (issueNow && draft.targetClubIds.length === 0) {
       next.targetClubIds = "Chọn ít nhất 1 CLB phụ trách để ban hành.";
     }
     setErrors(next);
@@ -119,7 +123,7 @@ export function DirectiveEditorDrawer({
       title="Lập kế hoạch chỉ đạo"
       icon={<FilePlus2 />}
       onSubmit={handleSubmit}
-      submitLabel={draft.issueImmediately ? "Ban hành & Giao CLB" : "Lưu bản nháp"}
+      submitLabel={issueNow ? "Ban hành & Giao CLB" : "Lưu bản nháp"}
       submitLoading={createMutation.isPending}
     >
       <FormField label="Tên kế hoạch" required error={errors.title} counter={{ value: draft.title, max: 200 }}>
@@ -228,7 +232,12 @@ export function DirectiveEditorDrawer({
         </div>
       </FormField>
 
-      <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-border bg-muted/30 px-3 py-2 text-xs text-foreground">
+      {!canIssue && (
+        <p className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
+          Kế hoạch được lưu thành bản nháp. Thường trực BCH Đoàn sẽ ban hành và giao cho các CLB.
+        </p>
+      )}
+      {canIssue && <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-border bg-muted/30 px-3 py-2 text-xs text-foreground">
         <input
           type="checkbox"
           checked={draft.issueImmediately}
@@ -236,7 +245,7 @@ export function DirectiveEditorDrawer({
           className="size-4 rounded border-border accent-primary"
         />
         <span className="font-medium">Ban hành ngay & gửi thông báo tới các CLB đã chọn</span>
-      </label>
+      </label>}
     </ModalShell>
   );
 }

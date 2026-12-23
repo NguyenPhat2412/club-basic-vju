@@ -44,6 +44,11 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class EventApprovalServiceImpl {
     private static final String DOAN_VJU_CODE = "DOANVJU";
+    private static final List<String> APPROVER_PERMISSIONS = List.of(
+            EventConstants.PERMISSION_UPDATE,
+            EventConstants.PERMISSION_CREATE,
+            "club.update",
+            EventConstants.PERMISSION_APPROVE);
 
     private final EventRepository eventRepository;
     private final ClubRepository clubRepository;
@@ -281,10 +286,8 @@ public class EventApprovalServiceImpl {
             return true;
         }
         return clubRepository.findByCodeIgnoreCase(DOAN_VJU_CODE)
-                .map(dtn -> authorizationService.hasPermission(actor, EventConstants.PERMISSION_UPDATE, dtn.getId(), null)
-                        || authorizationService.hasPermission(actor, EventConstants.PERMISSION_CREATE, dtn.getId(), null)
-                        || authorizationService.hasPermission(actor, "club.update", dtn.getId(), null)
-                        || authorizationService.hasPermission(actor, EventConstants.PERMISSION_APPROVE, dtn.getId(), null))
+                .map(dtn -> APPROVER_PERMISSIONS.stream()
+                        .anyMatch(key -> authorizationService.hasPermission(actor, key, dtn.getId(), null)))
                 .orElse(false);
     }
 
@@ -293,7 +296,8 @@ public class EventApprovalServiceImpl {
         if (dtn == null) {
             return;
         }
-        List<UUID> recipientIds = membershipRepository.findActiveUserIdsByClubId(dtn.getId());
+        List<UUID> recipientIds = membershipRepository.findActiveUserIdsWithClubPermission(
+                dtn.getId(), APPROVER_PERMISSIONS);
         for (UUID uid : recipientIds) {
             if (uid.equals(event.getSubmittedForApprovalBy())) {
                 continue;

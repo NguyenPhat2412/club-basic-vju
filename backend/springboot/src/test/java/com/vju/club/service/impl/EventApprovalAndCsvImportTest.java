@@ -131,7 +131,7 @@ class EventApprovalAndCsvImportTest {
         when(eventRepository.findWithRelationsById(draftEvent.getId())).thenReturn(Optional.of(draftEvent));
         when(eventRepository.saveAndFlush(any(Event.class))).thenAnswer(inv -> inv.getArgument(0));
         when(clubRepository.findByCodeIgnoreCase("DOANVJU")).thenReturn(Optional.of(dtnClub));
-        when(membershipRepository.findActiveUserIdsByClubId(dtnClub.getId())).thenReturn(List.of(dtnOfficer.id()));
+        when(membershipRepository.findActiveUserIdsWithClubPermission(eq(dtnClub.getId()), any())).thenReturn(List.of(dtnOfficer.id()));
         when(authorizationService.hasPermission(clubLeader, EventConstants.PERMISSION_UPDATE, club.getId(), null)).thenReturn(true);
         when(authorizationService.hasPermission(dtnOfficer, EventConstants.PERMISSION_UPDATE, dtnClub.getId(), null)).thenReturn(true);
 

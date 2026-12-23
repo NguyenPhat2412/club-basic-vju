@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowUpRight, Calendar, CheckCircle2, ClipboardCheck, MapPin, MessageSquareWarning, X } from "lucide-react";
 import { apiModel, type ClubEvent } from "@/lib/api";
 import { qk } from "@/lib/api/query-keys";
+import { useCanApproveEvents } from "@/hooks/useCanApproveEvents";
 import { describeError } from "@/components/shared/ListPage";
 import { CountBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -38,7 +39,8 @@ function DocumentLink({ url }: { url?: string | null }) {
   );
 }
 
-export function DashboardApprovalQueueSection({ enabled }: { enabled: boolean }) {
+export function DashboardApprovalQueueSection() {
+  const canApprove = useCanApproveEvents();
   const qc = useQueryClient();
   const [revisionEventId, setRevisionEventId] = useState<string | null>(null);
   const [revisionNote, setRevisionNote] = useState("");
@@ -47,7 +49,7 @@ export function DashboardApprovalQueueSection({ enabled }: { enabled: boolean })
   const queueQuery = useQuery({
     queryKey: qk.eventApprovalQueue("dashboard"),
     queryFn: () => apiModel.eventApprovalQueue(0, 10),
-    enabled,
+    enabled: canApprove,
     staleTime: 20_000,
   });
 
@@ -83,7 +85,7 @@ export function DashboardApprovalQueueSection({ enabled }: { enabled: boolean })
     onError: (err) => toast.error(describeError(err)),
   });
 
-  if (!enabled) return null;
+  if (!canApprove) return null;
 
   const items = queueQuery.data?.items ?? [];
   const total = queueQuery.data?.total ?? 0;
@@ -114,6 +116,8 @@ export function DashboardApprovalQueueSection({ enabled }: { enabled: boolean })
       <div className="p-4">
         {queueQuery.isPending ? (
           <p className="text-xs text-muted-foreground">Đang tải hàng đợi phê duyệt…</p>
+        ) : queueQuery.isError ? (
+          <p role="alert" className="text-xs text-destructive">{describeError(queueQuery.error)}</p>
         ) : items.length === 0 ? (
           <p className="rounded-lg border border-dashed border-border bg-muted/20 px-3 py-4 text-center text-xs text-muted-foreground">
             Hiện không có kế hoạch sự kiện nào đang chờ Đoàn phê duyệt.
