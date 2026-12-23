@@ -215,6 +215,17 @@ export const PHRASES_EN_V81: Record<string, string> = {
   'Trưởng các ban chuyên môn Đoàn Trường': 'Youth Union Department Heads',
   'Trưởng các ban chuyên môn — Đoàn Thanh niên Trường': 'Department Heads — Youth Union',
 
+  // P1 Operational Features (V84)
+  'Sự kiện nội bộ hoặc chưa công bố': 'Internal or unannounced event',
+  'Nhập CSV': 'Import CSV',
+  'Nhập hàng loạt thành viên từ CSV': 'Bulk Import Members from CSV',
+  'Tải file mẫu': 'Download Sample',
+  'Chọn file CSV': 'Choose CSV File',
+  'Ảnh hoá đơn / chứng từ': 'Receipt / Proof Image',
+  'Chọn ảnh hoá đơn': 'Upload Receipt Image',
+  'Xem ảnh hoá đơn': 'View Receipt Image',
+  'Xem ảnh chứng từ thu chi': 'Finance Receipt Preview',
+
   // CSV attendance import
   'Có trạng thái điểm danh không nhận diện được': 'Some attendance statuses were not recognised',
   'Sửa lại trong tệp (Có mặt, Đi muộn, Có phép hoặc Vắng) rồi chọn lại tệp, hoặc chọn đúng cột Trạng thái.':

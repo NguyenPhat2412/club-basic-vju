@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, BarChart3, CalendarRange, PieChart, TrendingUp } from "lucide-react";
 import { apiModel, type Club, type TimelineEventItem } from "@/lib/api";
+import { useActiveUnit } from "@/hooks/useActiveUnit";
 import { isYouthUnionCode } from "@/lib/club/youth-union";
 import { qk } from "@/lib/api/query-keys";
 import { Badge } from "@/components/ui/badge";
@@ -51,11 +52,13 @@ function summarizeEventStatuses(events: TimelineEventItem[]): DonutSegment[] {
 
 export function DashboardChartsSection({
   canViewTimeline,
-  primaryClub,
+  managedClubs,
 }: {
   canViewTimeline: boolean;
-  primaryClub?: Club;
+  managedClubs: Club[];
 }) {
+  const { activeUnit } = useActiveUnit();
+  const primaryClub = managedClubs.find((club) => club.id === activeUnit?.clubId) ?? managedClubs[0];
   const [barMode, setBarMode] = useState<"units" | "monthly">("units");
   const [donutMode, setDonutMode] = useState<"attendance" | "status">("attendance");
 

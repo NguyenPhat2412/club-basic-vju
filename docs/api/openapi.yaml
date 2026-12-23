@@ -5604,6 +5604,75 @@ paths:
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
         '409': {$ref: '#/components/responses/Conflict'}
+  /clubs/{clubId}/memberships/import:
+    post:
+      operationId: membership.importMembers
+      summary: Bulk import existing club members from CSV/Excel rows (by email or studentCode) with optional department assignment
+      tags: [Membership]
+      x-permission: member.add
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ImportMembersRequest'}
+      responses:
+        '200':
+          description: Bulk member import summary with per-row errors
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ImportMembersResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /events/conflicts:
+    get:
+      operationId: event.checkConflicts
+      summary: Check overlapping events by time, venue location, and campus zone before creating or approving an event
+      tags: [Event]
+      x-permission: event.create | event.update
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: startTime
+        in: query
+        required: true
+        schema: {type: string, format: date-time}
+      - name: endTime
+        in: query
+        required: true
+        schema: {type: string, format: date-time}
+      - name: location
+        in: query
+        required: false
+        schema: {type: string, maxLength: 255}
+      - name: campusZone
+        in: query
+        required: false
+        schema: {type: string, enum: [HOA_LAC, MY_DINH, BOTH, EXTERNAL, TBD]}
+      - name: excludeEventId
+        in: query
+        required: false
+        schema: {type: string, format: uuid}
+      - name: clubId
+        in: query
+        required: false
+        schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Conflicting venue and campus events
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/EventConflictCheckResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
   /events/discover:
     get:
       operationId: event.discover
@@ -8502,6 +8571,72 @@ paths:
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
         '409': {$ref: '#/components/responses/Conflict'}
+  /clubs/{clubId}/finance/receipts:
+    post:
+      tags: [Club Finance]
+      summary: Upload a receipt image (PNG, JPG, WEBP, GIF, max 5MB) for a club finance transaction
+      operationId: uploadClubFinanceReceipt
+      x-permission: finance.manage
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: {type: string, format: binary}
+      responses:
+        '201':
+          description: Uploaded receipt metadata
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/FinanceReceiptUploadResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '413': {$ref: '#/components/responses/BadRequest'}
+        '415': {$ref: '#/components/responses/BadRequest'}
+  /clubs/{clubId}/finance/{txId}/receipt:
+    get:
+      tags: [Club Finance]
+      summary: Download or preview the receipt image attached to a club finance transaction
+      operationId: downloadClubFinanceReceipt
+      x-permission: finance.view
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      - name: txId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Receipt image binary stream
+          content:
+            application/octet-stream:
+              schema: {type: string, format: binary}
+            image/png:
+              schema: {type: string, format: binary}
+            image/jpeg:
+              schema: {type: string, format: binary}
+            image/webp:
+              schema: {type: string, format: binary}
+            image/gif:
+              schema: {type: string, format: binary}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
   /clubs/{clubId}/finance/{txId}:
     delete:
       tags: [Club Finance]
@@ -9568,6 +9703,74 @@ components:
         approvedByName: {type: [string, 'null']}
         createdAt: {type: string, format: date-time}
         updatedAt: {type: [string, 'null'], format: date-time}
+        isCampaignContribution: {type: boolean}
+        hasReceiptFile: {type: boolean}
+        receiptFileName: {type: [string, 'null']}
+        receiptFileUrl: {type: [string, 'null']}
+    FinanceReceiptUploadResponse:
+      type: object
+      required: [receiptStorageKey, fileName, contentType, sizeBytes]
+      properties:
+        receiptStorageKey: {type: string}
+        fileName: {type: string}
+        contentType: {type: string}
+        sizeBytes: {type: integer, format: int64}
+    MemberImportRow:
+      type: object
+      properties:
+        email: {type: [string, 'null'], maxLength: 320}
+        studentCode: {type: [string, 'null'], maxLength: 64}
+        departmentName: {type: [string, 'null'], maxLength: 200}
+    ImportMembersRequest:
+      type: object
+      required: [rows]
+      properties:
+        rows:
+          type: array
+          minItems: 1
+          maxItems: 500
+          items: {$ref: '#/components/schemas/MemberImportRow'}
+        assignDepartmentIfMatched: {type: [boolean, 'null']}
+    ImportMemberError:
+      type: object
+      properties:
+        rowNumber: {type: integer}
+        identifier: {type: string}
+        code: {type: string}
+        message: {type: string}
+    ImportMembersResponse:
+      type: object
+      properties:
+        totalRows: {type: integer}
+        importedCount: {type: integer}
+        skippedCount: {type: integer}
+        departmentAssignedCount: {type: integer}
+        errors:
+          type: array
+          items: {$ref: '#/components/schemas/ImportMemberError'}
+    EventConflictItem:
+      type: object
+      properties:
+        eventId: {type: string, format: uuid}
+        title: {type: string}
+        clubId: {type: string, format: uuid}
+        clubCode: {type: string}
+        clubName: {type: string}
+        status: {type: [string, 'null']}
+        startTime: {type: string, format: date-time}
+        endTime: {type: string, format: date-time}
+        location: {type: [string, 'null']}
+        campusZone: {type: [string, 'null']}
+        conflictLevel: {type: string, enum: [EXACT_VENUE, SAME_CAMPUS_TIME]}
+        reason: {type: string}
+    EventConflictCheckResponse:
+      type: object
+      properties:
+        hasVenueConflict: {type: boolean}
+        totalConflicts: {type: integer}
+        conflicts:
+          type: array
+          items: {$ref: '#/components/schemas/EventConflictItem'}
     ClubFinanceSummaryResponse:
       type: object
       properties:
@@ -9589,6 +9792,10 @@ components:
         status: {type: [string, 'null'], enum: [PENDING, APPROVED, REJECTED, null]}
         note: {type: [string, 'null'], maxLength: 1000}
         receiptUrl: {type: [string, 'null'], maxLength: 500}
+        isCampaignContribution: {type: [boolean, 'null']}
+        receiptStorageKey: {type: [string, 'null'], maxLength: 512}
+        receiptFileName: {type: [string, 'null'], maxLength: 255}
+        receiptContentType: {type: [string, 'null'], maxLength: 100}
     UpdateFinanceStatusRequest:
       type: object
       required: [status]

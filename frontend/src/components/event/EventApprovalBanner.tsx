@@ -11,6 +11,7 @@ import { useSession } from "@/hooks/useSession";
 import { describeError } from "@/components/shared/ListPage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { EventConflictAlert } from "@/components/event/EventConflictAlert";
 
 export function EventApprovalBanner({
   clubId,
@@ -113,6 +114,14 @@ export function EventApprovalBanner({
             <p className="mt-0.5">{event.approvalNote}</p>
           </div>
         )}
+        <EventConflictAlert
+          startTime={event.startTime}
+          endTime={event.endTime}
+          location={event.location}
+          campusZone={event.campusZone}
+          excludeEventId={event.id}
+          clubId={clubId}
+        />
         <div className="flex flex-wrap items-center gap-2">
           <Input
             value={submitNote}
@@ -200,6 +209,15 @@ export function EventApprovalBanner({
           )}
         </div>
         {event.approvalNote && <p className="text-slate-600">Ghi chú CLB: {event.approvalNote}</p>}
+        <EventConflictAlert
+          startTime={event.startTime}
+          endTime={event.endTime}
+          location={event.location}
+          campusZone={event.campusZone}
+          excludeEventId={event.id}
+          clubId={clubId}
+          enabled={canApprove || canUpdate}
+        />
         {canApprove && revisionOpen && (
           <div className="flex flex-wrap items-center gap-2">
             <Input

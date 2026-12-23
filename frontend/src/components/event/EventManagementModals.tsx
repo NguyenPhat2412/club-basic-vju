@@ -9,6 +9,7 @@ import { ModalShell } from "@/components/shared/Overlays";
 import { describeError } from "@/components/shared/ListPage";
 import { Badge } from "@/components/ui/badge";
 import { FormField, Input, Select, Textarea } from "@/components/ui/input";
+import { EventConflictAlert } from "@/components/event/EventConflictAlert";
 import { EventCoverUploadField } from "@/components/event/EventCoverUploadField";
 import { EventFestivalCampaignFields } from "@/components/event/EventFestivalCampaignFields";
 import { EventPlanningFields } from "@/components/event/EventPlanningFields";
@@ -116,30 +117,14 @@ function UpsertEventModalForm({
   };
 
   const create = useMutation({
-    mutationFn: async () => {
-      const created = await apiModel.createEvent(clubId, toCreateEventPayload(form, trimmedTerm));
-      return syncEventCover(created);
-    },
-    onSuccess: (ev) => {
-      onSaved(ev, false);
-      onClose();
-    },
+    mutationFn: async () => syncEventCover(await apiModel.createEvent(clubId, toCreateEventPayload(form, trimmedTerm))),
+    onSuccess: (ev) => { onSaved(ev, false); onClose(); },
     onError: (e) => onError(describeError(e)),
   });
 
   const update = useMutation({
-    mutationFn: async () => {
-      const updated = await apiModel.updateEvent(
-        clubId,
-        editing!.id,
-        toCreateEventPayload(form, trimmedTerm, editing?.parentEventId, true),
-      );
-      return syncEventCover(updated);
-    },
-    onSuccess: (ev) => {
-      onSaved(ev, true);
-      onClose();
-    },
+    mutationFn: async () => syncEventCover(await apiModel.updateEvent(clubId, editing!.id, toCreateEventPayload(form, trimmedTerm, editing?.parentEventId, true))),
+    onSuccess: (ev) => { onSaved(ev, true); onClose(); },
     onError: (e) => onError(describeError(e)),
   });
 
@@ -309,6 +294,15 @@ function UpsertEventModalForm({
           </Select>
         </FormField>
       </div>
+      <EventConflictAlert
+        startTime={form.startTime}
+        endTime={form.endTime}
+        location={form.location}
+        campusZone={form.campusZone}
+        excludeEventId={editing?.id}
+        clubId={clubId}
+        enabled={!form.tentativeMode}
+      />
       <div className="grid items-start gap-4 sm:grid-cols-2">
         <FormField
           label="Học kỳ ĐRL"

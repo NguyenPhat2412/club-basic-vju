@@ -1,4 +1,4 @@
-import { api, cleanParams } from "@/lib/api/client";
+import { api, apiBlob, apiForm, cleanParams } from "@/lib/api/client";
 import { API_ROUTES } from "@/lib/api/routes";
 import type {
   ClubDuesCycle,
@@ -11,6 +11,7 @@ import type {
   CreateDuesCycleInput,
   CreateFinanceTransactionInput,
   DuesRemindResult,
+  FinanceReceiptUpload,
   FinanceTransactionStatus,
   FinanceTransactionType,
   UpdateFinanceStatusInput,
@@ -40,6 +41,15 @@ export const financePollApi = {
       method: "POST",
       body: JSON.stringify(body),
     }),
+
+  uploadClubFinanceReceipt: (clubId: string, file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return apiForm<FinanceReceiptUpload>(API_ROUTES.clubs.financeReceipts(clubId), form);
+  },
+
+  getClubFinanceReceiptBlob: (clubId: string, txId: string) =>
+    apiBlob(API_ROUTES.clubs.financeTxReceipt(clubId, txId)),
 
   updateClubFinanceStatus: (clubId: string, txId: string, body: UpdateFinanceStatusInput) =>
     api<ClubFinanceTransaction>(`/clubs/${clubId}/finance/${txId}/status`, {

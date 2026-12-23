@@ -124,4 +124,15 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
     List<Event> findAllForAnnualPlan(@Param("academicYear") String academicYear,
                                      @Param("clubId") UUID clubId,
                                      @Param("clubIds") Collection<UUID> clubIds);
+
+    @EntityGraph(attributePaths = {"club", "parentEvent"})
+    @Query("SELECT e FROM Event e WHERE e.club.status = com.vju.club.enums.ClubStatus.ACTIVE "
+            + "AND e.status <> com.vju.club.enums.EventStatus.CANCELLED "
+            + "AND e.startTime IS NOT NULL AND e.endTime IS NOT NULL "
+            + "AND e.startTime < :endTime AND e.endTime > :startTime "
+            + "AND (:excludeEventId IS NULL OR e.id <> :excludeEventId) "
+            + "ORDER BY e.startTime ASC, e.id ASC")
+    List<Event> findOverlappingActiveEvents(@Param("startTime") OffsetDateTime startTime,
+                                            @Param("endTime") OffsetDateTime endTime,
+                                            @Param("excludeEventId") UUID excludeEventId);
 }
