@@ -60,6 +60,10 @@ export function targetHrefForNotification(n: Notification): { href: string; labe
     return { href: n.referenceId ? `/clubs?clubId=${n.referenceId}` : "/clubs", label: "Xem câu lạc bộ" };
   }
   if (n.referenceType === "EVENT") {
+    // shortcut: matches the title set by EventApprovalServiceImpl, use a dedicated referenceType if that wording changes
+    if (n.title.startsWith("Đề xuất sự kiện chờ duyệt")) {
+      return { href: "/dashboard", label: "Mở hàng đợi phê duyệt" };
+    }
     return { href: "/events", label: "Xem sự kiện & đăng ký" };
   }
   if (n.referenceType === "TASK") {
