@@ -7,6 +7,8 @@ import com.vju.club.service.MembershipService;
 import com.vju.club.security.Actor;
 import com.vju.club.dto.response.PageResponse;
 import com.vju.club.enums.MembershipStatus;
+import com.vju.club.dto.MembershipImportDtos.ImportMembersRequest;
+import com.vju.club.dto.MembershipImportDtos.ImportMembersResponse;
 import com.vju.club.dto.request.CreateMembershipRequest;
 import com.vju.club.dto.response.MembershipResponse;
 import com.vju.club.dto.response.MyMembershipResponse;
@@ -59,6 +61,12 @@ public class MembershipController {
     public ResponseEntity<MembershipResponse> create(Actor actor, @PathVariable UUID clubId,
                                                       @Valid @RequestBody CreateMembershipRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(membershipService.create(actor, clubId, request));
+    }
+
+    @PostMapping(ApiPaths.MEMBERSHIPS_IMPORT_BY_CLUB)
+    public ImportMembersResponse importMembers(Actor actor, @PathVariable UUID clubId,
+                                               @Valid @RequestBody ImportMembersRequest request) {
+        return membershipService.importMembers(actor, clubId, request);
     }
     @PatchMapping(ApiPaths.MEMBERSHIP_BY_ID)
     public MembershipResponse update(Actor actor, @PathVariable UUID membershipId,

@@ -1,9 +1,12 @@
 "use client";
 
-import type { ComponentProps } from "react";
+import { type ComponentProps, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Building2, UsersRound } from "lucide-react";
+import { qk } from "@/lib/api/query-keys";
 import { cn } from "@/lib/utils";
 import { DepartmentsTab } from "@/components/department/DepartmentsTab";
+import { ClubMembersImportModal } from "@/components/management/ClubMembersImportModal";
 import { ClubMembersTab } from "@/components/management/ClubMembersTab";
 
 export type PersonnelSubTab = "members" | "departments";
@@ -29,6 +32,9 @@ export function ClubPersonnelTab({
   onError: (msg: string) => void;
   membersProps: ComponentProps<typeof ClubMembersTab>;
 }) {
+  const queryClient = useQueryClient();
+  const [importOpen, setImportOpen] = useState(false);
+
   const effectiveSubTab: PersonnelSubTab =
     subTab === "departments" && canViewDepartmentsTab
       ? "departments"
@@ -80,7 +86,20 @@ export function ClubPersonnelTab({
       {effectiveSubTab === "departments" ? (
         <DepartmentsTab clubId={clubId} isYouthUnion={isYouthUnion} onNotice={onNotice} onError={onError} />
       ) : (
-        <ClubMembersTab {...membersProps} />
+        <>
+          <ClubMembersTab {...membersProps} onOpenImport={() => setImportOpen(true)} />
+          <ClubMembersImportModal
+            clubId={clubId}
+            open={importOpen}
+            onClose={() => setImportOpen(false)}
+            onImported={(res) => {
+              onNotice(`Đã nhập ${res.importedCount} thành viên mới${res.departmentAssignedCount > 0 ? ` và phân ban cho ${res.departmentAssignedCount} lượt` : ""}.`);
+              onError("");
+              void queryClient.invalidateQueries({ queryKey: qk.clubMembers(clubId) });
+              void queryClient.invalidateQueries({ queryKey: qk.departments(clubId) });
+            }}
+          />
+        </>
       )}
     </div>
   );

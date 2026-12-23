@@ -91,6 +91,8 @@ export const qk = {
   mySupportTickets: key("my-support-tickets"),
   adminSupportTickets: key("admin-support-tickets"),
   supportTicketScreenshot: key("support-ticket-screenshot"),
+  eventConflicts: key("event-conflicts"),
+  clubFinanceReceipt: key("club-finance-receipt"),
   systemStatistics: key("system-statistics"),
   trainingPointsReport: key("training-points-report"),
   directives: key("directives"),

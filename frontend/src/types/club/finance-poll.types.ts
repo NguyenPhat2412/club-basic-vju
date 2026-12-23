@@ -37,6 +37,16 @@ export type ClubFinanceTransaction = {
   createdAt: string;
   updatedAt: string;
   isCampaignContribution?: boolean;
+  hasReceiptFile?: boolean;
+  receiptFileName?: string | null;
+  receiptFileUrl?: string | null;
+};
+
+export type FinanceReceiptUpload = {
+  receiptStorageKey: string;
+  fileName: string;
+  contentType: string;
+  sizeBytes: number;
 };
 
 export type ClubFinanceSummary = {
@@ -58,6 +68,9 @@ export type CreateFinanceTransactionInput = {
   note?: string | null;
   receiptUrl?: string | null;
   isCampaignContribution?: boolean;
+  receiptStorageKey?: string | null;
+  receiptFileName?: string | null;
+  receiptContentType?: string | null;
 };
 
 export type UpdateFinanceStatusInput = {

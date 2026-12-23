@@ -36,6 +36,27 @@ export type EventFeedbackSummary = {
   canSubmit?: boolean;
 };
 
+export type EventConflictItem = {
+  eventId: string;
+  title: string;
+  clubId: string;
+  clubCode: string;
+  clubName: string;
+  status: string | null;
+  startTime: string;
+  endTime: string;
+  location?: string | null;
+  campusZone?: string | null;
+  conflictLevel: 'EXACT_VENUE' | 'SAME_CAMPUS_TIME';
+  reason: string;
+};
+
+export type EventConflictCheckResponse = {
+  hasVenueConflict: boolean;
+  totalConflicts: number;
+  conflicts: EventConflictItem[];
+};
+
 export const eventsApi = {
   publicEvents: (offset = 0, limit = 10) =>
     api<Page<PublicEvent>>(`/public/events?${new URLSearchParams({ offset: String(offset), limit: String(limit) })}`),
@@ -43,6 +64,24 @@ export const eventsApi = {
     api<PublicEvent[]>(`/public/events/${eventId}/booths`),
   discoverEvents: (offset = 0, limit = 50) =>
     api<Page<PublicEvent>>(`${API_ROUTES.events.discover}?${cleanParams({ offset, limit })}`),
+  checkEventConflicts: (params: {
+    startTime: string;
+    endTime: string;
+    location?: string;
+    campusZone?: string;
+    excludeEventId?: string;
+    clubId?: string;
+  }) =>
+    api<EventConflictCheckResponse>(
+      `${API_ROUTES.events.conflicts}?${cleanParams({
+        startTime: params.startTime,
+        endTime: params.endTime,
+        location: params.location?.trim() || undefined,
+        campusZone: params.campusZone || undefined,
+        excludeEventId: params.excludeEventId || undefined,
+        clubId: params.clubId || undefined,
+      })}`
+    ),
   clubEvents: (clubId: string, q: { status?: string; departmentId?: string; offset?: number; limit?: number } = {}) =>
     api<Page<ClubEvent>>(
       `${API_ROUTES.clubs.events(clubId)}?${cleanParams({

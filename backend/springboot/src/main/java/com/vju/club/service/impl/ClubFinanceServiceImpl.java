@@ -1,9 +1,12 @@
 package com.vju.club.service.impl;
 
+import com.vju.club.common.ApiPaths;
+import com.vju.club.dto.record.UploadedFile;
 import com.vju.club.dto.request.CreateFinanceTransactionRequest;
 import com.vju.club.dto.request.UpdateFinanceStatusRequest;
 import com.vju.club.dto.response.ClubFinanceSummaryResponse;
 import com.vju.club.dto.response.ClubFinanceTransactionResponse;
+import com.vju.club.dto.response.FinanceReceiptUploadResponse;
 import com.vju.club.entity.Club;
 import com.vju.club.entity.ClubFinanceTransaction;
 import com.vju.club.entity.Event;
@@ -21,17 +24,23 @@ import com.vju.club.security.Actor;
 import com.vju.club.security.PermissionAuthorizationService;
 import com.vju.club.service.AuditService;
 import com.vju.club.service.ClubFinanceService;
+import com.vju.club.storage.DocumentStorage;
+import com.vju.club.storage.ImageUploads;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayInputStream;
 import java.net.URI;
 import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -39,6 +48,10 @@ import java.util.UUID;
 public class ClubFinanceServiceImpl implements ClubFinanceService {
     public static final String PERMISSION_VIEW = "finance.view";
     public static final String PERMISSION_MANAGE = "finance.manage";
+    private static final long MAX_RECEIPT_BYTES = 5L * 1024 * 1024;
+    private static final Set<String> ALLOWED_RECEIPT_TYPES = Set.of(
+            "image/png", "image/jpeg", "image/webp", "image/gif"
+    );
 
     private final ClubFinanceTransactionRepository transactionRepository;
     private final ClubRepository clubRepository;
@@ -46,8 +59,10 @@ public class ClubFinanceServiceImpl implements ClubFinanceService {
     private final UserRepository userRepository;
     private final PermissionAuthorizationService authorizationService;
     private final AuditService auditService;
-    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    @Autowired(required = false)
     private com.vju.club.repository.EventCoHostRepository eventCoHostRepository;
+    @Autowired(required = false)
+    private DocumentStorage documentStorage;
 
     @Override
     @Transactional(readOnly = true)
@@ -121,6 +136,9 @@ public class ClubFinanceServiceImpl implements ClubFinanceService {
         }
 
         String receiptUrl = normalizeReceiptUrl(request.receiptUrl());
+        String receiptStorageKey = sanitizeReceiptStorageKey(clubId, request.receiptStorageKey());
+        String receiptFileName = receiptStorageKey == null ? null : sanitizeReceiptFileName(request.receiptFileName());
+        String receiptContentType = receiptStorageKey == null ? null : sanitizeReceiptContentType(request.receiptContentType());
         Event event = resolveEvent(clubId, request.eventId());
         User recorder = userRepository.findById(actor.id())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "Không tìm thấy người ghi nhận."));
@@ -143,6 +161,9 @@ public class ClubFinanceServiceImpl implements ClubFinanceService {
         tx.setStatus(initialStatus);
         tx.setNote(blankToNull(request.note()));
         tx.setReceiptUrl(receiptUrl);
+        tx.setReceiptStorageKey(receiptStorageKey);
+        tx.setReceiptFileName(receiptFileName);
+        tx.setReceiptContentType(receiptContentType);
         tx.setRecordedBy(recorder);
         tx.setApprovedBy(initialStatus == FinanceTransactionStatus.APPROVED ? recorder : null);
         tx.setCampaignContribution(Boolean.TRUE.equals(request.isCampaignContribution())
@@ -152,6 +173,54 @@ public class ClubFinanceServiceImpl implements ClubFinanceService {
         ClubFinanceTransaction saved = transactionRepository.saveAndFlush(tx);
         auditService.record(actor.id(), AuditAction.CLUB_UPDATED, saved.getId(), clubId, null, snapshot(saved));
         return toResponse(saved);
+    }
+
+    @Override
+    public FinanceReceiptUploadResponse uploadReceipt(Actor actor, UUID clubId, MultipartFile file) {
+        authorizationService.require(actor, PERMISSION_MANAGE, clubId, null);
+        Club club = requireClub(clubId);
+        if (club.getStatus() != ClubStatus.ACTIVE) {
+            throw new ApiException(HttpStatus.CONFLICT, "CLUB_INACTIVE", "Câu lạc bộ đang ngừng hoạt động.");
+        }
+        if (documentStorage == null) {
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "STORAGE_UNAVAILABLE", "Hệ thống lưu trữ ảnh chưa sẵn sàng.");
+        }
+        if (file == null || file.isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "EMPTY_IMAGE", "Vui lòng chọn ảnh hoá đơn/chứng từ để tải lên.");
+        }
+        String rawName = file.getOriginalFilename();
+        String fallbackName = (rawName == null || rawName.isBlank()) ? "receipt.png" : rawName;
+        ImageUploads.ValidatedImage img = ImageUploads.read(
+                new UploadedFile(fallbackName, file::getInputStream),
+                MAX_RECEIPT_BYTES
+        );
+        String key = "finance/" + clubId + "/" + UUID.randomUUID() + img.extension();
+        documentStorage.put(key, new ByteArrayInputStream(img.bytes()), img.bytes().length, img.contentType());
+        String cleanName = sanitizeReceiptFileName(fallbackName);
+        if (cleanName == null) cleanName = "receipt" + img.extension();
+        return new FinanceReceiptUploadResponse(key, cleanName, img.contentType(), img.bytes().length);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public StoredReceipt openReceipt(Actor actor, UUID clubId, UUID txId) {
+        if (!authorizationService.hasPermission(actor, PERMISSION_VIEW, clubId, null)
+                && !authorizationService.hasPermission(actor, PERMISSION_MANAGE, clubId, null)) {
+            authorizationService.require(actor, PERMISSION_VIEW, clubId, null);
+        }
+        if (documentStorage == null) {
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "STORAGE_UNAVAILABLE", "Hệ thống lưu trữ ảnh chưa sẵn sàng.");
+        }
+        ClubFinanceTransaction tx = transactionRepository.findByIdAndClub_Id(txId, clubId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "FINANCE_TX_NOT_FOUND", "Không tìm thấy giao dịch thu chi."));
+        String key = tx.getReceiptStorageKey();
+        if (key == null || key.isBlank()) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "RECEIPT_NOT_FOUND", "Giao dịch này chưa có ảnh chứng từ đính kèm.");
+        }
+        DocumentStorage.StoredObject stored = documentStorage.open(key);
+        String fileName = tx.getReceiptFileName() != null ? tx.getReceiptFileName() : "receipt.png";
+        String contentType = tx.getReceiptContentType() != null ? tx.getReceiptContentType() : "image/png";
+        return new StoredReceipt(stored, fileName, contentType);
     }
 
     @Override
@@ -247,7 +316,46 @@ public class ClubFinanceServiceImpl implements ClubFinanceService {
         return stripped.isEmpty() ? null : stripped;
     }
 
+    public static String sanitizeReceiptStorageKey(UUID clubId, String raw) {
+        if (raw == null || raw.isBlank()) return null;
+        String trimmed = raw.trim();
+        String expectedPrefix = "finance/" + clubId + "/";
+        if (trimmed.length() > 512
+                || !trimmed.startsWith(expectedPrefix)
+                || trimmed.contains("..")
+                || trimmed.contains("\\")
+                || trimmed.chars().anyMatch(c -> c < 0x20 || c == 0x7F || Character.isWhitespace(c))) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_RECEIPT_KEY",
+                    "Mã ảnh chứng từ không hợp lệ hoặc không thuộc câu lạc bộ này.");
+        }
+        String suffix = trimmed.substring(expectedPrefix.length());
+        if (suffix.isEmpty() || suffix.contains("/")) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_RECEIPT_KEY", "Mã ảnh chứng từ không hợp lệ.");
+        }
+        return trimmed;
+    }
+
+    private static String sanitizeReceiptFileName(String raw) {
+        if (raw == null || raw.isBlank()) return null;
+        String cleaned = raw.replace('\\', '/');
+        int slash = cleaned.lastIndexOf('/');
+        if (slash >= 0) cleaned = cleaned.substring(slash + 1);
+        cleaned = cleaned.replaceAll("[\\x00-\\x1F\\x7F]", "").trim();
+        if (cleaned.isEmpty()) return null;
+        return cleaned.length() > 255 ? cleaned.substring(0, 255) : cleaned;
+    }
+
+    private static String sanitizeReceiptContentType(String raw) {
+        if (raw == null || raw.isBlank()) return "image/png";
+        String lower = raw.trim().toLowerCase(Locale.ROOT);
+        if (!ALLOWED_RECEIPT_TYPES.contains(lower)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "UNSUPPORTED_IMAGE_TYPE", "Định dạng ảnh chứng từ không hợp lệ.");
+        }
+        return lower;
+    }
+
     private ClubFinanceTransactionResponse toResponse(ClubFinanceTransaction tx) {
+        boolean hasReceiptFile = tx.getReceiptStorageKey() != null && !tx.getReceiptStorageKey().isBlank();
         return new ClubFinanceTransactionResponse(
                 tx.getId(),
                 tx.getClub().getId(),
@@ -267,7 +375,10 @@ public class ClubFinanceServiceImpl implements ClubFinanceService {
                 tx.getApprovedBy() != null ? tx.getApprovedBy().getFullName() : null,
                 tx.getCreatedAt(),
                 tx.getUpdatedAt(),
-                tx.isCampaignContribution()
+                tx.isCampaignContribution(),
+                hasReceiptFile,
+                hasReceiptFile ? tx.getReceiptFileName() : null,
+                hasReceiptFile ? ApiPaths.API_V1 + "/clubs/" + tx.getClub().getId() + "/finance/" + tx.getId() + "/receipt" : null
         );
     }
 

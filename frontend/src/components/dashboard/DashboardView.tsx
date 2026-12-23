@@ -354,7 +354,7 @@ export function DashboardView() {
         <UpcomingInterviewsBanner applications={myAppsList} nowMs={now} />
 
         <DashboardApprovalQueueSection enabled={canViewTimeline} />
-        <DashboardChartsSection canViewTimeline={canViewTimeline} primaryClub={visibleManagedClubs[0]} />
+        <DashboardChartsSection canViewTimeline={canViewTimeline} managedClubs={visibleManagedClubs} />
 
         {canViewTimeline && <ClubCertificatesOverviewSection mode="summary" />}
 

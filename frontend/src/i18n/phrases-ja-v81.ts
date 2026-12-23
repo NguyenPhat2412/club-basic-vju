@@ -213,6 +213,17 @@ export const PHRASES_JA_V81: Record<string, string> = {
   'Trưởng các ban chuyên môn Đoàn Trường': '青年団 専門部長',
   'Trưởng các ban chuyên môn — Đoàn Thanh niên Trường': '専門部長 — 大学青年団',
 
+  // P1 Operational Features (V84)
+  'Sự kiện nội bộ hoặc chưa công bố': '内部または未公開のイベント',
+  'Nhập CSV': 'CSV一括登録',
+  'Nhập hàng loạt thành viên từ CSV': 'CSVから部員を一括登録',
+  'Tải file mẫu': 'テンプレート取得',
+  'Chọn file CSV': 'CSVファイル選択',
+  'Ảnh hoá đơn / chứng từ': '領収書・証憑画像',
+  'Chọn ảnh hoá đơn': '領収書画像を選択',
+  'Xem ảnh hoá đơn': '領収書画像を見る',
+  'Xem ảnh chứng từ thu chi': '収支領収書プレビュー',
+
   // CSV attendance import
   'Có trạng thái điểm danh không nhận diện được': '認識できない出欠ステータスがあります',
   'Sửa lại trong tệp (Có mặt, Đi muộn, Có phép hoặc Vắng) rồi chọn lại tệp, hoặc chọn đúng cột Trạng thái.':

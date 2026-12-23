@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Wallet } from "lucide-react";
+import { ImagePlus, Trash2, Wallet } from "lucide-react";
 import { financePollApi } from "@/api/club/finance-poll.api";
 import { describeError } from "@/components/shared/ListPage";
 import { ModalShell } from "@/components/shared/Overlays";
+import { Button } from "@/components/ui/button";
 import { FormField, Input, Select, Textarea } from "@/components/ui/input";
+import { validateSupportScreenshotFile } from "@/components/support/support-screenshot";
 import { safeExternalHref } from "@/lib/utils";
 import {
   FINANCE_CATEGORY_LABELS,
@@ -58,10 +60,38 @@ export function ClubFinanceCreateModal({
 }) {
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [errors, setErrors] = useState<Partial<Record<keyof Draft, string>>>({});
+  const [receiptFile, setReceiptFile] = useState<File | null>(null);
+  const [receiptError, setReceiptError] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const receiptPreviewUrl = useMemo(
+    () => (receiptFile ? URL.createObjectURL(receiptFile) : null),
+    [receiptFile],
+  );
+  useEffect(() => () => { if (receiptPreviewUrl) URL.revokeObjectURL(receiptPreviewUrl); }, [receiptPreviewUrl]);
+
+  const attachReceipt = (file: File | null) => {
+    if (!file) return;
+    const err = validateSupportScreenshotFile(file);
+    if (err) { setReceiptError(err); return; }
+    setReceiptError(null);
+    setReceiptFile(file);
+  };
 
   const createMutation = useMutation({
-    mutationFn: () =>
-      financePollApi.createClubFinanceTransaction(clubId, {
+    mutationFn: async () => {
+      let receiptPayload:
+        | { receiptStorageKey: string; receiptFileName: string; receiptContentType: string }
+        | undefined;
+      if (receiptFile) {
+        const uploaded = await financePollApi.uploadClubFinanceReceipt(clubId, receiptFile);
+        receiptPayload = {
+          receiptStorageKey: uploaded.receiptStorageKey,
+          receiptFileName: uploaded.fileName,
+          receiptContentType: uploaded.contentType,
+        };
+      }
+      return financePollApi.createClubFinanceTransaction(clubId, {
         txType: draft.txType,
         category: draft.category,
         title: draft.title.trim(),
@@ -72,10 +102,14 @@ export function ClubFinanceCreateModal({
         receiptUrl: draft.receiptUrl.trim() || null,
         note: draft.note.trim() || null,
         isCampaignContribution: draft.txType === "INCOME" && Boolean(draft.eventId) && draft.isCampaignContribution,
-      }),
+        ...receiptPayload,
+      });
+    },
     onSuccess: () => {
       setDraft(EMPTY_DRAFT());
       setErrors({});
+      setReceiptFile(null);
+      setReceiptError(null);
       onCreated();
     },
     onError: (err) => onError?.(describeError(err)),
@@ -84,6 +118,8 @@ export function ClubFinanceCreateModal({
   const handleClose = () => {
     setDraft(EMPTY_DRAFT());
     setErrors({});
+    setReceiptFile(null);
+    setReceiptError(null);
     onClose();
   };
 
@@ -198,6 +234,44 @@ export function ClubFinanceCreateModal({
           <span className="font-medium">Gây quỹ chiến dịch (tự động cộng vào tổng gây quỹ chiến dịch cha của Đoàn)</span>
         </label>
       )}
+
+      <FormField label="Ảnh hoá đơn / chứng từ" optional hint="Tải ảnh PNG, JPG, WEBP hoặc GIF (tối đa 5 MB)." error={receiptError ?? undefined}>
+        <div className="space-y-2">
+          <div className="flex items-center gap-2">
+            <Button type="button" variant="outline" size="sm" onClick={() => fileRef.current?.click()}>
+              <ImagePlus size={13} /> Chọn ảnh hoá đơn
+            </Button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              className="hidden"
+              onChange={(e) => {
+                attachReceipt(e.target.files?.[0] ?? null);
+                e.target.value = "";
+              }}
+            />
+          </div>
+          {receiptFile && receiptPreviewUrl && (
+            <div className="flex items-center gap-2.5 rounded-xl border border-border bg-secondary/40 p-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={receiptPreviewUrl} alt={receiptFile.name} className="size-12 shrink-0 rounded-lg border border-border object-cover" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-semibold text-foreground" data-no-i18n="true">{receiptFile.name}</p>
+                <p className="text-[11px] text-muted-foreground">{(receiptFile.size / 1024).toFixed(0)} KB</p>
+              </div>
+              <button
+                type="button"
+                aria-label="Xoá ảnh hoá đơn"
+                onClick={() => setReceiptFile(null)}
+                className="grid size-7 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+              >
+                <Trash2 size={14} />
+              </button>
+            </div>
+          )}
+        </div>
+      </FormField>
 
       <FormField label="Link chứng từ / hoá đơn" optional error={errors.receiptUrl}>
         <Input
