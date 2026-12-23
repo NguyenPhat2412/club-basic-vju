@@ -353,7 +353,7 @@ export function DashboardView() {
 
         <UpcomingInterviewsBanner applications={myAppsList} nowMs={now} />
 
-        <DashboardApprovalQueueSection enabled={canViewTimeline} />
+        {canViewTimeline && <DashboardApprovalQueueSection />}
         <DashboardChartsSection canViewTimeline={canViewTimeline} managedClubs={visibleManagedClubs} />
 
         {canViewTimeline && (canAdminUsers || Boolean(dtnClubId && session.canClubWide("event.update", dtnClubId))) && <ClubCertificatesOverviewSection mode="summary" />}

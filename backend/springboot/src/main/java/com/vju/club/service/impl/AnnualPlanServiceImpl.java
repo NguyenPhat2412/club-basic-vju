@@ -391,11 +391,11 @@ public class AnnualPlanServiceImpl {
         );
     }
 
+    /** Other clubs' drafts and budgets are for Youth Union officers; event.view and club.view belong to every member. */
     private boolean isCrossUnitViewer(Actor actor) {
-        return youthUnionAuth.hasYouthUnionPermission(actor, EventConstants.PERMISSION_VIEW)
-                || youthUnionAuth.hasYouthUnionPermission(actor, EventConstants.PERMISSION_UPDATE)
-                || youthUnionAuth.hasYouthUnionPermission(actor, EventConstants.PERMISSION_APPROVE)
-                || youthUnionAuth.hasYouthUnionPermission(actor, "club.view");
+        return youthUnionAuth.hasYouthUnionPermission(actor, EventConstants.PERMISSION_UPDATE)
+                || youthUnionAuth.hasYouthUnionPermission(actor, EventConstants.PERMISSION_CREATE)
+                || youthUnionAuth.hasYouthUnionPermission(actor, EventConstants.PERMISSION_APPROVE);
     }
 
     private Set<UUID> collectPermittedClubIds(Actor actor) {

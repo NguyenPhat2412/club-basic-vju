@@ -83,3 +83,14 @@ test("AppShell drops WorkspaceTabBar and all new/edited Phase 1 files stay stric
     assert.ok(lines < 400, `${rel} has ${lines} lines (must be < 400)`);
   }
 });
+
+test("Youth Union approval controls follow the club-wide permission the server checks", () => {
+  const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), "src", rel), "utf8");
+  const hook = read("hooks/useCanApproveEvents.ts");
+  assert.match(hook, /canClubWide\(/);
+  assert.doesNotMatch(hook, /canInClub\(/, "department heads must not be treated as approvers");
+  for (const rel of ["components/event/EventApprovalBanner.tsx", "components/dashboard/DashboardApprovalQueueSection.tsx"]) {
+    assert.match(read(rel), /useCanApproveEvents\(\)/, rel);
+  }
+  assert.match(read("components/directive/DirectiveEditorDrawer.tsx"), /issueImmediately: issueNow/);
+});
