@@ -54,3 +54,12 @@ test("V84 P1 frontend modules stay strictly <= 400 lines and translate cleanly i
     assert.notEqual(translateUiText(phrase, "ja"), phrase);
   }
 });
+
+test("V84 approval queue shows venue conflicts to Youth Union officers before they approve", () => {
+  const queue = fs.readFileSync(
+    path.join(process.cwd(), "src/components/dashboard/DashboardApprovalQueueSection.tsx"),
+    "utf8",
+  );
+  assert.match(queue, /<EventConflictAlert/);
+  assert.doesNotMatch(queue, /management\?tab=events&clubId=/, "officers cannot open another club's workspace");
+});
