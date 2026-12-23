@@ -36,6 +36,7 @@ import { EventAttendanceDrawer } from "@/components/event/EventAttendanceDrawer"
 import { buildEventRowActions, EventLifecycleConfirmModal, EventLifecycleIntent } from "@/components/event/EventLifecycleModal";
 import { EventsGanttView } from "@/components/event/EventsGanttView";
 import { QuickMeetingModal } from "@/components/event/QuickMeetingModal";
+import { eventDepartmentScope } from "@/utils/event/event-departments";
 
 export function EventsTab({
   clubId,
@@ -85,7 +86,10 @@ export function EventsTab({
       ));
 
   const canCreate = session.canInClub("event.create", clubId);
-  const canUpdateEvent = (ev: ClubEvent) => session.canInDepartment("event.update", clubId, ev.departmentId);
+  const formScope = eventDepartmentScope(session, editing ? "event.update" : "event.create", clubId, departments);
+  const newEventForm = () => ({ ...defaultNewEventForm(), departmentId: formScope.allowClubWide ? "" : formScope.departments[0].id });
+  const canUpdateEvent = (ev: ClubEvent) =>
+    ev.departmentId ? session.canInDepartment("event.update", clubId, ev.departmentId) : session.canClubWide("event.update", clubId);
   const hasClientFilter = Boolean(search.trim() || typeFilter);
   const queryOffset = hasClientFilter ? 0 : offset;
   const queryLimit = hasClientFilter ? 100 : limit;
@@ -236,7 +240,7 @@ export function EventsTab({
           {!canViewGantt && canCreate && (
             <div className="ml-auto flex items-center gap-1.5 sm:hidden">
               <Button size="sm" variant="outline" onClick={() => setQuickMeetingOpen(true)} title="Tạo nhanh buổi họp nội bộ & mở QR" className="h-8 px-2.5"><QrCode size={14} /> Họp nhanh</Button>
-              <Button size="sm" onClick={() => { setCreating(true); setForm(defaultNewEventForm()); }} title="Tạo sự kiện mới" className="h-8 px-2.5"><Plus size={14} /> Tạo mới</Button>
+              <Button size="sm" onClick={() => { setCreating(true); setForm(newEventForm()); }} title="Tạo sự kiện mới" className="h-8 px-2.5"><Plus size={14} /> Tạo mới</Button>
             </div>
           )}
           </div>
@@ -254,7 +258,7 @@ export function EventsTab({
             />
           )}
           {canCreate && <Button size="sm" variant="outline" onClick={() => setQuickMeetingOpen(true)} title="Tạo nhanh buổi họp nội bộ & mở QR" className="h-8 px-2.5"><QrCode size={14} /> Họp nhanh</Button>}
-          {canCreate && <Button size="sm" onClick={() => { setCreating(true); setForm(defaultNewEventForm()); }} title="Tạo sự kiện mới" className="h-8 px-2.5"><Plus size={14} /> Tạo mới</Button>}
+          {canCreate && <Button size="sm" onClick={() => { setCreating(true); setForm(newEventForm()); }} title="Tạo sự kiện mới" className="h-8 px-2.5"><Plus size={14} /> Tạo mới</Button>}
         </div>
       </div>
 
@@ -282,7 +286,7 @@ export function EventsTab({
           icon={<Calendar />}
           title={hasFilters ? "Không có sự kiện khớp bộ lọc" : "Chưa có sự kiện hoặc lịch sinh hoạt"}
           actionLabel={hasFilters ? "Xoá bộ lọc" : canCreate ? "Tạo sự kiện đầu tiên" : undefined}
-          onAction={hasFilters ? resetFilters : canCreate ? () => { setCreating(true); setForm(defaultNewEventForm()); } : undefined}
+          onAction={hasFilters ? resetFilters : canCreate ? () => { setCreating(true); setForm(newEventForm()); } : undefined}
         />
       ) : (
         <>
@@ -332,7 +336,7 @@ export function EventsTab({
       )}
 
       <QuickMeetingModal
-        clubId={clubId} open={quickMeetingOpen} canOpenDirectly={canOpenDirectly} departments={departments}
+        clubId={clubId} open={quickMeetingOpen} canOpenDirectly={canOpenDirectly} {...formScope}
         onClose={() => setQuickMeetingOpen(false)}
         onCreated={(created) => {
           onNotice(created.status === "OPEN_REGISTRATION" ? `Đã tạo nhanh buổi họp "${created.title}" — sẵn sàng điểm danh QR.` : `Đã tạo lịch sinh hoạt "${created.title}" (chờ Đoàn duyệt trước khi mở QR).`);
@@ -341,11 +345,11 @@ export function EventsTab({
         onError={onError}
       />
       <UpsertEventModal
-        clubId={clubId} canOpenDirectly={canOpenDirectly} creating={creating} editing={editing} form={form} setForm={setForm} departments={departments} activityTypes={activityTypes}
+        clubId={clubId} canOpenDirectly={canOpenDirectly} creating={creating} editing={editing} form={form} setForm={setForm} {...formScope} activityTypes={activityTypes}
         onClose={() => { setCreating(false); setEditing(null); }}
         onSaved={(ev, isEdit) => {
           onNotice(isEdit ? `Đã cập nhật sự kiện "${ev.title}".` : `Đã tạo sự kiện "${ev.title}".`);
-          onError(""); if (!isEdit) setForm(defaultNewEventForm()); if (selected?.id === ev.id) setSelected(ev); refresh();
+          onError(""); if (!isEdit) setForm(newEventForm()); if (selected?.id === ev.id) setSelected(ev); refresh();
         }}
         onError={onError}
       />

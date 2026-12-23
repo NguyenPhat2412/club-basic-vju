@@ -7,6 +7,7 @@ import { apiModel, ClubEvent, Department } from "@/lib/api";
 import { qk } from "@/lib/api/query-keys";
 import { useCanApproveEvents } from "@/hooks/useCanApproveEvents";
 import { useSession } from "@/hooks/useSession";
+import { eventDepartmentScope } from "@/utils/event/event-departments";
 import { Pagination } from "@/components/shared/Pagination";
 import { EmptyState, ErrorState, LoadingRows } from "@/components/shared/States";
 import { describeError } from "@/components/shared/ListPage";
@@ -342,7 +343,7 @@ export function AnnualPlanTab({
         editing={editing}
         form={form}
         setForm={setForm}
-        departments={departments}
+        {...eventDepartmentScope(session, editing ? "event.update" : "event.create", editing?.clubId ?? clubId, departments)}
         activityTypes={activityTypesQuery.data?.items ?? []}
         onClose={() => {
           setCreating(false);
