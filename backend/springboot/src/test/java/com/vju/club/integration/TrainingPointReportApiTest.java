@@ -117,6 +117,42 @@ class TrainingPointReportApiTest extends ApiIntegrationTest {
     }
 
     @Test
+    void departmentOfficerOnlySeesAttendanceOfOwnDepartmentEvents() throws Exception {
+        UUID deputy = user("deputy@vju.ac.vn");
+        membership(deputy, clubA);
+        grant(deputy, "event.attendance", "DEPARTMENT", null, depA1);
+        String deputyToken = token(deputy);
+        UUID own = createStudent("own@vju.ac.vn", "Own Dept", "23010011");
+        UUID other = createStudent("other@vju.ac.vn", "Other Dept", "23010012");
+        UUID elsewhere = createStudent("clubb@vju.ac.vn", "Club B", "23010013");
+        OffsetDateTime start = OffsetDateTime.of(2026, 10, 10, 9, 0, 0, 0, ZoneOffset.UTC);
+        UUID ownEvent = insertEvent(clubA, "Own", "COMPLETED", "2026-1", start, start.plusHours(1), null, null);
+        UUID otherEvent = insertEvent(clubA, "Other", "COMPLETED", "2026-1", start, start.plusHours(1), null, null);
+        UUID clubWideEvent = insertEvent(clubA, "Club-wide", "COMPLETED", "2026-1", start, start.plusHours(1), null, null);
+        UUID clubBEvent = insertEvent(clubB, "B", "COMPLETED", "2026-1", start, start.plusHours(1), null, null);
+        db.update("UPDATE events SET department_id = ? WHERE id = ?", depA1, ownEvent);
+        db.update("UPDATE events SET department_id = ? WHERE id = ?", depA2, otherEvent);
+        markAttendance(ownEvent, own, "PRESENT");
+        markAttendance(otherEvent, other, "PRESENT");
+        markAttendance(clubWideEvent, other, "PRESENT");
+        markAttendance(clubBEvent, elsewhere, "PRESENT");
+
+        for (JsonNode report : List.of(
+                call(get(REPORT_PATH), deputyToken, null, 200),
+                call(get(REPORT_PATH).param("clubId", clubA.toString()), deputyToken, null, 200))) {
+            assertThat(report.path("items").findValuesAsText("email")).containsExactly("own@vju.ac.vn");
+        }
+
+        // Also a club-wide officer elsewhere: all of club B, still only the own department in club A
+        membership(deputy, clubB);
+        grant(deputy, "event.attendance", "CLUB", clubB, null);
+        assertThat(call(get(REPORT_PATH), deputyToken, null, 200).path("items").findValuesAsText("email"))
+                .containsExactlyInAnyOrder("own@vju.ac.vn", "clubb@vju.ac.vn");
+        assertThat(call(get(REPORT_PATH).param("clubId", clubA.toString()), deputyToken, null, 200)
+                .path("items").findValuesAsText("email")).containsExactly("own@vju.ac.vn");
+    }
+
+    @Test
     void allowsTier1AndTier2DoanVjuCrossUnitAccessAcrossReportAndTimeline() throws Exception {
         UUID doanVju = club("DOANVJU");
         UUID doanVjuOfficer = user("bch.doan@vju.ac.vn");

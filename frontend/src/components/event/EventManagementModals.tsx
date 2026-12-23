@@ -55,6 +55,8 @@ type UpsertEventModalProps = {
   clubId: string;
   /** False for club officers: their events must go through the Youth Union approval queue. */
   canOpenDirectly: boolean;
+  /** False for department officers: they may only pick one of the listed departments. */
+  allowClubWide: boolean;
   creating: boolean;
   editing: ClubEvent | null;
   form: EventFormValues;
@@ -75,6 +77,7 @@ export function UpsertEventModal(props: UpsertEventModalProps) {
 function UpsertEventModalForm({
   clubId,
   canOpenDirectly,
+  allowClubWide,
   editing,
   form,
   setForm,
@@ -229,7 +232,7 @@ function UpsertEventModalForm({
         </FormField>
         <FormField label="Ban phụ trách">
           <Select value={form.departmentId} onChange={(e) => setForm((f) => ({ ...f, departmentId: e.target.value }))}>
-            <option value="">Toàn câu lạc bộ</option>
+            {allowClubWide && <option value="">Toàn câu lạc bộ</option>}
             {departments.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.name}

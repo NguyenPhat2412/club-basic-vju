@@ -76,9 +76,16 @@ public class TrainingPointReportServiceImpl implements TrainingPointReportServic
                         && (OFFICER_KEYS.contains(row.getPermissionKey()) || UserConstants.PERMISSION_VIEW.equals(row.getPermissionKey()))
         );
         Set<UUID> permittedClubIds = new LinkedHashSet<>();
+        Set<UUID> clubWideIds = new LinkedHashSet<>();
+        Set<UUID> departmentIds = new LinkedHashSet<>();
         for (UserPermissionRepository.EffectivePermissionRow row : effective) {
             if (OFFICER_KEYS.contains(row.getPermissionKey()) && row.getClubId() != null) {
                 permittedClubIds.add(row.getClubId());
+                if ("DEPARTMENT".equals(row.getScope())) {
+                    departmentIds.add(row.getDepartmentId());
+                } else {
+                    clubWideIds.add(row.getClubId());
+                }
             }
         }
         boolean isDoanVjuOfficer = clubRepository.findByCodeIgnoreCase(DOAN_VJU_CODE)
@@ -147,6 +154,13 @@ public class TrainingPointReportServiceImpl implements TrainingPointReportServic
         if (scopedClubIds != null) {
             sql.append(" AND e.club_id IN (:scopedClubIds)");
         }
+        // Department officers only see attendance of their own department's events.
+        boolean limitToDepartments = !crossUnitAccess && !clubWideIds.containsAll(scopedClubIds);
+        if (limitToDepartments) {
+            sql.append(clubWideIds.isEmpty()
+                    ? " AND e.department_id IN (:departmentIds)"
+                    : " AND (e.club_id IN (:clubWideIds) OR e.department_id IN (:departmentIds))");
+        }
         if (termFilter != null) {
             sql.append(" AND e.academic_term = :academicTerm");
         }
@@ -166,6 +180,12 @@ public class TrainingPointReportServiceImpl implements TrainingPointReportServic
         Query query = entityManager.createNativeQuery(sql.toString());
         if (scopedClubIds != null) {
             query.setParameter("scopedClubIds", scopedClubIds);
+        }
+        if (limitToDepartments) {
+            query.setParameter("departmentIds", departmentIds);
+            if (!clubWideIds.isEmpty()) {
+                query.setParameter("clubWideIds", clubWideIds);
+            }
         }
         if (termFilter != null) {
             query.setParameter("academicTerm", termFilter);
