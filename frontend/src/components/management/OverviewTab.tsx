@@ -188,7 +188,7 @@ export function OverviewTab({
           <MetricCard
             label="Điểm danh sự kiện"
             value={`${d.attendanceRate ?? 0}%`}
-            sub={`${d.attendedCount}/${d.activeRegistrations} lượt · ${d.uniqueParticipants} người`}
+            sub={`${d.attendedCount}/${d.startedRegistrations ?? 0} lượt · ${d.uniqueParticipants} người`}
             icon={<CheckCheck size={15} />}
           />
           <MetricCard
