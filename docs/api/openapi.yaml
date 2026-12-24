@@ -12614,7 +12614,7 @@ components:
         generatedAt: {type: string, format: date-time}
     ClubStatistics:
       type: object
-      required: [clubId, clubCode, clubName, activeMembers, activeDepartments, pendingApplications, totalEvents, openEvents, completedEvents, cancelledEvents, uniqueParticipants, activeRegistrations, cancelledRegistrations, attendedCount, absentOrExcusedCount, openTasks, overdueTasks, completedTasks, generatedAt]
+      required: [clubId, clubCode, clubName, activeMembers, activeDepartments, pendingApplications, totalEvents, openEvents, completedEvents, cancelledEvents, uniqueParticipants, activeRegistrations, startedRegistrations, cancelledRegistrations, attendedCount, absentOrExcusedCount, openTasks, overdueTasks, completedTasks, generatedAt]
       properties:
         clubId: {type: string, format: uuid}
         clubCode: {type: string}
@@ -12630,6 +12630,7 @@ components:
         cancelledEvents: {type: integer, format: int64}
         uniqueParticipants: {type: integer, format: int64}
         activeRegistrations: {type: integer, format: int64}
+        startedRegistrations: {type: integer, format: int64, description: Registrations for events that have already started; denominator of attendanceRate.}
         cancelledRegistrations: {type: integer, format: int64}
         attendedCount: {type: integer, format: int64}
         absentOrExcusedCount: {type: integer, format: int64}

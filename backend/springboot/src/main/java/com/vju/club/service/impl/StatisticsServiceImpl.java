@@ -1,5 +1,7 @@
 package com.vju.club.service.impl;
 
+import com.vju.club.common.DirectiveConstants;
+
 import com.vju.club.annotation.RequirePermission;
 import com.vju.club.common.UserConstants;
 import com.vju.club.dto.response.ClubStatisticsResponse;
@@ -58,7 +60,8 @@ public class StatisticsServiceImpl implements StatisticsService {
                        COUNT(*) FILTER (WHERE status = 'ACTIVE') AS active_clubs,
                        COUNT(*) FILTER (WHERE status = 'INACTIVE') AS inactive_clubs
                 FROM clubs
-                """);
+                WHERE code <> ?
+                """, DirectiveConstants.DOAN_VJU_CODE);
 
         List<SystemStatisticsResponse.RoleCountItem> roleBreakdown = jdbc.getJdbcOperations().query("""
                 SELECT r.code AS role_code,
@@ -162,6 +165,7 @@ public class StatisticsServiceImpl implements StatisticsService {
         Map<String, Object> registrationCounts = jdbc.queryForMap("""
                 SELECT COUNT(DISTINCT r.user_id) FILTER (WHERE r.status = 'REGISTERED' AND e.status NOT IN ('DRAFT', 'CANCELLED')) AS unique_participants,
                        COUNT(r.id) FILTER (WHERE r.status = 'REGISTERED' AND e.status NOT IN ('DRAFT', 'CANCELLED')) AS active_registrations,
+                       COUNT(r.id) FILTER (WHERE r.status = 'REGISTERED' AND e.status NOT IN ('DRAFT', 'CANCELLED') AND e.start_time <= now()) AS started_registrations,
                        COUNT(r.id) FILTER (WHERE r.status = 'REGISTERED' AND r.participant_type IN ('MEMBER', 'ORGANIZER') AND e.status NOT IN ('DRAFT', 'CANCELLED')) AS member_registrations,
                        COUNT(r.id) FILTER (WHERE r.status = 'REGISTERED' AND r.participant_type IN ('CTV', 'ATTENDEE') AND e.status NOT IN ('DRAFT', 'CANCELLED')) AS ctv_registrations,
                        COUNT(r.id) FILTER (WHERE r.status = 'CANCELLED' AND e.status <> 'DRAFT') AS cancelled_registrations
@@ -398,7 +402,10 @@ public class StatisticsServiceImpl implements StatisticsService {
 
         long attendedCount = asLong(attendanceCounts.get("attended_count"));
         long absentOrExcusedCount = asLong(attendanceCounts.get("absent_or_excused_count"));
-        int attendanceRate = percent(attendedCount, attendedCount + absentOrExcusedCount);
+        long startedRegistrations = asLong(registrationCounts.get("started_registrations"));
+        // Registrations nobody has marked yet count as not present; future events are not due yet.
+        // Walk-in check-ins without a registration can push attended above the registrations, hence the cap.
+        int attendanceRate = Math.min(100, percent(attendedCount, startedRegistrations));
 
         long openTasks = asLong(taskCounts.get("open_tasks"));
         long completedTasks = asLong(taskCounts.get("completed_tasks"));
@@ -435,6 +442,7 @@ public class StatisticsServiceImpl implements StatisticsService {
                 asLong(eventCounts.get("cancelled_events")),
                 asLong(registrationCounts.get("unique_participants")),
                 asLong(registrationCounts.get("active_registrations")),
+                startedRegistrations,
                 asLong(registrationCounts.get("member_registrations")),
                 asLong(registrationCounts.get("ctv_registrations")),
                 asLong(registrationCounts.get("cancelled_registrations")),

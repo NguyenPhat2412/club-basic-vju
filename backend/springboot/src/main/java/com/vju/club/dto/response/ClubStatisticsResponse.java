@@ -30,6 +30,7 @@ public record ClubStatisticsResponse(
         long cancelledEvents,
         long uniqueParticipants,
         long activeRegistrations,
+        long startedRegistrations,
         long memberRegistrations,
         long ctvRegistrations,
         long cancelledRegistrations,

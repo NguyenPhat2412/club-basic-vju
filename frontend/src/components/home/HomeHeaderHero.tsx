@@ -331,7 +331,7 @@ export function HomeHeaderHero({
             className="group flex min-w-0 flex-col items-center justify-center px-2 py-3 text-center transition-colors hover:bg-accent/45 sm:px-4 sm:py-3.5"
           >
             <p className="font-serif text-2xl font-bold leading-none tracking-tight text-primary tabular-nums sm:text-[28px]">
-              {totalClubs ? `${totalClubs}+` : "12+"}
+              {totalClubs ?? "—"}
             </p>
             <p className="mt-1.5 w-full truncate text-[11px] font-medium text-muted-foreground group-hover:text-foreground sm:text-xs">
               {heroCopy.statClubsLabel}
