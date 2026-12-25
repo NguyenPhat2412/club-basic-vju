@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, CalendarClock, CheckCircle2, Clock3, FileText, LogIn, Send, UserPlus } from "lucide-react";
 import { apiModel } from "@/lib/api";
@@ -12,27 +12,23 @@ import { clubSlugFromCode } from "@/lib/media";
 import { useOptionalSession } from "@/hooks/useOptionalSession";
 import { ClubAvatar, useClubMediaCatalog } from "@/components/shared/ClubMedia";
 import { ApplicationFilesList, CustomFieldsInputs } from "@/components/shared/ApplicationFileView";
-import {
-  ApplicationAttachmentPicker,
-  ApplicationDraftFormFields,
-  PendingApplicationAttachment,
-} from "@/components/shared/ApplicationFormFields";
+import { ApplicationAttachmentPicker, ApplicationDraftFormFields, PendingApplicationAttachment } from "@/components/shared/ApplicationFormFields";
 import { describeError } from "@/components/shared/ListPage";
 import { EmptyState, LoadingRows } from "@/components/shared/States";
 import { Badge, StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { formatDateTime, validateApplicationFile } from "@/lib/utils";
-import { isValidPhoneNumber } from "@/forms/auth/auth-form";
-import { buildApplicationSubmitPayload, ClubApplicationDraft, EMPTY_APPLICATION_DRAFT, inferApplicantCategory } from "@/forms/application/application-form";
+import { buildApplicationSubmitPayload, ClubApplicationDraft, EMPTY_APPLICATION_DRAFT, getVisibleCustomFields, inferApplicantCategory, validateClubApplicationDraft } from "@/forms/application/application-form";
 
 export function ClubApplyView({ clubId }: { clubId: string }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const presetDeptId = searchParams.get("departmentId") || "";
   const session = useOptionalSession();
   const queryClient = useQueryClient();
   const [now] = useState(() => Date.now());
   const [draft, setDraft] = useState<ClubApplicationDraft>(EMPTY_APPLICATION_DRAFT);
-  const [phoneEdited, setPhoneEdited] = useState(false);
   const [customAnswers, setCustomAnswers] = useState<Record<string, unknown>>({});
   const [attachments, setAttachments] = useState<PendingApplicationAttachment[]>([]);
   const [submittedAppId, setSubmittedAppId] = useState<string | null>(null);
@@ -41,34 +37,23 @@ export function ClubApplyView({ clubId }: { clubId: string }) {
   const [attachmentError, setAttachmentError] = useState<string | null>(null);
 
   const mediaCatalog = useClubMediaCatalog(true);
-  const clubQuery = useQuery({
-    queryKey: qk.publicClubDetail(clubId),
-    queryFn: () => apiModel.publicClub(clubId),
-    enabled: Boolean(clubId),
-  });
-  const formQuery = useQuery({
-    queryKey: qk.clubApplicationForm(clubId),
-    queryFn: () => apiModel.clubApplicationForm(clubId),
-    enabled: Boolean(clubId && session.user),
-  });
-  const myMemberships = useQuery({
-    queryKey: qk.myMemberships("apply", clubId),
-    queryFn: () => apiModel.myMemberships({ limit: 100 }),
-    enabled: Boolean(session.user),
-  });
-  const myApplications = useQuery({
-    queryKey: qk.myApplications("apply", clubId),
-    queryFn: () => apiModel.myApplications({ limit: 100 }),
-    enabled: Boolean(session.user),
-  });
+  const clubQuery = useQuery({ queryKey: qk.publicClubDetail(clubId), queryFn: () => apiModel.publicClub(clubId), enabled: Boolean(clubId) });
+  const formQuery = useQuery({ queryKey: qk.clubApplicationForm(clubId), queryFn: () => apiModel.clubApplicationForm(clubId), enabled: Boolean(clubId && session.user) });
+  const myMemberships = useQuery({ queryKey: qk.myMemberships("apply", clubId), queryFn: () => apiModel.myMemberships({ limit: 100 }), enabled: Boolean(session.user) });
+  const myApplications = useQuery({ queryKey: qk.myApplications("apply", clubId), queryFn: () => apiModel.myApplications({ limit: 100 }), enabled: Boolean(session.user) });
 
-  const effectiveDraft: ClubApplicationDraft =
-    !phoneEdited && !draft.applicantPhone && session.user?.phone
-      ? { ...draft, applicantPhone: session.user.phone }
-      : draft;
+  const hasPresetDept = Boolean(
+    presetDeptId &&
+      (draft.selectedDepartmentIds?.length ?? 0) === 0 &&
+      formQuery.data?.departments?.some((d) => d.id === presetDeptId),
+  );
+  const effectiveDraft: ClubApplicationDraft = hasPresetDept
+    ? { ...draft, preferredDepartmentId: presetDeptId, selectedDepartmentIds: [presetDeptId] }
+    : draft;
+  const selectedDeptIds = effectiveDraft.selectedDepartmentIds ?? [];
+  const filteredCustomFields = getVisibleCustomFields(formQuery.data?.fields, selectedDeptIds);
 
   const onDraftChange = <K extends keyof ClubApplicationDraft>(key: K, value: ClubApplicationDraft[K]) => {
-    if (key === "applicantPhone") setPhoneEdited(true);
     setDraft((prev) => ({ ...prev, [key]: value }));
     setFieldErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev));
   };
@@ -94,26 +79,14 @@ export function ClubApplyView({ clubId }: { clubId: string }) {
   };
 
   const validateAndSubmit = () => {
-    const formInfo = formQuery.data;
-    const nextFieldErrors: Partial<Record<keyof ClubApplicationDraft, string>> = {};
-    const nextCustomErrors: Record<string, string> = {};
-    const phone = effectiveDraft.applicantPhone.trim();
-    if (!phone) nextFieldErrors.applicantPhone = "Vui lòng nhập số điện thoại liên hệ.";
-    else if (!isValidPhoneNumber(phone)) nextFieldErrors.applicantPhone = "Số điện thoại không hợp lệ (VD: 0901234567 hoặc +84901234567).";
-    if (!effectiveDraft.facultyMajor.trim()) nextFieldErrors.facultyMajor = "Vui lòng nhập Khoa / Ngành học.";
-    if (!effectiveDraft.academicYear.trim()) nextFieldErrors.academicYear = "Vui lòng nhập Khóa / Năm học.";
-    if (effectiveDraft.socialPortfolioUrl.trim() && !/^https?:\/\/.+/i.test(effectiveDraft.socialPortfolioUrl.trim())) {
-      nextFieldErrors.socialPortfolioUrl = "Đường dẫn phải bắt đầu bằng http:// hoặc https://.";
-    }
-    if (!effectiveDraft.message.trim()) nextFieldErrors.message = "Vui lòng chia sẻ lý do & động lực muốn gia nhập CLB.";
-    for (const field of formInfo?.fields ?? []) {
-      if (field.required && !String(customAnswers[field.key] ?? "").trim()) {
-        nextCustomErrors[field.key] = `Vui lòng trả lời câu hỏi bắt buộc: ${field.label || field.key}.`;
-      }
-    }
-    const nextAttachErr = formInfo?.requireAttachment && attachments.length === 0
-      ? "Biểu mẫu của CLB này yêu cầu đính kèm ít nhất 1 tệp hồ sơ (.docx, .pdf hoặc hình ảnh)."
-      : null;
+    const { fieldErrors: nextFieldErrors, customErrors: nextCustomErrors, attachmentError: nextAttachErr } =
+      validateClubApplicationDraft(
+        effectiveDraft,
+        filteredCustomFields,
+        customAnswers,
+        Boolean(formQuery.data?.requireAttachment),
+        attachments.length
+      );
     setFieldErrors(nextFieldErrors);
     setCustomErrors(nextCustomErrors);
     setAttachmentError(nextAttachErr);
@@ -124,7 +97,19 @@ export function ClubApplyView({ clubId }: { clubId: string }) {
   const applyMutation = useMutation({
     mutationFn: async () => {
       const formInfo = formQuery.data;
-      const created = await apiModel.apply(clubId, buildApplicationSubmitPayload(effectiveDraft, customAnswers, formInfo?.id));
+      const selectedDeptIds = effectiveDraft.selectedDepartmentIds ?? [];
+      const selectedDeptNames = selectedDeptIds
+        .map((id) => (formInfo?.departments ?? []).find((d) => d.id === id)?.name)
+        .filter((n): n is string => Boolean(n));
+      const visibleKeys = new Set(filteredCustomFields.map((f) => f.key));
+      const payloadAnswers: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(customAnswers)) {
+        if (visibleKeys.has(k)) payloadAnswers[k] = v;
+      }
+      if (selectedDeptNames.length > 0) {
+        payloadAnswers.selectedDepartments = selectedDeptNames.join(", ");
+      }
+      const created = await apiModel.apply(clubId, buildApplicationSubmitPayload(effectiveDraft, payloadAnswers, formInfo?.id));
       for (const item of attachments) {
         await apiModel.uploadApplicationFile(created.id, item.file, item.category);
       }
@@ -350,11 +335,13 @@ export function ClubApplyView({ clubId }: { clubId: string }) {
               fieldErrors={fieldErrors}
             />
 
-            {formInfo?.fields && formInfo.fields.length > 0 && (
+            {filteredCustomFields.length > 0 && (
               <CustomFieldsInputs
-                fields={formInfo.fields}
+                fields={filteredCustomFields}
                 values={customAnswers}
                 errors={customErrors}
+                departments={departments}
+                selectedDepartmentIds={selectedDeptIds}
                 onChange={(k, v) => {
                   setCustomAnswers((prev) => ({ ...prev, [k]: v }));
                   setCustomErrors((prev) => { if (!prev[k]) return prev; const next = { ...prev }; delete next[k]; return next; });

@@ -170,6 +170,7 @@ export function RolesMatrixTable({
                             >
                               {!fits ? (
                                 <span
+                                  role="img"
                                   className="inline-flex size-6 items-center justify-center text-muted-foreground/45"
                                   title={`Quyền ${scopeLabel(permission.scope).toLowerCase()} không áp dụng cho vai trò ${scopeLabel(role.scope).toLowerCase()}`}
                                   aria-label={`Không áp dụng cho ${roleLabel(role)}`}

@@ -23,10 +23,12 @@ import { DepartmentMembersDrawer } from "@/components/department/DepartmentMembe
 
 export function DepartmentsTab({
   clubId,
+  isYouthUnion = false,
   onNotice,
   onError,
 }: {
   clubId: string;
+  isYouthUnion?: boolean;
   onNotice: (msg: string) => void;
   onError: (msg: string) => void;
 }) {
@@ -158,9 +160,14 @@ export function DepartmentsTab({
     ];
   };
 
+  const boardSlots = isYouthUnion
+    ? (structure.data?.departmentPositions ?? [])
+    : (structure.data?.clubPositions ?? []);
+
   const boardSection = (
     <ClubBoardPositionsSection
-      slots={structure.data?.clubPositions ?? []}
+      slots={boardSlots}
+      sectionHeading={isYouthUnion ? "Trưởng các ban chuyên môn — Đoàn Thanh niên Trường" : undefined}
       isPending={structure.isPending}
       isError={structure.isError}
       error={structure.error}
@@ -272,7 +279,7 @@ export function DepartmentsTab({
       />
 
       <AssignPositionModal
-        key={assigningSlot?.roleId ?? "assign-none"}
+        key={`${assigningSlot?.roleId ?? "assign-none"}-${assigningSlot?.departmentId ?? "club"}`}
         clubId={clubId}
         assigningSlot={assigningSlot}
         activeClubMembers={activeMembers.data?.items ?? []}

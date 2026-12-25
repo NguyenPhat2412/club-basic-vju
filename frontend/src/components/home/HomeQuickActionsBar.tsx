@@ -21,7 +21,7 @@ const QUICK_ACTIONS_COPY = {
     sectionAria: "Lối tắt thao tác nhanh",
     clubsTitle: "Ứng tuyển CLB",
     clubsDesc: "Khám phá 12+ CLB & chọn nguyện vọng ban",
-    clubsTag: (n?: number) => (n ? `${n}+ CLB` : "12+ CLB"),
+    clubsTag: (n?: number) => (n !== undefined ? `${n} CLB` : "CLB"),
     eventsTitle: "Sự kiện & CTV",
     eventsDesc: "Đăng ký tham dự, CTV và điểm danh QR",
     eventsOpenTag: (n: number) => `${n} đang mở`,
@@ -43,7 +43,7 @@ const QUICK_ACTIONS_COPY = {
     sectionAria: "Quick actions",
     clubsTitle: "Join a Club",
     clubsDesc: "Browse 12+ clubs & apply by department",
-    clubsTag: (n?: number) => (n ? `${n}+ clubs` : "12+ clubs"),
+    clubsTag: (n?: number) => (n !== undefined ? `${n} clubs` : "Clubs"),
     eventsTitle: "Events & CTV",
     eventsDesc: "Register, volunteer & check in via QR",
     eventsOpenTag: (n: number) => `${n} open`,
@@ -65,7 +65,7 @@ const QUICK_ACTIONS_COPY = {
     sectionAria: "クイックアクション",
     clubsTitle: "クラブに応募",
     clubsDesc: "12以上のクラブ・希望部署を探す",
-    clubsTag: (n?: number) => (n ? `${n}+団体` : "12+団体"),
+    clubsTag: (n?: number) => (n !== undefined ? `${n}団体` : "クラブ"),
     eventsTitle: "イベント・CTV",
     eventsDesc: "参加登録・CTV応募・QR出席確認",
     eventsOpenTag: (n: number) => `受付中 ${n}件`,
@@ -149,13 +149,10 @@ export function HomeQuickActionsBar({
                 {c.clubsTag(totalClubs)}
               </span>
             </div>
-            <div>
-              <p className="flex items-center justify-between gap-1 text-sm font-bold text-foreground group-hover:text-primary">
-                <span>{c.clubsTitle}</span>
-                <ArrowRight size={14} className="shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
-              </p>
-              <p className="mt-0.5 text-xs leading-4.5 text-muted-foreground">{c.clubsDesc}</p>
-            </div>
+            <p className="flex items-center justify-between gap-1 text-sm font-bold text-foreground group-hover:text-primary">
+              <span>{c.clubsTitle}</span>
+              <ArrowRight size={14} className="shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
+            </p>
           </a>
 
           <a
@@ -177,13 +174,10 @@ export function HomeQuickActionsBar({
                 {eventsTag}
               </span>
             </div>
-            <div>
-              <p className="flex items-center justify-between gap-1 text-sm font-bold text-foreground group-hover:text-primary">
-                <span>{c.eventsTitle}</span>
-                <ArrowRight size={14} className="shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
-              </p>
-              <p className="mt-0.5 text-xs leading-4.5 text-muted-foreground">{c.eventsDesc}</p>
-            </div>
+            <p className="flex items-center justify-between gap-1 text-sm font-bold text-foreground group-hover:text-primary">
+              <span>{c.eventsTitle}</span>
+              <ArrowRight size={14} className="shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
+            </p>
           </a>
 
           {user ? (
@@ -199,15 +193,10 @@ export function HomeQuickActionsBar({
                   {c.workspaceTagAuth}
                 </span>
               </div>
-              <div>
-                <p className="flex items-center justify-between gap-1 text-sm font-bold text-foreground group-hover:text-primary">
-                  <span>{c.workspaceTitleAuth}</span>
-                  <ArrowRight size={14} className="shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
-                </p>
-                <p className="mt-0.5 text-xs leading-4.5 text-muted-foreground">
-                  {c.workspaceDescAuth}
-                </p>
-              </div>
+              <p className="flex items-center justify-between gap-1 text-sm font-bold text-foreground group-hover:text-primary">
+                <span>{c.workspaceTitleAuth}</span>
+                <ArrowRight size={14} className="shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
+              </p>
             </Link>
           ) : (
             <button
@@ -223,15 +212,10 @@ export function HomeQuickActionsBar({
                   {c.workspaceTagGuest}
                 </span>
               </div>
-              <div>
-                <p className="flex items-center justify-between gap-1 text-sm font-bold text-foreground group-hover:text-primary">
-                  <span>{c.workspaceTitleGuest}</span>
-                  <ArrowRight size={14} className="shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
-                </p>
-                <p className="mt-0.5 text-xs leading-4.5 text-muted-foreground">
-                  {c.workspaceDescGuest}
-                </p>
-              </div>
+              <p className="flex items-center justify-between gap-1 text-sm font-bold text-foreground group-hover:text-primary">
+                <span>{c.workspaceTitleGuest}</span>
+                <ArrowRight size={14} className="shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
+              </p>
             </button>
           )}
         </div>
@@ -241,14 +225,11 @@ export function HomeQuickActionsBar({
           data-ui="home-certificate-verify"
           className="flex flex-col justify-between gap-2.5 rounded-2xl border border-primary/25 bg-card p-3.5 shadow-2xs lg:col-span-5"
         >
-          <div className="flex items-start gap-2.5">
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-              <Award size={18} />
+          <div className="flex items-center gap-2.5">
+            <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+              <Award size={16} />
             </span>
-            <div className="min-w-0">
-              <p className="text-sm font-bold text-foreground">{c.verifyTitle}</p>
-              <p className="text-xs leading-4.5 text-muted-foreground">{c.verifyDesc}</p>
-            </div>
+            <p className="truncate text-sm font-bold text-foreground">{c.verifyTitle}</p>
           </div>
 
           <div>

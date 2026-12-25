@@ -12,12 +12,13 @@ import { Pagination } from "@/components/shared/Pagination";
 import { EmptyState, ErrorState, LoadingRows } from "@/components/shared/States";
 import { TableRowActions, UserIdentityCell } from "@/components/shared/TableRowActions";
 import { describeError } from "@/components/shared/ListPage";
-import { Badge, StatusBadge } from "@/components/ui/badge";
+import { Badge } from "@/components/ui/badge";
 import { formatDay } from "@/lib/utils";
 import { AppManageDraft, EMPTY_APP_DRAFT, endOfDayExclusiveIso, startOfDayIso, toAppManageDraft } from "@/forms/application/application-form";
 import { ReviewApplicationModal, UpsertApplicationModal } from "@/components/application/ApplicationManagementModals";
 import { ApplicationDetailDrawer, ClubApplicationsFilterBar } from "@/components/application/ApplicationDetailDrawer";
 import { ApplicationKanbanBoard } from "@/components/application/ApplicationKanbanBoard";
+import { ApplicationStatusWithRsvp, BatchInterviewToolbar } from "@/components/application/BatchInterviewToolbar";
 import { exportClubApplicationsReport } from "@/utils/export/club-reports";
 
 const LIMIT = 20;
@@ -55,6 +56,7 @@ export function ApplicationsTab({
   const [modalMode, setModalMode] = useState<"create" | "edit" | null>(null);
   const [editingApp, setEditingApp] = useState<Application | null>(null);
   const [draft, setDraft] = useState<AppManageDraft>(EMPTY_APP_DRAFT);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const canViewList = session.canInClub("application.view", clubId);
   const canViewDetail =
@@ -205,12 +207,26 @@ export function ApplicationsTab({
         />
       ) : (
         <>
+          {canReview && (
+            <BatchInterviewToolbar
+              clubId={clubId}
+              selectedApps={apps.data.items.filter((a) => selectedIds.includes(a.id))}
+              onClear={() => setSelectedIds([])}
+              onScheduled={(count) => { onNotice(`Đã hẹn lịch phỏng vấn & gửi email cho ${count} ứng viên.`); refreshApps(); }}
+            />
+          )}
           <DataTable
             ariaLabel="Đơn đăng ký"
             rows={apps.data.items}
             rowKey={(a) => a.id}
             onRowClick={canViewDetail ? (a) => setSelectedAppId(a.id) : undefined}
             columns={[
+              ...(canReview ? [{
+                key: "select", header: "", className: "w-8",
+                render: (a: Application) => a.status === "PENDING" ? (
+                  <input type="checkbox" aria-label={`Chọn đơn của ${a.applicantName ?? a.id}`} checked={selectedIds.includes(a.id)} onClick={(e) => e.stopPropagation()} onChange={(e) => setSelectedIds((p) => e.target.checked ? [...p, a.id] : p.filter((id) => id !== a.id))} className="size-3.5 accent-primary" />
+                ) : null,
+              }] : []),
               {
                 key: "date",
                 header: "Ngày gửi",
@@ -269,7 +285,7 @@ export function ApplicationsTab({
                 className: "max-w-[120px]",
                 render: (a) => <p className="truncate text-muted-foreground" title={a.message}>{a.message}</p>,
               },
-              { key: "status", header: "Trạng thái", className: "whitespace-nowrap", sortValue: (a) => a.status, render: (a) => <StatusBadge status={a.status} /> },
+              { key: "status", header: "Trạng thái", className: "whitespace-nowrap", sortValue: (a) => a.status, render: (a) => <ApplicationStatusWithRsvp application={a} /> },
               {
                 key: "actions",
                 header: "Thao tác",
@@ -277,31 +293,10 @@ export function ApplicationsTab({
                 render: (a) => (
                   <TableRowActions
                     actions={[
-                      ...(canViewDetail
-                        ? [{ icon: <Eye />, label: "Xem chi tiết & tệp", onClick: () => setSelectedAppId(a.id) }]
-                        : []),
-                      ...(canUpdate
-                        ? [
-                            {
-                              icon: <Pencil />,
-                              label: "Chỉnh sửa hồ sơ & ghi chú",
-                              onClick: () => openEditApp(a),
-                            },
-                          ]
-                        : []),
-                      ...(a.status === "PENDING" && canApprove
-                        ? [{ icon: <Check />, label: "Duyệt đơn", onClick: () => setReview({ app: a, approve: true }) }]
-                        : []),
-                      ...(a.status === "PENDING" && canReject
-                        ? [
-                            {
-                              icon: <X />,
-                              label: "Từ chối đơn",
-                              danger: true,
-                              onClick: () => setReview({ app: a, approve: false }),
-                            },
-                          ]
-                        : []),
+                      ...(canViewDetail ? [{ icon: <Eye />, label: "Xem chi tiết & tệp", onClick: () => setSelectedAppId(a.id) }] : []),
+                      ...(canUpdate ? [{ icon: <Pencil />, label: "Chỉnh sửa hồ sơ & ghi chú", onClick: () => openEditApp(a) }] : []),
+                      ...(a.status === "PENDING" && canApprove ? [{ icon: <Check />, label: "Duyệt đơn", onClick: () => setReview({ app: a, approve: true }) }] : []),
+                      ...(a.status === "PENDING" && canReject ? [{ icon: <X />, label: "Từ chối đơn", danger: true, onClick: () => setReview({ app: a, approve: false }) }] : []),
                     ]}
                   />
                 ),

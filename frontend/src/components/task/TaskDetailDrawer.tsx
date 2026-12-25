@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Bell, CheckCircle2, ClipboardCheck, GitBranch, Pencil, Send } from "lucide-react";
+import { Bell, CheckCircle2, ClipboardCheck, GitBranch, Pencil, Send, XCircle } from "lucide-react";
 import { apiModel, TaskItem } from "@/lib/api";
 import { useSession } from "@/hooks/useSession";
 import { DetailList, EntityDrawer, Section } from "@/components/shared/Overlays";
@@ -22,6 +22,8 @@ export function TaskDetailDrawer({
   onOpenEdit,
   onOpenNotify,
   onOpenCreateSubtask,
+  onCancelTask,
+  cancelling,
   onUpdated,
   onVerified,
   onError,
@@ -35,6 +37,8 @@ export function TaskDetailDrawer({
   onOpenEdit: (task: TaskItem) => void;
   onOpenNotify: () => void;
   onOpenCreateSubtask: (parent: TaskItem) => void;
+  onCancelTask: (task: TaskItem) => void;
+  cancelling?: boolean;
   onUpdated: (updated: TaskItem) => void;
   onVerified: (updated: TaskItem) => void;
   onError: (msg: string) => void;
@@ -82,6 +86,9 @@ export function TaskDetailDrawer({
                 </Button>
                 <Button size="sm" variant="outline" onClick={() => onOpenEdit(selected)}>
                   <Pencil size={14} /> Sửa / Mở lại
+                </Button>
+                <Button size="sm" variant="destructive" disabled={cancelling} onClick={() => onCancelTask(selected)}>
+                  <XCircle size={14} /> Huỷ công việc
                 </Button>
               </>
             )}

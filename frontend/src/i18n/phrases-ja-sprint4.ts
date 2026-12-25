@@ -1,4 +1,8 @@
+import { PHRASES_JA_PHASE5 } from './phrases-ja-phase5';
+import { PHRASES_JA_V81 } from './phrases-ja-v81';
+
 export const PHRASES_JA_SPRINT4: Record<string, string> = {
+  ...PHRASES_JA_V81,
   // Workspace Shell, Multi-Tab Bar, Quick Search & Action Center
   'Tổng quan CLB': 'クラブ概要',
   'Thống kê CLB': 'クラブ統計',
@@ -347,4 +351,5 @@ export const PHRASES_JA_SPRINT4: Record<string, string> = {
   'Số giây để trôi qua mỗi thẻ sự kiện trên trang chủ (số càng lớn trôi càng chậm; mặc định 9 giây/thẻ).':
     'トップページのイベントカード1枚を通過する秒数（数値が大きいほど遅くなります。既定 9秒/枚）。',
   'giây/thẻ': '秒/枚',
+  ...PHRASES_JA_PHASE5,
 };

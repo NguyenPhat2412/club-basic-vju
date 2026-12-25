@@ -5,6 +5,8 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, BarChart3, CalendarRange, PieChart, TrendingUp } from "lucide-react";
 import { apiModel, type Club, type TimelineEventItem } from "@/lib/api";
+import { useActiveUnit } from "@/hooks/useActiveUnit";
+import { isYouthUnionCode } from "@/lib/club/youth-union";
 import { qk } from "@/lib/api/query-keys";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -26,6 +28,12 @@ function buildRecentMonths(count = 6) {
   return months;
 }
 
+function formatMonthKey(monthKey: string) {
+  const parts = monthKey.split("-");
+  if (parts.length !== 2) return monthKey;
+  return `T${Number(parts[1])}/${parts[0].slice(-2)}`;
+}
+
 function summarizeEventStatuses(events: TimelineEventItem[]): DonutSegment[] {
   const counts = { completed: 0, open: 0, closed: 0, other: 0 };
   for (const ev of events) {
@@ -44,13 +52,16 @@ function summarizeEventStatuses(events: TimelineEventItem[]): DonutSegment[] {
 
 export function DashboardChartsSection({
   canViewTimeline,
-  primaryClub,
+  managedClubs,
 }: {
   canViewTimeline: boolean;
-  primaryClub?: Club;
+  managedClubs: Club[];
 }) {
+  const { activeUnit } = useActiveUnit();
+  const primaryClub = managedClubs.find((club) => club.id === activeUnit?.clubId) ?? managedClubs[0];
   const [barMode, setBarMode] = useState<"units" | "monthly">("units");
   const [donutMode, setDonutMode] = useState<"attendance" | "status">("attendance");
+  const [now] = useState(() => Date.now());
 
   const timelineQuery = useQuery({
     queryKey: qk.eventsTimeline("dashboard-charts"),
@@ -71,9 +82,10 @@ export function DashboardChartsSection({
 
   const unitBarData = useMemo<VerticalBarDatum[]>(() => {
     if (canViewTimeline) {
-      return [...units]
+      return units
+        .filter((u) => !isYouthUnionCode(u.clubCode))
         .sort((a, b) => b.totalRegistrations - a.totalRegistrations || b.eventCount - a.eventCount)
-        .slice(0, 10)
+        .slice(0, 12)
         .map((u) => ({
           key: u.clubId,
           label: u.clubCode,
@@ -86,7 +98,7 @@ export function DashboardChartsSection({
     const depts = clubStatsQuery.data?.departmentBreakdown ?? [];
     return depts.slice(0, 8).map((dep) => ({
       key: dep.departmentId,
-      label: dep.departmentName,
+      label: dep.departmentName.replace(/^Ban\s+/i, ""),
       subLabel: dep.departmentName,
       primary: dep.completedTasks,
       secondary: dep.openTasks + dep.completedTasks,
@@ -94,7 +106,7 @@ export function DashboardChartsSection({
     }));
   }, [canViewTimeline, units, clubStatsQuery.data?.departmentBreakdown]);
 
-  const monthlyBarData = useMemo<VerticalBarDatum[]>(() => {
+  const timelineMonthlyBarData = useMemo<VerticalBarDatum[]>(() => {
     const months = buildRecentMonths(6);
     const map = new Map(months.map((m) => [m.key, { ...m, events: 0, present: 0, reg: 0 }]));
     for (const ev of allEvents) {
@@ -119,43 +131,38 @@ export function DashboardChartsSection({
     });
   }, [allEvents]);
 
+  const clubMonthlyBarData = useMemo<VerticalBarDatum[]>(
+    () =>
+      (clubStatsQuery.data?.monthlyActivity ?? []).map((m) => ({
+        key: m.month,
+        label: formatMonthKey(m.month),
+        subLabel: `Tháng ${m.month}`,
+        primary: m.attendanceCount,
+        secondary: m.eventsCount,
+        badgeText: `${m.eventsCount} sự kiện`,
+      })),
+    [clubStatsQuery.data?.monthlyActivity],
+  );
+
   const totals = useMemo(() => {
-    if (canViewTimeline) {
-      const totalReg = units.reduce((s, u) => s + u.totalRegistrations, 0);
-      const totalPresent = units.reduce((s, u) => s + u.totalPresent, 0);
-      const rate = totalReg > 0 ? Math.round((totalPresent / totalReg) * 100) : 0;
-      return {
-        totalEvents: timelineQuery.data?.totalEvents ?? allEvents.length,
-        totalUnits: timelineQuery.data?.totalUnits ?? units.length,
-        totalReg,
-        totalPresent,
-        absent: Math.max(0, totalReg - totalPresent),
-        rate,
-      };
-    }
-    const cs = clubStatsQuery.data;
-    const totalReg = cs?.activeRegistrations ?? 0;
-    const totalPresent = cs?.attendedCount ?? 0;
+    // Same rule as the backend: only events that have started are due for attendance.
+    const started = allEvents.filter((ev) => ev.startTime && new Date(ev.startTime).getTime() <= now);
+    const totalReg = started.reduce((s, ev) => s + ev.registrationCount, 0);
+    const totalPresent = started.reduce((s, ev) => s + ev.presentCount, 0);
+    const rate = totalReg > 0 ? Math.min(100, Math.round((totalPresent / totalReg) * 100)) : 0;
     return {
-      totalEvents: cs?.totalEvents ?? 0,
-      totalUnits: cs?.activeDepartments ?? 0,
+      totalEvents: timelineQuery.data?.totalEvents ?? allEvents.length,
       totalReg,
       totalPresent,
       absent: Math.max(0, totalReg - totalPresent),
-      rate: Math.round(cs?.attendanceRate ?? (totalReg > 0 ? (totalPresent / totalReg) * 100 : 0)),
+      rate,
     };
-  }, [canViewTimeline, units, timelineQuery.data, allEvents.length, clubStatsQuery.data]);
+  }, [timelineQuery.data, allEvents, now]);
 
-  const statusSegments = useMemo<DonutSegment[]>(() => {
-    if (canViewTimeline) return summarizeEventStatuses(allEvents);
-    const cs = clubStatsQuery.data;
-    return [
-      { key: "completed", label: "Đã hoàn thành", value: cs?.completedEvents ?? 0, strokeClass: "stroke-primary", dotClass: "bg-primary" },
-      { key: "open", label: "Đang mở ĐK", value: cs?.openEvents ?? 0, strokeClass: "stroke-slate-800", dotClass: "bg-slate-800" },
-      { key: "closed", label: "Đã đóng ĐK", value: cs?.closedRegistrationEvents ?? 0, strokeClass: "stroke-slate-400", dotClass: "bg-slate-400" },
-      { key: "other", label: "Nháp / Huỷ", value: (cs?.draftEvents ?? 0) + (cs?.cancelledEvents ?? 0), strokeClass: "stroke-rose-300", dotClass: "bg-rose-300" },
-    ];
-  }, [canViewTimeline, allEvents, clubStatsQuery.data]);
+  const statusSegments = useMemo<DonutSegment[]>(
+    () => summarizeEventStatuses(allEvents),
+    [allEvents],
+  );
 
   const attendanceSegments = useMemo<DonutSegment[]>(
     () => [
@@ -168,6 +175,75 @@ export function DashboardChartsSection({
   const loading = canViewTimeline ? timelineQuery.isPending : clubStatsQuery.isPending;
   if (!canViewTimeline && !primaryClub) return null;
 
+  // Club officers: show 6-month trend + department comparison (avoid duplicating Thống kê CLB donuts)
+  if (!canViewTimeline) {
+    return (
+      <section className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+        <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-5 xl:col-span-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+                <TrendingUp size={15} />
+              </span>
+              <h2 className="truncate text-xs font-bold uppercase tracking-wider text-slate-900">
+                Xu hướng hoạt động 6 tháng · {primaryClub?.code ?? ""}
+              </h2>
+            </div>
+            <Link
+              href="/management?tab=overview"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
+            >
+              Thống kê CLB <ArrowRight size={11} />
+            </Link>
+          </div>
+          <div className="mt-3">
+            {loading ? (
+              <div className="h-48 animate-pulse rounded-lg bg-slate-100" />
+            ) : (
+              <SvgGroupedColumnChart
+                data={clubMonthlyBarData}
+                primaryLabel="Lượt điểm danh"
+                secondaryLabel="Số sự kiện"
+                emptyText="Chưa có dữ liệu hoạt động 6 tháng gần đây."
+              />
+            )}
+          </div>
+        </div>
+
+        <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-5 xl:col-span-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+                <BarChart3 size={15} />
+              </span>
+              <h2 className="truncate text-xs font-bold uppercase tracking-wider text-slate-900">
+                Hiệu suất theo Ban · {primaryClub?.code ?? ""}
+              </h2>
+            </div>
+            <Link
+              href="/management?tab=events"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
+            >
+              <CalendarRange size={12} /> GANTT <ArrowRight size={11} />
+            </Link>
+          </div>
+          <div className="mt-3">
+            {loading ? (
+              <div className="h-48 animate-pulse rounded-lg bg-slate-100" />
+            ) : (
+              <SvgGroupedColumnChart
+                data={unitBarData}
+                primaryLabel="Việc hoàn thành"
+                secondaryLabel="Tổng công việc"
+                emptyText="Chưa có dữ liệu ban chuyên môn để vẽ biểu đồ."
+              />
+            )}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="grid grid-cols-1 gap-4 xl:grid-cols-12">
       {/* Left: Grouped Column Chart — Participation by Unit or 6-Month Trend */}
@@ -177,47 +253,34 @@ export function DashboardChartsSection({
             <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
               {barMode === "monthly" ? <TrendingUp size={15} /> : <BarChart3 size={15} />}
             </span>
-            <div className="min-w-0">
-              <h2 className="truncate text-xs font-bold uppercase tracking-wider text-slate-900">
-                {canViewTimeline
-                  ? barMode === "units"
-                    ? "Biểu đồ Mức độ tham gia theo 13 Đơn vị"
-                    : "Xu hướng Tham gia Sự kiện 6 tháng gần nhất"
-                  : `Biểu đồ Hiệu suất theo Ban · ${primaryClub?.code ?? ""}`}
-              </h2>
-              <p className="truncate text-[11px] text-slate-500">
-                {canViewTimeline
-                  ? `${totals.totalEvents} sự kiện · ${totals.totalPresent}/${totals.totalReg} lượt điểm danh thực tế (${totals.rate}%)`
-                  : `So sánh công việc hoàn thành trên tổng việc từng ban chuyên môn`}
-              </p>
-            </div>
+            <h2 className="truncate text-xs font-bold uppercase tracking-wider text-slate-900">
+              {barMode === "units" ? "Tham gia theo các CLB" : "Xu hướng Sự kiện 6 tháng"}
+            </h2>
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            {canViewTimeline && (
-              <div className="inline-flex h-7 items-center rounded-lg border border-border bg-muted/40 p-0.5" role="group" aria-label="Chế độ biểu đồ cột">
-                <button
-                  type="button"
-                  onClick={() => setBarMode("units")}
-                  className={cn(
-                    "h-full rounded-md px-2 text-[11px] font-semibold transition-colors",
-                    barMode === "units" ? "bg-white text-primary shadow-2xs" : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  Theo CLB
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setBarMode("monthly")}
-                  className={cn(
-                    "h-full rounded-md px-2 text-[11px] font-semibold transition-colors",
-                    barMode === "monthly" ? "bg-white text-primary shadow-2xs" : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  6 tháng
-                </button>
-              </div>
-            )}
+            <div className="inline-flex h-7 items-center rounded-lg border border-border bg-muted/40 p-0.5" role="group" aria-label="Chế độ biểu đồ cột">
+              <button
+                type="button"
+                onClick={() => setBarMode("units")}
+                className={cn(
+                  "h-full rounded-md px-2 text-[11px] font-semibold transition-colors",
+                  barMode === "units" ? "bg-white text-primary shadow-2xs" : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                Theo CLB
+              </button>
+              <button
+                type="button"
+                onClick={() => setBarMode("monthly")}
+                className={cn(
+                  "h-full rounded-md px-2 text-[11px] font-semibold transition-colors",
+                  barMode === "monthly" ? "bg-white text-primary shadow-2xs" : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                6 tháng
+              </button>
+            </div>
             <Link
               href="/management?tab=events"
               className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
@@ -232,30 +295,25 @@ export function DashboardChartsSection({
             <div className="h-48 animate-pulse rounded-lg bg-slate-100" />
           ) : (
             <SvgGroupedColumnChart
-              data={canViewTimeline && barMode === "monthly" ? monthlyBarData : unitBarData}
-              primaryLabel={canViewTimeline ? "Có mặt thực tế" : "Việc hoàn thành"}
-              secondaryLabel={canViewTimeline ? "Lượt đăng ký" : "Tổng công việc"}
+              data={barMode === "monthly" ? timelineMonthlyBarData : unitBarData}
+              primaryLabel="Có mặt thực tế"
+              secondaryLabel="Lượt đăng ký"
               emptyText="Chưa có dữ liệu sự kiện để vẽ biểu đồ."
             />
           )}
         </div>
       </div>
 
-      {/* Right: Interactive Donut Chart — Participation Rate & Event Status Breakdown */}
+      {/* Right: Interactive Donut Chart — Global Participation Rate & Event Status Breakdown */}
       <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-5 xl:col-span-5">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div className="flex min-w-0 items-center gap-2">
             <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
               <PieChart size={15} />
             </span>
-            <div className="min-w-0">
-              <h2 className="truncate text-xs font-bold uppercase tracking-wider text-slate-900">
-                {donutMode === "attendance" ? "Tỷ lệ Điểm danh Sự kiện" : "Cơ cấu Trạng thái Sự kiện"}
-              </h2>
-              <p className="truncate text-[11px] text-slate-500">
-                {canViewTimeline ? `Tổng hợp toàn trường (${totals.totalUnits} đơn vị)` : primaryClub?.name}
-              </p>
-            </div>
+            <h2 className="truncate text-xs font-bold uppercase tracking-wider text-slate-900">
+              {donutMode === "attendance" ? "Tỷ lệ Điểm danh" : "Trạng thái Sự kiện"}
+            </h2>
           </div>
 
           <div className="inline-flex h-7 items-center rounded-lg border border-border bg-muted/40 p-0.5" role="group" aria-label="Chế độ biểu đồ tròn">
@@ -295,7 +353,7 @@ export function DashboardChartsSection({
                 strokeWidth={20}
               />
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11px] text-muted-foreground">
-                <span>Tổng lượt đăng ký: <strong className="font-mono text-foreground">{totals.totalReg}</strong></span>
+                <span>Lượt đăng ký sự kiện đã diễn ra: <strong className="font-mono text-foreground">{totals.totalReg}</strong></span>
                 <Badge tone="primary" dot={false}>{totals.totalEvents} sự kiện</Badge>
               </div>
             </div>

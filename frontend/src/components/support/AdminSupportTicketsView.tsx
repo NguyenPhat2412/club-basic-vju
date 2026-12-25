@@ -25,6 +25,7 @@ import {
   SUPPORT_SEVERITY_LABELS,
   SUPPORT_STATUS_LABELS,
 } from "./support-utils";
+import { SupportScreenshotPreview } from "./SupportScreenshotPreview";
 
 const LIMIT = 20;
 
@@ -312,6 +313,7 @@ export function AdminSupportTicketsView() {
                     </p>
                   )}
                   <p className="whitespace-pre-line pt-1 text-foreground">{selected.description}</p>
+                  <SupportScreenshotPreview ticket={selected} />
                 </div>
 
                 {updateMutation.isError && <Notice tone="error">{describeError(updateMutation.error)}</Notice>}

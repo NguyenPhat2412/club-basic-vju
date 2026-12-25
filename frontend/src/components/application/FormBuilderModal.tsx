@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { FilePlus2, Plus, Trash2 } from "lucide-react";
 import {
   apiModel,
@@ -8,6 +8,7 @@ import {
   ApplicationForm,
   UpsertApplicationFormInput,
 } from "@/lib/api";
+import { qk } from "@/lib/api/query-keys";
 import { ModalShell } from "@/components/shared/Overlays";
 import { describeError } from "@/components/shared/ListPage";
 import { Button } from "@/components/ui/button";
@@ -39,6 +40,13 @@ export function FormBuilderModal({
   onSaved: (saved: ApplicationForm, isEdit: boolean) => void;
   onError: (msg: string) => void;
 }) {
+  const departmentsQuery = useQuery({
+    queryKey: qk.departments(clubId, "form-builder"),
+    queryFn: () => apiModel.departments(clubId),
+    enabled: open && Boolean(clubId),
+  });
+  const activeDepartments = (departmentsQuery.data?.items ?? []).filter((d) => d.status === "ACTIVE");
+
   const saveFormMutation = useMutation({
     mutationFn: () => {
       const cleaned: UpsertApplicationFormInput = {
@@ -47,6 +55,7 @@ export function FormBuilderModal({
           ...f,
           key: f.key || `question_${i + 1}`,
           options: (f.options ?? []).map((s) => s.trim()).filter(Boolean),
+          departmentId: f.departmentId || null,
         })),
       };
       return editingFormId
@@ -222,6 +231,7 @@ export function FormBuilderModal({
                       required: false,
                       placeholder: "",
                       options: [],
+                      departmentId: null,
                     },
                   ],
                 })
@@ -294,6 +304,24 @@ export function FormBuilderModal({
                   />
                 </FormField>
               )}
+
+              <FormField label="Áp dụng cho phân ban" hideIndicator>
+                <Select
+                  value={field.departmentId ?? ""}
+                  onChange={(e) => {
+                    const next = [...formDraft.fields];
+                    next[idx] = { ...field, departmentId: e.target.value || null };
+                    setFormDraft({ ...formDraft, fields: next });
+                  }}
+                >
+                  <option value="">Toàn CLB (hiện cho mọi ứng viên)</option>
+                  {activeDepartments.map((dept) => (
+                    <option key={dept.id} value={dept.id}>
+                      Riêng {dept.name} (chỉ hiện khi chọn ban này)
+                    </option>
+                  ))}
+                </Select>
+              </FormField>
 
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <label className="flex items-center gap-2 text-xs">

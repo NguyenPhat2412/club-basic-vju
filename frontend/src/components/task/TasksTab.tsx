@@ -3,18 +3,18 @@
 import { useMemo, useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { qk } from "@/lib/api/query-keys";
-import { AlertTriangle, ClipboardCheck, FilterX, Plus, Search, X } from "lucide-react";
+import { ClipboardCheck, FilterX, ListChecks, Plus, Search, X } from "lucide-react";
 import { apiModel, Department, Membership, TaskItem } from "@/lib/api";
 import { useSession } from "@/hooks/useSession";
 import { FilterPopover } from "@/components/shared/FilterPopover";
 import { Pagination } from "@/components/shared/Pagination";
-import { StatSummaryStrip } from "@/components/shared/StatCards";
 import { EmptyState, ErrorState, LoadingRows } from "@/components/shared/States";
 import { describeError } from "@/components/shared/ListPage";
 import { Button } from "@/components/ui/button";
 import { FormField, Input, Select } from "@/components/ui/input";
 import { buildTaskAssigneeCandidates, EMPTY_TASK_FORM, TaskFormValues, toLocalInput } from "@/forms/task/task-form";
 import { CreateTaskModal, EditTaskModal, NotifyTaskModal } from "@/components/task/TaskFormModals";
+import { TaskTemplateModal } from "@/components/task/TaskTemplateModal";
 import { TaskDetailDrawer } from "@/components/task/TaskDetailDrawer";
 import { TaskScopeFilter, TaskScopeFilterValue } from "@/components/task/TaskScopeFilter";
 import { TaskKanbanPanel, TaskViewToggle } from "@/components/task/TaskKanbanControls";
@@ -51,6 +51,7 @@ export function TasksTab({
   const [limit, setLimit] = useState(20);
 
   const [creating, setCreating] = useState(false);
+  const [templateOpen, setTemplateOpen] = useState(false);
   const [form, setForm] = useState<TaskFormValues>(EMPTY_TASK_FORM);
   const [selected, setSelected] = useState<TaskItem | null>(null);
   const [editingTask, setEditingTask] = useState<TaskItem | null>(null);
@@ -86,21 +87,21 @@ export function TasksTab({
   });
 
   const summary = useQuery({
-    queryKey: qk.clubTaskSummary(clubId, scopeFilter, effectiveDeptFilter, statusFilter, assigneeFilter, overdueOnly),
+    queryKey: qk.clubTaskSummary(clubId, scopeFilter, effectiveDeptFilter, assigneeFilter),
     queryFn: () =>
       apiModel.clubTaskSummary(clubId, {
         departmentId: effectiveDeptFilter || undefined,
         clubWideOnly: clubWideOnly || undefined,
-        status: statusFilter || undefined,
         assigneeId: assigneeFilter || undefined,
-        overdue: overdueOnly ? true : undefined,
       }),
+    placeholderData: keepPreviousData,
     enabled: !!clubId,
   });
 
   const clubEvents = useQuery({
     queryKey: qk.clubEvents(clubId, "for-tasks"),
     queryFn: () => apiModel.clubEvents(clubId, { limit: 50 }),
+    placeholderData: keepPreviousData,
     enabled: !!clubId,
   });
 
@@ -202,25 +203,31 @@ export function TasksTab({
     (session.canInDepartment("task.update", clubId, t.departmentId) ||
       session.canInDepartment("task.create", clubId, t.departmentId));
 
-  const { canVerifyTask, canMoveTask, moveTask } = useTaskKanbanActions({
-    clubId,
-    session,
-    selected,
-    setSelected,
-    refresh,
-    onNotice,
-    onError,
+  const { canVerifyTask, canMoveTask, moveTask, cancelTask, requestCancelTask } = useTaskKanbanActions({
+    clubId, session, selected, setSelected, refresh, onNotice, onError,
   });
 
   const s = summary.data;
 
-  const popoverCount = [scopeFilter !== "ALL" ? scopeFilter : "", deptFilter, assigneeFilter, priorityFilter, statusFilter, overdueOnly ? "1" : ""].filter(Boolean).length;
+  const popoverCount = [scopeFilter !== "ALL" ? scopeFilter : "", deptFilter, assigneeFilter, priorityFilter].filter(Boolean).length;
+  const statusSelectValue = overdueOnly ? "OVERDUE" : statusFilter;
+
+  const handleStatusSelect = (val: string) => {
+    if (val === "OVERDUE") {
+      setOverdueOnly(true);
+      setStatusFilter("");
+    } else {
+      setOverdueOnly(false);
+      setStatusFilter(val);
+    }
+    setOffset(0);
+  };
 
   return (
     <div className="flex flex-1 flex-col">
       <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-border bg-white px-3 py-1.5 sm:px-4">
         <div className="flex w-full min-w-0 flex-wrap items-center gap-1.5 sm:w-auto sm:flex-1">
-          <div className="relative min-w-0 flex-1 sm:max-w-[260px]">
+          <div className="relative w-full min-w-[170px] flex-1 sm:max-w-[260px]">
             <Search size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={search}
@@ -235,10 +242,25 @@ export function TasksTab({
             )}
           </div>
           <Select
+            aria-label="Lọc trạng thái công việc"
+            value={statusSelectValue}
+            onChange={(e) => handleStatusSelect(e.target.value)}
+            className="h-8 w-full text-xs sm:w-44"
+          >
+            <option value="">{s ? `Tất cả (${s.total})` : "Tất cả trạng thái"}</option>
+            <option value="TODO">{s ? `Chưa bắt đầu (${s.todoCount})` : "Chưa bắt đầu"}</option>
+            <option value="IN_PROGRESS">{s ? `Đang làm (${s.inProgressCount})` : "Đang làm"}</option>
+            <option value="DONE">{s ? `Chờ nghiệm thu (${s.doneCount})` : "Chờ nghiệm thu"}</option>
+            <option value="COMPLETED">{s ? `Đã xong (${s.completedCount})` : "Đã xong"}</option>
+            <option value="OVERDUE">{s ? `Quá hạn (${s.overdueCount})` : "Quá hạn"}</option>
+            <option value="CANCELLED">Đã huỷ</option>
+          </Select>
+
+          <Select
             aria-label="Lọc theo sự kiện"
             value={eventFilter}
             onChange={(e) => { setEventFilter(e.target.value); setOffset(0); }}
-            className="h-8 w-full text-xs sm:w-48"
+            className="h-8 w-full text-xs sm:w-44"
           >
             <option value="">Tất cả sự kiện</option>
             {(clubEvents.data?.items ?? []).map((ev) => (
@@ -262,61 +284,31 @@ export function TasksTab({
                 </Select>
               </FormField>
             )}
-            <div className="grid grid-cols-2 gap-2">
-              <FormField label="Ưu tiên" hideIndicator>
-                <Select aria-label="Lọc mức ưu tiên" value={priorityFilter} onChange={(e) => { setPriorityFilter(e.target.value); setOffset(0); }} className="h-8 text-xs">
-                  <option value="">Mọi ưu tiên</option><option value="HIGH">Cao (HIGH)</option><option value="MEDIUM">Trung bình</option><option value="LOW">Thấp (LOW)</option>
-                </Select>
-              </FormField>
-              <FormField label="Trạng thái" hideIndicator>
-                <Select aria-label="Lọc trạng thái công việc" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setOffset(0); }} className="h-8 text-xs">
-                  <option value="">Tất cả trạng thái</option><option value="TODO">Chưa bắt đầu</option><option value="IN_PROGRESS">Đang thực hiện</option><option value="DONE">Chờ nghiệm thu</option><option value="COMPLETED">Đã nghiệm thu</option><option value="CANCELLED">Đã huỷ</option>
-                </Select>
-              </FormField>
-            </div>
-            <Button size="sm" variant={overdueOnly ? "destructive" : "outline"} onClick={() => { setOverdueOnly((v) => !v); setOffset(0); }} className="h-8 w-full">
-              <AlertTriangle size={13} /> {overdueOnly ? "Đang lọc: Chỉ việc quá hạn" : "Chỉ hiện công việc quá hạn"}
-            </Button>
+            <FormField label="Ưu tiên" hideIndicator>
+              <Select aria-label="Lọc mức ưu tiên" value={priorityFilter} onChange={(e) => { setPriorityFilter(e.target.value); setOffset(0); }} className="h-8 text-xs">
+                <option value="">Mọi ưu tiên</option><option value="HIGH">Cao (HIGH)</option><option value="MEDIUM">Trung bình</option><option value="LOW">Thấp (LOW)</option>
+              </Select>
+            </FormField>
           </FilterPopover>
-          {hasActiveFilter && <Button size="sm" variant="outline" onClick={resetFilters} className="h-8"><FilterX size={13} /> Xoá lọc</Button>}
+          {hasActiveFilter && <Button size="sm" variant="outline" onClick={resetFilters} title="Xoá bộ lọc" aria-label="Xoá bộ lọc" className="size-8 p-0"><FilterX size={14} /></Button>}
         </div>
 
         <div className="flex w-full shrink-0 items-center justify-between gap-2 sm:w-auto sm:justify-end">
           <TaskViewToggle value={viewMode} onChange={setViewMode} />
-        {canCreate && (
-          <Button
-            size="sm"
-            onClick={() => {
-              setCreating(true);
-              setForm({
-                ...EMPTY_TASK_FORM,
-                departmentId: !createDeptScope.all && allowedCreateDepts[0] ? allowedCreateDepts[0].id : "",
-              });
-            }}
-            className="h-8 shrink-0"
-          >
-            <Plus size={14} /> Giao công việc
-          </Button>
-        )}
+          {canCreate && (
+            <div className="flex items-center gap-1.5">
+              <Button size="sm" variant="outline" onClick={() => setTemplateOpen(true)} title="Tạo bộ việc từ mẫu checklist" aria-label="Mẫu việc" className="size-8 shrink-0 p-0">
+                <ListChecks size={14} />
+              </Button>
+              <Button size="sm" onClick={() => { setCreating(true); setForm({ ...EMPTY_TASK_FORM, departmentId: !createDeptScope.all && allowedCreateDepts[0] ? allowedCreateDepts[0].id : "" }); }} title="Giao công việc mới" className="h-8 shrink-0 px-2.5">
+                <Plus size={14} /> Giao việc
+              </Button>
+            </div>
+          )}
         </div>
       </div>
 
-      {s && (
-        <StatSummaryStrip
-          columnsClassName="grid-cols-2 sm:grid-cols-3 lg:grid-cols-6"
-          className="px-3 pt-2.5 sm:px-5"
-          items={[
-            { label: "Tổng khớp lọc", value: s.total },
-            { label: "Chưa bắt đầu", value: s.todoCount },
-            { label: "Đang thực hiện", value: s.inProgressCount },
-            { label: "Chờ nghiệm thu", value: s.doneCount, valueClassName: "text-primary" },
-            { label: "Đã nghiệm thu", value: s.completedCount, valueClassName: "text-primary" },
-            { label: "Đang quá hạn", value: s.overdueCount, valueClassName: "text-destructive" },
-          ]}
-        />
-      )}
-
-      {tasks.isPending ? (
+      {tasks.isPending && !tasks.data ? (
         <LoadingRows />
       ) : tasks.isError ? (
         <ErrorState message={describeError(tasks.error)} onRetry={() => tasks.refetch()} />
@@ -352,6 +344,7 @@ export function TasksTab({
             canVerifyTask={canVerifyTask}
             onEditTask={setEditingTask}
             onVerifyTask={(task) => verify.mutate(task.id)}
+            onCancelTask={requestCancelTask}
           />
           <Pagination offset={offset} limit={limit} total={effectiveTotal} onOffset={setOffset} onLimit={setLimit} />
         </>
@@ -365,6 +358,16 @@ export function TasksTab({
         onCreated={(task) => { onNotice(`Đã giao công việc "${task.title}".`); onError(""); setForm(EMPTY_TASK_FORM); refresh(); }}
         onError={onError}
       />
+
+      {templateOpen && (
+        <TaskTemplateModal
+          clubId={clubId} open={templateOpen} onClose={() => setTemplateOpen(false)}
+          createDeptScopeAll={createDeptScope.all} allowedCreateDepts={allowedCreateDepts}
+          members={members} defaultAssigneeId={session.user?.id}
+          onCreated={(cnt, name) => { onNotice(`Đã tạo ${cnt} công việc từ mẫu "${name}".`); onError(""); refresh(); }}
+          onError={onError}
+        />
+      )}
 
       <EditTaskModal
         key={editingTask?.id ?? "edit-none"} editingTask={editingTask} onClose={() => setEditingTask(null)}
@@ -385,6 +388,7 @@ export function TasksTab({
         canCreate={canCreate} canManage={selected ? canManageTask(selected) : false}
         onClose={() => setSelected(null)} onOpenEdit={setEditingTask}
         onOpenNotify={() => setNotifyingTask(true)} onOpenCreateSubtask={openCreateSubtask}
+        onCancelTask={requestCancelTask} cancelling={cancelTask.isPending}
         onUpdated={(updated) => { onNotice(`Đã cập nhật tiến độ "${updated.title}".`); onError(""); setSelected(updated); refresh(); }}
         onVerified={(updated) => { onNotice(`Đã nghiệm thu hoàn thành công việc "${updated.title}".`); onError(""); setSelected(updated); refresh(); }}
         onError={onError}

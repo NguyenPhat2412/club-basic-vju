@@ -59,6 +59,7 @@ export const SYSTEM_SETTINGS_GROUPS: SystemSettingsGroup[] = [
   {
     title: 'Chat & AI',
     fields: [
+      { kind: 'toggle', key: 'chatEnabled', label: 'Bật kênh Chat nội bộ', hint: 'Tắt để ẩn toàn bộ mục Chat trên hệ thống và ưu tiên trao đổi qua Zalo; có thể bật lại bất cứ lúc nào.' },
       { kind: 'number', key: 'chatSummariesPerHour', label: 'Lượt tóm tắt AI mỗi giờ', hint: 'Số lần mỗi người được yêu cầu AI tóm tắt trong một giờ (0 = tắt tóm tắt AI).', unit: 'lượt', min: 0, max: 100 },
       { kind: 'number', key: 'chatMaxMessageLength', label: 'Độ dài tin nhắn tối đa', hint: 'Số ký tự tối đa của một tin nhắn trong kênh CLB.', unit: 'ký tự', min: 100, max: 4000 },
       { kind: 'number', key: 'chatMessagesPerMinute', label: 'Tin nhắn tối đa mỗi phút', hint: 'Giới hạn số tin nhắn mỗi người được gửi trong 1 phút để chống spam kênh chat.', unit: 'tin', min: 1, max: 200 },
@@ -164,6 +165,12 @@ export function defaultSystemSettingsInput(): SystemSettingsInput {
     telegramAlertOnSettingsChange: true,
     telegramAlertOnServerError: true,
     telegramAlertOnBroadcast: true,
+    telegramAlertOnAuditLog: true,
+    telegramAlertOnSupportTicket: true,
+    telegramAlertOnEventApproval: true,
+    telegramAlertOnServiceHealth: true,
+    telegramBotInteractiveEnabled: false,
+    telegramAdminUserIds: null,
     telegramCooldownSeconds: 180,
     maintenanceMode: false,
     maintenanceMessage: null,
@@ -176,6 +183,7 @@ export function defaultSystemSettingsInput(): SystemSettingsInput {
     supportChannelLabel: null,
     supportContactEmail: null,
     homeEventsMarqueeSecondsPerCard: 9,
+    chatEnabled: false,
   };
 }
 
@@ -223,6 +231,12 @@ export function createSystemSettingsDraft(settings?: SystemSettings | null): Sys
   draft.telegramAlertOnSettingsChange = settings.telegramAlertOnSettingsChange ?? true;
   draft.telegramAlertOnServerError = settings.telegramAlertOnServerError ?? true;
   draft.telegramAlertOnBroadcast = settings.telegramAlertOnBroadcast ?? true;
+  draft.telegramAlertOnAuditLog = settings.telegramAlertOnAuditLog ?? true;
+  draft.telegramAlertOnSupportTicket = settings.telegramAlertOnSupportTicket ?? true;
+  draft.telegramAlertOnEventApproval = settings.telegramAlertOnEventApproval ?? true;
+  draft.telegramAlertOnServiceHealth = settings.telegramAlertOnServiceHealth ?? true;
+  draft.telegramBotInteractiveEnabled = settings.telegramBotInteractiveEnabled ?? false;
+  draft.telegramAdminUserIds = settings.telegramAdminUserIds ?? null;
   draft.telegramCooldownSeconds = settings.telegramCooldownSeconds ?? 180;
   draft.maintenanceMode = settings.maintenanceMode ?? false;
   draft.maintenanceMessage = settings.maintenanceMessage ?? null;
@@ -234,6 +248,7 @@ export function createSystemSettingsDraft(settings?: SystemSettings | null): Sys
   draft.supportChannelUrl = settings.supportChannelUrl ?? null;
   draft.supportChannelLabel = settings.supportChannelLabel ?? null;
   draft.supportContactEmail = settings.supportContactEmail ?? null;
+  draft.chatEnabled = settings.chatEnabled ?? false;
   return draft;
 }
 
@@ -283,6 +298,12 @@ export function hasSystemSettingsChanged(draft: SystemSettingsInput, current?: S
   if (Boolean(draft.telegramAlertOnSettingsChange) !== Boolean(current.telegramAlertOnSettingsChange)) return true;
   if (Boolean(draft.telegramAlertOnServerError) !== Boolean(current.telegramAlertOnServerError)) return true;
   if (Boolean(draft.telegramAlertOnBroadcast) !== Boolean(current.telegramAlertOnBroadcast)) return true;
+  if (Boolean(draft.telegramAlertOnAuditLog ?? true) !== Boolean(current.telegramAlertOnAuditLog ?? true)) return true;
+  if (Boolean(draft.telegramAlertOnSupportTicket ?? true) !== Boolean(current.telegramAlertOnSupportTicket ?? true)) return true;
+  if (Boolean(draft.telegramAlertOnEventApproval ?? true) !== Boolean(current.telegramAlertOnEventApproval ?? true)) return true;
+  if (Boolean(draft.telegramAlertOnServiceHealth ?? true) !== Boolean(current.telegramAlertOnServiceHealth ?? true)) return true;
+  if (Boolean(draft.telegramBotInteractiveEnabled ?? false) !== Boolean(current.telegramBotInteractiveEnabled ?? false)) return true;
+  if (normStr(draft.telegramAdminUserIds) !== normStr(current.telegramAdminUserIds)) return true;
   if ((draft.telegramCooldownSeconds || 180) !== (current.telegramCooldownSeconds || 180)) return true;
   if (Boolean(draft.maintenanceMode) !== Boolean(current.maintenanceMode)) return true;
   if (normStr(draft.maintenanceMessage) !== normStr(current.maintenanceMessage)) return true;
@@ -333,6 +354,12 @@ export function toSystemSettingsPayload(draft: SystemSettingsInput): SystemSetti
     telegramAlertOnSettingsChange: Boolean(draft.telegramAlertOnSettingsChange),
     telegramAlertOnServerError: Boolean(draft.telegramAlertOnServerError),
     telegramAlertOnBroadcast: Boolean(draft.telegramAlertOnBroadcast),
+    telegramAlertOnAuditLog: Boolean(draft.telegramAlertOnAuditLog),
+    telegramAlertOnSupportTicket: Boolean(draft.telegramAlertOnSupportTicket),
+    telegramAlertOnEventApproval: Boolean(draft.telegramAlertOnEventApproval),
+    telegramAlertOnServiceHealth: Boolean(draft.telegramAlertOnServiceHealth),
+    telegramBotInteractiveEnabled: Boolean(draft.telegramBotInteractiveEnabled),
+    telegramAdminUserIds: normStr(draft.telegramAdminUserIds) || null,
     telegramCooldownSeconds: Math.max(10, Math.min(3600, draft.telegramCooldownSeconds || 180)),
     maintenanceMode: Boolean(draft.maintenanceMode),
     maintenanceMessage: normStr(draft.maintenanceMessage),
@@ -348,5 +375,6 @@ export function toSystemSettingsPayload(draft: SystemSettingsInput): SystemSetti
       3,
       Math.min(30, Math.round(draft.homeEventsMarqueeSecondsPerCard || 9)),
     ),
+    chatEnabled: Boolean(draft.chatEnabled),
   };
 }

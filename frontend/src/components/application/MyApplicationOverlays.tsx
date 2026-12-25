@@ -2,6 +2,7 @@
 
 import { CalendarClock, ClipboardList, ExternalLink, MapPin, Paperclip, Pencil, Upload, XCircle } from "lucide-react";
 import { ApplicationFilesList, CustomFieldsInputs } from "@/components/shared/ApplicationFileView";
+import { InterviewRsvpActions } from "./InterviewRsvpActions";
 import {
   ApplicationDetailInfoList,
   ApplicationDraftFormFields,
@@ -12,6 +13,7 @@ import { describeError } from "@/components/shared/ListPage";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatDateTime, safeExternalHref } from "@/lib/utils";
+import { formatCustomAnswerRows } from "@/forms/application/application-form";
 import {
   Application,
   ApplicationFileItem,
@@ -148,19 +150,19 @@ export function MyApplicationOverlays({
                           Ghi chú: {detailData.interviewNote}
                         </p>
                       )}
+                      <div className="border-t border-primary/15 pt-2">
+                        <InterviewRsvpActions application={detailData} onUpdated={onRetryDetail} />
+                      </div>
                     </div>
                   </Section>
                 )}
 
               <ApplicationDetailInfoList application={detailData} />
 
-              {detailData.customAnswers && Object.keys(detailData.customAnswers).length > 0 && (
+              {formatCustomAnswerRows(detailData.customAnswers, clubForm?.fields).length > 0 && (
                 <Section title="Câu trả lời riêng của CLB" icon={<ClipboardList />}>
                   <DetailList
-                    rows={Object.entries(detailData.customAnswers).map(([k, v]) => {
-                      const label = clubForm?.fields.find((f) => f.key === k)?.label || k;
-                      return [label, String(v ?? "—")];
-                    })}
+                    rows={formatCustomAnswerRows(detailData.customAnswers, clubForm?.fields)}
                   />
                 </Section>
               )}

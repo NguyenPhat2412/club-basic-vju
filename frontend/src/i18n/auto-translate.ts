@@ -4,7 +4,7 @@ import type { SupportedLocale } from '@/types';
 const AUTO_CACHE_KEY = 'club_basic_vju_auto_i18n_v1';
 const MAX_CACHE_ENTRIES_PER_LOCALE = 800;
 const BATCH_DEBOUNCE_MS = 80;
-const MAX_BATCH_SIZE = 25;
+const MAX_BATCH_SIZE = 40;
 
 const VIETNAMESE_DIACRITIC_REGEX =
   /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
@@ -149,12 +149,8 @@ async function requestBackendBatchTranslate(
     // Fall through to client fallback if backend is unreachable
   }
 
-  const isPublicPage =
-    typeof window !== 'undefined' &&
-    ['/', '/home', '/clubs', '/events'].some(
-      (p) => window.location.pathname === p || window.location.pathname.startsWith(`${p}/`),
-    );
-  if (!isPublicPage) {
+  // Fall back to direct GTX translation on any page if backend batch is unavailable or rate-limited
+  if (typeof window === 'undefined') {
     return {};
   }
 

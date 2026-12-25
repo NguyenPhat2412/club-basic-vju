@@ -83,7 +83,7 @@ export function DepartmentMembersDrawer({
       open={!!selectedDept}
       onClose={onClose}
       title={selectedDept ? `Thành viên — ${selectedDept.name}` : "Thành viên ban"}
-      subtitle={selectedDept?.description || "Quản lý phân công, chuyển ban và gỡ thành viên khỏi ban chuyên môn"}
+      subtitle={selectedDept?.description || undefined}
       icon={<UsersRound />}
     >
       {selectedDept && (

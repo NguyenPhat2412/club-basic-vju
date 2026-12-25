@@ -1,10 +1,11 @@
 "use client";
 
-import { History, RefreshCw, RotateCw } from "lucide-react";
+import { FilterX, RefreshCw, RotateCw } from "lucide-react";
 import type { EmailDeliveryLogPage, EmailTemplateItem, MailDeliveryStatus } from "@/lib/api";
+import { FilterPopover } from "@/components/shared/FilterPopover";
 import { Badge, type Tone } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Select } from "@/components/ui/input";
+import { FormField, Select } from "@/components/ui/input";
 
 interface MailDeliveryLogsTableProps {
   data: EmailDeliveryLogPage | undefined;
@@ -61,65 +62,101 @@ export function MailDeliveryLogsTable({
   const total = data?.total ?? 0;
   const offset = data?.offset ?? 0;
   const limit = data?.limit ?? 20;
+  const activeFilterCount = (statusFilter ? 1 : 0) + (templateFilter ? 1 : 0);
 
   return (
-    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/70 px-4 py-2.5">
+    <section className="overflow-hidden rounded-xl border border-border bg-card shadow-2xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/30 px-4 py-2">
         <div className="flex items-center gap-2">
-          <History size={14} className="text-primary" />
-          <h3 className="text-[11px] font-bold uppercase tracking-wider text-primary">
-            Nhật ký gửi Email ({total})
-          </h3>
+          <h3 className="text-xs font-bold text-foreground">Nhật ký gửi email</h3>
+          <span className="text-xs font-medium text-muted-foreground tabular-nums">({total})</span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Select
-            value={statusFilter}
-            onChange={(e) => onStatusChange(e.target.value)}
-            className="h-8 w-36 bg-white text-xs"
+        <div className="flex items-center gap-1.5">
+          <FilterPopover
+            activeCount={activeFilterCount}
+            onClear={() => {
+              onStatusChange("");
+              onTemplateChange("");
+            }}
+            title="Lọc nhật ký email"
           >
-            <option value="">Tất cả trạng thái</option>
-            <option value="SENT">Đã gửi</option>
-            <option value="FAILED">Thất bại</option>
-            <option value="SKIPPED">Bỏ qua</option>
-          </Select>
-
-          <Select
-            value={templateFilter}
-            onChange={(e) => onTemplateChange(e.target.value)}
-            className="h-8 w-48 bg-white text-xs"
+            <FormField label="Trạng thái" hideIndicator>
+              <Select
+                aria-label="Lọc trạng thái gửi mail"
+                value={statusFilter}
+                onChange={(e) => onStatusChange(e.target.value)}
+                className="h-8 text-xs"
+              >
+                <option value="">Tất cả trạng thái</option>
+                <option value="SENT">Đã gửi</option>
+                <option value="FAILED">Thất bại</option>
+                <option value="SKIPPED">Bỏ qua</option>
+              </Select>
+            </FormField>
+            <FormField label="Mẫu email" hideIndicator>
+              <Select
+                aria-label="Lọc theo mẫu email"
+                value={templateFilter}
+                onChange={(e) => onTemplateChange(e.target.value)}
+                className="h-8 text-xs"
+              >
+                <option value="">Tất cả mẫu email</option>
+                {templates.map((t) => (
+                  <option key={t.templateKey} value={t.templateKey}>
+                    {t.displayName}
+                  </option>
+                ))}
+              </Select>
+            </FormField>
+          </FilterPopover>
+          {activeFilterCount > 0 && (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              title="Xoá bộ lọc"
+              aria-label="Xoá bộ lọc"
+              className="size-8 p-0"
+              onClick={() => {
+                onStatusChange("");
+                onTemplateChange("");
+              }}
+            >
+              <FilterX size={14} />
+            </Button>
+          )}
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            title="Làm mới nhật ký"
+            aria-label="Làm mới nhật ký"
+            className="size-8 p-0"
+            onClick={onRefresh}
           >
-            <option value="">Tất cả mẫu email</option>
-            {templates.map((t) => (
-              <option key={t.templateKey} value={t.templateKey}>
-                {t.displayName}
-              </option>
-            ))}
-          </Select>
-
-          <Button type="button" size="sm" variant="outline" className="h-8 px-2.5" onClick={onRefresh}>
-            <RefreshCw size={12} className={loading ? "animate-spin" : ""} />
+            <RefreshCw size={13} className={loading ? "animate-spin" : ""} />
           </Button>
         </div>
       </div>
 
       <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-slate-100 text-left text-xs">
-          <thead className="bg-slate-50/50 text-[10.5px] font-bold uppercase tracking-wider text-slate-500">
+        <table className="min-w-full divide-y divide-border/70 text-left text-xs">
+          <thead className="bg-muted/30 text-[11px] font-semibold text-muted-foreground">
             <tr>
               <th className="px-4 py-2.5">Thời gian</th>
               <th className="px-4 py-2.5">Người nhận</th>
-              <th className="px-4 py-2.5">Mẫu & Tiêu đề</th>
+              <th className="px-4 py-2.5">Tiêu đề</th>
               {showClubColumn && <th className="px-4 py-2.5">Phạm vi</th>}
               <th className="px-4 py-2.5">Kênh</th>
               <th className="px-4 py-2.5">Trạng thái</th>
               <th className="px-4 py-2.5 text-right">Thao tác</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-border/60">
             {items.length === 0 ? (
               <tr>
-                <td colSpan={showClubColumn ? 7 : 6} className="px-4 py-10 text-center text-slate-500">
+                <td colSpan={showClubColumn ? 7 : 6} className="px-4 py-10 text-center text-muted-foreground">
                   {loading ? "Đang tải nhật ký gửi email…" : "Chưa có lượt gửi email nào phù hợp bộ lọc."}
                 </td>
               </tr>
@@ -127,21 +164,20 @@ export function MailDeliveryLogsTable({
               items.map((log) => {
                 const statusInfo = STATUS_META[log.status] ?? { label: log.status, tone: "neutral" as Tone };
                 return (
-                  <tr key={log.id} className="hover:bg-slate-50/50">
-                    <td className="whitespace-nowrap px-4 py-2.5 text-slate-500">
+                  <tr key={log.id} className="hover:bg-muted/20">
+                    <td className="whitespace-nowrap px-4 py-2.5 text-muted-foreground tabular-nums">
                       {formatDateTime(log.sentAt ?? log.createdAt)}
                     </td>
                     <td className="px-4 py-2.5">
-                      <div className="font-semibold text-slate-900">{log.recipientEmail}</div>
+                      <div className="font-semibold text-foreground">{log.recipientEmail}</div>
                       {log.recipientName && log.recipientName !== log.recipientEmail && (
-                        <div className="text-[11px] text-slate-500">{log.recipientName}</div>
+                        <div className="text-[11px] text-muted-foreground">{log.recipientName}</div>
                       )}
                     </td>
-                    <td className="max-w-xs px-4 py-2.5">
-                      <div className="truncate font-semibold text-slate-900" title={log.subject}>
+                    <td className="max-w-xs px-4 py-2.5" title={log.templateKey}>
+                      <div className="truncate font-semibold text-foreground" title={log.subject}>
                         {log.subject}
                       </div>
-                      <div className="font-mono text-[10.5px] text-slate-400">{log.templateKey}</div>
                       {log.errorMessage && (
                         <div className="mt-0.5 line-clamp-2 text-[11px] text-rose-700" title={log.errorMessage}>
                           {log.errorMessage}
@@ -149,19 +185,17 @@ export function MailDeliveryLogsTable({
                       )}
                     </td>
                     {showClubColumn && (
-                      <td className="whitespace-nowrap px-4 py-2.5 text-slate-600">
+                      <td className="whitespace-nowrap px-4 py-2.5 text-muted-foreground">
                         {log.clubName ?? "Hệ thống"}
                       </td>
                     )}
-                    <td className="whitespace-nowrap px-4 py-2.5">
-                      <Badge tone={log.transportSource === "CLUB_SMTP" ? "primary" : "neutral"} dot={false}>
-                        {log.transportSource === "CLUB_SMTP" ? "SMTP CLB" : "SMTP Hệ thống"}
-                      </Badge>
+                    <td className="whitespace-nowrap px-4 py-2.5 text-muted-foreground">
+                      {log.transportSource === "CLUB_SMTP" ? "SMTP CLB" : "Hệ thống"}
                     </td>
                     <td className="whitespace-nowrap px-4 py-2.5">
                       <Badge tone={statusInfo.tone}>{statusInfo.label}</Badge>
                       {log.retryCount > 0 && (
-                        <span className="ml-1.5 text-[10px] text-slate-400">#{log.retryCount}</span>
+                        <span className="ml-1.5 text-[10px] text-muted-foreground">#{log.retryCount}</span>
                       )}
                     </td>
                     <td className="whitespace-nowrap px-4 py-2.5 text-right">
@@ -170,12 +204,13 @@ export function MailDeliveryLogsTable({
                           type="button"
                           size="sm"
                           variant="outline"
-                          className="h-7 px-2.5 text-[11px]"
+                          title="Gửi lại email"
+                          aria-label="Gửi lại"
+                          className="size-7 p-0"
                           disabled={retryingId === log.id}
                           onClick={() => onRetry(log.id)}
                         >
-                          <RotateCw size={11} className={retryingId === log.id ? "animate-spin" : ""} />
-                          Gửi lại
+                          <RotateCw size={12} className={retryingId === log.id ? "animate-spin" : ""} />
                         </Button>
                       )}
                     </td>
@@ -188,9 +223,9 @@ export function MailDeliveryLogsTable({
       </div>
 
       {total > limit && (
-        <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/50 px-4 py-2 text-xs text-slate-600">
-          <span>
-            Hiển thị {offset + 1}–{Math.min(offset + items.length, total)} / {total}
+        <div className="flex items-center justify-between border-t border-border bg-muted/20 px-4 py-2 text-xs text-muted-foreground">
+          <span className="tabular-nums">
+            {offset + 1}–{Math.min(offset + items.length, total)} / {total}
           </span>
           <div className="flex items-center gap-1.5">
             <Button

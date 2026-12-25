@@ -8,6 +8,9 @@ export function isYouthUnion(club?: { code?: string | null } | null): boolean {
   return isYouthUnionCode(club?.code);
 }
 
+/** Mirrors UnionMemberServiceImpl: the grant must cover the whole Youth Union, not one department. */
+export const UNION_BOOK_VIEW = "report.training_points.view";
+
 export function unitBadgeLabel(code?: string | null): string {
   return isYouthUnionCode(code) ? "Đơn vị cấp Trường · ĐTN" : "Câu lạc bộ VJU";
 }

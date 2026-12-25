@@ -40,6 +40,10 @@ function HomeLandingContent({ initialAuthMode }: { initialAuthMode?: AuthModalMo
     queryFn: () => apiModel.publicClubs("", "", 0, 24),
     retry: 1,
   });
+  // Count only the clubs under the Youth Union, like the dashboard does (the Union itself is not a club).
+  const totalClubs = clubsQuery.data
+    ? clubsQuery.data.total - clubsQuery.data.items.filter((c) => isYouthUnionCode(c.code)).length
+    : undefined;
   const eventsQuery = useQuery({
     queryKey: qk.home("public-events"),
     queryFn: () => apiModel.publicEvents(0, 12),
@@ -162,7 +166,7 @@ function HomeLandingContent({ initialAuthMode }: { initialAuthMode?: AuthModalMo
       <div data-no-i18n="true">
         <HomeHeaderHero
           user={session.user}
-          totalClubs={clubsQuery.data?.total}
+          totalClubs={totalClubs}
           totalEvents={eventsQuery.data?.total}
           openEventsCount={openEvents.length}
           ctvEventsCount={ctvEventsCount}
@@ -180,7 +184,7 @@ function HomeLandingContent({ initialAuthMode }: { initialAuthMode?: AuthModalMo
 
         <HomeQuickActionsBar
           user={session.user}
-          totalClubs={clubsQuery.data?.total}
+          totalClubs={totalClubs}
           totalEvents={eventsQuery.data?.total ?? featuredEvents.length}
           openEventsCount={openEvents.length}
           openAuthModal={openAuthModal}
@@ -194,7 +198,7 @@ function HomeLandingContent({ initialAuthMode }: { initialAuthMode?: AuthModalMo
           setSelectedCategory={setSelectedCategory}
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
-          totalClubs={clubsQuery.data?.total}
+          totalClubs={totalClubs}
           clubsPending={clubsQuery.isPending}
           clubsError={clubsQuery.isError ? clubsQuery.error : null}
           featuredEvents={featuredEvents}

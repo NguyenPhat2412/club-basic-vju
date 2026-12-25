@@ -10,6 +10,8 @@ import {
   hasClubWidePermission,
   hasDepartmentPermission,
 } from "@/hooks/useSession";
+import { eventDepartmentScope } from "@/utils/event/event-departments";
+import type { Department } from "@/lib/api";
 
 test("errorMessage maps Sprint 2 domain error codes to clear Vietnamese guidance", () => {
   assert.match(errorMessage(new ApiError("Locked", 403, "ACCOUNT_LOCKED")), /tạm khoá/i);
@@ -146,4 +148,21 @@ test("apiModel builds exact Sprint 2 endpoints, query strings, payloads, and ret
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+test("eventDepartmentScope limits department officers to their own departments", () => {
+  const departments = [{ id: "d1" }, { id: "d2" }] as Department[];
+  const sessionFor = (list: Parameters<typeof hasClubWidePermission>[0]) => ({
+    canClubWide: (key: string, clubId: string) => hasClubWidePermission(list, key, clubId),
+    canInDepartment: (key: string, clubId: string, departmentId?: string) =>
+      hasDepartmentPermission(list, key, clubId, departmentId),
+  });
+  const head = sessionFor([{ permissionKey: "event.create", scope: "DEPARTMENT", clubId: "c1", departmentId: "d2" }] as never);
+  const president = sessionFor([{ permissionKey: "event.create", scope: "CLUB", clubId: "c1" }] as never);
+
+  const headScope = eventDepartmentScope(head, "event.create", "c1", departments);
+  assert.equal(headScope.allowClubWide, false);
+  assert.deepEqual(headScope.departments.map((d) => d.id), ["d2"]);
+  assert.deepEqual(eventDepartmentScope(president, "event.create", "c1", departments), { allowClubWide: true, departments });
+  assert.deepEqual(eventDepartmentScope(head, "event.create", "other-club", departments), { allowClubWide: true, departments });
 });

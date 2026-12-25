@@ -7,6 +7,7 @@ import type {
   SystemSecurityOverview,
   SystemSettings,
   SystemSettingsInput,
+  TelegramWebhookStatus,
 } from '@/types/settings/settings.types';
 
 export const settingsApi = {
@@ -22,6 +23,17 @@ export const settingsApi = {
   testTelegramAlert: () =>
     api<void>('/system-settings/telegram-test', {
       method: 'PUT',
+    }),
+  inspectTelegramWebhook: () =>
+    api<TelegramWebhookStatus>('/system-settings/telegram/webhook'),
+  registerTelegramWebhook: (body?: { publicBaseUrl?: string; rotateSecret?: boolean }) =>
+    api<TelegramWebhookStatus>('/system-settings/telegram/webhook', {
+      method: 'PUT',
+      body: JSON.stringify(body ?? {}),
+    }),
+  deleteTelegramWebhook: () =>
+    api<void>('/system-settings/telegram/webhook', {
+      method: 'DELETE',
     }),
   systemSecurityOverview: (hours = 24) =>
     api<SystemSecurityOverview>(`/system-settings/security-overview?hours=${encodeURIComponent(String(hours))}`),

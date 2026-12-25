@@ -368,9 +368,9 @@ export function translateUiText(
     return `${leading}${directHit}${trailing}`;
   }
 
-  // Handle JSX split text nodes with surrounding punctuation like "Tất cả (" or "Phòng ban:"
-  const punctMatch = trimmed.match(/^([(\[•·:–—\-*]*\s*)(.+?)(\s*[(\])•·:–—\-*]+)$/);
-  if (punctMatch) {
+  // Handle JSX split text nodes with surrounding punctuation like "Tất cả (", "Phòng ban:", or "· Đang chọn"
+  const punctMatch = trimmed.match(/^([(\[•·:–—\-*]*\s*)(.+?)(\s*[(\])•·:–—\-*]*)$/);
+  if (punctMatch && (punctMatch[1] || punctMatch[3])) {
     const prefix = punctMatch[1] ?? '';
     const coreText = punctMatch[2]?.trim() ?? '';
     const suffix = punctMatch[3] ?? '';

@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { VjuButtonOrnament } from "@/components/shared/VjuButtonOrnament";
 import { BarChart3, ClipboardList } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { type DonutSegment, SvgDonutChart } from "./DashboardSvgPrimitives";
 
 const CATEGORY_PALETTE = [
@@ -109,14 +108,9 @@ export function DashboardAnalyticsCards({
             <span className="grid size-7 place-items-center rounded-lg bg-primary/10 text-primary">
               <BarChart3 size={15} />
             </span>
-            <div>
-              <h2 className="text-xs font-bold uppercase tracking-wider text-foreground">
-                Biểu đồ Phân bổ CLB theo lĩnh vực
-              </h2>
-              <p className="text-[11px] text-muted-foreground">
-                Tổng số {totalClubsCount} câu lạc bộ · {sortedCategories.length} lĩnh vực
-              </p>
-            </div>
+            <h2 className="text-xs font-bold uppercase tracking-wider text-foreground">
+              Phân bổ CLB theo lĩnh vực ({totalClubsCount})
+            </h2>
           </div>
           <Link href="/clubs" className="text-[11px] font-semibold text-primary hover:underline">
             Xem tất cả
@@ -146,14 +140,9 @@ export function DashboardAnalyticsCards({
             <span className="grid size-7 place-items-center rounded-lg bg-secondary text-secondary-foreground">
               <ClipboardList size={15} />
             </span>
-            <div>
-              <h2 className="text-xs font-bold uppercase tracking-wider text-foreground">
-                {canReviewApps ? "Biểu đồ Duyệt đơn Tuyển quân" : "Trạng thái Đơn đăng ký"}
-              </h2>
-              <p className="text-[11px] text-muted-foreground">
-                Tổng cộng {relevantAppsCount} hồ sơ ứng tuyển
-              </p>
-            </div>
+            <h2 className="text-xs font-bold uppercase tracking-wider text-foreground">
+              {canReviewApps ? `Duyệt đơn Tuyển quân (${relevantAppsCount})` : `Đơn đăng ký (${relevantAppsCount})`}
+            </h2>
           </div>
           <Link
             href={canReviewApps ? "/management?tab=applications" : "/applications"}
@@ -171,10 +160,12 @@ export function DashboardAnalyticsCards({
             size={142}
             strokeWidth={20}
           />
-          <div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-2.5">
-            <Badge tone="success">Đã duyệt: {approvedAppsCount}</Badge>
-            <Badge tone="pending">Chờ duyệt: {pendingAppsCount}</Badge>
-            <Badge tone="danger">Từ chối: {rejectedAppsCount}</Badge>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border/60 pt-2.5 text-xs text-slate-600">
+            <span>Đã duyệt <strong className="font-semibold text-slate-900 tabular-nums">{approvedAppsCount}</strong></span>
+            <span aria-hidden="true" className="text-slate-300">·</span>
+            <span>Chờ duyệt <strong className="font-semibold text-slate-900 tabular-nums">{pendingAppsCount}</strong></span>
+            <span aria-hidden="true" className="text-slate-300">·</span>
+            <span>Từ chối <strong className="font-semibold text-rose-700 tabular-nums">{rejectedAppsCount}</strong></span>
           </div>
         </div>
       </div>

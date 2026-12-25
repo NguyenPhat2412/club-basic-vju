@@ -69,6 +69,23 @@ export const clubsApi = {
     const payload = isUuid ? { userId: trimmed } : { identifier: trimmed };
     return api<Membership>(API_ROUTES.clubs.memberships(clubId), { method: 'POST', body: JSON.stringify(payload) });
   },
+  importClubMembers: (
+    clubId: string,
+    body: {
+      rows: { email?: string; studentCode?: string; departmentName?: string }[];
+      assignDepartmentIfMatched?: boolean;
+    }
+  ) =>
+    api<{
+      totalRows: number;
+      importedCount: number;
+      skippedCount: number;
+      departmentAssignedCount: number;
+      errors: { rowNumber: number; identifier: string; code: string; message: string }[];
+    }>(API_ROUTES.clubs.membershipsImport(clubId), {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
   membership: (id: string) => api<Membership>(`/memberships/${id}`),
   updateMembership: (id: string, status: string) =>
     api<Membership>(`/memberships/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) }),

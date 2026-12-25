@@ -143,3 +143,53 @@ export function StatSummaryStrip({
     </div>
   );
 }
+
+export interface StatPillItem {
+  key?: string;
+  label: string;
+  value: ReactNode;
+  active?: boolean;
+  tone?: "default" | "primary" | "danger";
+  onClick?: () => void;
+}
+
+export function StatPillStrip({
+  items,
+  className,
+}: {
+  items: StatPillItem[];
+  className?: string;
+}) {
+  return (
+    <div className={cn("flex flex-wrap items-center gap-1.5 border-b border-border bg-secondary/25 px-3 py-2 sm:px-4", className)}>
+      {items.map((item) => {
+        const key = item.key ?? item.label;
+        const baseCls = cn(
+          "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors",
+          item.active
+            ? "border-primary/45 bg-primary/10 text-primary"
+            : item.tone === "danger"
+              ? "border-destructive/30 bg-destructive/5 text-destructive hover:bg-destructive/10"
+              : item.tone === "primary"
+                ? "border-primary/25 bg-card text-primary hover:bg-primary/5"
+                : "border-border bg-card text-muted-foreground hover:border-primary/30 hover:text-foreground",
+        );
+        const content = (
+          <>
+            <span>{item.label}</span>
+            <span className="font-mono font-extrabold tabular-nums text-foreground">{item.value}</span>
+          </>
+        );
+        return item.onClick ? (
+          <button key={key} type="button" onClick={item.onClick} className={baseCls}>
+            {content}
+          </button>
+        ) : (
+          <span key={key} className={baseCls}>
+            {content}
+          </span>
+        );
+      })}
+    </div>
+  );
+}

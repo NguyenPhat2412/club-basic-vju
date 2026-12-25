@@ -331,7 +331,7 @@ export function CertificateVerifyView({ code }: { code: string }) {
                 <div className="rounded-xl border border-border/70 bg-secondary/40 p-3.5 sm:col-span-2">
                   <dt className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                     <ShieldCheck size={13} className="text-primary" />
-                    Mã băm xác thực toàn vẹn (SHA-256)
+                    Mã xác thực toàn vẹn điện tử
                   </dt>
                   <dd className="mt-1.5 flex items-center gap-2">
                     <code
@@ -345,7 +345,7 @@ export function CertificateVerifyView({ code }: { code: string }) {
                       size="sm"
                       variant="outline"
                       className="h-7 shrink-0 px-2.5 text-xs"
-                      onClick={() => void copyText(data.verificationSha256, "mã băm SHA-256")}
+                      onClick={() => void copyText(data.verificationSha256, "mã xác thực")}
                     >
                       <Copy size={12} />
                       Sao chép

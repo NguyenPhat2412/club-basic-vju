@@ -66,3 +66,10 @@ test('localizes new certificate RBAC and DRL proof strings to EN and JA', () => 
   assert.equal(translateUiText('Minh chứng hợp lệ', 'en'), 'Verified Proof');
   assert.equal(translateUiText('Minh chứng hợp lệ', 'ja'), '有効な証明');
 });
+
+test('certificate tab needs a certificate permission, not just event.view', async () => {
+  const { computeVisibleClubTabs } = await import('@/forms/club/club-form');
+  const tabsFor = (keys: string[]) => computeVisibleClubTabs('club-1', (key) => keys.includes(key)).map((t) => t.value);
+  assert.equal(tabsFor(['club.view', 'event.view', 'event.update']).includes('certificates'), false);
+  assert.equal(tabsFor(['certificate.view']).includes('certificates'), true);
+});

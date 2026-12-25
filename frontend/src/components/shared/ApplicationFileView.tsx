@@ -122,60 +122,110 @@ export function CustomFieldsInputs({
   values,
   onChange,
   errors,
+  departments,
+  selectedDepartmentIds,
 }: {
   fields: FormFieldDefinition[];
   values: Record<string, unknown>;
   onChange: (key: string, value: unknown) => void;
   errors?: Record<string, string>;
+  departments?: Array<{ id: string; name: string }>;
+  selectedDepartmentIds?: string[];
 }) {
   if (!fields || fields.length === 0) return null;
+
+  const deptNameById = new Map((departments ?? []).map((d) => [d.id, d.name]));
+  const generalFields = fields.filter((f) => !f.departmentId);
+  const deptFieldGroups: Array<{ deptId: string; deptName: string; priority?: number; items: FormFieldDefinition[] }> = [];
+  const seenDeptIds = new Set<string>();
+
+  const orderedDeptIds = [
+    ...(selectedDepartmentIds ?? []),
+    ...fields.map((f) => f.departmentId).filter((id): id is string => Boolean(id)),
+  ];
+  for (const deptId of orderedDeptIds) {
+    if (seenDeptIds.has(deptId)) continue;
+    seenDeptIds.add(deptId);
+    const items = fields.filter((f) => f.departmentId === deptId);
+    if (items.length === 0) continue;
+    const priorityIdx = selectedDepartmentIds ? selectedDepartmentIds.indexOf(deptId) : -1;
+    deptFieldGroups.push({
+      deptId,
+      deptName: deptNameById.get(deptId) || "Phân ban đã chọn",
+      priority: priorityIdx >= 0 ? priorityIdx + 1 : undefined,
+      items,
+    });
+  }
+
+  const renderField = (field: FormFieldDefinition) => {
+    const val = String(values[field.key] ?? "");
+    const options = field.options ?? [];
+    return (
+      <FormField key={field.key} label={field.label || field.key} required={field.required} error={errors?.[field.key]}>
+        {field.type === "TEXTAREA" ? (
+          <Textarea
+            rows={3}
+            maxLength={2000}
+            value={val}
+            placeholder={field.placeholder || "Nhập câu trả lời..."}
+            onChange={(e) => onChange(field.key, e.target.value)}
+          />
+        ) : field.type === "SELECT" || field.type === "RADIO" ? (
+          <Select value={val} onChange={(e) => onChange(field.key, e.target.value)}>
+            <option value="">{field.placeholder || "— Chọn câu trả lời —"}</option>
+            {options.map((opt) => (
+              <option key={opt} value={opt}>{opt}</option>
+            ))}
+          </Select>
+        ) : field.type === "CHECKBOX" ? (
+          <label className="flex items-center gap-2 text-xs">
+            <input
+              type="checkbox"
+              className="size-4 accent-primary"
+              checked={val === "true" || values[field.key] === true}
+              onChange={(e) => onChange(field.key, e.target.checked ? "Có" : "")}
+            />
+            <span>{field.placeholder || "Đồng ý / Xác nhận"}</span>
+          </label>
+        ) : (
+          <Input
+            type={field.type === "DATE" ? "date" : field.type === "URL" ? "url" : "text"}
+            maxLength={field.type === "DATE" ? undefined : 500}
+            value={val}
+            placeholder={field.placeholder || "Nhập thông tin..."}
+            onChange={(e) => onChange(field.key, e.target.value)}
+          />
+        )}
+      </FormField>
+    );
+  };
+
   return (
-    <div className="grid gap-3 rounded-lg border border-slate-200 bg-white p-3.5">
-      <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary">
-        <Paperclip size={13} /> Câu hỏi riêng của CLB
-      </p>
-      {fields.map((field) => {
-        const val = String(values[field.key] ?? "");
-        const options = field.options ?? [];
-        return (
-          <FormField key={field.key} label={field.label || field.key} required={field.required} error={errors?.[field.key]}>
-            {field.type === "TEXTAREA" ? (
-              <Textarea
-                rows={3}
-                maxLength={2000}
-                value={val}
-                placeholder={field.placeholder || "Nhập câu trả lời..."}
-                onChange={(e) => onChange(field.key, e.target.value)}
-              />
-            ) : field.type === "SELECT" || field.type === "RADIO" ? (
-              <Select value={val} onChange={(e) => onChange(field.key, e.target.value)}>
-                <option value="">{field.placeholder || "— Chọn câu trả lời —"}</option>
-                {options.map((opt) => (
-                  <option key={opt} value={opt}>{opt}</option>
-                ))}
-              </Select>
-            ) : field.type === "CHECKBOX" ? (
-              <label className="flex items-center gap-2 text-xs">
-                <input
-                  type="checkbox"
-                  className="size-4 accent-primary"
-                  checked={val === "true" || values[field.key] === true}
-                  onChange={(e) => onChange(field.key, e.target.checked ? "Có" : "")}
-                />
-                <span>{field.placeholder || "Đồng ý / Xác nhận"}</span>
-              </label>
-            ) : (
-              <Input
-                type={field.type === "DATE" ? "date" : field.type === "URL" ? "url" : "text"}
-                maxLength={field.type === "DATE" ? undefined : 500}
-                value={val}
-                placeholder={field.placeholder || "Nhập thông tin..."}
-                onChange={(e) => onChange(field.key, e.target.value)}
-              />
+    <div className="space-y-3">
+      {deptFieldGroups.map((group) => (
+        <div key={group.deptId} className="grid gap-3 rounded-xl border border-primary/25 bg-primary/[0.02] p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-primary">
+              <Paperclip size={13} /> Câu hỏi riêng · {group.deptName}
+            </p>
+            {group.priority !== undefined && (
+              <span className="rounded-md bg-primary/10 px-2 py-0.5 text-[10px] font-extrabold text-primary">
+                NV {group.priority}
+              </span>
             )}
-          </FormField>
-        );
-      })}
+          </div>
+          {group.items.map(renderField)}
+        </div>
+      ))}
+
+      {generalFields.length > 0 && (
+        <div className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4">
+          <p className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-primary">
+            <Paperclip size={13} /> Câu hỏi riêng của CLB
+          </p>
+          {generalFields.map(renderField)}
+        </div>
+      )}
     </div>
   );
 }

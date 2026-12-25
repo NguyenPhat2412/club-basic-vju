@@ -107,8 +107,11 @@ export type ClubManagementTabKey =
   | 'members'
   | 'departments'
   | 'events'
+  | 'annual-plan'
   | 'activity-types'
   | 'certificates'
+  | 'directives'
+  | 'union-members'
   | 'tasks'
   | 'finance'
   | 'polls'
@@ -124,8 +127,11 @@ export const CLUB_MANAGEMENT_TAB_KEYS: ClubManagementTabKey[] = [
   'members',
   'departments',
   'events',
+  'annual-plan',
   'activity-types',
   'certificates',
+  'directives',
+  'union-members',
   'tasks',
   'finance',
   'polls',
@@ -134,9 +140,13 @@ export const CLUB_MANAGEMENT_TAB_KEYS: ClubManagementTabKey[] = [
   'settings',
 ];
 
+/** Certificate lists show recipients' names and student codes, so event.view alone is not enough. */
+export const CERTIFICATE_PERMISSIONS = ['certificate.view', 'certificate.issue', 'certificate.template', 'certificate.revoke'];
+
 export function computeVisibleClubTabs(
   activeClubId: string,
-  canInClub: (permissionKey: string, clubId: string) => boolean
+  canInClub: (permissionKey: string, clubId: string) => boolean,
+  options?: { chatEnabled?: boolean; unionBook?: boolean }
 ): { value: ClubManagementTabKey; label: string }[] {
   const hasAny = (keys: string[]) => Boolean(activeClubId && keys.some((k) => canInClub(k, activeClubId)));
   const list: { value: ClubManagementTabKey; label: string }[] = [];
@@ -189,11 +199,16 @@ export function computeVisibleClubTabs(
   }
   if (hasAny(['event.view', 'event.create', 'event.update', 'event.attendance', 'event.attendance_edit'])) {
     list.push({ value: 'events', label: 'Sự kiện' });
+    list.push({ value: 'annual-plan', label: 'Kế hoạch năm' });
     list.push({ value: 'activity-types', label: 'Loại hoạt động' });
   }
-  if (hasAny(['certificate.view', 'certificate.issue', 'certificate.template', 'certificate.revoke', 'event.view', 'event.update'])) {
+  if (hasAny(CERTIFICATE_PERMISSIONS)) {
     list.push({ value: 'certificates', label: 'Chứng nhận' });
   }
+  if (hasAny(['directive.view', 'directive.create', 'directive.manage', 'directive.evaluate', 'directive.respond', 'event.cohost', 'event.view'])) {
+    list.push({ value: 'directives', label: 'Kế hoạch & Phối hợp' });
+  }
+  if (options?.unionBook) list.push({ value: 'union-members', label: 'Sổ Đoàn viên' });
   if (hasAny(['task.view', 'task.create', 'task.update', 'task.verify'])) {
     list.push({ value: 'tasks', label: 'Công việc' });
   }
@@ -206,7 +221,7 @@ export function computeVisibleClubTabs(
   if (hasAny(['document.view', 'document.upload', 'document.update', 'document.delete', 'document.restore'])) {
     list.push({ value: 'documents', label: 'Tài liệu CLB' });
   }
-  if (hasAny(['chat.view', 'chat.send', 'chat.summarize'])) {
+  if (options?.chatEnabled && hasAny(['chat.view', 'chat.send', 'chat.summarize'])) {
     list.push({ value: 'chat', label: 'Chat & AI' });
   }
   if (hasAny(['club.update', 'club.post.manage', 'club.active', 'club.inactive', 'club.facebook.manage', 'notification.send'])) {

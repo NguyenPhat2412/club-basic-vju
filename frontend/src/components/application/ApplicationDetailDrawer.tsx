@@ -15,7 +15,9 @@ import { describeError } from "@/components/shared/ListPage";
 import { Button } from "@/components/ui/button";
 import { FormField, Input, Select } from "@/components/ui/input";
 import { validateApplicationFile } from "@/lib/utils";
+import { formatCustomAnswerRows } from "@/forms/application/application-form";
 import { ApplicationInterviewSection } from "@/components/application/ApplicationInterviewSection";
+import { InterviewRubricSection } from "@/components/application/InterviewRubricSection";
 
 export function ClubApplicationsFilterBar({
   search,
@@ -104,8 +106,8 @@ export function ClubApplicationsFilterBar({
           </div>
         </FilterPopover>
         {hasFilters && (
-          <Button variant="outline" size="sm" className="h-8" onClick={onClearFilters}>
-            <FilterX size={13} /> Xoá lọc
+          <Button variant="outline" size="sm" className="size-8 p-0" onClick={onClearFilters} title="Xoá bộ lọc" aria-label="Xoá bộ lọc">
+            <FilterX size={14} />
           </Button>
         )}
       </div>
@@ -114,32 +116,38 @@ export function ClubApplicationsFilterBar({
           <div className="inline-flex rounded-lg border border-border bg-secondary/70 p-0.5" role="group" aria-label="Chế độ xem đơn ứng tuyển">
             <button
               type="button"
+              title="Xem dạng bảng"
+              aria-label="Xem dạng bảng"
               onClick={() => onViewModeChange("table")}
-              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition-colors ${viewMode === "table" ? "bg-card text-primary shadow-2xs" : "text-muted-foreground hover:text-foreground"}`}
+              className={`inline-flex size-7 items-center justify-center rounded-md transition-colors ${viewMode === "table" ? "bg-card text-primary shadow-2xs" : "text-muted-foreground hover:text-foreground"}`}
             >
-              <Table2 size={13} /> Bảng
+              <Table2 size={14} />
             </button>
             <button
               type="button"
+              title="Xem dạng Kanban"
+              aria-label="Xem dạng Kanban"
               onClick={() => onViewModeChange("kanban")}
-              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition-colors ${viewMode === "kanban" ? "bg-card text-primary shadow-2xs" : "text-muted-foreground hover:text-foreground"}`}
+              className={`inline-flex size-7 items-center justify-center rounded-md transition-colors ${viewMode === "kanban" ? "bg-card text-primary shadow-2xs" : "text-muted-foreground hover:text-foreground"}`}
             >
-              <Columns3 size={13} /> Kanban
+              <Columns3 size={14} />
             </button>
           </div>
         )}
         {manageFormsHref && (
           <Link
             href={manageFormsHref}
-            className="inline-flex h-8 items-center gap-1.5 rounded-sm border border-primary/25 bg-background px-3 text-xs font-semibold text-foreground shadow-sm transition-colors hover:border-primary/45 hover:bg-accent/55 hover:text-primary"
+            title="Quản lý đợt tuyển thành viên"
+            aria-label="Quản lý đợt tuyển thành viên"
+            className="inline-flex size-8 items-center justify-center rounded-lg border border-border bg-card text-primary transition-colors hover:border-primary/40 hover:bg-secondary/60"
           >
-            <FileSpreadsheet size={13} className="text-primary" /> Đợt tuyển thành viên
+            <FileSpreadsheet size={14} />
           </Link>
         )}
         {onExport && <ExportReportMenu onExport={onExport} compact />}
         {canCreateForClub && (
-          <Button size="sm" className="h-8" onClick={onCreateApp}>
-            <Plus size={14} /> Tạo hồ sơ đơn
+          <Button size="sm" className="h-8 px-2.5 text-xs font-bold" onClick={onCreateApp} title="Tạo hồ sơ đơn">
+            <Plus size={14} /> Tạo mới
           </Button>
         )}
       </div>
@@ -291,13 +299,22 @@ export function ApplicationDetailDrawer({
               onError={onError}
             />
 
-            {detailApp.customAnswers && Object.keys(detailApp.customAnswers).length > 0 && (
+            <InterviewRubricSection
+              key={`${detailApp.id}:${detailApp.interviewEvaluatedAt ?? "none"}`}
+              clubId={clubId}
+              application={detailApp}
+              canReview={canReview}
+              onUpdated={(updated, msg) => {
+                onFilesChanged(updated, msg);
+                detailQuery.refetch();
+              }}
+              onError={onError}
+            />
+
+            {formatCustomAnswerRows(detailApp.customAnswers, activeForm?.fields).length > 0 && (
               <Section title="Câu trả lời riêng của CLB" icon={<ClipboardList />}>
                 <DetailList
-                  rows={Object.entries(detailApp.customAnswers).map(([k, v]) => {
-                    const label = activeForm?.fields.find((f) => f.key === k)?.label || k;
-                    return [label, String(v ?? "—")];
-                  })}
+                  rows={formatCustomAnswerRows(detailApp.customAnswers, activeForm?.fields)}
                 />
               </Section>
             )}

@@ -1,8 +1,8 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { ClipboardEvent, FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Bug, CheckCircle2, Send, X } from "lucide-react";
+import { Bug, Camera, CheckCircle2, ImagePlus, Send, Trash2, X } from "lucide-react";
 import { apiModel, describeError } from "@/lib/api";
 import { qk } from "@/lib/api/query-keys";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,12 @@ import {
   SUPPORT_CATEGORY_LABELS,
   SUPPORT_SEVERITY_LABELS,
 } from "./support-utils";
+import {
+  canCaptureDisplayMedia,
+  captureScreenToFile,
+  extractClipboardImageFile,
+  validateSupportScreenshotFile,
+} from "./support-screenshot";
 
 export function SupportTicketDialog({
   open,
@@ -54,6 +60,53 @@ function SupportTicketDialogBody({
   const [description, setDescription] = useState("");
   const [fieldErrors, setFieldErrors] = useState<{ title?: string; description?: string; pagePath?: string }>({});
   const [createdTicket, setCreatedTicket] = useState<SupportTicketItem | null>(null);
+  const [screenshotFile, setScreenshotFile] = useState<File | null>(null);
+  const [screenshotError, setScreenshotError] = useState<string | null>(null);
+  const [capturing, setCapturing] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const screenshotPreviewUrl = useMemo(
+    () => (screenshotFile ? URL.createObjectURL(screenshotFile) : null),
+    [screenshotFile],
+  );
+
+  useEffect(() => {
+    return () => {
+      if (screenshotPreviewUrl) URL.revokeObjectURL(screenshotPreviewUrl);
+    };
+  }, [screenshotPreviewUrl]);
+
+  const attachScreenshot = (file: File | null) => {
+    if (!file) return;
+    const err = validateSupportScreenshotFile(file);
+    if (err) {
+      setScreenshotError(err);
+      return;
+    }
+    setScreenshotError(null);
+    setScreenshotFile(file);
+  };
+
+  const handleCaptureScreen = async () => {
+    setScreenshotError(null);
+    setCapturing(true);
+    try {
+      const captured = await captureScreenToFile();
+      if (captured) attachScreenshot(captured);
+    } catch (err) {
+      setScreenshotError(err instanceof Error ? err.message : "Không thể chụp màn hình.");
+    } finally {
+      setCapturing(false);
+    }
+  };
+
+  const handlePaste = (e: ClipboardEvent) => {
+    const pasted = extractClipboardImageFile(e.clipboardData?.items);
+    if (pasted) {
+      e.preventDefault();
+      attachScreenshot(pasted);
+    }
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -64,18 +117,33 @@ function SupportTicketDialogBody({
   }, [onClose]);
 
   const submitMutation = useMutation({
-    mutationFn: () =>
-      apiModel.createSupportTicket({
+    mutationFn: async () => {
+      let screenshotPayload:
+        | { screenshotStorageKey: string; screenshotFileName: string; screenshotContentType: string }
+        | undefined;
+      if (screenshotFile) {
+        const uploaded = await apiModel.uploadSupportTicketScreenshot(screenshotFile);
+        screenshotPayload = {
+          screenshotStorageKey: uploaded.screenshotStorageKey,
+          screenshotFileName: uploaded.fileName,
+          screenshotContentType: uploaded.contentType,
+        };
+      }
+      return apiModel.createSupportTicket({
         title: title.trim(),
         description: description.trim(),
         category,
         severity,
         pagePath: pagePath.trim() ? pagePath.trim() : null,
-      }),
+        ...screenshotPayload,
+      });
+    },
     onSuccess: (ticket) => {
       setCreatedTicket(ticket);
       setTitle("");
       setDescription("");
+      setScreenshotFile(null);
+      setScreenshotError(null);
       queryClient.invalidateQueries({ queryKey: qk.mySupportTickets() });
       queryClient.invalidateQueries({ queryKey: qk.adminSupportTickets() });
       onCreated?.(ticket);
@@ -112,7 +180,8 @@ function SupportTicketDialogBody({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex h-full w-full max-w-[500px] flex-col bg-card shadow-2xl slide-in-right">
+      <div className="flex h-full w-full max-w-[500px] flex-col overflow-hidden bg-card shadow-2xl slide-in-right">
+        <div aria-hidden="true" className="vju-seigaiha-bar relative h-1.5 w-full shrink-0" />
         <div className="flex min-h-15 items-center justify-between border-b border-border/50 px-5 py-3.5 sm:px-6">
           <div className="flex items-center gap-2.5">
             <span className="grid size-8 place-items-center rounded-lg bg-primary/10 text-primary">
@@ -156,7 +225,7 @@ function SupportTicketDialogBody({
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
+          <form onSubmit={handleSubmit} onPaste={handlePaste} noValidate className="flex min-h-0 flex-1 flex-col">
             <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">
               <div className="grid content-start gap-4">
                 {submitMutation.isError && <Notice tone="error">{describeError(submitMutation.error)}</Notice>}
@@ -215,6 +284,58 @@ function SupportTicketDialogBody({
                     onChange={(e) => { setDescription(e.target.value); if (fieldErrors.description) setFieldErrors((p) => ({ ...p, description: undefined })); }}
                     placeholder="Mô tả bước thao tác, lỗi hiển thị hoặc mong muốn hỗ trợ…"
                   />
+                </FormField>
+
+                <FormField label="Ảnh chụp màn hình minh hoạ" hint="Chụp nhanh màn hình, chọn file ảnh (tối đa 5 MB) hoặc dán trực tiếp bằng Ctrl+V." error={screenshotError ?? undefined}>
+                  <div className="space-y-2.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {canCaptureDisplayMedia() && (
+                        <Button type="button" variant="outline" size="sm" disabled={capturing} onClick={handleCaptureScreen}>
+                          <Camera size={13} />
+                          {capturing ? "Đang chụp…" : "Chụp màn hình"}
+                        </Button>
+                      )}
+                      <Button type="button" variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}>
+                        <ImagePlus size={13} /> Chọn ảnh từ máy
+                      </Button>
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/gif"
+                        className="hidden"
+                        onChange={(e) => {
+                          attachScreenshot(e.target.files?.[0] ?? null);
+                          e.target.value = "";
+                        }}
+                      />
+                    </div>
+                    {screenshotFile && screenshotPreviewUrl && (
+                      <div className="flex items-center gap-3 rounded-xl border border-border bg-secondary/40 p-2.5">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={screenshotPreviewUrl}
+                          alt={screenshotFile.name}
+                          className="size-14 shrink-0 rounded-lg border border-border object-cover"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-xs font-semibold text-foreground" data-no-i18n="true">
+                            {screenshotFile.name}
+                          </p>
+                          <p className="text-[11px] text-muted-foreground">
+                            {(screenshotFile.size / 1024).toFixed(0)} KB
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          aria-label="Xoá ảnh chụp"
+                          onClick={() => setScreenshotFile(null)}
+                          className="grid size-7 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </FormField>
               </div>
             </div>

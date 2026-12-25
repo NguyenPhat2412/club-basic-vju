@@ -1,6 +1,8 @@
 export const PHRASES_EN_PERMISSIONS: Record<string, string> = {
   // System Roles
   'Quản trị hệ thống': 'System Administration',
+  'Thường trực BCH Đoàn': 'Youth Union Standing Board',
+  'Ủy viên BCH Đoàn': 'Youth Union Executive Officer',
   'Chủ nhiệm CLB': 'Club President',
   'Phó chủ nhiệm CLB': 'Club Vice President',
   'Trưởng ban': 'Department Head',
@@ -19,6 +21,10 @@ export const PHRASES_EN_PERMISSIONS: Record<string, string> = {
     'Manages club funds, transparent income/expense tracking, financial vouchers, and periodic reports to the Executive Board.',
   'Thành viên tập sự hoặc cộng tác viên sự kiện: xem lịch hoạt động, nhận công việc được giao và trao đổi nhóm.':
     'Probationary member or event collaborator: views activity schedules, takes assigned tasks, and participates in team channels.',
+  'Bí thư, Phó Bí thư và Thường trực BCH Đoàn trường: ban hành kế hoạch chỉ đạo, phê duyệt sự kiện CLB, nghiệm thu kết quả, cấp chứng nhận và quản lý các ban trực thuộc Đoàn.':
+    'Youth Union Secretary, Deputy Secretary, and Standing Board: issues top-down directives, approves club events, evaluates outcomes, issues certificates, and manages Youth Union boards.',
+  'Ủy viên BCH Đoàn phụ trách mảng: soạn thảo kế hoạch triển khai về CLB, theo dõi tiến độ, nghiệm thu báo cáo và tổ chức hoạt động cấp Đoàn.':
+    'Youth Union Executive Officer: drafts club deployment directives, monitors progress, evaluates club reports, and coordinates Youth Union activities.',
   'Trưởng ban Truyền thông': 'Head of Media & Communications',
   'Trưởng ban Sự kiện': 'Head of Events',
   'Trưởng ban Nhân sự': 'Head of Human Resources',

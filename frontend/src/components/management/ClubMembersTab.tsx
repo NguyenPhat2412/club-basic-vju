@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, FilterX, PauseCircle, PlayCircle, Search, ShieldCheck, UserMinus, UserPlus, UserRound, X } from "lucide-react";
+import { Eye, FileSpreadsheet, FilterX, MailPlus, PauseCircle, PlayCircle, Search, ShieldCheck, UserMinus, UserPlus, UserRound, X } from "lucide-react";
 import { DataTable } from "@/components/shared/DataTable";
 import { ExportReportMenu } from "@/components/shared/ExportReportMenu";
 import { FilterPopover } from "@/components/shared/FilterPopover";
@@ -38,6 +38,8 @@ interface ClubMembersTabProps {
   membersError: unknown;
   onRetryMembers: () => void;
   onOpenAddMember: () => void;
+  onOpenInvite?: () => void;
+  onOpenImport?: () => void;
   onSelectMember: (id: string) => void;
   memberOf: (m: Membership) => React.ReactNode;
   activeDepartments: Department[];
@@ -73,6 +75,8 @@ export function ClubMembersTab({
   membersError,
   onRetryMembers,
   onOpenAddMember,
+  onOpenInvite,
+  onOpenImport,
   onSelectMember,
   memberOf,
   activeDepartments,
@@ -103,28 +107,17 @@ export function ClubMembersTab({
     <div className="flex flex-1 flex-col">
       <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-border bg-white px-3 py-1.5 sm:px-4">
         <div className="flex w-full min-w-0 flex-wrap items-center gap-1.5 sm:w-auto sm:flex-1">
-          <div className="relative min-w-0 flex-1 sm:max-w-[260px]">
+          <div className="relative w-full min-w-[170px] flex-1 sm:max-w-[260px]">
             <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={memberSearch}
-              onChange={(e) => {
-                setMemberSearch(e.target.value);
-                setMemberOffset(0);
-              }}
+              onChange={(e) => { setMemberSearch(e.target.value); setMemberOffset(0); }}
               placeholder="Tìm tên, email hoặc MSSV thành viên…"
               aria-label="Tìm thành viên"
               className="h-8 pl-8 pr-7 text-xs"
             />
             {memberSearch && (
-              <button
-                type="button"
-                aria-label="Xoá tìm kiếm"
-                onClick={() => {
-                  setMemberSearch("");
-                  setMemberOffset(0);
-                }}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              >
+              <button type="button" aria-label="Xoá tìm kiếm" onClick={() => { setMemberSearch(""); setMemberOffset(0); }} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
                 <X size={13} />
               </button>
             )}
@@ -170,8 +163,8 @@ export function ClubMembersTab({
           </FilterPopover>
 
           {hasFilters && (
-            <Button variant="outline" size="sm" onClick={resetFilters} className="h-8">
-              <FilterX size={13} /> Xoá lọc
+            <Button variant="outline" size="sm" onClick={resetFilters} title="Xoá bộ lọc" aria-label="Xoá bộ lọc" className="size-8 p-0">
+              <FilterX size={14} />
             </Button>
           )}
         </div>
@@ -184,10 +177,14 @@ export function ClubMembersTab({
               }
             />
           )}
+          {canAddMember && onOpenImport && (
+            <Button size="sm" variant="outline" title="Nhập hàng loạt thành viên từ CSV" className="h-8 px-2.5 text-xs font-bold" onClick={onOpenImport}><FileSpreadsheet size={13} /> Nhập CSV</Button>
+          )}
+          {canAddMember && onOpenInvite && (
+            <Button size="sm" variant="outline" title="Mời tham gia qua Email, CSV hoặc Link & QR" className="h-8 px-2.5 text-xs font-bold" onClick={onOpenInvite}><MailPlus size={13} /> Mời</Button>
+          )}
           {canAddMember && (
-            <Button size="sm" className="h-8 px-2.5 text-xs font-bold" onClick={onOpenAddMember}>
-              <UserPlus size={13} /> Thêm thành viên
-            </Button>
+            <Button size="sm" title="Thêm thành viên vào CLB" className="h-8 px-2.5 text-xs font-bold" onClick={onOpenAddMember}><UserPlus size={13} /> Thêm</Button>
           )}
         </div>
       </div>

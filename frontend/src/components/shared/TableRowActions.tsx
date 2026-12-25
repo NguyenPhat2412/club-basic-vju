@@ -2,7 +2,7 @@
 
 import { MouseEvent, ReactNode, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ChevronDown } from "lucide-react";
+import { MoreHorizontal } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { UserAvatar } from "@/components/user/UserAvatar";
 
@@ -63,14 +63,13 @@ export function TableRowActions({ actions }: { actions: RowAction[] }) {
           disabled={only.disabled}
           onClick={only.onClick}
           className={cn(
-            "inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors disabled:opacity-50 [&_svg]:size-3.5",
+            "inline-flex size-8 items-center justify-center rounded-lg border transition-colors disabled:opacity-50 [&_svg]:size-3.5",
             only.danger
               ? "border-destructive/25 bg-destructive/5 text-destructive hover:bg-destructive/10"
               : "border-slate-200 bg-slate-50/70 text-slate-700 hover:border-primary/40 hover:bg-white hover:text-primary",
           )}
         >
           {only.icon}
-          <span className="max-w-28 truncate">{only.label}</span>
         </button>
       </div>
     );
@@ -129,16 +128,16 @@ export function TableRowActions({ actions }: { actions: RowAction[] }) {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label="Mở danh sách thao tác"
+        title="Thao tác"
         onClick={toggleMenu}
         className={cn(
-          "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold shadow-2xs transition-colors",
+          "inline-flex size-8 shrink-0 items-center justify-center rounded-lg border shadow-2xs transition-colors",
           open
             ? "border-primary/45 bg-primary/8 text-primary"
-            : "border-slate-200 bg-slate-50/70 text-slate-700 hover:border-slate-300 hover:bg-white hover:text-slate-900",
+            : "border-slate-200 bg-slate-50/70 text-slate-600 hover:border-slate-300 hover:bg-white hover:text-slate-900",
         )}
       >
-        <span>Thao tác</span>
-        <ChevronDown size={13} className={cn("text-slate-400 transition-transform duration-150", open && "rotate-180 text-primary")} />
+        <MoreHorizontal size={15} />
       </button>
 
       {open &&

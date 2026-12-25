@@ -1,4 +1,8 @@
+import { PHRASES_EN_PHASE5 } from './phrases-en-phase5';
+import { PHRASES_EN_V81 } from './phrases-en-v81';
+
 export const PHRASES_EN_SPRINT4: Record<string, string> = {
+  ...PHRASES_EN_V81,
   // Workspace Shell, Multi-Tab Bar, Quick Search & Action Center
   'Tổng quan CLB': 'Club Overview',
   'Thống kê CLB': 'Club Analytics',
@@ -347,4 +351,5 @@ export const PHRASES_EN_SPRINT4: Record<string, string> = {
   'Số giây để trôi qua mỗi thẻ sự kiện trên trang chủ (số càng lớn trôi càng chậm; mặc định 9 giây/thẻ).':
     'Seconds spent scrolling past each event card on the home page (higher = slower; default 9s/card).',
   'giây/thẻ': 'sec/card',
+  ...PHRASES_EN_PHASE5,
 };

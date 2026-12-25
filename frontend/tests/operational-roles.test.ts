@@ -69,3 +69,31 @@ test("roleDisplayLabel and roleDescription resolve cleanly by code fallback", ()
   assert.match(roleDescription({ code: "CLUB_SECRETARY", description: undefined }), /điểm rèn luyện/i);
   assert.equal(roleDescription({ code: "CLUB_COLLABORATOR", description: "Mô tả tuỳ chỉnh" }), "Mô tả tuỳ chỉnh");
 });
+
+test("SYSTEM_ROLE_META defines dedicated Youth Union roles with EN and JA translations", () => {
+  const youthUnionRoles = [
+    {
+      code: "YOUTH_UNION_LEADER",
+      vi: "Thường trực BCH Đoàn",
+      en: "Youth Union Standing Board",
+      ja: "青年団常任執行委員会",
+    },
+    {
+      code: "YOUTH_UNION_OFFICER",
+      vi: "Ủy viên BCH Đoàn",
+      en: "Youth Union Executive Officer",
+      ja: "青年団執行委員",
+    },
+  ] as const;
+
+  for (const role of youthUnionRoles) {
+    const meta = getSystemRoleMeta(role.code);
+    assert.ok(meta, `Missing SYSTEM_ROLE_META for ${role.code}`);
+    assert.equal(meta.label, role.vi);
+    assert.equal(meta.scope, "CLUB");
+    assert.equal(translateUiText(role.vi, "en"), role.en);
+    assert.equal(translateUiText(role.vi, "ja"), role.ja);
+    assert.notEqual(translateUiText(meta.description, "en"), meta.description);
+    assert.notEqual(translateUiText(meta.description, "ja"), meta.description);
+  }
+});

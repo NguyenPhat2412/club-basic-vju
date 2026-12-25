@@ -35,13 +35,26 @@ export function ApplicationDraftFormFields({
   fieldErrors,
 }: ApplicationDraftFormFieldsProps) {
   const sectionClass = boxedSections ? "grid gap-3 rounded-lg border border-border/70 p-3.5" : "grid gap-3";
+  const selectedDepartmentIds =
+    values.selectedDepartmentIds && values.selectedDepartmentIds.length > 0
+      ? values.selectedDepartmentIds
+      : [values.preferredDepartmentId, values.secondaryDepartmentId].filter(Boolean);
+
+  const toggleDepartment = (deptId: string) => {
+    const next = selectedDepartmentIds.includes(deptId)
+      ? selectedDepartmentIds.filter((id) => id !== deptId)
+      : [...selectedDepartmentIds, deptId];
+    onChange("selectedDepartmentIds", next);
+    onChange("preferredDepartmentId", next[0] ?? "");
+    onChange("secondaryDepartmentId", next[1] ?? "");
+  };
 
   return (
     <div className="grid gap-3.5">
       <div className={sectionClass}>
         {boxedSections && (
           <p className="text-xs font-bold uppercase tracking-wider text-primary">
-            1. Thông tin cá nhân & Học vấn
+            1. Thông tin cá nhân &amp; Học vấn
           </p>
         )}
         {applicantIdentity && (
@@ -55,13 +68,13 @@ export function ApplicationDraftFormFields({
           </div>
         )}
         <div className="grid gap-3 sm:grid-cols-2">
-          <FormField label="Số điện thoại liên hệ" required={requireAcademic} error={fieldErrors?.applicantPhone}>
+          <FormField label="Email liên hệ" required={requireAcademic}>
             <Input
-              type="tel"
-              maxLength={32}
-              value={values.applicantPhone}
-              onChange={(e) => onChange("applicantPhone", e.target.value)}
-              placeholder="VD: 0912345678"
+              type="email"
+              value={applicantIdentity?.email || ""}
+              disabled={Boolean(applicantIdentity?.email)}
+              readOnly={Boolean(applicantIdentity?.email)}
+              placeholder="VD: mssv@st.vju.ac.vn"
             />
           </FormField>
           <FormField label="Khoa / Ngành học" required={requireAcademic} error={fieldErrors?.facultyMajor}>
@@ -90,13 +103,13 @@ export function ApplicationDraftFormFields({
               placeholder="VD: 3.5 / 4.0"
             />
           </FormField>
-          <FormField label="Link FB / Portfolio" error={fieldErrors?.socialPortfolioUrl}>
+          <FormField label="Link Facebook" required={requireAcademic} error={fieldErrors?.socialPortfolioUrl}>
             <Input
               type="url"
               maxLength={500}
               value={values.socialPortfolioUrl}
               onChange={(e) => onChange("socialPortfolioUrl", e.target.value)}
-              placeholder="https://..."
+              placeholder="https://facebook.com/..."
             />
           </FormField>
         </div>
@@ -109,35 +122,41 @@ export function ApplicationDraftFormFields({
               2. Nguyện vọng Phân ban
             </p>
           )}
-          <div className="grid gap-3 sm:grid-cols-2">
-            <FormField label="Ban nguyện vọng 1">
-              <Select
-                value={values.preferredDepartmentId}
-                onChange={(e) => onChange("preferredDepartmentId", e.target.value)}
-              >
-                <option value="">— Chọn Ban nguyện vọng 1 —</option>
-                {departments.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name}
-                  </option>
-                ))}
-              </Select>
-            </FormField>
-            <FormField label="Ban nguyện vọng 2">
-              <Select
-                value={values.secondaryDepartmentId}
-                onChange={(e) => onChange("secondaryDepartmentId", e.target.value)}
-              >
-                <option value="">— Chọn Ban nguyện vọng 2 —</option>
-                {departments
-                  .filter((d) => d.id !== values.preferredDepartmentId)
-                  .map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.name}
-                    </option>
-                  ))}
-              </Select>
-            </FormField>
+          <div className="space-y-2">
+            <p className="text-xs font-medium text-muted-foreground">
+              Chọn các ban muốn ứng tuyển (có thể chọn nhiều ban)
+            </p>
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {departments.map((d) => {
+                const idx = selectedDepartmentIds.indexOf(d.id);
+                const checked = idx >= 0;
+                return (
+                  <label
+                    key={d.id}
+                    className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${
+                      checked
+                        ? "border-primary bg-primary/8 text-primary"
+                        : "border-border bg-card text-foreground hover:bg-muted/50"
+                    }`}
+                  >
+                    <span className="flex min-w-0 items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleDepartment(d.id)}
+                        className="size-4 shrink-0 accent-primary"
+                      />
+                      <span className="truncate">{d.name}</span>
+                    </span>
+                    {checked && (
+                      <Badge tone="primary" dot={false}>
+                        NV {idx + 1}
+                      </Badge>
+                    )}
+                  </label>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}
@@ -145,10 +164,10 @@ export function ApplicationDraftFormFields({
       <div className={sectionClass}>
         {boxedSections && (
           <p className="text-xs font-bold uppercase tracking-wider text-primary">
-            3. Giới thiệu, Kỹ năng & Lý do ứng tuyển
+            3. Giới thiệu, Kỹ năng &amp; Lý do ứng tuyển
           </p>
         )}
-        <FormField label="Giới thiệu bản thân & Tính cách">
+        <FormField label="Giới thiệu bản thân & Tính cách" required={requireAcademic} error={fieldErrors?.selfIntroduction}>
           <Textarea
             rows={2}
             maxLength={2000}
@@ -157,21 +176,13 @@ export function ApplicationDraftFormFields({
             placeholder="Giới thiệu ngắn gọn về bản thân, sở thích, điểm mạnh/điểm yếu..."
           />
         </FormField>
-        <FormField label="Kỹ năng chuyên môn & Kinh nghiệm hoạt động">
+        <FormField label="Kỹ năng chuyên môn & Kinh nghiệm hoạt động" required={requireAcademic} error={fieldErrors?.skillsExperience}>
           <Textarea
             rows={2}
             maxLength={2000}
             value={values.skillsExperience}
             onChange={(e) => onChange("skillsExperience", e.target.value)}
             placeholder="VD: Thiết kế Canva/Photoshop, tổ chức sự kiện, lập trình, ngoại ngữ..."
-          />
-        </FormField>
-        <FormField label="Thời gian có thể tham gia hoạt động trong tuần">
-          <Input
-            maxLength={500}
-            value={values.availability}
-            onChange={(e) => onChange("availability", e.target.value)}
-            placeholder="VD: Các buổi tối trong tuần và cuối tuần (8–10h/tuần)"
           />
         </FormField>
         <FormField label="Lý do & Động lực muốn gia nhập CLB" required error={fieldErrors?.message}>

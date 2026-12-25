@@ -9,6 +9,7 @@ import {
   extractUpcomingInterviews,
   formatInterviewCountdown,
 } from "@/forms/application/interview-scheduling";
+import { InterviewRsvpActions } from "./InterviewRsvpActions";
 
 interface UpcomingInterviewsBannerProps {
   applications: readonly ApplicationSummary[];
@@ -106,6 +107,8 @@ export function UpcomingInterviewsBanner({
                     {app.interviewNote}
                   </p>
                 )}
+
+                <InterviewRsvpActions application={app} compact />
               </div>
 
               <div className="flex items-center justify-end border-t border-border/60 pt-2">

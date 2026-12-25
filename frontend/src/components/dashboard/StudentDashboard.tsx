@@ -101,9 +101,9 @@ export function StudentDashboard({ user }: { user: User }) {
         }
       : activeClubs.length === 0
         ? {
-            text: "Bạn chưa tham gia câu lạc bộ nào. Tìm một CLB hợp với bạn và nộp đơn ngay.",
+            text: "Bạn chưa tham gia câu lạc bộ nào. Chọn một CLB phù hợp và điền đơn ứng tuyển ngay.",
             href: "/clubs",
-            action: "Tìm câu lạc bộ",
+            action: "Điền đơn ứng tuyển",
           }
         : openTasks.length > 0
           ? { text: `Bạn có ${openTasks.length} việc đang cần làm.`, href: "/schedule", action: "Xem công việc" }
@@ -167,10 +167,17 @@ export function StudentDashboard({ user }: { user: User }) {
             </div>
           </div>
           {nextStep && (
-            <Link href={nextStep.href} className="group relative inline-flex h-9 w-full shrink-0 items-center justify-center gap-2 overflow-hidden rounded-lg border border-primary-on-dark/30 bg-primary px-4 text-xs font-bold text-primary-foreground ring-1 ring-inset ring-white/15 transition-colors hover:bg-primary-hover sm:w-auto">
-              <VjuButtonOrnament variant="pill" tone="onPrimary" />
-              <span className="relative z-10 inline-flex items-center gap-2">{nextStep.action} <ArrowRight size={14} /></span>
-            </Link>
+            <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto">
+              {nextStep.href !== "/clubs" && (
+                <Link href="/clubs" className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-primary/35 bg-accent px-3.5 text-xs font-bold text-primary transition-colors hover:bg-primary/15 sm:flex-none">
+                  <Compass size={14} /> Điền đơn ứng tuyển
+                </Link>
+              )}
+              <Link href={nextStep.href} className="group relative inline-flex h-9 flex-1 items-center justify-center gap-2 overflow-hidden rounded-lg border border-primary-on-dark/30 bg-primary px-4 text-xs font-bold text-primary-foreground ring-1 ring-inset ring-white/15 transition-colors hover:bg-primary-hover sm:flex-none">
+                <VjuButtonOrnament variant="pill" tone="onPrimary" />
+                <span className="relative z-10 inline-flex items-center gap-2">{nextStep.action} <ArrowRight size={14} /></span>
+              </Link>
+            </div>
           )}
         </section>
 

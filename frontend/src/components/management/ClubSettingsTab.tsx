@@ -10,7 +10,6 @@ import { clubSlugFromCode, toApiMediaUrl } from "@/lib/media";
 import { useSession } from "@/hooks/useSession";
 import { useClubMediaCatalog } from "@/components/shared/ClubMedia";
 import { describeError } from "@/components/shared/ListPage";
-import { Badge } from "@/components/ui/badge";
 import { ClubFacebookSettingsCard } from "@/components/management/ClubFacebookSettingsCard";
 import { ClubOnboardingGuideCard } from "@/components/management/ClubOnboardingGuideCard";
 import { ClubOverviewCustomizer } from "@/components/management/ClubOverviewCustomizer";
@@ -134,57 +133,47 @@ export function ClubSettingsTab({
   return (
     <div className="flex flex-1 flex-col">
       <div className="relative z-30 flex min-h-10 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border bg-white px-3 py-1.5 sm:px-5">
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="h-3.5 w-1 shrink-0 rounded-full bg-primary" />
-          <span className="truncate text-[13px] font-bold text-slate-900">Trang & Cài đặt CLB</span>
-          <Badge tone="primary" dot={false}>{club.code}</Badge>
+        <div className="flex flex-wrap items-center gap-1" role="tablist" aria-label="Phân mục cài đặt CLB">
+          {sections.map((item) => {
+            const active = !showGuide && item.key === activeSection;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => {
+                  setShowGuide(false);
+                  setSection(item.key);
+                }}
+                className={cn(
+                  "inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-colors",
+                  active
+                    ? "bg-primary/10 text-primary ring-1 ring-inset ring-primary/25"
+                    : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                )}
+              >
+                {item.icon}
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
         </div>
 
-        <div className="flex flex-wrap items-center gap-1">
-          {sections.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1" role="tablist" aria-label="Phân mục cài đặt CLB">
-              {sections.map((item) => {
-                const active = !showGuide && item.key === activeSection;
-                return (
-                  <button
-                    key={item.key}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => {
-                      setShowGuide(false);
-                      setSection(item.key);
-                    }}
-                    className={cn(
-                      "inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-colors",
-                      active
-                        ? "bg-primary/10 text-primary ring-1 ring-inset ring-primary/25"
-                        : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
-                    )}
-                  >
-                    {item.icon}
-                    <span>{item.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+        <button
+          type="button"
+          onClick={() => setShowGuide((v) => !v)}
+          aria-pressed={showGuide}
+          className={cn(
+            "inline-flex h-8 items-center gap-1 rounded-lg border px-2 text-xs font-semibold transition-colors",
+            showGuide
+              ? "border-primary/30 bg-primary/10 text-primary"
+              : "border-border bg-background text-muted-foreground hover:text-foreground",
           )}
-
-          <button
-            type="button"
-            onClick={() => setShowGuide((v) => !v)}
-            aria-pressed={showGuide}
-            className={cn(
-              "inline-flex h-8 items-center gap-1 rounded-lg border px-2 text-xs font-semibold transition-colors",
-              showGuide
-                ? "border-primary/30 bg-primary/10 text-primary"
-                : "border-border bg-background text-muted-foreground hover:text-foreground",
-            )}
-          >
-            <HelpCircle size={13} />
-            <span>Hướng dẫn</span>
-          </button>
-        </div>
+        >
+          <HelpCircle size={13} />
+          <span>Hướng dẫn</span>
+        </button>
       </div>
 
       <div className="w-full flex-1 px-3 py-3 sm:px-5 sm:py-4">

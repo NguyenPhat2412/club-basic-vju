@@ -24,11 +24,7 @@ import { MyEventsHistorySection } from "./MyEventsHistorySection";
 import { TrainingPointsReportDialog } from "./TrainingPointsReportDialog";
 
 export function EventsPortalView() {
-  return (
-    <Suspense fallback={<LoadingRows />}>
-      <EventsPortalContent />
-    </Suspense>
-  );
+  return <Suspense fallback={<LoadingRows />}><EventsPortalContent /></Suspense>;
 }
 
 function EventsPortalContent() {
@@ -198,7 +194,7 @@ function EventsPortalContent() {
     return activeClubIds.has(ev.clubId) || isEventPublic(ev);
   };
 
-  const canCancelNow = (eventStatus: string, registrationStatus: string, deadline?: string) => {
+  const canCancelNow = (eventStatus: string, registrationStatus: string, deadline?: string | null) => {
     if (registrationStatus !== "REGISTERED") return false;
     if (eventStatus !== "OPEN_REGISTRATION") return false;
     if (deadline && new Date(deadline).getTime() < now) return false;
@@ -258,11 +254,12 @@ function EventsPortalContent() {
                 {
                   key: "time",
                   header: "Thời gian",
+                  className: "whitespace-nowrap",
                   sortValue: (ev) => ev.startTime,
                   render: (ev) => (
-                    <div>
-                      <p className="font-mono font-bold text-primary">{formatDay(ev.startTime)}</p>
-                      <p className="font-mono text-[11px] text-muted-foreground">
+                    <div className="whitespace-nowrap">
+                      <p className="whitespace-nowrap font-mono font-bold text-primary">{formatDay(ev.startTime)}</p>
+                      <p className="whitespace-nowrap font-mono text-[11px] text-muted-foreground">
                         {new Date(ev.startTime).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}
                       </p>
                     </div>
@@ -270,13 +267,22 @@ function EventsPortalContent() {
                 },
                 {
                   key: "title",
-                  header: "Sự kiện & Câu lạc bộ",
+                  header: "Tên sự kiện",
                   sortValue: (ev) => ev.title,
                   render: (ev) => (
-                    <div>
-                      <p className="font-bold text-foreground">{ev.boothCode ? `[Gian ${ev.boothCode}] ` : ""}{ev.title}</p>
-                      <p className="text-xs text-muted-foreground">{ev.clubName} · {resolveEventTypeLabel(ev)}{(ev.childBoothCount ?? 0) > 0 ? ` · ${ev.childBoothCount} gian hàng` : ""}</p>
-                    </div>
+                    <p className="font-bold text-foreground">
+                      {ev.boothCode ? `[Gian ${ev.boothCode}] ` : ""}{ev.title}
+                    </p>
+                  ),
+                },
+                {
+                  key: "club",
+                  header: "Đơn vị tổ chức",
+                  sortValue: (ev) => ev.clubName,
+                  render: (ev) => (
+                    <span className="text-xs text-muted-foreground">
+                      {ev.clubName} · {resolveEventTypeLabel(ev)}{(ev.childBoothCount ?? 0) > 0 ? ` · ${ev.childBoothCount} gian hàng` : ""}
+                    </span>
                   ),
                 },
                 {
@@ -284,10 +290,10 @@ function EventsPortalContent() {
                   header: "Đối tượng",
                   sortValue: (ev) => Number(isEventPublic(ev)) * 2 + Number(ev.allowCtv),
                   render: (ev) => (
-                    <div className="flex flex-wrap items-center gap-1">
-                      <Badge tone={isEventPublic(ev) ? "pending" : "neutral"}>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-xs text-slate-600">
                         {isEventPublic(ev) ? getEventScopeLabel(ev) : "Nội bộ thành viên CLB"}
-                      </Badge>
+                      </span>
                       {ev.requiresSubmission && <RequiresSubmissionBadge />}
                     </div>
                   ),

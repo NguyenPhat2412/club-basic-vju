@@ -8,6 +8,16 @@ export type CreateSupportTicketInput = {
   category?: SupportTicketCategory;
   severity?: SupportTicketSeverity;
   pagePath?: string | null;
+  screenshotStorageKey?: string | null;
+  screenshotFileName?: string | null;
+  screenshotContentType?: string | null;
+};
+
+export type SupportTicketScreenshotUpload = {
+  screenshotStorageKey: string;
+  fileName: string;
+  contentType: string;
+  sizeBytes: number;
 };
 
 export type UpdateSupportTicketInput = {
@@ -29,6 +39,9 @@ export type SupportTicketItem = {
   title: string;
   description: string;
   pagePath: string | null;
+  hasScreenshot?: boolean;
+  screenshotFileName?: string | null;
+  screenshotUrl?: string | null;
   adminNote: string | null;
   resolvedById: string | null;
   resolvedByName: string | null;

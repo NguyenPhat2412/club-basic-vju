@@ -59,6 +59,12 @@ export type SystemSettingsInput = {
   telegramAlertOnSettingsChange: boolean;
   telegramAlertOnServerError: boolean;
   telegramAlertOnBroadcast: boolean;
+  telegramAlertOnAuditLog?: boolean;
+  telegramAlertOnSupportTicket?: boolean;
+  telegramAlertOnEventApproval?: boolean;
+  telegramAlertOnServiceHealth?: boolean;
+  telegramBotInteractiveEnabled?: boolean;
+  telegramAdminUserIds?: string | null;
   telegramCooldownSeconds: number;
   maintenanceMode: boolean;
   maintenanceMessage: string | null;
@@ -71,6 +77,7 @@ export type SystemSettingsInput = {
   supportChannelLabel: string | null;
   supportContactEmail: string | null;
   homeEventsMarqueeSecondsPerCard: number;
+  chatEnabled: boolean;
 };
 
 export type SystemSettings = Omit<
@@ -93,8 +100,17 @@ export type SystemSettings = Omit<
   googleSignInConfigured: boolean;
   telegramBotTokenConfigured: boolean;
   telegramConfigured: boolean;
+  telegramWebhookConfigured?: boolean;
   updatedAt?: string;
   updatedBy?: string;
+};
+
+export type TelegramWebhookStatus = {
+  configured: boolean;
+  interactiveEnabled: boolean;
+  url: string;
+  pendingUpdateCount: number;
+  lastErrorMessage: string | null;
 };
 
 export type PublicSystemStatus = {
@@ -108,6 +124,7 @@ export type PublicSystemStatus = {
   supportChannelLabel?: string | null;
   supportContactEmail?: string | null;
   homeEventsMarqueeSecondsPerCard?: number;
+  chatEnabled?: boolean;
 };
 
 export type InfraServiceStatus = {

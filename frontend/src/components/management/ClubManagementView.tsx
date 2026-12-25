@@ -6,29 +6,31 @@ import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient } f
 import { qk } from "@/lib/api/query-keys";
 import { ShieldCheck } from "lucide-react";
 import { apiModel, Department, Membership } from "@/lib/api";
+import { isYouthUnion, UNION_BOOK_VIEW } from "@/lib/club/youth-union";
 import { CLUB_WORKSPACE_KEYS, useSession } from "@/hooks/useSession";
 import { useActiveUnit } from "@/hooks/useActiveUnit";
 import { useUserNames } from "@/hooks/user/useUsers";
 import { BreadcrumbToolbar } from "@/components/shared/BreadcrumbToolbar";
 import { EmptyState, LoadingRows, Notice } from "@/components/shared/States";
+import { usePublicSystemStatus } from "@/components/layout/SystemGlobalBanner";
 import { UserIdentityCell } from "@/components/shared/TableRowActions";
 import { describeError, ListPage } from "@/components/shared/ListPage";
 import { Badge } from "@/components/ui/badge";
 import { CLUB_MANAGEMENT_TAB_KEYS, ClubManagementTabKey, computeVisibleClubTabs } from "@/forms/club/club-form";
-import { DepartmentsTab } from "@/components/department/DepartmentsTab";
 import { DocumentsView } from "@/components/document/DocumentsView";
-import { ActivityTypesTab } from "@/components/event/ActivityTypesTab";
-import { EventsTab } from "@/components/event/EventsTab";
+import { ClubEventsWorkspaceTab } from "@/components/event/ClubEventsWorkspaceTab";
+import { UnionMembersTab } from "@/components/union/UnionMembersTab";
 import { ClubFinanceTab } from "@/components/finance/ClubFinanceTab";
 import { ClubPollsTab } from "@/components/poll/ClubPollsTab";
 import { TasksTab } from "@/components/task/TasksTab";
+import { DirectivesTab } from "@/components/directive/DirectivesTab";
 import { ChatTab } from "@/components/management/ChatTab";
 import { ClubSettingsTab } from "@/components/management/ClubSettingsTab";
 import { ClubsDirectoryTab } from "@/components/management/ClubsDirectoryTab";
 import { ClubRecruitmentTab } from "@/components/application/ClubRecruitmentTab";
 import { OverviewTab } from "@/components/management/OverviewTab";
-import { ClubCertificatesOverviewSection } from "@/components/management/ClubCertificatesOverviewSection";
-import { ClubMembersTab } from "@/components/management/ClubMembersTab";
+import { ClubPersonnelTab } from "@/components/management/ClubPersonnelTab";
+import { ClubInvitationsModal } from "@/components/management/ClubInvitationsModal";
 import { AddClubMemberModal, ClubMemberDetailDrawer, ConfirmLeaveClubModal, CreateClubModal } from "@/components/management/ClubMemberModals";
 
 const MEMBER_LIMIT = 20;
@@ -49,6 +51,8 @@ function ClubManagementViewContent() {
   const urlTab = searchParams.get("tab") as ClubManagementTabKey | null;
   const urlClubId = searchParams.get("clubId");
   const session = useSession();
+  const publicStatus = usePublicSystemStatus();
+  const chatEnabled = Boolean(publicStatus.data?.chatEnabled);
   const unitCtx = useActiveUnit();
   const queryClient = useQueryClient();
   const canViewUsers = session.can("user.view");
@@ -66,6 +70,7 @@ function ClubManagementViewContent() {
   const [memberId, setMemberId] = useState<string | null>(null);
   const [confirmingLeave, setConfirmingLeave] = useState<Membership | null>(null);
   const [addingMember, setAddingMember] = useState(false);
+  const [invitingMembers, setInvitingMembers] = useState(false);
   const [creatingClub, setCreatingClub] = useState(false);
   const [noticeState, setNoticeState] = useState<{ seq: number; text: string }>({ seq: 0, text: "" });
   const [errorState, setErrorState] = useState<{ seq: number; text: string }>({ seq: 0, text: "" });
@@ -84,20 +89,28 @@ function ClubManagementViewContent() {
     () => (clubs.data?.items ?? []).filter((c) => scope.global || scope.ids.has(c.id)),
     [clubs.data?.items, scope.global, scope.ids],
   );
+  const isYouthUnionOfficer = useMemo(
+    () => !scope.global && manageable.some((c) => c.code?.toUpperCase() === "DOANVJU"),
+    [scope.global, manageable],
+  );
+  const directoryClubs = isYouthUnionOfficer ? (clubs.data?.items ?? []) : manageable;
   const requestedClubId = urlClubId || unitCtx.activeClubId || clubId || "";
   const explicitClub = manageable.find((c) => c.id === requestedClubId);
+  const canViewUnionBook = (id: string) => isYouthUnion(clubs.data?.items.find((c) => c.id === id)) && session.canClubWide(UNION_BOOK_VIEW, id);
+  const tabsFor = (id: string) => computeVisibleClubTabs(id, session.canInClub, { chatEnabled, unionBook: canViewUnionBook(id) });
   const currentClub =
     explicitClub ??
     (!requestedClubId
-      ? manageable.find((c) => computeVisibleClubTabs(c.id, session.canInClub).some((t) => t.value === tab))
+      ? manageable.find((c) => tabsFor(c.id).some((t) => t.value === tab))
       : undefined) ??
     manageable[0];
   const activeClubId = currentClub?.id ?? "";
+  const isActiveClubYouthUnion = Boolean(currentClub && isYouthUnion(currentClub));
 
   const visibleTabs = useMemo(
-    () => computeVisibleClubTabs(activeClubId, session.canInClub),
+    () => tabsFor(activeClubId),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [activeClubId, session.permissions],
+    [activeClubId, session.permissions, chatEnabled],
   );
 
   const activeTab: ClubManagementTabKey = visibleTabs.some((t) => t.value === tab)
@@ -119,7 +132,7 @@ function ClubManagementViewContent() {
     setMemberSearch("");
     setNotice("");
     setErrorMsg("");
-    const targetVisible = nextClubId ? computeVisibleClubTabs(nextClubId, session.canInClub) : null;
+    const targetVisible = nextClubId ? tabsFor(nextClubId) : null;
     const resolvedTab = !targetVisible || targetVisible.some((t) => t.value === nextTab)
       ? nextTab : (targetVisible[0]?.value ?? "clubs");
     const params = new URLSearchParams(searchParams.toString());
@@ -237,8 +250,7 @@ function ClubManagementViewContent() {
   };
   const memberOf = (m: Membership) => who(m.userId, { name: m.userFullName, studentCode: m.userStudentCode, avatarUrl: m.userAvatarUrl });
 
-  const tabHasOwnToolbar =
-    activeTab !== "chat";
+  const tabHasOwnToolbar = activeTab !== "chat";
 
   return (
     <ListPage title="Không gian & Quản lý CLB" fillViewport={activeTab === "chat"}>
@@ -267,12 +279,13 @@ function ClubManagementViewContent() {
           onAction={canCreateClub ? () => setCreatingClub(true) : undefined}
         />
       ) : activeTab === "clubs" ? (
-        <ClubsDirectoryTab clubs={manageable} activeClubId={activeClubId} canCreateClub={canCreateClub} canInClub={session.canInClub} onSelectClubAndTab={(nextClubId, nextTab) => navigateClubAndTab(nextClubId, nextTab)} onOpenCreateClub={() => setCreatingClub(true)} onNotice={setNotice} onError={setErrorMsg} />
+        <ClubsDirectoryTab clubs={directoryClubs} activeClubId={activeClubId} canCreateClub={canCreateClub} canInClub={session.canInClub} onSelectClubAndTab={(nextClubId, nextTab) => navigateClubAndTab(nextClubId, nextTab)} onOpenCreateClub={() => setCreatingClub(true)} onNotice={setNotice} onError={setErrorMsg} />
       ) : activeTab === "overview" ? (
         <OverviewTab
           clubId={activeClubId}
           club={currentClub}
           canCustomize={session.canInClub("club.update", activeClubId)}
+          canViewCertificates={visibleTabs.some((t) => t.value === "certificates")}
           canManageFacebook={session.canInClub("club.facebook.manage", activeClubId) || session.canInClub("club.update", activeClubId)}
           onOpenCustomize={() => navigateClubAndTab(activeClubId, "settings", "appearance")}
           onOpenFacebookSettings={() => navigateClubAndTab(activeClubId, "settings", "facebook")}
@@ -290,62 +303,56 @@ function ClubManagementViewContent() {
           onError={setErrorMsg}
           onRefreshMembers={refreshMembers}
         />
-      ) : activeTab === "members" ? (
-        <ClubMembersTab
-          activeClubId={activeClubId}
-          canViewMembers={canViewMembers}
-          canAddMember={canAddMember}
-          canUpdateMember={canUpdateMember}
-          canRemoveMember={canRemoveMember}
-          canViewMemberDetail={canViewMemberDetail}
-          canInDepartment={session.canInDepartment}
-          memberStatusFilter={memberStatusFilter}
-          setMemberStatusFilter={setMemberStatusFilter}
-          memberDeptFilter={memberDeptFilter}
-          setMemberDeptFilter={setMemberDeptFilter}
-          memberSearch={memberSearch}
-          setMemberSearch={setMemberSearch}
-          memberOffset={memberOffset}
-          setMemberOffset={setMemberOffset}
-          memberLimit={memberLimit}
-          setMemberLimit={setMemberLimit}
-          membersData={members.data}
-          membersPending={members.isPending}
-          membersError={members.isError ? members.error : null}
-          onRetryMembers={() => members.refetch()}
-          onOpenAddMember={() => setAddingMember(true)}
-          onSelectMember={setMemberId}
-          memberOf={memberOf}
-          activeDepartments={activeDepartments}
-          departmentsByMember={departmentsByMember}
-          assignPending={assign.isPending}
-          onAssignDepartment={(departmentId, membershipId) => assign.mutate({ departmentId, membershipId })}
-          onUnassignDepartment={(departmentId, membershipId) => unassign.mutate({ departmentId, membershipId })}
-          statusPending={status.isPending}
-          onUpdateStatus={(id, value) => status.mutate({ id, value })}
-          onConfirmLeave={setConfirmingLeave}
+      ) : activeTab === "members" || activeTab === "departments" ? (
+        <ClubPersonnelTab
+          clubId={activeClubId}
+          isYouthUnion={isActiveClubYouthUnion}
+          subTab={activeTab === "departments" ? "departments" : "members"}
+          canViewMembersTab={visibleTabs.some((t) => t.value === "members")}
+          canViewDepartmentsTab={visibleTabs.some((t) => t.value === "departments")}
+          onChangeSubTab={(next) => navigateClubAndTab(activeClubId, next)}
+          onNotice={setNotice}
+          onError={setErrorMsg}
+          membersProps={{
+            activeClubId, canViewMembers, canAddMember, canUpdateMember, canRemoveMember, canViewMemberDetail,
+            canInDepartment: session.canInDepartment,
+            memberStatusFilter, setMemberStatusFilter, memberDeptFilter, setMemberDeptFilter,
+            memberSearch, setMemberSearch, memberOffset, setMemberOffset, memberLimit, setMemberLimit,
+            membersData: members.data, membersPending: members.isPending, membersError: members.isError ? members.error : null,
+            onRetryMembers: () => members.refetch(),
+            onOpenAddMember: () => setAddingMember(true), onOpenInvite: () => setInvitingMembers(true), onSelectMember: setMemberId,
+            memberOf, activeDepartments, departmentsByMember,
+            assignPending: assign.isPending,
+            onAssignDepartment: (departmentId, membershipId) => assign.mutate({ departmentId, membershipId }),
+            onUnassignDepartment: (departmentId, membershipId) => unassign.mutate({ departmentId, membershipId }),
+            statusPending: status.isPending,
+            onUpdateStatus: (id, value) => status.mutate({ id, value }),
+            onConfirmLeave: setConfirmingLeave,
+          }}
         />
-      ) : activeTab === "departments" ? (
-        <DepartmentsTab clubId={activeClubId} onNotice={setNotice} onError={setErrorMsg} />
-      ) : activeTab === "events" ? (
-        <EventsTab clubId={activeClubId} departments={activeDepartments} onNotice={setNotice} onError={setErrorMsg} />
-      ) : activeTab === "activity-types" ? (
-        <ActivityTypesTab clubId={activeClubId} onNotice={setNotice} onError={setErrorMsg} />
-      ) : activeTab === "certificates" ? (
-        <ClubCertificatesOverviewSection
-          key={`${activeClubId}:${searchParams.get("search") ?? ""}`}
+      ) : activeTab === "events" || activeTab === "annual-plan" || activeTab === "activity-types" || activeTab === "certificates" ? (
+        <ClubEventsWorkspaceTab
           clubId={activeClubId}
           clubCode={currentClub?.code}
-          mode="page"
-          initialSearch={searchParams.get("search") ?? ""}
-          canViewAllUnits={
+          subTab={activeTab}
+          departments={activeDepartments}
+          canViewCertificates={visibleTabs.some((t) => t.value === "certificates")}
+          canViewAllUnitsCertificates={
             session.hasGlobal("certificate.view") ||
             session.hasGlobal("certificate.issue") ||
             session.hasGlobal("certificate.revoke") ||
             session.hasGlobal("event.view") ||
             session.hasGlobal("club.view")
           }
+          initialCertSearch={searchParams.get("search") ?? ""}
+          onChangeSubTab={(next) => navigateClubAndTab(activeClubId, next)}
+          onNotice={setNotice}
+          onError={setErrorMsg}
         />
+      ) : activeTab === "directives" ? (
+        <DirectivesTab clubId={activeClubId} allClubs={clubs.data?.items ?? []} departments={activeDepartments} isYouthUnionScope={isActiveClubYouthUnion && (scope.global || isYouthUnionOfficer)} canCreate={isActiveClubYouthUnion && (scope.global || session.canInClub("directive.create", activeClubId))} canManage={isActiveClubYouthUnion && (scope.global || session.canInClub("directive.manage", activeClubId))} canEvaluate={isActiveClubYouthUnion && (scope.global || session.canInClub("directive.evaluate", activeClubId))} onNotice={setNotice} onError={setErrorMsg} />
+      ) : activeTab === "union-members" ? (
+        <UnionMembersTab canEdit={session.canClubWide("member.update", activeClubId)} onNotice={setNotice} />
       ) : activeTab === "tasks" ? (
         <TasksTab clubId={activeClubId} departments={activeDepartments} members={activeMembersForTasks.data?.items ?? []} onNotice={setNotice} onError={setErrorMsg} />
       ) : activeTab === "finance" ? (
@@ -355,12 +362,21 @@ function ClubManagementViewContent() {
       ) : activeTab === "documents" ? (
         <DocumentsView key={activeClubId} embeddedClubId={activeClubId} />
       ) : activeTab === "chat" ? (
-        <ChatTab key={activeClubId} clubId={activeClubId} departments={activeDepartments} onNotice={setNotice} onError={setErrorMsg} />
+        chatEnabled ? (
+          <ChatTab key={activeClubId} clubId={activeClubId} departments={activeDepartments} onNotice={setNotice} onError={setErrorMsg} />
+        ) : (
+          <EmptyState
+            icon={<ShieldCheck />}
+            title="Kênh Chat nội bộ đang tạm ẩn"
+            description="Hệ thống hiện ưu tiên trao đổi qua kênh Zalo của CLB. Quản trị viên có thể bật lại trong Cài đặt hệ thống."
+          />
+        )
       ) : currentClub ? (
         <ClubSettingsTab key={currentClub.id} club={currentClub} departments={activeDepartments} onNotice={setNotice} onError={setErrorMsg} />
       ) : null}
 
       <AddClubMemberModal clubId={activeClubId} open={addingMember} onClose={() => setAddingMember(false)} canViewUsers={canViewUsers} onAdded={() => { setNotice("Đã thêm thành viên trực tiếp vào câu lạc bộ."); setErrorMsg(""); refreshMembers(); }} />
+      <ClubInvitationsModal open={invitingMembers} clubId={activeClubId} clubName={currentClub?.name} departments={activeDepartments} defaultInviteType="JOIN_DIRECT" onClose={() => setInvitingMembers(false)} />
       <CreateClubModal
         open={creatingClub}
         onClose={() => setCreatingClub(false)}

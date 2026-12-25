@@ -30,6 +30,21 @@ export type ClubDepartmentStatsItem = {
   completedTasks: number;
 };
 
+export type ClubMonthlyActivityItem = {
+  month: string;
+  eventsCount: number;
+  attendanceCount: number;
+};
+
+export type ClubTopActiveMemberItem = {
+  userId: string;
+  fullName: string;
+  studentCode?: string | null;
+  attendedEvents: number;
+  completedTasks: number;
+  score: number;
+};
+
 export type ClubStatistics = {
   clubId: string;
   clubCode: string;
@@ -55,6 +70,8 @@ export type ClubStatistics = {
   cancelledEvents: number;
   uniqueParticipants: number;
   activeRegistrations: number;
+  /** Registrations for events that have already started (denominator of attendanceRate). */
+  startedRegistrations: number;
   memberRegistrations: number;
   ctvRegistrations: number;
   cancelledRegistrations: number;
@@ -80,6 +97,15 @@ export type ClubStatistics = {
   revokedCertificates?: number;
   certificateAcknowledgementRate?: number;
   departmentBreakdown: ClubDepartmentStatsItem[];
+  followersCount?: number;
+  invitationsSent?: number;
+  interviewsScheduled?: number;
+  interviewsConfirmed?: number;
+  financeBalance?: number;
+  financeTotalIncome?: number;
+  financeTotalExpense?: number;
+  monthlyActivity?: ClubMonthlyActivityItem[];
+  topActiveMembers?: ClubTopActiveMemberItem[];
   generatedAt: string;
 };
 
