@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { qk } from "@/lib/api/query-keys";
 import { authApi } from "@/api/auth/auth.api";
 import { buildNavigationSections, resolveActiveNavMeta } from "@/config/navigation";
-import { isYouthUnionCode } from "@/lib/club/youth-union";
+import { isYouthUnionCode, UNION_BOOK_VIEW } from "@/lib/club/youth-union";
 import {
   useGlobalRealtimeNotifications,
   useUnreadNotificationSummary,
@@ -122,6 +122,7 @@ function AppShellInner({ children }: { children: ReactNode }) {
     can: session.can,
     hasGlobal: session.hasGlobal,
     isYouthUnionOfficer,
+    canViewUnionBook: units.some((u) => isYouthUnionCode(u.clubCode) && session.canClubWide(UNION_BOOK_VIEW, u.clubId)),
     manageableClubCount,
     chatEnabled,
   });

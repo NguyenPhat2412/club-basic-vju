@@ -13,7 +13,7 @@ const EMAIL_HEADERS = new Set(["email", "mail", "email truong", "email vju", "di
 const CODE_HEADERS = new Set(["mssv", "ma sv", "ma sinh vien", "studentcode", "student_code", "student code"]);
 const DEPT_HEADERS = new Set(["ban", "ban chuyen mon", "department", "departmentname", "department_name", "phong ban"]);
 
-function normalizeHeader(raw: string): string {
+export function normalizeHeader(raw: string): string {
   return raw
     .replace(/^\uFEFF/, "")
     .normalize("NFD")
@@ -24,7 +24,7 @@ function normalizeHeader(raw: string): string {
     .toLowerCase();
 }
 
-function splitDelimitedLine(line: string, delimiter: string): string[] {
+export function splitDelimitedLine(line: string, delimiter: string): string[] {
   const cols: string[] = [];
   let cur = "";
   let inQuotes = false;

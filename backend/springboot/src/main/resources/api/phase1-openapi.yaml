@@ -9365,6 +9365,101 @@ paths:
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
+  /union-members:
+    get:
+      operationId: unionMember.list
+      summary: List the Youth Union member book
+      tags: [Union Members]
+      x-permission: report.training_points.view
+      x-implementation-status: IMPLEMENTED
+      description: The permission must cover the whole Youth Union (DOANVJU) or be global.
+      parameters:
+      - name: search
+        in: query
+        schema: {type: string, maxLength: 200}
+      - name: cohort
+        in: query
+        schema: {type: string, maxLength: 30}
+      - name: branch
+        in: query
+        schema: {type: string, maxLength: 120}
+      - name: bookStatus
+        in: query
+        schema: {$ref: '#/components/schemas/UnionBookStatus'}
+      - name: offset
+        in: query
+        schema: {type: integer, minimum: 0, default: 0}
+      - name: limit
+        in: query
+        schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+      responses:
+        '200':
+          description: Members matching the filters
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/UnionMemberListResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /union-members/import:
+    post:
+      operationId: unionMember.import
+      summary: Add or update Youth Union members by student code
+      tags: [Union Members]
+      x-permission: member.update
+      x-implementation-status: IMPLEMENTED
+      description: >-
+        The permission must cover the whole Youth Union (DOANVJU) or be global. Invalid rows are reported and skipped;
+        blank fields keep the stored value of an existing member.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ImportUnionMembersRequest'}
+      responses:
+        '200':
+          description: Per-row import result
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ImportUnionMembersResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /union-members/{unionMemberId}:
+    delete:
+      operationId: unionMember.delete
+      summary: Remove a member from the Youth Union member book
+      tags: [Union Members]
+      x-permission: member.update
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: unionMemberId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      responses:
+        '204': {description: Removed}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /users/me/union-member:
+    get:
+      operationId: unionMember.mine
+      summary: Get my own Youth Union member record
+      tags: [Union Members]
+      x-permission: null
+      x-implementation-status: IMPLEMENTED
+      responses:
+        '200':
+          description: My record, matched by student code
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/UnionMemberResponse'}
+        '204': {description: I am not in the book}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
 components:
   securitySchemes:
     sessionAuth:
@@ -9596,6 +9691,70 @@ components:
       required: [note]
       properties:
         note: {type: string, minLength: 1, maxLength: 1000}
+    UnionBookStatus:
+      type: string
+      enum: [NOT_SUBMITTED, SUBMITTED, RETURNED]
+    UnionMemberResponse:
+      type: object
+      required: [id, studentCode, fullName, cohort, branch, bookStatus, updatedAt]
+      properties:
+        id: {type: string, format: uuid}
+        studentCode: {type: string}
+        fullName: {type: string}
+        cohort: {type: string}
+        branch: {type: string}
+        bookStatus: {$ref: '#/components/schemas/UnionBookStatus'}
+        updatedAt: {type: string, format: date-time}
+    UnionMemberListResponse:
+      type: object
+      required: [items, total, offset, limit, cohorts, branches]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/UnionMemberResponse'}
+        total: {type: integer, format: int64}
+        offset: {type: integer}
+        limit: {type: integer}
+        cohorts:
+          type: array
+          items: {type: string}
+        branches:
+          type: array
+          items: {type: string}
+    UnionMemberRow:
+      type: object
+      properties:
+        studentCode: {type: [string, 'null'], maxLength: 50}
+        fullName: {type: [string, 'null'], maxLength: 200}
+        cohort: {type: [string, 'null'], maxLength: 30}
+        branch: {type: [string, 'null'], maxLength: 120}
+        bookStatus: {type: [string, 'null'], maxLength: 60, description: A UnionBookStatus value; anything else is reported as a row error.}
+    ImportUnionMembersRequest:
+      type: object
+      required: [rows]
+      properties:
+        rows:
+          type: array
+          minItems: 1
+          maxItems: 500
+          items: {$ref: '#/components/schemas/UnionMemberRow'}
+    ImportUnionMemberError:
+      type: object
+      required: [rowNumber, identifier, message]
+      properties:
+        rowNumber: {type: integer}
+        identifier: {type: string}
+        message: {type: string}
+    ImportUnionMembersResponse:
+      type: object
+      required: [totalRows, createdCount, updatedCount, errors]
+      properties:
+        totalRows: {type: integer}
+        createdCount: {type: integer}
+        updatedCount: {type: integer}
+        errors:
+          type: array
+          items: {$ref: '#/components/schemas/ImportUnionMemberError'}
     AttendanceImportRow:
       type: object
       properties:
@@ -13514,6 +13673,8 @@ components:
         offset: {type: integer}
         limit: {type: integer}
 tags:
+- name: Union Members
+  description: Sổ Đoàn viên theo khóa, chi đoàn và tình trạng nộp sổ
 - name: System
   description: Danh mục và trạng thái API
 - name: SystemSettings

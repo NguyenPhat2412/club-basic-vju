@@ -234,6 +234,12 @@ public final class ApiPaths {
     public static final String TASK_PROGRESS = "/tasks/{taskId}/progress";
     public static final String TASK_VERIFY = "/tasks/{taskId}/verify";
 
+    // Youth Union member book
+    public static final String UNION_MEMBERS = "/union-members";
+    public static final String UNION_MEMBERS_IMPORT = "/union-members/import";
+    public static final String UNION_MEMBER_BY_ID = "/union-members/{unionMemberId}";
+    public static final String MY_UNION_MEMBER = "/users/me/union-member";
+
     // Statistics
     public static final String SYSTEM_STATISTICS = "/statistics/system";
     public static final String CLUB_STATISTICS = "/clubs/{clubId}/statistics";

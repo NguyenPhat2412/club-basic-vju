@@ -6,7 +6,7 @@ import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient } f
 import { qk } from "@/lib/api/query-keys";
 import { ShieldCheck } from "lucide-react";
 import { apiModel, Department, Membership } from "@/lib/api";
-import { isYouthUnion } from "@/lib/club/youth-union";
+import { isYouthUnion, UNION_BOOK_VIEW } from "@/lib/club/youth-union";
 import { CLUB_WORKSPACE_KEYS, useSession } from "@/hooks/useSession";
 import { useActiveUnit } from "@/hooks/useActiveUnit";
 import { useUserNames } from "@/hooks/user/useUsers";
@@ -19,6 +19,7 @@ import { Badge } from "@/components/ui/badge";
 import { CLUB_MANAGEMENT_TAB_KEYS, ClubManagementTabKey, computeVisibleClubTabs } from "@/forms/club/club-form";
 import { DocumentsView } from "@/components/document/DocumentsView";
 import { ClubEventsWorkspaceTab } from "@/components/event/ClubEventsWorkspaceTab";
+import { UnionMembersTab } from "@/components/union/UnionMembersTab";
 import { ClubFinanceTab } from "@/components/finance/ClubFinanceTab";
 import { ClubPollsTab } from "@/components/poll/ClubPollsTab";
 import { TasksTab } from "@/components/task/TasksTab";
@@ -95,17 +96,19 @@ function ClubManagementViewContent() {
   const directoryClubs = isYouthUnionOfficer ? (clubs.data?.items ?? []) : manageable;
   const requestedClubId = urlClubId || unitCtx.activeClubId || clubId || "";
   const explicitClub = manageable.find((c) => c.id === requestedClubId);
+  const canViewUnionBook = (id: string) => isYouthUnion(clubs.data?.items.find((c) => c.id === id)) && session.canClubWide(UNION_BOOK_VIEW, id);
+  const tabsFor = (id: string) => computeVisibleClubTabs(id, session.canInClub, { chatEnabled, unionBook: canViewUnionBook(id) });
   const currentClub =
     explicitClub ??
     (!requestedClubId
-      ? manageable.find((c) => computeVisibleClubTabs(c.id, session.canInClub, { chatEnabled }).some((t) => t.value === tab))
+      ? manageable.find((c) => tabsFor(c.id).some((t) => t.value === tab))
       : undefined) ??
     manageable[0];
   const activeClubId = currentClub?.id ?? "";
   const isActiveClubYouthUnion = Boolean(currentClub && isYouthUnion(currentClub));
 
   const visibleTabs = useMemo(
-    () => computeVisibleClubTabs(activeClubId, session.canInClub, { chatEnabled }),
+    () => tabsFor(activeClubId),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [activeClubId, session.permissions, chatEnabled],
   );
@@ -129,7 +132,7 @@ function ClubManagementViewContent() {
     setMemberSearch("");
     setNotice("");
     setErrorMsg("");
-    const targetVisible = nextClubId ? computeVisibleClubTabs(nextClubId, session.canInClub, { chatEnabled }) : null;
+    const targetVisible = nextClubId ? tabsFor(nextClubId) : null;
     const resolvedTab = !targetVisible || targetVisible.some((t) => t.value === nextTab)
       ? nextTab : (targetVisible[0]?.value ?? "clubs");
     const params = new URLSearchParams(searchParams.toString());
@@ -247,8 +250,7 @@ function ClubManagementViewContent() {
   };
   const memberOf = (m: Membership) => who(m.userId, { name: m.userFullName, studentCode: m.userStudentCode, avatarUrl: m.userAvatarUrl });
 
-  const tabHasOwnToolbar =
-    activeTab !== "chat";
+  const tabHasOwnToolbar = activeTab !== "chat";
 
   return (
     <ListPage title="Không gian & Quản lý CLB" fillViewport={activeTab === "chat"}>
@@ -349,6 +351,8 @@ function ClubManagementViewContent() {
         />
       ) : activeTab === "directives" ? (
         <DirectivesTab clubId={activeClubId} allClubs={clubs.data?.items ?? []} departments={activeDepartments} isYouthUnionScope={isActiveClubYouthUnion && (scope.global || isYouthUnionOfficer)} canCreate={isActiveClubYouthUnion && (scope.global || session.canInClub("directive.create", activeClubId))} canManage={isActiveClubYouthUnion && (scope.global || session.canInClub("directive.manage", activeClubId))} canEvaluate={isActiveClubYouthUnion && (scope.global || session.canInClub("directive.evaluate", activeClubId))} onNotice={setNotice} onError={setErrorMsg} />
+      ) : activeTab === "union-members" ? (
+        <UnionMembersTab canEdit={session.canClubWide("member.update", activeClubId)} onNotice={setNotice} />
       ) : activeTab === "tasks" ? (
         <TasksTab clubId={activeClubId} departments={activeDepartments} members={activeMembersForTasks.data?.items ?? []} onNotice={setNotice} onError={setErrorMsg} />
       ) : activeTab === "finance" ? (
