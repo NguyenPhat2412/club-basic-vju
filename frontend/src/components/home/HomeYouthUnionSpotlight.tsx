@@ -14,7 +14,7 @@ const YOUTH_UNION_COPY = {
     coverSubtitle: "Đơn vị tổ chức phong trào & cấp chứng nhận cấp Trường",
     spotlightBadge: "Tiêu điểm Đoàn Thanh niên",
     openActivities: (n: number) => `${n} hoạt động đang mở`,
-    fallbackPill: "Điều phối 12 CLB sinh viên VJU",
+    fallbackPill: "Điều phối các CLB sinh viên VJU",
     fallbackDesc:
       "Tổ chức chính trị - xã hội của sinh viên Trường Đại học Việt Nhật (ĐHQGHN), điều phối phong trào tình nguyện, học thuật, tuyển CTV sự kiện cấp Trường và chứng thực hoạt động sinh viên.",
     eventsHeading: "Hoạt động nổi bật từ Đoàn Trường",
@@ -26,7 +26,7 @@ const YOUTH_UNION_COPY = {
     coverSubtitle: "Campus-wide Activities & Official Certification Unit",
     spotlightBadge: "Youth Union Spotlight",
     openActivities: (n: number) => `${n} open activities`,
-    fallbackPill: "Coordinating 12 VJU Student Clubs",
+    fallbackPill: "Coordinating VJU Student Clubs",
     fallbackDesc:
       "The student socio-political organization of Vietnam Japan University (VNU), coordinating volunteer campaigns, academic events, campus-wide volunteer recruitment, and student activity certification.",
     eventsHeading: "Featured Youth Union Activities",
@@ -38,7 +38,7 @@ const YOUTH_UNION_COPY = {
     coverSubtitle: "全学行事の運営および大学公式証明書発行機関",
     spotlightBadge: "青年団ピックアップ",
     openActivities: (n: number) => `募集中の活動 ${n} 件`,
-    fallbackPill: "VJU公認12クラブを統括",
+    fallbackPill: "VJU公認クラブを統括",
     fallbackDesc:
       "日越大学（ベトナム国家大学ハノイ校）の学生組織として、ボランティア・学術イベントの企画、全学イベントスタッフ募集、学生活動の公式証明を行っています。",
     eventsHeading: "青年団の注目イベント",

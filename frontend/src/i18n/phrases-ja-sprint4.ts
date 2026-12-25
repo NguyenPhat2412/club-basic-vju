@@ -66,8 +66,8 @@ export const PHRASES_JA_SPRINT4: Record<string, string> = {
   'Tác vụ CLB': 'クラブ操作',
   'Không gian Tổng quan CLB': 'クラブ概要スペース',
   'Dấu ấn & Hoạt động đặc trưng': '代表的な実績・プログラム',
-  'Địa điểm hoạt động:': '活動場所:',
-  'Lịch sinh hoạt định kỳ:': '定例活動スケジュール:',
+  'Địa điểm hoạt động': '活動場所',
+  'Lịch sinh hoạt định kỳ': '定例活動スケジュール',
   'Thể thao & Giải đấu': 'スポーツ・大会',
   'Tập luyện sân bãi, đội hình thi đấu & giải giao hữu':
     'フィールド練習・出場メンバー編成・親善試合',

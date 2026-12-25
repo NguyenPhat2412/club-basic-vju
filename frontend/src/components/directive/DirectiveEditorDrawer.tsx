@@ -7,6 +7,7 @@ import { directivesApi } from "@/api/directive/directives.api";
 import { describeError } from "@/components/shared/ListPage";
 import { ModalShell } from "@/components/shared/Overlays";
 import { FormField, Input, Select, Textarea } from "@/components/ui/input";
+import { deriveAcademicTerm } from "@/utils/export/training-points-report";
 import type { Club, ClubEvent, Department } from "@/lib/api";
 import { isYouthUnion } from "@/lib/club/youth-union";
 import type { YouthUnionDirective } from "@/types/directive/directive.types";
@@ -36,7 +37,7 @@ const EMPTY = (): Draft => ({
   externalRefNo: "",
   ownerDepartmentId: "",
   campaignEventId: "",
-  academicTerm: "2026-1",
+  academicTerm: deriveAcademicTerm(),
   dueDate: defaultDueDate(),
   targetClubIds: [],
   issueImmediately: true,

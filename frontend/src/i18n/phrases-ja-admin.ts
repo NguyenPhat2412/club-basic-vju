@@ -88,7 +88,6 @@ export const PHRASES_JA_ADMIN: Record<string, string> = {
   'ĐĂNG NHẬP VÀO CỘNG ĐỒNG': 'コミュニティにログイン',
   'Đăng nhập nhanh (Localhost Demo)': 'クイックデモログイン (Localhost)',
   'Admin & Chủ nhiệm CLB': 'システム管理者・クラブ代表',
-  'Sinh viên (12 CLB)': '学生アカウント（12クラブ）',
   'Bạn chưa có tài khoản?': 'まだアカウントをお持ちでないですか？',
   'Hãy gia nhập cùng chúng mình →': '今すぐ新規登録 →',
   'Đã là thành viên trên hệ thống?': 'すでにアカウントをお持ちですか？',

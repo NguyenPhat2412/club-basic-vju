@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { CLUB_PRESET_META } from "@/forms/club/club-overview-config";
 
 function collectSourceFiles(dir: string, exts: string[]): string[] {
   const out: string[] = [];
@@ -110,7 +109,7 @@ test("components and form configs contain zero hardcoded hex colors (except SVG 
   );
 });
 
-test("HOME landing components do not use yellow amber-100 highlighters and CLUB_PRESET_META adheres to 60/30/10 tokens", () => {
+test("HOME landing components do not use yellow amber-100 highlighters", () => {
   const homeFiles = collectSourceFiles(path.join(SRC_ROOT, "components/home"), [".tsx"]);
   for (const abs of homeFiles) {
     const rel = path.relative(process.cwd(), abs);
@@ -119,15 +118,6 @@ test("HOME landing components do not use yellow amber-100 highlighters and CLUB_
       /\bbg-amber-(?:50|100)\b/.test(content),
       false,
       `Expected ${rel} not to use decorative yellow/amber backgrounds`
-    );
-  }
-
-  for (const [key, meta] of Object.entries(CLUB_PRESET_META)) {
-    const combined = `${meta.badgeClass} ${meta.surfaceClass} ${meta.metricAccentClass}`;
-    assert.equal(
-      /\b(?:emerald|sky|amber|rose|teal)-/.test(combined),
-      false,
-      `Expected CLUB_PRESET_META.${key} to use 60/30/10 tokens instead of rainbow palette: ${combined}`
     );
   }
 });

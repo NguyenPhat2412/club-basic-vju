@@ -14,6 +14,8 @@ import {
 import { EMPTY_EVENT_FORM, toCreateEventPayload } from "@/forms/event/event-form";
 import type { ClubEvent } from "@/types/event/event.types";
 
+const UNITS = new Set(["DOANVJU", "BIGHEART", "VAC", "SUNPINKEY", "VJUP"]);
+
 test("parseAnnualPlanCsv parses Tab 1 (Hoạt động chung) with merged units, Vietnamese VND, co-hosts & external partners", () => {
   const csv = [
     '"ĐẠI DIỆN","STT","CLB CỘNG TÁC (nếu có)","HOẠT ĐỘNG","PHÂN LOẠI HOẠT ĐỘNG","MÔ TẢ HOẠT ĐỘNG","QUY MÔ","DỰ KIẾN YÊU CẦU HỖ TRỢ KINH PHÍ","THỜI GIAN CỤ THỂ","","Kế hoạch chi tiết","Dự trù chi tiết","Hiện trạng"',
@@ -24,7 +26,7 @@ test("parseAnnualPlanCsv parses Tab 1 (Hoạt động chung) with merged units, 
     '"","28","Đội Máu - Khoa Luật, Trường Đại học Luật, ĐHQGHN","Hoạt động Hiến máu Vân Thanh Niên Chí 2027","HĐ lớn","Hiến máu","VNU","5.000.000","Tháng 4/2027","2-3 tuần","","","Chưa có kế hoạch"',
   ].join("\r\n");
 
-  const items = parseAnnualPlanCsv(csv, "GENERAL");
+  const items = parseAnnualPlanCsv(csv, "GENERAL", UNITS);
   assert.equal(items.length, 3);
 
   assert.equal(items[0]!.clubCode, "DOANVJU");
@@ -52,7 +54,7 @@ test("parseAnnualPlanCsv parses Tab 2 (Hoạt động thường kì nội bộ) 
     '"VJUP","100","1st meeting","","14/11/2026","1","Mỹ Đình","","","","Đang triển khai"',
   ].join("\r\n");
 
-  const items = parseAnnualPlanCsv(csv, "RECURRING_INTERNAL");
+  const items = parseAnnualPlanCsv(csv, "RECURRING_INTERNAL", UNITS);
   assert.equal(items.length, 3);
   assert.equal(items[0]!.clubCode, "SUNPINKEY");
   assert.equal(items[0]!.campusZone, "HOA_LAC");
@@ -93,10 +95,10 @@ test("helpers normalize aliases, budgets, zones, scales, statuses, and neutraliz
 });
 
 test("parseAnnualPlanCsv handles empty, header-only, whitespace, and malformed rows gracefully", () => {
-  assert.deepEqual(parseAnnualPlanCsv("", "GENERAL"), []);
-  assert.deepEqual(parseAnnualPlanCsv("   \r\n  ", "RECURRING_INTERNAL"), []);
+  assert.deepEqual(parseAnnualPlanCsv("", "GENERAL", UNITS), []);
+  assert.deepEqual(parseAnnualPlanCsv("   \r\n  ", "RECURRING_INTERNAL", UNITS), []);
   assert.deepEqual(
-    parseAnnualPlanCsv('"ĐẠI DIỆN","STT","CLB CỘNG TÁC","HOẠT ĐỘNG"\r\n"","","",""', "GENERAL"),
+    parseAnnualPlanCsv('"ĐẠI DIỆN","STT","CLB CỘNG TÁC","HOẠT ĐỘNG"\r\n"","","",""', "GENERAL", UNITS),
     [],
   );
   assert.equal(parseVndBudget("không có kinh phí"), undefined);
@@ -129,4 +131,13 @@ test("all V80 Annual Plan frontend modules stay strictly < 400 lines", () => {
     const lines = fs.readFileSync(path.join(process.cwd(), rel), "utf8").split("\n").length;
     assert.ok(lines < 400, `${rel} has ${lines} lines (must be < 400)`);
   }
+});
+
+test("a co-host is an internal club when the system knows its code, including newly created clubs", () => {
+  const csv = '"ĐTN","1","CLB Robot, ABC","Ngày hội","HĐ lớn","","Toàn trường","","","","","",""';
+  const [before] = parseAnnualPlanCsv(csv, "GENERAL", UNITS);
+  assert.equal(before!.coHostClubCodes, undefined);
+  const [after] = parseAnnualPlanCsv(csv, "GENERAL", new Set([...UNITS, "ROBOT"]));
+  assert.deepEqual(after!.coHostClubCodes, ["ROBOT"]);
+  assert.equal(after!.externalCoHosts, "ABC");
 });

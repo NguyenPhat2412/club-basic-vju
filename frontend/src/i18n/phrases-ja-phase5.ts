@@ -47,8 +47,8 @@ export const PHRASES_JA_PHASE5: Record<string, string> = {
   'Lịch tổng hợp': '統合スケジュール',
   'Lịch tổng hợp sự kiện': '統合イベントスケジュール',
   'Lịch tổng hợp sự kiện toàn trường': '全学統合イベントスケジュール',
-  'Theo dõi lịch trình Đoàn Thanh niên & 12 CLB trực thuộc, phát hiện trùng khung giờ':
-    '青年団と12の所属クラブの予定を一元把握し、日程重複を検出します',
+  'Theo dõi lịch trình Đoàn Thanh niên & các CLB trực thuộc, phát hiện trùng khung giờ':
+    '青年団と所属クラブの予定を一元把握し、日程重複を検出します',
   'Chỉ hiện đơn vị có lịch': '予定ありのみ表示',
   'Tất cả đơn vị (Đoàn & CLB)': '全団体（青年団・クラブ）',
   'Đoàn TN / Câu lạc bộ': '青年団 / クラブ',

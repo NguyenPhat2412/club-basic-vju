@@ -87,7 +87,7 @@ export function buildNavigationSections(params: {
             groups: [
               {
                 id: "grp-club",
-                label: "Quản lý 12 CLB",
+                label: "Quản lý các CLB",
                 icon: <Building2 size={15} />,
                 items: [
                   mgmt("clubs", "Danh sách CLB", canClubOrg),

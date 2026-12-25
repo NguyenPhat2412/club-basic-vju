@@ -7,7 +7,6 @@ import {
   CLUB_PRESET_META,
   DEFAULT_OVERVIEW_BLOCKS,
   formatBytesCompact,
-  hasCustomClubOverview,
   normalizeClubOverviewConfig,
 } from "@/forms/club/club-overview-config";
 
@@ -15,7 +14,6 @@ test("normalizeClubOverviewConfig sanitizes presets, deduplicates blocks, and ca
   const empty = normalizeClubOverviewConfig(undefined);
   assert.equal(empty.preset, null);
   assert.deepEqual(empty.enabledBlocks, DEFAULT_OVERVIEW_BLOCKS);
-  assert.equal(hasCustomClubOverview(undefined), false);
 
   const normalized = normalizeClubOverviewConfig({
     preset: "sports" as "SPORTS",
@@ -44,7 +42,6 @@ test("normalizeClubOverviewConfig sanitizes presets, deduplicates blocks, and ca
   assert.equal(normalized.customMetrics[0]?.label, "Giải đấu");
   assert.equal(normalized.highlights.length, 1);
   assert.equal(normalized.highlights[0]?.title, "Champions Cup");
-  assert.equal(hasCustomClubOverview(normalized), true);
 });
 
 test("buildPresetStarterConfig provides starter configs for all 5 club archetypes and formatBytesCompact formats sizes", () => {
@@ -54,6 +51,8 @@ test("buildPresetStarterConfig provides starter configs for all 5 club archetype
     assert.ok(starter.slogan.length > 0);
     assert.ok(starter.customMetrics.length >= 2);
     assert.ok(starter.highlights.length >= 1);
+    assert.ok(starter.customMetrics.every((m) => m.label && !m.value && !m.sub), `${key} must not suggest figures`);
+    assert.equal(starter.operatingSchedule, "");
   }
 
   assert.equal(formatBytesCompact(0), "0 B");
