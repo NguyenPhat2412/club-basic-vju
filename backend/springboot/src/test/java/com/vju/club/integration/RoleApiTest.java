@@ -77,7 +77,7 @@ class RoleApiTest extends ApiIntegrationTest {
         JsonNode yuOfficer = call(get("/api/v1/roles/" + role("YOUTH_UNION_OFFICER")), adminToken, null, 200);
         assertThat(yuOfficer.path("permissionKeys").toString())
                 .contains("directive.view", "directive.create", "directive.evaluate")
-                .doesNotContain("directive.manage", "event.approve");
+                .contains("event.approve").doesNotContain("directive.manage");
         for (String clubRoleCode : List.of("CLUB_PRESIDENT", "CLUB_VICE_PRESIDENT", "CLUB_SECRETARY", "DEPARTMENT_HEAD", "DEPARTMENT_DEPUTY")) {
             JsonNode clubRole = call(get("/api/v1/roles/" + role(clubRoleCode)), adminToken, null, 200);
             assertThat(clubRole.path("permissionKeys").toString())

@@ -86,9 +86,7 @@ test("AppShell drops WorkspaceTabBar and all new/edited Phase 1 files stay stric
 
 test("Youth Union approval controls follow the club-wide permission the server checks", () => {
   const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), "src", rel), "utf8");
-  const hook = read("hooks/useCanApproveEvents.ts");
-  assert.match(hook, /canClubWide\(/);
-  assert.doesNotMatch(hook, /canInClub\(/, "department heads must not be treated as approvers");
+  // Who counts as an approver is covered by role-terms-and-approval.test.ts.
   for (const rel of ["components/event/EventApprovalBanner.tsx", "components/dashboard/DashboardApprovalQueueSection.tsx"]) {
     assert.match(read(rel), /useCanApproveEvents\(\)/, rel);
   }

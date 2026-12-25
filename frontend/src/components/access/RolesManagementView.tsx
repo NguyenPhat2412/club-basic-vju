@@ -17,6 +17,8 @@ import { BREADTH, fitsRole, permissionDesc, permissionTitle } from "@/utils/acce
 import { CreateRoleModal } from "@/components/access/CreateRoleModal";
 import { RolesFilterBar } from "@/components/access/RolesFilterBar";
 import { RolesMatrixTable } from "@/components/access/RolesMatrixTable";
+import { RoleHoldersPanel } from "@/components/access/RoleHoldersPanel";
+import { SegmentedTabs } from "@/components/shared/BreadcrumbToolbar";
 import { RoleFocusedEditor } from "@/components/access/RoleFocusedEditor";
 
 export function RolesManagementView() {
@@ -42,6 +44,7 @@ export function RolesManagementView() {
   const [collapsedModules, setCollapsedModules] = useState<Set<string>>(() => new Set());
   const [notice, setNotice] = useState("");
   const [creating, setCreating] = useState(false);
+  const [page, setPage] = useState<"permissions" | "holders">("permissions");
 
   const allPermissions = (groups.data ?? []).flatMap((g) => g.permissions.filter((p) => p.active));
 
@@ -173,6 +176,14 @@ export function RolesManagementView() {
 
   return (
     <ListPage title="Chức vụ & Phân quyền" fillViewport>
+      {session.hasGlobal("permission.view") && (
+        <div className="shrink-0 border-b border-border bg-white px-3 py-1.5 sm:px-4">
+          <SegmentedTabs value={page} onChange={setPage} options={[{ value: "permissions", label: "Quyền của vai trò" }, { value: "holders", label: "Người giữ vai trò" }]} />
+        </div>
+      )}
+      {page === "holders" ? (
+        <div className="flex min-h-0 flex-1 flex-col gap-2.5 px-3 py-3 sm:px-5"><RoleHoldersPanel roles={columns} /></div>
+      ) : (<>
       <RolesFilterBar
         search={search}
         onSearchChange={setSearch}
@@ -272,6 +283,8 @@ export function RolesManagementView() {
           </div>
         </div>
       )}
+
+      </>)}
 
       <CreateRoleModal
         open={creating}

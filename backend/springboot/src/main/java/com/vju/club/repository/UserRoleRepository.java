@@ -24,6 +24,11 @@ public interface UserRoleRepository extends JpaRepository<UserRole, UUID> {
     boolean existsActive(@Param("userId") UUID userId, @Param("roleId") UUID roleId, @Param("scope") PermissionScope scope,
                          @Param("clubId") UUID clubId, @Param("departmentId") UUID departmentId);
 
+    @Query("SELECT ur FROM UserRole ur JOIN FETCH ur.role JOIN FETCH ur.user LEFT JOIN FETCH ur.grantedBy "
+            + "LEFT JOIN FETCH ur.club LEFT JOIN FETCH ur.department d LEFT JOIN FETCH d.club "
+            + "WHERE ur.revokedAt IS NULL AND ur.expiresAt <= :until ORDER BY ur.expiresAt")
+    List<UserRole> findActiveExpiringBy(@Param("until") OffsetDateTime until);
+
     Optional<UserRole> findByIdAndUser_Id(UUID id, UUID userId);
 
     @Query("SELECT ur FROM UserRole ur JOIN FETCH ur.role r JOIN FETCH ur.user u LEFT JOIN FETCH ur.department d "

@@ -23,9 +23,31 @@ export type UserRole = {
   clubId?: string;
   departmentId?: string;
   grantedAt: string;
+  expiresAt?: string | null;
+};
+
+export type RoleHolderFilter = 'EXPIRING' | 'NO_TWO_FACTOR' | 'INACTIVE_ACCOUNT';
+
+export type RoleHolder = {
+  assignmentId: string;
+  userId: string;
+  fullName: string;
+  email: string;
+  accountStatus: string;
+  twoFactorEnabled: boolean;
+  roleId: string;
+  roleCode: string;
+  roleName: string;
+  scope: Scope;
+  clubCode?: string | null;
+  departmentName?: string | null;
+  grantedAt: string;
+  grantedByName?: string | null;
+  expiresAt?: string | null;
 };
 
 export type RoleAssignmentInput = {
+  expiresAt?: string;
   roleId: string;
   scope: Scope;
   clubId?: string;
@@ -61,6 +83,7 @@ export type ClubPositionHolder = {
   studentCode?: string;
   avatarUrl?: string;
   grantedAt: string;
+  expiresAt?: string | null;
 };
 
 export type ClubPositionSlot = {
@@ -87,6 +110,7 @@ export type AssignClubPositionInput = {
   departmentId?: string;
   replaceHolder?: boolean;
   reason?: string;
+  expiresAt?: string;
 };
 
 export type PermissionItem = {

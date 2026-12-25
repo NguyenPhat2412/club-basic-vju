@@ -133,7 +133,7 @@ class EventApprovalAndCsvImportTest {
         when(clubRepository.findByCodeIgnoreCase("DOANVJU")).thenReturn(Optional.of(dtnClub));
         when(membershipRepository.findActiveUserIdsWithClubPermission(eq(dtnClub.getId()), any())).thenReturn(List.of(dtnOfficer.id()));
         when(authorizationService.hasPermission(clubLeader, EventConstants.PERMISSION_UPDATE, club.getId(), null)).thenReturn(true);
-        when(authorizationService.hasPermission(dtnOfficer, EventConstants.PERMISSION_UPDATE, dtnClub.getId(), null)).thenReturn(true);
+        when(authorizationService.hasPermission(dtnOfficer, EventConstants.PERMISSION_APPROVE, dtnClub.getId(), null)).thenReturn(true);
 
         EventResponse submitted = approvalService.submitForApproval(clubLeader, club.getId(), draftEvent.getId(),
                 new SubmitApprovalRequest("Xin Đoàn duyệt tổ chức tại Hội trường A2"));

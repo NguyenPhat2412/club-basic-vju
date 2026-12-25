@@ -36,9 +36,9 @@ Tệp này tóm tắt các ràng buộc kiến trúc bắt buộc và những đ
 ## 3. Bản đồ Tài liệu Nhanh
 
 - Kiến trúc tổng thể & luồng thời gian thực: [`docs/archi/README.md`](docs/archi/README.md)
-- Sơ đồ ERD (chưa có các bảng từ `V46` trở đi; bản đúng nhất là thư mục `db/migration`): [`docs/erd/README.md`](docs/erd/README.md)
+- Sơ đồ ERD: [`docs/erd/README.md`](docs/erd/README.md)
 - Hồ sơ Quyết định Kiến trúc (`ADR-001`..`ADR-008`): [`docs/decisions/README.md`](docs/decisions/README.md)
-- REST API & STOMP WebSocket: [`docs/api/catalog.yml`](docs/api/catalog.yml) (đầy đủ), [`docs/api/README.md`](docs/api/README.md) (bảng tóm tắt, còn thiếu nhiều endpoint)
+- REST API & STOMP WebSocket: [`docs/api/catalog.yml`](docs/api/catalog.yml) (đầy đủ), [`docs/api/README.md`](docs/api/README.md) (bảng tóm tắt, test hợp đồng bắt buộc đủ mọi endpoint)
 - Schema & ràng buộc PostgreSQL: [`docs/database/README.md`](docs/database/README.md)
 - Triển khai Stagging/Production & Sao lưu: [`docs/deploy/README.md`](docs/deploy/README.md)
 - Nhu cầu của Đoàn và CLB: [`docs/feedback/`](docs/feedback/), [`docs/interview/`](docs/interview/). Backlog và bằng chứng QA: [`docs/baseline/`](docs/baseline/) (số liệu tại thời điểm viết, phải đối chiếu lại với code)

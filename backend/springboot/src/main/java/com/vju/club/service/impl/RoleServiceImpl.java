@@ -195,7 +195,8 @@ public class RoleServiceImpl implements RoleService {
             Club club,
             Department department,
             Club targetClub,
-            String reason) {
+            String reason,
+            OffsetDateTime expiresAt) {
     }
 
     private record RoleAssignmentKey(UUID roleId, PermissionScope scope, UUID clubId, UUID departmentId) {
@@ -245,6 +246,7 @@ public class RoleServiceImpl implements RoleService {
             assignment.setDepartment(item.department());
             assignment.setGrantedBy(actorUser);
             assignment.setGrantedAt(OffsetDateTime.now(clock));
+            assignment.setExpiresAt(item.expiresAt());
             UserRole saved = userRoleRepository.saveAndFlush(assignment);
             ensureActiveClubMembership(target, item.targetClub(), item.department());
             audit(actorUser, saved, PermissionAuditAction.GRANT, item.reason());
@@ -285,11 +287,13 @@ public class RoleServiceImpl implements RoleService {
             throw new ApiException(HttpStatus.CONFLICT, "MEMBERSHIP_NOT_ACTIVE",
                     "Cannot assign club or department roles while membership is suspended");
         }
+        requireValidExpiry(role, request.expiresAt(), OffsetDateTime.now(clock));
         grantGuard.requireCanGrantRole(actor, role, request.scope(), request.clubId(), department);
         if (userRoleRepository.existsActive(userId, role.getId(), request.scope(), request.clubId(), request.departmentId())) {
             throw new ApiException(HttpStatus.CONFLICT, "ROLE_ALREADY_ASSIGNED", "Role is already assigned");
         }
-        return new ValidatedRoleAssignment(role, request.scope(), club, department, targetClub, request.reason());
+        return new ValidatedRoleAssignment(role, request.scope(), club, department, targetClub, request.reason(),
+                request.expiresAt());
     }
 
     private void ensureActiveClubMembership(User target, Club targetClub, Department department) {
@@ -534,6 +538,7 @@ public class RoleServiceImpl implements RoleService {
 
         UUID targetClubId = targetScope == PermissionScope.CLUB ? clubId : null;
         UUID targetDeptId = department == null ? null : department.getId();
+        requireValidExpiry(role, request.expiresAt(), OffsetDateTime.now(clock));
         grantGuard.requireCanGrantRole(actor, role, targetScope, targetClubId, department);
 
         if (userRoleRepository.existsActive(target.getId(), role.getId(), targetScope, targetClubId, targetDeptId)) {
@@ -574,13 +579,14 @@ public class RoleServiceImpl implements RoleService {
         assignment.setDepartment(department);
         assignment.setGrantedBy(actorUser);
         assignment.setGrantedAt(OffsetDateTime.now(clock));
+        assignment.setExpiresAt(request.expiresAt());
         UserRole saved = userRoleRepository.saveAndFlush(assignment);
         audit(actorUser, saved, PermissionAuditAction.GRANT, request.reason());
         auditService.record(actorUser.getId(), AuditAction.ROLE_ASSIGNED, saved.getId(), clubId, null,
                 assignmentValues(saved, request.reason()));
         if (isYouthUnion && targetScope == PermissionScope.DEPARTMENT
                 && Integer.valueOf(1).equals(role.getMaxHolders())) {
-            ensureYouthUnionOfficerForDepartmentHead(actorUser, club, target, request.reason());
+            ensureYouthUnionOfficerForDepartmentHead(actorUser, club, target, request.reason(), request.expiresAt());
         }
         if (notificationService != null && !target.getId().equals(actor.id())) {
             String unit = department != null ? department.getName() + " · " + club.getName() : club.getName();
@@ -616,7 +622,8 @@ public class RoleServiceImpl implements RoleService {
                 assignmentValues(assignment, null), null);
     }
 
-    private void ensureYouthUnionOfficerForDepartmentHead(User actorUser, Club club, User target, String reason) {
+    private void ensureYouthUnionOfficerForDepartmentHead(User actorUser, Club club, User target, String reason,
+                                                          OffsetDateTime expiresAt) {
         Role officerRole = roleRepository.findByCode(ROLE_YOUTH_UNION_OFFICER).orElse(null);
         if (officerRole == null || !officerRole.isActive()) {
             return;
@@ -639,6 +646,7 @@ public class RoleServiceImpl implements RoleService {
         officerAssignment.setDepartment(null);
         officerAssignment.setGrantedBy(actorUser);
         officerAssignment.setGrantedAt(OffsetDateTime.now(clock));
+        officerAssignment.setExpiresAt(expiresAt);
         UserRole savedOfficer = userRoleRepository.saveAndFlush(officerAssignment);
         String officerReason = (reason == null || reason.isBlank())
                 ? "Auto-granted YOUTH_UNION_OFFICER for Youth Union department head"
@@ -657,8 +665,21 @@ public class RoleServiceImpl implements RoleService {
                 u.getEmail(),
                 u.getStudentCode(),
                 u.getAvatarUrl(),
-                ur.getGrantedAt()
+                ur.getGrantedAt(),
+                ur.getExpiresAt()
         );
+    }
+
+    /** SYSTEM_ADMIN never expires: otherwise the last administrator could lapse and lock everyone out. */
+    static void requireValidExpiry(Role role, OffsetDateTime expiresAt, OffsetDateTime now) {
+        if (expiresAt == null) return;
+        if (GrantGuard.SYSTEM_ADMIN.equals(role.getCode())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "SYSTEM_ADMIN_CANNOT_EXPIRE",
+                    "Vai trò Quản trị hệ thống không đặt được thời hạn");
+        }
+        if (!expiresAt.isAfter(now)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_ROLE_EXPIRY", "Ngày hết hạn phải ở tương lai");
+        }
     }
 
     private void audit(User actor, UserRole assignment, PermissionAuditAction action, String reason) {
@@ -692,6 +713,7 @@ public class RoleServiceImpl implements RoleService {
         values.put("scope", assignment.getScope());
         values.put("clubId", assignment.getClub() == null ? null : assignment.getClub().getId());
         values.put("departmentId", assignment.getDepartment() == null ? null : assignment.getDepartment().getId());
+        if (assignment.getExpiresAt() != null) values.put("expiresAt", assignment.getExpiresAt());
         if (reason != null) values.put("reason", reason);
         return values;
     }

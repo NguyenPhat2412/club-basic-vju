@@ -1,6 +1,6 @@
-# Sơ đồ Thực thể Liên kết (ERD) — PostgreSQL 16 (`Flyway V1..V45`)
+# Sơ đồ Thực thể Liên kết (ERD) — PostgreSQL 16 (`Flyway V1..V86`)
 
-Tài liệu này mô hình hóa cấu trúc quan hệ giữa các bảng cốt lõi trong cơ sở dữ liệu PostgreSQL 16 của hệ thống `CLUB-BASIC-VJU` (quản lý qua **45 bản migration Flyway** từ `V1` đến `V45`). Danh mục chi tiết từng bản migration và các ràng buộc `CHECK` / `TRIGGER` xem tại [docs/database/README.md](../database/README.md).
+Tài liệu này mô hình hóa cấu trúc quan hệ giữa các bảng cốt lõi trong cơ sở dữ liệu PostgreSQL 16 của hệ thống `CLUB-BASIC-VJU` (quản lý qua **86 phiên bản migration Flyway** từ `V1` đến `V86`). Danh mục chi tiết từng bản migration và các ràng buộc `CHECK` / `TRIGGER` xem tại [docs/database/README.md](../database/README.md).
 
 ---
 
@@ -202,17 +202,73 @@ erDiagram
 
 ---
 
+### Các bảng thêm từ `V46` đến `V86`
+
+Sinh từ khóa ngoại thật của schema. Bỏ qua các cột ghi người thao tác (`*_by`). Các bảng hạ tầng nằm ở mục 2.
+
+```mermaid
+erDiagram
+    CLUBS |o--o{ EMAIL_DELIVERY_LOGS : "club_id"
+    CLUBS ||--o{ CLUB_ACTIVITY_TYPES : "club_id"
+    CLUBS ||--o{ CLUB_DUES_CYCLES : "club_id"
+    CLUBS ||--o{ CLUB_DUES_PAYMENTS : "club_id"
+    CLUBS ||--o{ CLUB_FINANCE_TRANSACTIONS : "club_id"
+    CLUBS ||--o{ CLUB_FOLLOWERS : "club_id"
+    CLUBS ||--o{ CLUB_INVITATIONS : "club_id"
+    CLUBS ||--o{ CLUB_MAIL_CONFIGS : "club_id"
+    CLUBS ||--o{ CLUB_POLLS : "club_id"
+    CLUBS ||--o{ CLUB_POSTS : "club_id"
+    CLUBS ||--o{ DIRECTIVE_CLUB_ASSIGNMENTS : "club_id"
+    CLUBS ||--o{ EVENT_CERTIFICATES : "club_id"
+    CLUB_ACTIVITY_TYPES |o--o{ EVENTS : "activity_type_id"
+    CLUB_DUES_CYCLES ||--o{ CLUB_DUES_PAYMENTS : "cycle_id"
+    CLUB_FINANCE_TRANSACTIONS |o--o{ CLUB_DUES_PAYMENTS : "finance_transaction_id"
+    CLUB_POLLS ||--o{ CLUB_POLL_OPTIONS : "poll_id"
+    CLUB_POLLS ||--o{ CLUB_POLL_VOTES : "poll_id"
+    CLUB_POLL_OPTIONS ||--o{ CLUB_POLL_VOTES : "option_id"
+    CLUB_POSTS ||--o{ CLUB_POST_LIKES : "post_id"
+    DEPARTMENTS |o--o{ CLUB_INVITATIONS : "department_id"
+    DEPARTMENTS |o--o{ CLUB_POLLS : "department_id"
+    DEPARTMENTS |o--o{ YOUTH_UNION_DIRECTIVES : "owner_department_id"
+    DOCUMENTS |o--o{ YOUTH_UNION_DIRECTIVES : "attachment_document_id"
+    EVENTS |o--o{ CLUB_FINANCE_TRANSACTIONS : "event_id"
+    EVENTS |o--o{ DIRECTIVE_CLUB_ASSIGNMENTS : "linked_event_id"
+    EVENTS |o--o{ YOUTH_UNION_DIRECTIVES : "campaign_event_id"
+    EVENTS ||--o{ EVENT_CERTIFICATES : "event_id"
+    MEMBERSHIPS ||--o{ CLUB_DUES_PAYMENTS : "membership_id"
+    USERS |o--o{ CLUB_INVITATIONS : "accepted_user_id"
+    USERS |o--o{ EMAIL_DELIVERY_LOGS : "recipient_user_id"
+    USERS ||--o{ CERTIFICATE_SHARE_LINKS : "user_id"
+    USERS ||--o{ CLUB_DUES_PAYMENTS : "user_id"
+    USERS ||--o{ CLUB_FOLLOWERS : "user_id"
+    USERS ||--o{ CLUB_POLL_VOTES : "user_id"
+    USERS ||--o{ CLUB_POSTS : "author_id"
+    USERS ||--o{ CLUB_POST_LIKES : "user_id"
+    USERS ||--o{ EVENT_CERTIFICATES : "user_id"
+    USERS ||--o{ SUPPORT_TICKETS : "reporter_id"
+    USERS ||--o{ YOUTH_UNION_DIRECTIVES : "owner_user_id"
+    YOUTH_UNION_DIRECTIVES |o--o{ EVENTS : "directive_id"
+    YOUTH_UNION_DIRECTIVES ||--o{ DIRECTIVE_CLUB_ASSIGNMENTS : "directive_id"
+    CLUBS |o--o{ USER_ROLES : "vai trò có thời hạn (expires_at, V86)"
+```
+
+---
+
 ## 2. Các Bảng Hạ tầng & Cấu hình Độc lập
 
 Ngoài các thực thể liên kết ở trên, cơ sở dữ liệu duy trì các bảng/view chuyên trách phục vụ phiên đăng nhập, cấu hình vận hành, bảo mật OTP, đa ngôn ngữ và kiểm toán:
 
 | Bảng / View | Bản Migration | Vai trò trong kiến trúc |
 |---|---|---|
-| **`effective_user_permissions` *(View)*** | `V5`, `V20` | Hợp nhất quyền trực tiếp (`user_permissions`) và quyền qua vai trò (`user_roles`), tự động loại bỏ quyền cấp `CLUB`/`DEPARTMENT` nếu người dùng đang bị `SUSPENDED` tại CLB đó. |
+| **`effective_user_permissions` *(View)*** | `V5`, `V20`, `V86` | Hợp nhất quyền trực tiếp (`user_permissions`) và quyền qua vai trò (`user_roles`), tự động loại bỏ quyền cấp `CLUB`/`DEPARTMENT` nếu người dùng đang bị `SUSPENDED` tại CLB đó. |
 | **`spring_session` & `spring_session_attributes`** | `V12` | Lưu phiên HTTP bền vững phía máy chủ (`CLUB_SESSION`), cho phép thu hồi phiên tức thì khi khóa/vô hiệu hóa/ẩn danh tài khoản ([ADR-001](../decisions/ADR-001-postgresql-stateful-sessions-and-csrf.md)). |
 | **`system_settings`** | `V19`, `V21`, `V24`, `V33`, `V39`, `V41`, `V43` | Bảng cấu hình đơn dòng lưu các ngưỡng vận hành, hạn mức chống lạm phát, chính sách OTP/SMTP, cấu hình tích hợp động (Facebook OAuth, AI Gateway, Google SSO mã hoá AES-256-GCM) và chu kỳ đồng bộ Facebook tự động (`facebook_auto_sync_enabled`, `facebook_auto_sync_interval_minutes`). |
 | **`club_facebook_pages` & `club_facebook_posts`** | `V38`, `V42`, `V43` | Lưu liên kết Fanpage theo từng CLB (Page Access Token mã hoá AES-256-GCM, `consecutive_sync_failures`, `last_auto_synced_at`) và bộ đệm bài viết/tương tác đồng bộ định kỳ từ Meta Graph API. |
 | **`event_co_hosts` & Phân cấp Lễ hội Đa CLB** | `V49` | Bảng liên kết nhiều-nhiều giữa `events` và `clubs` cho các sự kiện đồng tổ chức; kết hợp `events.parent_event_id` (1 cấp), `booth_code` (`uq_events_parent_booth_code`), `venue_map_url`, `facebook_post_url`, `recap_album_url` và `allow_shuttle_bus` / `event_registrations.needs_shuttle_bus`. |
+| **`union_members`** | `V85` | Sổ Đoàn viên theo MSSV (khóa, chi đoàn, tình trạng nộp sổ). Không gắn khóa ngoại tới `users` vì nhiều đoàn viên chưa có tài khoản. |
+| **`blocked_ips`** | `V51` | Danh sách IP bị chặn, có thể đặt thời hạn. |
+| **`notification_campaigns`** | `V53` | Các đợt phát thông báo hàng loạt. |
+| **`email_templates`** | `V69` | Mẫu email của hệ thống và của từng CLB. |
 | **`password_reset_otps`** | `V33` | Lưu mã băm OTP 6 chữ số có thời hạn & giới hạn số lần thử cho luồng khôi phục mật khẩu qua SMTP. |
 | **`security_otps`** | `V44` | Lưu mã băm OTP 6 chữ số theo `purpose` (`LOGIN_2FA` / `CRITICAL_ACTION`) và `action_context` cho luồng xác thực 2 bước tùy chọn / thao tác trọng yếu của tài khoản quản trị Tầng 1–3. |
 | **`i18n_translations`** | `V23` | Bộ nhớ đệm bản dịch AI bền vững theo cặp khóa duy nhất `(source_hash, target_locale)` phục vụ đa ngôn ngữ `vi`/`en`/`ja` ([ADR-006](../decisions/ADR-006-modular-nextjs-400-loc-and-cached-ai-i18n.md)). |

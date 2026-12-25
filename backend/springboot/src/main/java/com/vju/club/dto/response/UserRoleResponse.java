@@ -12,5 +12,6 @@ public record UserRoleResponse(
         String scope,
         UUID clubId,
         UUID departmentId,
-        OffsetDateTime grantedAt
+        OffsetDateTime grantedAt,
+        OffsetDateTime expiresAt
 ) { }

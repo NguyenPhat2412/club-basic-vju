@@ -105,6 +105,7 @@ export const qk = {
   campaignSummary: key("campaign-summary"),
   userEffectivePermissions: key("user-effective-permissions"),
   userPermissions: key("user-permissions"),
+  roleHolders: key("role-holders"),
   userRoles: key("user-roles"),
   users: key("users"),
   /** Formerly UNREAD_SUMMARY_QUERY_KEY; nested under "notifications" so notification invalidations refresh it. */
