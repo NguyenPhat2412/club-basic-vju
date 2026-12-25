@@ -244,7 +244,7 @@ public class EventServiceImpl implements EventService {
         }
 
         OffsetDateTime createdAt = OffsetDateTime.now(clock);
-        boolean approver = isEventApprover(actor);
+        boolean approver = canOpenDirectly(actor, club);
         boolean unscheduled = request.startTime() == null && request.endTime() == null && request.registrationDeadline() == null;
         EventStatus initialStatus = request.status() != null ? request.status()
                 : (unscheduled ? EventStatus.DRAFT : (approver ? EventStatus.OPEN_REGISTRATION : EventStatus.PENDING_APPROVAL));
@@ -338,8 +338,8 @@ public class EventServiceImpl implements EventService {
         return eventMapper.toResponse(saved);
     }
 
-    private boolean isEventApprover(Actor actor) {
-        return approvalService == null || approvalService.isApprover(actor);
+    private boolean canOpenDirectly(Actor actor, Club club) {
+        return approvalService == null || approvalService.canOpenDirectly(actor, club);
     }
 
     @Override
@@ -426,7 +426,7 @@ public class EventServiceImpl implements EventService {
         }
         if (request.trainingPoints() != null
                 && (event.getTrainingPoints() == null || request.trainingPoints().compareTo(event.getTrainingPoints()) != 0)) {
-            if (!AWAITING_APPROVAL_STATUSES.contains(previousStatus) && !isEventApprover(actor)) {
+            if (!AWAITING_APPROVAL_STATUSES.contains(previousStatus) && !canOpenDirectly(actor, event.getClub())) {
                 throw new ApiException(HttpStatus.FORBIDDEN, "TRAINING_POINTS_LOCKED",
                         "Điểm rèn luyện đã được Đoàn Thanh niên duyệt, CLB không thể tự thay đổi");
             }
@@ -453,7 +453,7 @@ public class EventServiceImpl implements EventService {
             }
             if ((request.status() == EventStatus.OPEN_REGISTRATION || request.status() == EventStatus.PLAN_APPROVED)
                     && AWAITING_APPROVAL_STATUSES.contains(previousStatus)
-                    && !isEventApprover(actor)) {
+                    && !canOpenDirectly(actor, event.getClub())) {
                 throw new ApiException(HttpStatus.FORBIDDEN, "EVENT_APPROVAL_REQUIRED",
                         "Sự kiện CLB phải được Đoàn Thanh niên phê duyệt trước khi mở đăng ký");
             }

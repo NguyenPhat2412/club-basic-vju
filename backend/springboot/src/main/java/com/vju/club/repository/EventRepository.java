@@ -18,6 +18,9 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface EventRepository extends JpaRepository<Event, UUID> {
+    @EntityGraph(attributePaths = "club")
+    List<Event> findByStatusInAndEndTimeBefore(Collection<EventStatus> statuses, OffsetDateTime before);
+
     @EntityGraph(attributePaths = {"club", "department", "parentEvent", "coHosts", "activityType"})
     Optional<Event> findWithRelationsById(UUID id);
 

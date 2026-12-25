@@ -18,6 +18,7 @@ const formatVnd = (n?: number | null) =>
 export function AnnualPlanTable({
   items,
   canApprove,
+  canApproveFor,
   canUpdateInClub,
   busyAction,
   onSubmitPlan,
@@ -27,6 +28,7 @@ export function AnnualPlanTable({
 }: {
   items: ClubEvent[];
   canApprove: boolean;
+  canApproveFor: (clubId: string) => boolean;
   canUpdateInClub: (clubId: string) => boolean;
   busyAction: boolean;
   onSubmitPlan: (ev: ClubEvent) => void;
@@ -183,7 +185,7 @@ export function AnnualPlanTable({
                   <Send size={11} /> Gửi duyệt
                 </Button>
               )}
-              {ev.status === "PENDING_APPROVAL" && canApprove && (
+              {ev.status === "PENDING_APPROVAL" && canApproveFor(ev.clubId) && (
                 <Button
                   size="sm"
                   className="h-7 px-2 text-[11px]"

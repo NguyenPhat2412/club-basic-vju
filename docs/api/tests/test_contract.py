@@ -91,6 +91,11 @@ class ContractTest(unittest.TestCase):
         contract_paths = {(method, path) for path, method, _ in self.operations()}
         self.assertEqual(catalog_paths, contract_paths)
 
+    def test_readme_lists_every_endpoint(self):
+        catalog = yaml.safe_load((ROOT / 'docs/api/catalog.yml').read_text())['entries']
+        rows = set(re.findall(r'\*\*(\w+)\*\* \| `([^`]+)`', (ROOT / 'docs/api/README.md').read_text()))
+        self.assertEqual(set(), {(e['method'], e['path']) for e in catalog} - rows)
+
     def _load_api_paths(self):
         src = (ROOT / 'backend/springboot/src/main/java/com/vju/club/common/ApiPaths.java').read_text()
         constants = {}

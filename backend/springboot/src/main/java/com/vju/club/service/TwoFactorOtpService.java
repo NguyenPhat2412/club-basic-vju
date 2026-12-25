@@ -36,5 +36,8 @@ public interface TwoFactorOtpService {
 
     void requireCriticalActionOtpIfEnabled(UUID userId, String actionContext, String otpCode);
 
+    /** Refuses system administrators, for whom two-factor authentication is mandatory. */
+    void requireMayDisableTwoFactor(UUID userId);
+
     UserResponse setTwoFactorEnabled(UUID userId, boolean enabled, String otpCode);
 }

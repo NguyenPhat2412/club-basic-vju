@@ -46,7 +46,7 @@ export function AnnualPlanTab({
   onError: (msg: string) => void;
 }) {
   const session = useSession();
-  const canApprove = useCanApproveEvents();
+  const { canApprove, canApproveFor, canOpenDirectly } = useCanApproveEvents();
   const qc = useQueryClient();
   const isCrossUnit =
     isYouthUnionCode(clubCode) &&
@@ -313,6 +313,7 @@ export function AnnualPlanTab({
           <AnnualPlanTable
             items={items}
             canApprove={canApprove}
+            canApproveFor={canApproveFor}
             canUpdateInClub={(cid) => session.canInClub("event.update", cid)}
             busyAction={busyAction}
             onSubmitPlan={(ev) => submitPlanMutation.mutate(ev)}
@@ -338,7 +339,7 @@ export function AnnualPlanTab({
 
       <UpsertEventModal
         clubId={editing?.clubId ?? clubId}
-        canOpenDirectly={canApprove}
+        canOpenDirectly={canOpenDirectly(editing?.clubId ?? clubId)}
         creating={creating}
         editing={editing}
         form={form}

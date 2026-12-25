@@ -18,6 +18,7 @@ import com.vju.club.service.mail.MailDispatchCommand;
 import com.vju.club.service.mail.MailDispatchService;
 import com.vju.club.service.mail.MailTemplateCatalog;
 import com.vju.club.service.SystemSettingsService;
+import com.vju.club.security.GrantGuard;
 import com.vju.club.service.TwoFactorOtpService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -196,6 +197,10 @@ public class TwoFactorOtpServiceImpl implements TwoFactorOtpService {
     public void requireCriticalActionOtpIfEnabled(UUID userId, String actionContext, String otpCode) {
         User user = requireActiveUser(userId);
         if (!user.isTwoFactorEnabled()) {
+            if (isTwoFactorMandatory(userId)) {
+                throw new ApiException(HttpStatus.FORBIDDEN, "TWO_FACTOR_SETUP_REQUIRED",
+                        "System administrators must turn on two-factor authentication before this action");
+            }
             return;
         }
         if (otpCode == null || otpCode.isBlank()) {
@@ -205,6 +210,21 @@ public class TwoFactorOtpServiceImpl implements TwoFactorOtpService {
         verifyOtp(userId, PURPOSE_CRITICAL_ACTION, actionContext, otpCode);
     }
 
+    /** Only while mail works: the codes are e-mailed, so requiring them without mail would lock every administrator out. */
+    private boolean isTwoFactorMandatory(UUID userId) {
+        return otpMailService != null && otpMailService.isMailConfigured()
+                && userRoleRepository.holdsRole(userId, GrantGuard.SYSTEM_ADMIN);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public void requireMayDisableTwoFactor(UUID userId) {
+        if (isTwoFactorMandatory(userId)) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "TWO_FACTOR_MANDATORY",
+                    "System administrators cannot turn off two-factor authentication");
+        }
+    }
+
     @Override
     @Transactional
     public UserResponse setTwoFactorEnabled(UUID userId, boolean enabled, String otpCode) {
@@ -212,6 +232,9 @@ public class TwoFactorOtpServiceImpl implements TwoFactorOtpService {
         if (enabled && !isTier1To3Admin(userId)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "TWO_FACTOR_ADMIN_ROLE_REQUIRED",
                     "Only Tier 1–3 administrators can enable two-factor authentication");
+        }
+        if (!enabled) {
+            requireMayDisableTwoFactor(userId);
         }
         if (!enabled && user.isTwoFactorEnabled()) {
             String resolvedOtp = CriticalActionOtpSupport.resolveOtp(otpCode);

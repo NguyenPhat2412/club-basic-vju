@@ -194,6 +194,7 @@ public class UserServiceImpl implements UserService {
                         "Only Tier 1–3 administrators can enable two-factor authentication");
             }
             if (Boolean.FALSE.equals(request.twoFactorEnabled()) && user.isTwoFactorEnabled()) {
+                if (twoFactorOtpService != null) twoFactorOtpService.requireMayDisableTwoFactor(actor.id());
                 String headerOtp = CriticalActionOtpSupport.resolveOtp(null);
                 if (twoFactorOtpService == null || headerOtp == null || headerOtp.isBlank()) {
                     throw new ApiException(HttpStatus.FORBIDDEN, "TWO_FACTOR_REQUIRED",

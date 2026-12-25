@@ -5,6 +5,8 @@ import type {
   AssignClubPositionInput,
   ClubStructure,
   EffectivePermission,
+  RoleHolder,
+  RoleHolderFilter,
   GrantPermissionInput,
   PermissionGroup,
   Role,
@@ -44,6 +46,23 @@ export const accessApi = {
     api<void>(API_ROUTES.users.roleAssignment(userId, assignmentId), {
       method: 'DELETE',
       headers: otpHeaders(otpCode),
+    }),
+  roleHolders: (q: { search: string; roleId: string; filter: RoleHolderFilter | ''; offset: number; limit: number }) =>
+    api<{ items: RoleHolder[]; total: number; offset: number; limit: number }>(
+      `${API_ROUTES.roles.assignments}?${cleanParams({
+        search: q.search.trim() || undefined,
+        roleId: q.roleId || undefined,
+        filter: q.filter || undefined,
+        offset: q.offset,
+        limit: q.limit,
+      })}`
+    ),
+  /** null removes the end date. */
+  changeRoleTerm: (userId: string, assignmentId: string, expiresAt: string | null, otpCode?: string) =>
+    api<UserRole>(API_ROUTES.users.roleAssignment(userId, assignmentId), {
+      method: 'PATCH',
+      headers: otpHeaders(otpCode),
+      body: JSON.stringify({ expiresAt }),
     }),
   userPermissions: (userId: string) => api<UserPermission[]>(API_ROUTES.users.permissions(userId)),
   userEffectivePermissions: (userId: string) =>

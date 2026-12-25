@@ -42,6 +42,7 @@ export const API_ROUTES = {
   },
   roles: {
     list: '/roles',
+    assignments: '/roles/assignments',
     detail: (id: string) => `/roles/${id}`,
     permissionGroups: '/permissions/groups',
   },

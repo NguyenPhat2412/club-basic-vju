@@ -40,7 +40,7 @@ function DocumentLink({ url }: { url?: string | null }) {
 }
 
 export function DashboardApprovalQueueSection() {
-  const canApprove = useCanApproveEvents();
+  const { canApprove, canApproveFor } = useCanApproveEvents();
   const qc = useQueryClient();
   const [revisionEventId, setRevisionEventId] = useState<string | null>(null);
   const [revisionNote, setRevisionNote] = useState("");
@@ -168,7 +168,8 @@ export function DashboardApprovalQueueSection() {
                       <Button
                         size="sm"
                         className="h-8 px-2.5 text-xs"
-                        disabled={approveMutation.isPending}
+                        disabled={approveMutation.isPending || !canApproveFor(ev.clubId)}
+                        title={canApproveFor(ev.clubId) ? undefined : "Bạn đang điều hành CLB này, cần cán bộ Đoàn khác duyệt"}
                         onClick={() => approveMutation.mutate(ev)}
                       >
                         <CheckCircle2 size={13} /> {ev.startTime && ev.endTime ? "Duyệt mở ĐK" : "Duyệt kế hoạch"}

@@ -124,7 +124,7 @@ export function ClubBoardPositionsSection({
                         {holder.studentCode ? ` (${holder.studentCode})` : ""}
                       </p>
                       <p className="truncate text-[11px] text-muted-foreground">
-                        {holder.email} · {formatDay(holder.grantedAt)}
+                        {holder.email} · {formatDay(holder.grantedAt)}{holder.expiresAt ? ` đến ${formatDay(holder.expiresAt)}` : ""}
                       </p>
                     </div>
                   </div>
