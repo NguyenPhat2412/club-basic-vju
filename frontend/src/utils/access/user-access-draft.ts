@@ -1,3 +1,4 @@
+import { endOfDayIso } from "@/utils/access/role-term";
 import type {
   GrantPermissionInput,
   PermissionItem,
@@ -13,6 +14,8 @@ export type RoleDraft = {
   roleId: string;
   clubId: string;
   departmentId: string;
+  /** Last day of the term ("2027-06-30"); empty or missing means no end date. */
+  lastDay?: string;
 };
 
 export const EMPTY_ROLE_DRAFT: RoleDraft = {
@@ -52,6 +55,12 @@ export function resolveNextPermScope(currentScope: Scope, itemScope?: Scope): Sc
 }
 
 export function toAssignment(draft: RoleDraft, roles: Role[]): RoleAssignmentInput | null {
+  const target = assignmentTarget(draft, roles);
+  const expiresAt = endOfDayIso(draft.lastDay ?? "");
+  return target && expiresAt ? { ...target, expiresAt } : target;
+}
+
+function assignmentTarget(draft: RoleDraft, roles: Role[]): RoleAssignmentInput | null {
   const role = roles.find((r) => r.id === draft.roleId);
   if (!role) return null;
   if (role.scope === "GLOBAL") {

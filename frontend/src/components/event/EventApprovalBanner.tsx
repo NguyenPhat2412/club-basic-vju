@@ -31,7 +31,7 @@ export function EventApprovalBanner({
   const [revisionOpen, setRevisionOpen] = useState(false);
   const [revisionNote, setRevisionNote] = useState("");
 
-  const canApprove = useCanApproveEvents();
+  const canApprove = useCanApproveEvents().canApproveFor(clubId);
 
   const invalidate = () => {
     void qc.invalidateQueries({ queryKey: qk.eventApprovalQueue() });

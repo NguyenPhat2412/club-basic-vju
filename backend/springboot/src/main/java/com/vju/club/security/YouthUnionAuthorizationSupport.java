@@ -1,7 +1,6 @@
 package com.vju.club.security;
 
 import com.vju.club.common.DirectiveConstants;
-import com.vju.club.common.EventConstants;
 import com.vju.club.entity.Club;
 import com.vju.club.entity.EventCoHost;
 import com.vju.club.enums.CoHostStatus;
@@ -78,15 +77,6 @@ public class YouthUnionAuthorizationSupport {
             throw new ApiException(HttpStatus.FORBIDDEN, "YOUTH_UNION_SCOPE_REQUIRED",
                     "Chỉ cán bộ Đoàn Thanh niên VJU hoặc Quản trị hệ thống mới có quyền thực hiện thao tác chỉ đạo này");
         }
-    }
-
-    public boolean isYouthUnionApprover(Actor actor) {
-        if (actor == null) {
-            return false;
-        }
-        return hasYouthUnionPermission(actor, EventConstants.PERMISSION_APPROVE)
-                || hasYouthUnionPermission(actor, EventConstants.PERMISSION_UPDATE)
-                || hasYouthUnionPermission(actor, "club.update");
     }
 
     /**

@@ -22,6 +22,10 @@ Tổ chức CLB tại Trường Đại học Việt Nhật có cấu trúc phân
    - Controller giải mã người gọi thành record bất biến `Actor` qua `ActorArgumentResolver` và truyền tường minh vào tầng Service.
    - Sử dụng `@RequirePermission(value = "...", clubId = "...", departmentId = "...")` kết hợp `RequirePermissionAspect` và kiểm định tĩnh bằng `RequirePermissionUsageTest`.
 
+4. **Vai trò có thời hạn (`V86`):** `user_roles.expires_at` để trống nghĩa là không thời hạn. View bỏ vai trò quá hạn ngay khi đến giờ; `RoleTermServiceImpl` sau đó đánh dấu thu hồi, ghi nhật ký và nhắc trước 7 ngày. `SYSTEM_ADMIN` không được đặt thời hạn để không mất hết quản trị viên.
+5. **Duyệt sự kiện CLB (`V86`):** chỉ quyền `event.approve` trên toàn đơn vị Đoàn (hoặc toàn hệ thống) mới duyệt được. Người giữ quyền sự kiện tại một CLB, kể cả ở một ban, không được duyệt hay tự mở sự kiện của CLB đó. Người có `event.approve` toàn hệ thống được miễn để việc duyệt không bị tắc.
+6. **2FA bắt buộc với `SYSTEM_ADMIN`:** chưa bật thì vẫn đăng nhập được nhưng không đổi được quyền (`403 TWO_FACTOR_SETUP_REQUIRED`), và không tắt được khi đã bật. Chỉ áp dụng khi đã cấu hình SMTP, vì mã OTP gửi qua email.
+
 ## Alternatives Considered
 
 ### Dùng Spring Security `@PreAuthorize("hasRole(...)")` mặc định

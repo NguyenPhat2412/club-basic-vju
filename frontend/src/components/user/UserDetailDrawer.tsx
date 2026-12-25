@@ -332,7 +332,7 @@ export function UserDetailDrawer({
                     <div className="min-w-0">
                       <p className="truncate text-sm font-bold">{roleLabel(a)}</p>
                       <p className="truncate text-xs text-muted-foreground">
-                        {assignmentTarget(a)} · từ {formatDay(a.grantedAt)}
+                        {assignmentTarget(a)} · từ {formatDay(a.grantedAt)}{a.expiresAt ? ` đến ${formatDay(a.expiresAt)}` : ""}
                       </p>
                     </div>
                     {canRevoke && (

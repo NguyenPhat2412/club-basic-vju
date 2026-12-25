@@ -1,7 +1,9 @@
 package com.vju.club.integration;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.vju.club.service.impl.EventCompletionScheduler;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.OffsetDateTime;
 import java.util.HashMap;
@@ -16,6 +18,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 /** Club officers cannot bypass Youth Union approval, self-assign training points, or certify events not yet held. */
 class EventApprovalGuardsApiTest extends ApiIntegrationTest {
+    @Autowired EventCompletionScheduler completion;
 
     private Map<String, Object> eventBody(String status, OffsetDateTime start) {
         Map<String, Object> body = new HashMap<>(Map.of(
@@ -75,6 +78,7 @@ class EventApprovalGuardsApiTest extends ApiIntegrationTest {
             grant(userId, "club.view", "CLUB", doan, null);
         }
         grant(officer, "event.update", "CLUB", doan, null);
+        grant(officer, "event.approve", "CLUB", doan, null);
         grant(head, "event.update", "DEPARTMENT", null, board);
 
         JsonNode pending = call(post("/api/v1/clubs/" + clubA + "/events"), clubOfficerToken(),
@@ -89,6 +93,50 @@ class EventApprovalGuardsApiTest extends ApiIntegrationTest {
 
         call(get("/api/v1/events/approval-queue"), token(officer), null, 200);
         problem(get("/api/v1/events/approval-queue"), token(head), null, 403, "PERMISSION_DENIED");
+    }
+
+    @Test
+    void anApproverCannotApproveOrOpenEventsOfAClubTheyHelpRun() throws Exception {
+        UUID doan = club("DOANVJU");
+        UUID both = user("both@test.local");
+        UUID other = user("other@test.local");
+        UUID updaterOnly = user("updater@test.local");
+        grant(both, "event.approve", "CLUB", doan, null);
+        grant(both, "event.update", "CLUB", clubA, null);
+        grant(both, "event.create", "DEPARTMENT", null, depA1);
+        grant(other, "event.approve", "CLUB", doan, null);
+        grant(updaterOnly, "event.update", "CLUB", doan, null);
+        OffsetDateTime start = OffsetDateTime.now().plusDays(10);
+        UUID own = id(call(post("/api/v1/clubs/" + clubA + "/events"), clubOfficerToken(), eventBody(null, start), 201));
+
+        problem(post("/api/v1/events/" + own + "/approve"), token(both), Map.of(), 403, "SELF_APPROVAL_NOT_ALLOWED");
+        problem(patch("/api/v1/clubs/" + clubA + "/events/" + own), token(both), Map.of("status", "OPEN_REGISTRATION"),
+                403, "EVENT_APPROVAL_REQUIRED");
+        problem(post("/api/v1/events/" + own + "/approve"), token(updaterOnly), Map.of(), 403, "PERMISSION_DENIED");
+        JsonNode imported = call(post("/api/v1/events/annual-plan/import"), token(both), Map.of(
+                "academicYear", "2026-2027", "dryRun", false, "items", List.of(
+                        Map.of("clubCode", "A", "title", "Kế hoạch CLB mình", "status", "PLAN_APPROVED"),
+                        Map.of("clubCode", "B", "title", "Kế hoạch CLB khác", "status", "PLAN_APPROVED"))), 200);
+        assertThat(imported.path("createdCount").asInt()).isEqualTo(2);
+        assertThat(db.queryForObject("SELECT status FROM events WHERE title = 'Kế hoạch CLB mình'", String.class)).isEqualTo("PENDING_APPROVAL");
+        assertThat(db.queryForObject("SELECT status FROM events WHERE title = 'Kế hoạch CLB khác'", String.class)).isEqualTo("PLAN_APPROVED");
+
+        call(post("/api/v1/events/" + own + "/approve"), token(other), Map.of(), 200);
+    }
+
+    @Test
+    void pastEventsAreCompletedAfterTheGracePeriod() throws Exception {
+        UUID old = id(call(post("/api/v1/clubs/" + clubA + "/events"), adminToken, eventBody("OPEN_REGISTRATION", OffsetDateTime.now().plusDays(10)), 201));
+        UUID recent = id(call(post("/api/v1/clubs/" + clubA + "/events"), adminToken, eventBody("OPEN_REGISTRATION", OffsetDateTime.now().plusDays(11)), 201));
+        String shift = "UPDATE events SET start_time = start_time - ?::interval, end_time = end_time - ?::interval, registration_deadline = registration_deadline - ?::interval WHERE id = ?";
+        db.update(shift, "14 days", "14 days", "14 days", old);
+        db.update(shift, "12 days", "12 days", "12 days", recent);
+
+        assertThat(completion.completePastEvents()).isEqualTo(1);
+        assertThat(db.queryForObject("SELECT status FROM events WHERE id = ?", String.class, old)).isEqualTo("COMPLETED");
+        assertThat(db.queryForObject("SELECT completed_at > now() - interval '1 minute' FROM events WHERE id = ?", Boolean.class, old)).isTrue();
+        assertThat(db.queryForObject("SELECT status FROM events WHERE id = ?", String.class, recent)).isEqualTo("OPEN_REGISTRATION");
+        assertThat(completion.completePastEvents()).isZero();
     }
 
     @Test

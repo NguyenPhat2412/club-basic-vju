@@ -1,5 +1,6 @@
 "use client";
 
+import { endOfDayIso, toDayInput } from "@/utils/access/role-term";
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { qk } from "@/lib/api/query-keys";
@@ -116,6 +117,7 @@ export function AssignPositionModal({
   const [candidateUserId, setCandidateUserId] = useState("");
   const [replaceHolder, setReplaceHolder] = useState(true);
   const [assignReason, setAssignReason] = useState("");
+  const [lastDay, setLastDay] = useState("");
   const roleOtp = useCriticalActionOtp("ROLE_CHANGE");
 
   const deptMembersForSlot = useQuery({
@@ -141,6 +143,7 @@ export function AssignPositionModal({
             departmentId: assigningSlot!.departmentId || undefined,
             replaceHolder,
             reason: assignReason.trim() || undefined,
+            expiresAt: endOfDayIso(lastDay),
           },
           otp
         )
@@ -148,6 +151,7 @@ export function AssignPositionModal({
     onSuccess: () => {
       setCandidateUserId("");
       setAssignReason("");
+      setLastDay("");
       onAssigned();
       onClose();
     },
@@ -217,6 +221,10 @@ export function AssignPositionModal({
               </span>
             </label>
           )}
+
+          <FormField label="Hết nhiệm kỳ vào cuối ngày" optional>
+            <Input type="date" min={toDayInput(new Date())} value={lastDay} onChange={(e) => setLastDay(e.target.value)} />
+          </FormField>
 
           <FormField label="Lý do bổ nhiệm / Quyết định (ghi vào Audit Log)">
             <Input

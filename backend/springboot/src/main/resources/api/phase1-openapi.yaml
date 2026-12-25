@@ -2806,6 +2806,75 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+    patch:
+      operationId: role.changeTerm
+      summary: Change or remove the end date of a role assignment
+      tags: [Role]
+      x-permission: permission.assign
+      x-implementation-status: IMPLEMENTED
+      description: Nobody can change the term of their own role, and SYSTEM_ADMIN cannot have an end date.
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      - name: assignmentId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      - name: X-2FA-OTP
+        in: header
+        required: false
+        schema: {type: string, maxLength: 12}
+        description: Mã OTP 2FA bắt buộc nếu tài khoản thao tác đã bật 2FA (actionContext=ROLE_CHANGE).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ChangeRoleTermRequest'}
+      responses:
+        '200':
+          description: Updated assignment
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/UserRole'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /roles/assignments:
+    get:
+      operationId: role.listAssignments
+      summary: Review who holds which role across the whole system
+      tags: [Role]
+      x-permission: permission.view
+      x-implementation-status: IMPLEMENTED
+      description: Needs permission.view for the whole system. Roles every member gets on joining are listed only when asked for by roleId.
+      parameters:
+      - name: roleId
+        in: query
+        schema: {type: string, format: uuid}
+      - name: filter
+        in: query
+        schema: {type: string, enum: [EXPIRING, NO_TWO_FACTOR, INACTIVE_ACCOUNT]}
+      - name: search
+        in: query
+        schema: {type: string, maxLength: 200}
+      - name: offset
+        in: query
+        schema: {type: integer, minimum: 0, default: 0}
+      - name: limit
+        in: query
+        schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+      responses:
+        '200':
+          description: Role holders
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RoleHolderListResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
   /clubs/{clubId}/positions:
     parameters:
     - name: clubId
@@ -8834,7 +8903,7 @@ paths:
       operationId: event.listApprovalQueue
       summary: List events pending Youth Union approval
       tags: [Event]
-      x-permission: event.update | event.create | club.update
+      x-permission: event.approve
       x-implementation-status: IMPLEMENTED
       parameters:
       - name: offset
@@ -8858,7 +8927,7 @@ paths:
       operationId: event.approve
       summary: Approve a pending club event and open registration
       tags: [Event]
-      x-permission: event.update | event.create | club.update
+      x-permission: event.approve
       x-implementation-status: IMPLEMENTED
       parameters:
       - name: eventId
@@ -8886,7 +8955,7 @@ paths:
       operationId: event.requestRevision
       summary: Request revisions on a pending club event with a note
       tags: [Event]
-      x-permission: event.update | event.create | club.update
+      x-permission: event.approve
       x-implementation-status: IMPLEMENTED
       parameters:
       - name: eventId
@@ -9691,6 +9760,40 @@ components:
       required: [note]
       properties:
         note: {type: string, minLength: 1, maxLength: 1000}
+    ChangeRoleTermRequest:
+      type: object
+      properties:
+        expiresAt: {type: [string, 'null'], format: date-time, description: Null removes the end date.}
+        reason: {type: [string, 'null'], maxLength: 1000}
+    RoleHolder:
+      type: object
+      required: [assignmentId, userId, fullName, email, accountStatus, twoFactorEnabled, roleId, roleCode, roleName, scope, grantedAt]
+      properties:
+        assignmentId: {type: string, format: uuid}
+        userId: {type: string, format: uuid}
+        fullName: {type: string}
+        email: {type: string}
+        accountStatus: {type: string}
+        twoFactorEnabled: {type: boolean}
+        roleId: {type: string, format: uuid}
+        roleCode: {type: string}
+        roleName: {type: string}
+        scope: {type: string, enum: [GLOBAL, CLUB, DEPARTMENT]}
+        clubCode: {type: [string, 'null']}
+        departmentName: {type: [string, 'null']}
+        grantedAt: {type: string, format: date-time}
+        grantedByName: {type: [string, 'null'], description: Null when the system gave the role.}
+        expiresAt: {type: [string, 'null'], format: date-time}
+    RoleHolderListResponse:
+      type: object
+      required: [items, total, offset, limit]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/RoleHolder'}
+        total: {type: integer, format: int64}
+        offset: {type: integer}
+        limit: {type: integer}
     UnionBookStatus:
       type: string
       enum: [NOT_SUBMITTED, SUBMITTED, RETURNED]
@@ -12025,6 +12128,7 @@ components:
           - string
           - 'null'
           maxLength: 1000
+        expiresAt: {type: [string, 'null'], format: date-time, description: End of the term; permissions stop then. Null means no end date.}
     UserRole:
       type: object
       required:
@@ -12069,6 +12173,7 @@ components:
         grantedAt:
           type: string
           format: date-time
+        expiresAt: {type: [string, 'null'], format: date-time, description: End of the term; permissions stop then. Null means no end date.}
     EffectivePermission:
       type: object
       required:
@@ -13048,6 +13153,7 @@ components:
         departmentId: {type: [string, 'null'], format: uuid}
         replaceHolder: {type: [boolean, 'null']}
         reason: {type: [string, 'null'], maxLength: 1000}
+        expiresAt: {type: [string, 'null'], format: date-time, description: End of the term; permissions stop then. Null means no end date.}
     ClubPositionHolder:
       type: object
       required: [assignmentId, userId, fullName, email, grantedAt]
@@ -13059,6 +13165,7 @@ components:
         studentCode: {type: [string, 'null']}
         avatarUrl: {type: [string, 'null']}
         grantedAt: {type: string, format: date-time}
+        expiresAt: {type: [string, 'null'], format: date-time, description: End of the term; permissions stop then. Null means no end date.}
     ClubPositionSlot:
       type: object
       required: [roleId, roleCode, roleName, scope, maxHolders, holders]

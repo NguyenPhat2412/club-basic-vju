@@ -107,6 +107,7 @@ public final class ApiPaths {
     // Roles & Club Positions
     public static final String ROLES = "/roles";
     public static final String ROLE_BY_ID = "/roles/{roleId}";
+    public static final String ROLE_ASSIGNMENTS = "/roles/assignments";
     public static final String MY_ROLES = "/users/me/roles";
     public static final String USER_ROLES = "/users/{userId}/roles";
     public static final String USER_ROLE_BY_ID = "/users/{userId}/roles/{assignmentId}";

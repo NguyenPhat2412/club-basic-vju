@@ -2,7 +2,11 @@ package com.vju.club.controller;
 
 import lombok.RequiredArgsConstructor;
 import com.vju.club.common.ApiPaths;
+import com.vju.club.dto.RoleHolderDtos.ChangeRoleTermRequest;
+import com.vju.club.dto.RoleHolderDtos.RoleHolderFilter;
+import com.vju.club.dto.RoleHolderDtos.RoleHolderListResponse;
 import com.vju.club.service.RoleService;
+import com.vju.club.service.impl.RoleTermServiceImpl;
 
 import com.vju.club.security.Actor;
 import com.vju.club.dto.request.AssignClubPositionRequest;
@@ -13,8 +17,12 @@ import com.vju.club.dto.response.RoleResponse;
 import com.vju.club.dto.request.UpdateRoleRequest;
 import com.vju.club.dto.response.UserRoleResponse;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -24,6 +32,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -32,12 +41,25 @@ import java.util.UUID;
 @RestController
 @RequestMapping(ApiPaths.API_V1)
 @RequiredArgsConstructor
+@Validated
 public class RoleController {
     private final RoleService roleService;
+    private final RoleTermServiceImpl roleTermService;
 
     @GetMapping(ApiPaths.ROLES)
     public List<RoleResponse> list(Actor actor) {
         return roleService.list(actor);
+    }
+
+    @GetMapping(ApiPaths.ROLE_ASSIGNMENTS)
+    public RoleHolderListResponse listAssignments(
+            Actor actor,
+            @RequestParam(required = false) UUID roleId,
+            @RequestParam(required = false) RoleHolderFilter filter,
+            @RequestParam(required = false) @Size(max = 200) String search,
+            @RequestParam(defaultValue = "0") @Min(0) int offset,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int limit) {
+        return roleTermService.listHolders(actor, roleId, filter, search, offset, limit);
     }
 
     @GetMapping(ApiPaths.ROLE_BY_ID)
@@ -73,6 +95,12 @@ public class RoleController {
                                                    @Valid @RequestBody AssignRoleRequest request,
                                                    @RequestHeader(value = "X-2FA-OTP", required = false) String twoFactorOtp) {
         return ResponseEntity.status(HttpStatus.CREATED).body(roleService.assign(actor, userId, request));
+    }
+
+    @PatchMapping(ApiPaths.USER_ROLE_BY_ID)
+    public UserRoleResponse changeTerm(Actor actor, @PathVariable UUID userId, @PathVariable UUID assignmentId,
+                                       @Valid @RequestBody ChangeRoleTermRequest request) {
+        return roleTermService.changeTerm(actor, userId, assignmentId, request);
     }
 
     @DeleteMapping(ApiPaths.USER_ROLE_BY_ID)
