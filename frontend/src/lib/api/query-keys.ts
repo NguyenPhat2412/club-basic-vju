@@ -95,6 +95,8 @@ export const qk = {
   clubFinanceReceipt: key("club-finance-receipt"),
   systemStatistics: key("system-statistics"),
   trainingPointsReport: key("training-points-report"),
+  unionMembers: key("union-members"),
+  myUnionMember: key("my-union-member"),
   directives: key("directives"),
   directiveDetail: key("directive-detail"),
   directivesReport: key("directives-report"),

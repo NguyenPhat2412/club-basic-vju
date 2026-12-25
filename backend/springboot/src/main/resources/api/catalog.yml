@@ -2183,3 +2183,31 @@ entries:
   status: IMPLEMENTED
   authRequired: true
   permission: application.review
+- method: GET
+  path: /api/v1/union-members
+  module: union-member
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: report.training_points.view
+- method: POST
+  path: /api/v1/union-members/import
+  module: union-member
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: member.update
+- method: DELETE
+  path: /api/v1/union-members/{unionMemberId}
+  module: union-member
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: member.update
+- method: GET
+  path: /api/v1/users/me/union-member
+  module: union-member
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: null

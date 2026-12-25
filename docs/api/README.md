@@ -255,6 +255,10 @@ The backend assigned to this system is `backend/springboot` (Spring Boot 4.1.1 /
 | 222 | `event` | `event.checkConflicts` | **GET** | `/api/v1/events/conflicts` | `event.create \| event.update` | Check overlapping events by time, venue location, and campus zone before creating or approving an event | `IMPLEMENTED` |
 | 223 | `finance` | `uploadClubFinanceReceipt` | **POST** | `/api/v1/clubs/{clubId}/finance/receipts` | `finance.manage` | Upload a receipt image (PNG, JPG, WEBP, GIF, max 5MB) for a club finance transaction | `IMPLEMENTED` |
 | 224 | `finance` | `downloadClubFinanceReceipt` | **GET** | `/api/v1/clubs/{clubId}/finance/{txId}/receipt` | `finance.view` | Download or preview the receipt image attached to a club finance transaction | `IMPLEMENTED` |
+| 225 | `union-member` | `unionMember.list` | **GET** | `/api/v1/union-members` | `report.training_points.view` | List the Youth Union member book | `IMPLEMENTED` |
+| 226 | `union-member` | `unionMember.import` | **POST** | `/api/v1/union-members/import` | `member.update` | Add or update Youth Union members by student code | `IMPLEMENTED` |
+| 227 | `union-member` | `unionMember.delete` | **DELETE** | `/api/v1/union-members/{unionMemberId}` | `member.update` | Remove a member from the Youth Union member book | `IMPLEMENTED` |
+| 228 | `union-member` | `unionMember.mine` | **GET** | `/api/v1/users/me/union-member` | `AUTHENTICATED` | Get my own Youth Union member record | `IMPLEMENTED` |
 
 ---
 

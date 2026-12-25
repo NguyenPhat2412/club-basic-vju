@@ -5,6 +5,8 @@ import { ExternalLink } from "lucide-react";
 import type { Club } from "@/lib/api";
 import { ClubAvatar } from "@/components/shared/ClubMedia";
 import { Button } from "@/components/ui/button";
+import { useSession } from "@/hooks/useSession";
+import { UNION_BOOK_VIEW } from "@/lib/club/youth-union";
 import type { ClubManagementTabKey } from "@/forms/club/club-form";
 
 export function YouthUnionParentBanner({
@@ -16,6 +18,7 @@ export function YouthUnionParentBanner({
   fallbackLogo?: string | null;
   onSelectTab: (clubId: string, tab: ClubManagementTabKey) => void;
 }) {
+  const session = useSession();
   return (
     <div className="px-3 pt-3 sm:px-4">
       <div
@@ -35,6 +38,11 @@ export function YouthUnionParentBanner({
           <Button size="sm" variant="outline" className="h-8 bg-card px-2.5 text-xs" onClick={() => onSelectTab(club.id, "directives")}>
             Chỉ đạo
           </Button>
+          {session.canClubWide(UNION_BOOK_VIEW, club.id) && (
+            <Button size="sm" variant="outline" className="h-8 bg-card px-2.5 text-xs" onClick={() => onSelectTab(club.id, "union-members")}>
+              Sổ Đoàn viên
+            </Button>
+          )}
           <Button size="sm" variant="outline" className="h-8 bg-card px-2.5 text-xs" onClick={() => onSelectTab(club.id, "overview")}>
             Thống kê
           </Button>
