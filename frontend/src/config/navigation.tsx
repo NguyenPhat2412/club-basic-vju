@@ -32,18 +32,12 @@ export function buildNavigationSections(params: {
   can: (permissionKey: string) => boolean;
   hasGlobal?: (permissionKey: string) => boolean;
   isYouthUnionOfficer?: boolean;
+  canViewUnionBook?: boolean;
   manageableClubCount?: number;
   chatEnabled?: boolean;
 }): NavSection[] {
-  const {
-    authenticated,
-    mustChangePassword,
-    can,
-    hasGlobal,
-    isYouthUnionOfficer = false,
-    manageableClubCount,
-    chatEnabled = false,
-  } = params;
+  const { authenticated, mustChangePassword, can, hasGlobal, manageableClubCount } = params;
+  const { isYouthUnionOfficer = false, canViewUnionBook = false, chatEnabled = false } = params;
   const hasAnyPerm = (keys: string[]) => keys.some(can);
   const canGlobalRoleView = can("role.manage") || (hasGlobal ? hasGlobal("role.view") : can("role.view"));
   const canGlobalBroadcast = hasGlobal ? hasGlobal("notification.send") : can("notification.send");
@@ -112,7 +106,7 @@ export function buildNavigationSections(params: {
                     label: "Sự kiện",
                     visible: canClubOps,
                   },
-                  mgmt("certificates", "Chứng nhận", canClubOps || hasAnyPerm(["certificate.view", "certificate.issue"])),
+                  mgmt("certificates", "Chứng nhận", hasAnyPerm(["certificate.view", "certificate.issue"])),
                 ],
               },
               {
@@ -121,6 +115,7 @@ export function buildNavigationSections(params: {
                 icon: <UsersRound size={15} />,
                 items: [
                   mgmt("directives", "Kế hoạch chỉ đạo", canClubOps || hasAnyPerm(["directive.view", "directive.create", "directive.manage"])),
+                  mgmt("union-members", "Sổ Đoàn viên", canViewUnionBook),
                   mgmt("tasks", "Công việc", canClubOps),
                   mgmt("documents", "Tài liệu CLB", canManageClub && canClubDocs),
                   mgmt("departments", "Ban chuyên môn", canClubOrg || canClubMembers),
@@ -344,6 +339,7 @@ const MANAGEMENT_TAB_TITLES: Record<string, string> = {
   forms: "Tuyển thành viên & Đợt tuyển",
   events: "Sự kiện & Điểm danh",
   "annual-plan": "Kế hoạch năm học",
+  "union-members": "Sổ Đoàn viên",
   "activity-types": "Danh mục loại hoạt động",
   certificates: "Quản lý & Thống kê Chứng nhận",
   tasks: "Báo cáo công việc",

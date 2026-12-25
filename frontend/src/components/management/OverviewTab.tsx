@@ -43,6 +43,7 @@ export function OverviewTab({
   clubId,
   club,
   canCustomize = false,
+  canViewCertificates = false,
   canManageFacebook,
   onOpenCustomize,
   onOpenFacebookSettings,
@@ -50,6 +51,7 @@ export function OverviewTab({
   clubId: string;
   club?: Club;
   canCustomize?: boolean;
+  canViewCertificates?: boolean;
   canManageFacebook?: boolean;
   onOpenCustomize?: () => void;
   onOpenFacebookSettings?: () => void;
@@ -186,7 +188,7 @@ export function OverviewTab({
           <MetricCard
             label="Điểm danh sự kiện"
             value={`${d.attendanceRate ?? 0}%`}
-            sub={`${d.attendedCount}/${d.activeRegistrations} lượt · ${d.uniqueParticipants} người`}
+            sub={`${d.attendedCount}/${d.startedRegistrations ?? 0} lượt · ${d.uniqueParticipants} người`}
             icon={<CheckCheck size={15} />}
           />
           <MetricCard
@@ -201,7 +203,7 @@ export function OverviewTab({
         <OverviewChartsGrid stats={d} showDepartmentsBlock={showDepartmentsBlock} />
 
         {/* Certificate Summary Card (links to full /management?tab=certificates page) */}
-        <ClubCertificatesOverviewSection clubId={clubId} mode="summary" />
+        {canViewCertificates && <ClubCertificatesOverviewSection clubId={clubId} mode="summary" />}
 
         <ClubFacebookInsightsCard
           clubId={clubId}

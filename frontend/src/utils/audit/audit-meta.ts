@@ -43,6 +43,8 @@ export const ACTION_LABELS: Record<string, string> = {
   DIRECTIVE_REPORT_SUBMITTED: "CLB nộp báo cáo hoàn thành kế hoạch",
   DIRECTIVE_ASSIGNMENT_EVALUATED: "BCH Đoàn nghiệm thu báo cáo CLB",
   DIRECTIVE_REMINDER_SENT: "Gửi nhắc hạn kế hoạch chỉ đạo",
+  UNION_MEMBERS_SAVED: "Cập nhật Sổ Đoàn viên",
+  UNION_MEMBER_DELETED: "Xoá đoàn viên khỏi sổ",
   EVENT_COHOST_INVITED: "Mời CLB đồng tổ chức sự kiện",
   EVENT_COHOST_RESPONDED: "CLB phản hồi lời mời đồng tổ chức",
   EVENT_COHOST_REMOVED: "Rút khỏi vai trò đồng tổ chức",

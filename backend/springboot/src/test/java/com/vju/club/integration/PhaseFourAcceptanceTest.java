@@ -313,7 +313,7 @@ class PhaseFourAcceptanceTest extends ApiIntegrationTest {
         problem(get("/api/v1/statistics/system"), clubAManagerToken, null, 403, "PERMISSION_DENIED");
         problem(get("/api/v1/clubs/" + clubB + "/statistics"), clubAManagerToken, null, 403, "PERMISSION_DENIED");
 
-        // Create 2 events in clubA; multiClubUser registers for BOTH -> uniqueParticipants=1, activeRegistrations=2
+        // Create 2 events in clubA; multiClubUser registers for BOTH, clubAManager for ev1 -> uniqueParticipants=2, activeRegistrations=3
         OffsetDateTime start = OffsetDateTime.now().plusDays(1);
         UUID ev1 = id(call(post("/api/v1/clubs/" + clubA + "/events"), adminToken, Map.of(
                 "title", "Sự kiện Thống kê 1",
@@ -336,6 +336,8 @@ class PhaseFourAcceptanceTest extends ApiIntegrationTest {
         call(post("/api/v1/events/" + ev2 + "/registrations"), multiToken, Map.of(), 201);
         call(post("/api/v1/events/" + ev1 + "/registrations"), memberToken, Map.of(), 201);
         call(patch("/api/v1/events/" + ev1 + "/registrations/me/cancel"), memberToken, null, 200);
+        // Registered for the started event but never marked: counts against the attendance rate.
+        call(post("/api/v1/events/" + ev1 + "/registrations"), clubAManagerToken, Map.of(), 201);
 
         db.update("UPDATE events SET registration_deadline = now() - interval '2 hours', "
                 + "start_time = now() - interval '1 hour', end_time = now() + interval '1 hour' WHERE id = ?", ev1);
@@ -344,6 +346,7 @@ class PhaseFourAcceptanceTest extends ApiIntegrationTest {
         ), 200);
 
         // System statistics check (PB-36.1) — multiClubUser counted ONCE, zero secrets leaked
+        club("DOANVJU"); // the Youth Union is not counted as a club
         JsonNode sysStats = call(get("/api/v1/statistics/system"), adminToken, null, 200);
         assertThat(sysStats.toString()).doesNotContain("password").doesNotContain("Hash");
         assertThat(sysStats.path("totalUsers").asLong()).isEqualTo(5L); // admin, member, clubAManager, multiClubUser, lockedUser
@@ -355,8 +358,11 @@ class PhaseFourAcceptanceTest extends ApiIntegrationTest {
         JsonNode clubStats = call(get("/api/v1/clubs/" + clubA + "/statistics"), clubAManagerToken, null, 200);
         assertThat(clubStats.path("activeMembers").asLong()).isEqualTo(3L);
         assertThat(clubStats.path("totalEvents").asLong()).isEqualTo(2L);
-        assertThat(clubStats.path("uniqueParticipants").asLong()).isEqualTo(1L);
-        assertThat(clubStats.path("activeRegistrations").asLong()).isEqualTo(2L);
+        assertThat(clubStats.path("uniqueParticipants").asLong()).isEqualTo(2L);
+        assertThat(clubStats.path("activeRegistrations").asLong()).isEqualTo(3L);
+        // ev1 started with 2 registrations, 1 present; ev2's registration is in the future and not due yet.
+        assertThat(clubStats.path("startedRegistrations").asLong()).isEqualTo(2L);
+        assertThat(clubStats.path("attendanceRate").asInt()).isEqualTo(50);
         assertThat(clubStats.path("cancelledRegistrations").asLong()).isEqualTo(1L);
         assertThat(clubStats.path("attendedCount").asLong()).isEqualTo(1L);
     }

@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, BarChart3, CalendarRange, PieChart, TrendingUp } from "lucide-react";
 import { apiModel, type Club, type TimelineEventItem } from "@/lib/api";
+import { useActiveUnit } from "@/hooks/useActiveUnit";
 import { isYouthUnionCode } from "@/lib/club/youth-union";
 import { qk } from "@/lib/api/query-keys";
 import { Badge } from "@/components/ui/badge";
@@ -51,13 +52,16 @@ function summarizeEventStatuses(events: TimelineEventItem[]): DonutSegment[] {
 
 export function DashboardChartsSection({
   canViewTimeline,
-  primaryClub,
+  managedClubs,
 }: {
   canViewTimeline: boolean;
-  primaryClub?: Club;
+  managedClubs: Club[];
 }) {
+  const { activeUnit } = useActiveUnit();
+  const primaryClub = managedClubs.find((club) => club.id === activeUnit?.clubId) ?? managedClubs[0];
   const [barMode, setBarMode] = useState<"units" | "monthly">("units");
   const [donutMode, setDonutMode] = useState<"attendance" | "status">("attendance");
+  const [now] = useState(() => Date.now());
 
   const timelineQuery = useQuery({
     queryKey: qk.eventsTimeline("dashboard-charts"),
@@ -141,9 +145,11 @@ export function DashboardChartsSection({
   );
 
   const totals = useMemo(() => {
-    const totalReg = units.reduce((s, u) => s + u.totalRegistrations, 0);
-    const totalPresent = units.reduce((s, u) => s + u.totalPresent, 0);
-    const rate = totalReg > 0 ? Math.round((totalPresent / totalReg) * 100) : 0;
+    // Same rule as the backend: only events that have started are due for attendance.
+    const started = allEvents.filter((ev) => ev.startTime && new Date(ev.startTime).getTime() <= now);
+    const totalReg = started.reduce((s, ev) => s + ev.registrationCount, 0);
+    const totalPresent = started.reduce((s, ev) => s + ev.presentCount, 0);
+    const rate = totalReg > 0 ? Math.min(100, Math.round((totalPresent / totalReg) * 100)) : 0;
     return {
       totalEvents: timelineQuery.data?.totalEvents ?? allEvents.length,
       totalReg,
@@ -151,7 +157,7 @@ export function DashboardChartsSection({
       absent: Math.max(0, totalReg - totalPresent),
       rate,
     };
-  }, [units, timelineQuery.data, allEvents.length]);
+  }, [timelineQuery.data, allEvents, now]);
 
   const statusSegments = useMemo<DonutSegment[]>(
     () => summarizeEventStatuses(allEvents),
@@ -347,7 +353,7 @@ export function DashboardChartsSection({
                 strokeWidth={20}
               />
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11px] text-muted-foreground">
-                <span>Tổng lượt đăng ký: <strong className="font-mono text-foreground">{totals.totalReg}</strong></span>
+                <span>Lượt đăng ký sự kiện đã diễn ra: <strong className="font-mono text-foreground">{totals.totalReg}</strong></span>
                 <Badge tone="primary" dot={false}>{totals.totalEvents} sự kiện</Badge>
               </div>
             </div>

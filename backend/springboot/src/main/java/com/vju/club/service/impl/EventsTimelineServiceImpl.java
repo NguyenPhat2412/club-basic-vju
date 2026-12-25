@@ -11,6 +11,7 @@ import com.vju.club.error.ApiException;
 import com.vju.club.repository.ClubRepository;
 import com.vju.club.repository.UserPermissionRepository;
 import com.vju.club.security.Actor;
+import com.vju.club.service.EventsTimelineService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Query;
 import lombok.RequiredArgsConstructor;
@@ -33,7 +34,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
-public class EventsTimelineServiceImpl {
+public class EventsTimelineServiceImpl implements EventsTimelineService {
     private static final String DOAN_VJU_CODE = "DOANVJU";
     private static final Set<String> OFFICER_KEYS = Set.of(
             EventConstants.PERMISSION_ATTENDANCE,
@@ -48,6 +49,7 @@ public class EventsTimelineServiceImpl {
     private final UserPermissionRepository userPermissionRepository;
     private final Clock clock;
 
+    @Override
     @Transactional(readOnly = true)
     public EventsTimelineResponse getTimeline(
             Actor actor,
@@ -185,6 +187,7 @@ public class EventsTimelineServiceImpl {
         List<Object[]> eventRows = eventQuery.getResultList();
 
         int totalEvents = 0;
+        OffsetDateTime now = OffsetDateTime.now(clock);
         for (Object[] row : eventRows) {
             UUID eventId = asUuid(row[0]);
             UUID eventClubId = asUuid(row[1]);
@@ -212,6 +215,9 @@ public class EventsTimelineServiceImpl {
             );
             unitAcc.totalRegistrations += regCount;
             unitAcc.totalPresent += presentCount;
+            if (startTime != null && !startTime.isAfter(now)) {
+                unitAcc.startedRegistrations += regCount;
+            }
             unitAcc.events.add(new TimelineEventItem(
                     eventId,
                     eventClubId,
@@ -244,13 +250,14 @@ public class EventsTimelineServiceImpl {
                         u.events.size(),
                         u.totalRegistrations,
                         u.totalPresent,
-                        computeRate(u.totalPresent, u.totalRegistrations),
+                        // Same rule as club statistics: only events that have started are due for attendance.
+                        Math.min(100.0, computeRate(u.totalPresent, u.startedRegistrations)),
                         List.copyOf(u.events)
                 ))
                 .toList();
 
         return new EventsTimelineResponse(
-                OffsetDateTime.now(clock),
+                now,
                 termFilter,
                 from,
                 to,
@@ -300,6 +307,7 @@ public class EventsTimelineServiceImpl {
         final List<TimelineEventItem> events = new ArrayList<>();
         long totalRegistrations;
         long totalPresent;
+        long startedRegistrations;
 
         UnitAccumulator(UUID clubId, String clubCode, String clubName) {
             this.clubId = clubId;

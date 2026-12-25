@@ -4,6 +4,7 @@ import { ProfileCertificatesCard } from "./ProfileCertificatesCard";
 import { ProfileEventsCard } from "./ProfileEventsCard";
 import { ProfileMembershipsCard } from "./ProfileMembershipsCard";
 import { ProfilePasswordCard } from "./ProfilePasswordCard";
+import { ProfileUnionMemberCard } from "./ProfileUnionMemberCard";
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -234,6 +235,7 @@ export function ProfileView() {
                     </div>
                   </dl>
                 </section>
+                <ProfileUnionMemberCard />
                 <ProfileMembershipsCard />
                 <ProfileEventsCard />
               </aside>

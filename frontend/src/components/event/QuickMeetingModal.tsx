@@ -22,6 +22,8 @@ type QuickMeetingModalProps = {
   clubId: string;
   open: boolean;
   canOpenDirectly: boolean;
+  /** False for department officers: they may only create events for the listed departments. */
+  allowClubWide: boolean;
   departments: Department[];
   onClose: () => void;
   onCreated: (ev: ClubEvent) => void;
@@ -36,6 +38,7 @@ export function QuickMeetingModal(props: QuickMeetingModalProps) {
 function QuickMeetingModalForm({
   clubId,
   canOpenDirectly,
+  allowClubWide,
   departments,
   onClose,
   onCreated,
@@ -44,7 +47,7 @@ function QuickMeetingModalForm({
   const [title, setTitle] = useState("");
   const [startTime, setStartTime] = useState(defaultQuickStartInput);
   const [location, setLocation] = useState("");
-  const [departmentId, setDepartmentId] = useState("");
+  const [departmentId, setDepartmentId] = useState(allowClubWide ? "" : (departments[0]?.id ?? ""));
 
   const [openedAt] = useState(() => Date.now());
   const startMs = startTime ? new Date(startTime).getTime() : NaN;
@@ -126,7 +129,7 @@ function QuickMeetingModalForm({
         {departments.length > 0 && (
           <FormField label="Ban tổ chức">
             <Select value={departmentId} onChange={(e) => setDepartmentId(e.target.value)}>
-              <option value="">Toàn câu lạc bộ</option>
+              {allowClubWide && <option value="">Toàn câu lạc bộ</option>}
               {departments.map((d) => (
                 <option key={d.id} value={d.id}>
                   {d.name}

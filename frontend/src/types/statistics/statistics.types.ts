@@ -70,6 +70,8 @@ export type ClubStatistics = {
   cancelledEvents: number;
   uniqueParticipants: number;
   activeRegistrations: number;
+  /** Registrations for events that have already started (denominator of attendanceRate). */
+  startedRegistrations: number;
   memberRegistrations: number;
   ctvRegistrations: number;
   cancelledRegistrations: number;

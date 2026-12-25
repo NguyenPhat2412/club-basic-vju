@@ -9,6 +9,7 @@ import { ModalShell } from "@/components/shared/Overlays";
 import { describeError } from "@/components/shared/ListPage";
 import { Badge } from "@/components/ui/badge";
 import { FormField, Input, Select, Textarea } from "@/components/ui/input";
+import { EventConflictAlert } from "@/components/event/EventConflictAlert";
 import { EventCoverUploadField } from "@/components/event/EventCoverUploadField";
 import { EventFestivalCampaignFields } from "@/components/event/EventFestivalCampaignFields";
 import { EventPlanningFields } from "@/components/event/EventPlanningFields";
@@ -54,6 +55,8 @@ type UpsertEventModalProps = {
   clubId: string;
   /** False for club officers: their events must go through the Youth Union approval queue. */
   canOpenDirectly: boolean;
+  /** False for department officers: they may only pick one of the listed departments. */
+  allowClubWide: boolean;
   creating: boolean;
   editing: ClubEvent | null;
   form: EventFormValues;
@@ -74,6 +77,7 @@ export function UpsertEventModal(props: UpsertEventModalProps) {
 function UpsertEventModalForm({
   clubId,
   canOpenDirectly,
+  allowClubWide,
   editing,
   form,
   setForm,
@@ -116,30 +120,14 @@ function UpsertEventModalForm({
   };
 
   const create = useMutation({
-    mutationFn: async () => {
-      const created = await apiModel.createEvent(clubId, toCreateEventPayload(form, trimmedTerm));
-      return syncEventCover(created);
-    },
-    onSuccess: (ev) => {
-      onSaved(ev, false);
-      onClose();
-    },
+    mutationFn: async () => syncEventCover(await apiModel.createEvent(clubId, toCreateEventPayload(form, trimmedTerm))),
+    onSuccess: (ev) => { onSaved(ev, false); onClose(); },
     onError: (e) => onError(describeError(e)),
   });
 
   const update = useMutation({
-    mutationFn: async () => {
-      const updated = await apiModel.updateEvent(
-        clubId,
-        editing!.id,
-        toCreateEventPayload(form, trimmedTerm, editing?.parentEventId, true),
-      );
-      return syncEventCover(updated);
-    },
-    onSuccess: (ev) => {
-      onSaved(ev, true);
-      onClose();
-    },
+    mutationFn: async () => syncEventCover(await apiModel.updateEvent(clubId, editing!.id, toCreateEventPayload(form, trimmedTerm, editing?.parentEventId, true))),
+    onSuccess: (ev) => { onSaved(ev, true); onClose(); },
     onError: (e) => onError(describeError(e)),
   });
 
@@ -244,7 +232,7 @@ function UpsertEventModalForm({
         </FormField>
         <FormField label="Ban phụ trách">
           <Select value={form.departmentId} onChange={(e) => setForm((f) => ({ ...f, departmentId: e.target.value }))}>
-            <option value="">Toàn câu lạc bộ</option>
+            {allowClubWide && <option value="">Toàn câu lạc bộ</option>}
             {departments.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.name}
@@ -309,6 +297,15 @@ function UpsertEventModalForm({
           </Select>
         </FormField>
       </div>
+      <EventConflictAlert
+        startTime={form.startTime}
+        endTime={form.endTime}
+        location={form.location}
+        campusZone={form.campusZone}
+        excludeEventId={editing?.id}
+        clubId={clubId}
+        enabled={!form.tentativeMode}
+      />
       <div className="grid items-start gap-4 sm:grid-cols-2">
         <FormField
           label="Học kỳ ĐRL"

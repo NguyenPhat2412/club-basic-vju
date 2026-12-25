@@ -4,12 +4,15 @@ import com.vju.club.entity.Club;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.cache.CacheManager;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.session.jdbc.JdbcIndexedSessionRepository;
 import org.springframework.test.context.ActiveProfiles;
@@ -29,6 +32,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -54,6 +58,7 @@ abstract class ApiIntegrationTest {
     @Autowired PasswordEncoder passwords;
     @Autowired JdbcIndexedSessionRepository sessions;
     @Autowired CacheManager cacheManager;
+    @Autowired @Qualifier("mailTaskExecutor") ThreadPoolTaskExecutor mailExecutor;
 
     MockMvc mvc;
     final ObjectMapper json = new ObjectMapper();
@@ -93,6 +98,16 @@ abstract class ApiIntegrationTest {
         depB1 = department(clubB, "B1");
         adminToken = token(admin);
         memberToken = token(member);
+    }
+
+    /**
+     * Mail still being logged would deadlock with the next TRUNCATE. This runs after each test, not before the next one,
+     * because the next class may use another Spring context (another executor) on the same schema.
+     */
+    @AfterEach
+    void awaitBackgroundMail() throws Exception {
+        // shortcut: one no-op only proves the queue is drained while the pool has a single core thread
+        mailExecutor.submit(() -> { }).get(30, TimeUnit.SECONDS);
     }
 
     UUID user(String email) {

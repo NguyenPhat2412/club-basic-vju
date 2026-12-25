@@ -5,12 +5,11 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Clock, MessageSquareWarning, Send, X } from "lucide-react";
 import { apiModel, type ClubEvent } from "@/lib/api";
 import { qk } from "@/lib/api/query-keys";
-import { isYouthUnionCode } from "@/lib/club/youth-union";
-import { useActiveUnit } from "@/hooks/useActiveUnit";
-import { useSession } from "@/hooks/useSession";
+import { useCanApproveEvents } from "@/hooks/useCanApproveEvents";
 import { describeError } from "@/components/shared/ListPage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { EventConflictAlert } from "@/components/event/EventConflictAlert";
 
 export function EventApprovalBanner({
   clubId,
@@ -28,18 +27,11 @@ export function EventApprovalBanner({
   onError: (msg: string) => void;
 }) {
   const qc = useQueryClient();
-  const session = useSession();
-  const { units } = useActiveUnit();
   const [submitNote, setSubmitNote] = useState("");
   const [revisionOpen, setRevisionOpen] = useState(false);
   const [revisionNote, setRevisionNote] = useState("");
 
-  const canApprove =
-    session.hasGlobal("event.approve") ||
-    session.hasGlobal("event.update") ||
-    session.hasGlobal("club.update") ||
-    session.hasGlobal("user.view") ||
-    units.some((u) => isYouthUnionCode(u.clubCode) && u.isLeadership);
+  const canApprove = useCanApproveEvents();
 
   const invalidate = () => {
     void qc.invalidateQueries({ queryKey: qk.eventApprovalQueue() });
@@ -113,6 +105,14 @@ export function EventApprovalBanner({
             <p className="mt-0.5">{event.approvalNote}</p>
           </div>
         )}
+        <EventConflictAlert
+          startTime={event.startTime}
+          endTime={event.endTime}
+          location={event.location}
+          campusZone={event.campusZone}
+          excludeEventId={event.id}
+          clubId={clubId}
+        />
         <div className="flex flex-wrap items-center gap-2">
           <Input
             value={submitNote}
@@ -200,6 +200,15 @@ export function EventApprovalBanner({
           )}
         </div>
         {event.approvalNote && <p className="text-slate-600">Ghi chú CLB: {event.approvalNote}</p>}
+        <EventConflictAlert
+          startTime={event.startTime}
+          endTime={event.endTime}
+          location={event.location}
+          campusZone={event.campusZone}
+          excludeEventId={event.id}
+          clubId={clubId}
+          enabled={canApprove || canUpdate}
+        />
         {canApprove && revisionOpen && (
           <div className="flex flex-wrap items-center gap-2">
             <Input

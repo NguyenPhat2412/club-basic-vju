@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, Coins, Download, ExternalLink, Plus, Search, ShieldCheck, Trash2, Wallet, X } from "lucide-react";
+import { Check, Coins, Download, ExternalLink, Image as ImageIcon, Plus, Search, ShieldCheck, Trash2, Wallet, X } from "lucide-react";
 import { financePollApi } from "@/api/club/finance-poll.api";
 import { ClubDuesTab } from "@/components/finance/ClubDuesTab";
 import { ClubFinanceCreateModal } from "@/components/finance/ClubFinanceCreateModal";
+import { FinanceReceiptLightbox } from "@/components/finance/FinanceReceiptLightbox";
 import { DataTable } from "@/components/shared/DataTable";
 import { describeError } from "@/components/shared/ListPage";
 import { StatPillStrip } from "@/components/shared/StatCards";
@@ -56,6 +57,7 @@ export function ClubFinanceTab({
   const [txTypeFilter, setTxTypeFilter] = useState<FinanceTransactionType | "">("");
   const [statusFilter, setStatusFilter] = useState<FinanceTransactionStatus | "">("");
   const [modalOpen, setModalOpen] = useState(false);
+  const [viewingReceiptTx, setViewingReceiptTx] = useState<ClubFinanceTransaction | null>(null);
 
   const financeQuery = useQuery({
     queryKey: qk.clubFinance(clubId, txTypeFilter, statusFilter, search),
@@ -285,6 +287,17 @@ export function ClubFinanceTab({
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
                           <span className="truncate font-semibold text-slate-900">{tx.title}</span>
+                          {tx.hasReceiptFile && (
+                            <button
+                              type="button"
+                              title="Xem ảnh hoá đơn"
+                              aria-label="Xem ảnh hoá đơn"
+                              onClick={(e) => { e.stopPropagation(); setViewingReceiptTx(tx); }}
+                              className="shrink-0 text-primary hover:opacity-80"
+                            >
+                              <ImageIcon size={13} />
+                            </button>
+                          )}
                           {receiptHref && (
                             <a
                               href={receiptHref}
@@ -377,6 +390,7 @@ export function ClubFinanceTab({
             }}
             onError={onError}
           />
+          <FinanceReceiptLightbox clubId={clubId} tx={viewingReceiptTx} onClose={() => setViewingReceiptTx(null)} />
         </>
       )}
     </div>

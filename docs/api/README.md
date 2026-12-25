@@ -251,6 +251,14 @@ The backend assigned to this system is `backend/springboot` (Spring Boot 4.1.1 /
 | 218 | `event` | `event.approve` | **POST** | `/api/v1/events/{eventId}/approve` | `event.update \| event.create \| club.update` | Approve a pending club event and open registration | `IMPLEMENTED` |
 | 219 | `event` | `event.requestRevision` | **POST** | `/api/v1/events/{eventId}/request-revision` | `event.update \| event.create \| club.update` | Request revisions on a pending club event with a note | `IMPLEMENTED` |
 | 220 | `event` | `event.importAttendance` | **POST** | `/api/v1/events/{eventId}/attendances/import` | `event.attendance \| event.attendance_edit` | Bulk import event attendance from CSV rows | `IMPLEMENTED` |
+| 221 | `membership` | `membership.importMembers` | **POST** | `/api/v1/clubs/{clubId}/memberships/import` | `member.add` | Bulk import existing club members from CSV/Excel rows (by email or studentCode) with optional department assignment | `IMPLEMENTED` |
+| 222 | `event` | `event.checkConflicts` | **GET** | `/api/v1/events/conflicts` | `event.create \| event.update` | Check overlapping events by time, venue location, and campus zone before creating or approving an event | `IMPLEMENTED` |
+| 223 | `finance` | `uploadClubFinanceReceipt` | **POST** | `/api/v1/clubs/{clubId}/finance/receipts` | `finance.manage` | Upload a receipt image (PNG, JPG, WEBP, GIF, max 5MB) for a club finance transaction | `IMPLEMENTED` |
+| 224 | `finance` | `downloadClubFinanceReceipt` | **GET** | `/api/v1/clubs/{clubId}/finance/{txId}/receipt` | `finance.view` | Download or preview the receipt image attached to a club finance transaction | `IMPLEMENTED` |
+| 225 | `union-member` | `unionMember.list` | **GET** | `/api/v1/union-members` | `report.training_points.view` | List the Youth Union member book | `IMPLEMENTED` |
+| 226 | `union-member` | `unionMember.import` | **POST** | `/api/v1/union-members/import` | `member.update` | Add or update Youth Union members by student code | `IMPLEMENTED` |
+| 227 | `union-member` | `unionMember.delete` | **DELETE** | `/api/v1/union-members/{unionMemberId}` | `member.update` | Remove a member from the Youth Union member book | `IMPLEMENTED` |
+| 228 | `union-member` | `unionMember.mine` | **GET** | `/api/v1/users/me/union-member` | `AUTHENTICATED` | Get my own Youth Union member record | `IMPLEMENTED` |
 
 ---
 

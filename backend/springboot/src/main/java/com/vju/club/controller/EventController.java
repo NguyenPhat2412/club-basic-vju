@@ -10,6 +10,7 @@ import com.vju.club.dto.AttendanceImportDtos.ImportAttendanceResponse;
 import com.vju.club.dto.EventApprovalDtos.ApproveEventRequest;
 import com.vju.club.dto.EventApprovalDtos.RequestRevisionRequest;
 import com.vju.club.dto.EventApprovalDtos.SubmitApprovalRequest;
+import com.vju.club.dto.EventConflictDtos.EventConflictCheckResponse;
 import com.vju.club.dto.record.ClubMediaContent;
 import com.vju.club.dto.record.UploadedFile;
 import com.vju.club.dto.request.CreateEventFeedbackRequest;
@@ -37,13 +38,14 @@ import com.vju.club.enums.EventRegistrationStatus;
 import com.vju.club.enums.EventScale;
 import com.vju.club.enums.EventStatus;
 import com.vju.club.security.Actor;
+import com.vju.club.service.EventAttendanceLockService;
 import com.vju.club.service.EventAttendanceQrService;
+import com.vju.club.service.EventFeedbackService;
 import com.vju.club.service.EventService;
 import com.vju.club.service.impl.AnnualPlanServiceImpl;
 import com.vju.club.service.impl.EventApprovalServiceImpl;
 import com.vju.club.service.impl.EventAttendanceCsvImportServiceImpl;
-import com.vju.club.service.impl.EventAttendanceLockServiceImpl;
-import com.vju.club.service.impl.EventFeedbackServiceImpl;
+import com.vju.club.service.impl.EventConflictServiceImpl;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -83,11 +85,12 @@ import java.util.UUID;
 public class EventController {
     private final EventService eventService;
     private final EventAttendanceQrService eventAttendanceQrService;
-    private final EventAttendanceLockServiceImpl eventAttendanceLockService;
+    private final EventAttendanceLockService eventAttendanceLockService;
     private final EventApprovalServiceImpl eventApprovalService;
     private final EventAttendanceCsvImportServiceImpl eventAttendanceCsvImportService;
-    private final EventFeedbackServiceImpl eventFeedbackService;
+    private final EventFeedbackService eventFeedbackService;
     private final AnnualPlanServiceImpl annualPlanService;
+    private final EventConflictServiceImpl eventConflictService;
 
     @PublicEndpoint(reason = "Public events discovery on landing page")
     @GetMapping(ApiPaths.PUBLIC_EVENTS)
@@ -103,6 +106,19 @@ public class EventController {
     @Operation(summary = "Danh sách gian hàng / hoạt động CLB con thuộc một sự kiện lễ hội lớn")
     public List<EventResponse> listPublicBooths(@PathVariable UUID eventId) {
         return eventService.listPublicBooths(eventId);
+    }
+
+    @GetMapping(ApiPaths.EVENTS_CONFLICTS)
+    @Operation(summary = "Kiểm tra cảnh báo trùng lịch và trùng địa điểm/hội trường sự kiện")
+    public EventConflictCheckResponse checkConflicts(
+            Actor actor,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime startTime,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime endTime,
+            @RequestParam(required = false) @Size(max = 255) String location,
+            @RequestParam(required = false) CampusZone campusZone,
+            @RequestParam(required = false) UUID excludeEventId,
+            @RequestParam(required = false) UUID clubId) {
+        return eventConflictService.checkConflicts(actor, startTime, endTime, location, campusZone, excludeEventId, clubId);
     }
 
     @GetMapping(ApiPaths.EVENTS_DISCOVER)

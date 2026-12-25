@@ -300,6 +300,7 @@ class EventCertificateApiTest extends ApiIntegrationTest {
         membership(student2, clubA);
         membership(student3, clubA);
         grant(clubAOfficer, "club.view", "CLUB", clubA, null);
+        grant(clubAOfficer, "certificate.view", "CLUB", clubA, null);
 
         db.update("UPDATE users SET full_name = ?, student_code = ? WHERE id = ?", "Phạm Minh Anh", "24020001", student1);
         db.update("UPDATE users SET full_name = ?, student_code = ? WHERE id = ?", "Hoàng Gia Bảo", "24020002", student2);
@@ -454,6 +455,60 @@ class EventCertificateApiTest extends ApiIntegrationTest {
         assertThat(clubStats.path("pendingAcknowledgeCertificates").asLong()).isEqualTo(1L);
         assertThat(clubStats.path("revokedCertificates").asLong()).isEqualTo(1L);
         assertThat(clubStats.path("certificateAcknowledgementRate").asInt()).isEqualTo(50);
+    }
+
+    @Test
+    void certificateRecipientsAreVisibleOnlyToCertificateOfficersWithinTheirScope() throws Exception {
+        UUID doan = club("DOANVJU");
+        UUID ownEvent = certifiedEvent(clubA, depA1, "own-recipient");
+        UUID otherEvent = certifiedEvent(clubA, depA2, "other-recipient");
+        certifiedEvent(clubA, null, "clubwide-recipient");
+        certifiedEvent(clubB, null, "clubb-recipient");
+        String path = "/api/v1/certificates/management";
+
+        // Ordinary members of a club and of the Youth Union hold club.view and event.view only
+        UUID unionMember = user("union-member@st.vju.ac.vn");
+        for (UUID[] who : new UUID[][]{{member, clubA}, {unionMember, doan}}) {
+            membership(who[0], who[1]);
+            grant(who[0], "club.view", "CLUB", who[1], null);
+            grant(who[0], "event.view", "CLUB", who[1], null);
+            String session = token(who[0]);
+            problem(get(path), session, null, 403, "PERMISSION_DENIED");
+            problem(get(path).param("clubId", clubA.toString()), session, null, 403, "PERMISSION_DENIED");
+            problem(get("/api/v1/events/" + ownEvent + "/certificates"), session, null, 403, "PERMISSION_DENIED");
+        }
+
+        UUID head = user("head@st.vju.ac.vn");
+        membership(head, clubA);
+        grant(head, "event.view", "CLUB", clubA, null);
+        grant(head, "certificate.view", "DEPARTMENT", null, depA1);
+        String headToken = token(head);
+        JsonNode headView = call(get(path).param("clubId", clubA.toString()), headToken, null, 200);
+        assertThat(headView.path("items").findValuesAsText("recipientName")).containsExactly("own-recipient");
+        assertThat(headView.at("/summary/totalCertificates").asInt()).isEqualTo(1);
+        call(get("/api/v1/events/" + ownEvent + "/certificates"), headToken, null, 200);
+        problem(get("/api/v1/events/" + otherEvent + "/certificates"), headToken, null, 403, "PERMISSION_DENIED");
+        problem(get(path).param("clubId", clubB.toString()), headToken, null, 403, "PERMISSION_DENIED");
+
+        UUID secretary = user("secretary@st.vju.ac.vn");
+        grant(secretary, "certificate.view", "CLUB", clubA, null);
+        assertThat(call(get(path).param("clubId", clubA.toString()), token(secretary), null, 200).path("total").asInt()).isEqualTo(3);
+
+        UUID unionOfficer = user("union-officer@st.vju.ac.vn");
+        grant(unionOfficer, "certificate.view", "CLUB", doan, null);
+        assertThat(call(get(path), token(unionOfficer), null, 200).path("total").asInt()).isEqualTo(4);
+    }
+
+    private UUID certifiedEvent(UUID clubId, UUID departmentId, String recipient) {
+        UUID eventId = UUID.randomUUID();
+        db.update("INSERT INTO events(id, club_id, department_id, title, event_type, start_time, end_time, registration_deadline, status) "
+                + "VALUES (?, ?, ?, ?, 'CLUB_EVENT', now() - interval '2 days', now() - interval '1 day', now() - interval '3 days', 'COMPLETED')",
+                eventId, clubId, departmentId, recipient);
+        db.update("INSERT INTO event_certificates(certificate_code, event_id, club_id, user_id, participant_type, recipient_name, "
+                + "club_code, club_name, event_title, event_start_time, verification_sha256, issued_by) "
+                + "SELECT ?, ?, c.id, ?, 'MEMBER', ?, c.code, c.name, ?, now(), ?, ? FROM clubs c WHERE c.id = ?",
+                "T-" + recipient, eventId, user(recipient + "@st.vju.ac.vn"), recipient, recipient, "a".repeat(64), admin, clubId);
+        return eventId;
     }
 
     @Test

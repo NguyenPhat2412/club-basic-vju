@@ -6,22 +6,50 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowUpRight, Calendar, CheckCircle2, ClipboardCheck, MapPin, MessageSquareWarning, X } from "lucide-react";
 import { apiModel, type ClubEvent } from "@/lib/api";
 import { qk } from "@/lib/api/query-keys";
+import { useCanApproveEvents } from "@/hooks/useCanApproveEvents";
 import { describeError } from "@/components/shared/ListPage";
 import { CountBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { EventConflictAlert } from "@/components/event/EventConflictAlert";
+import { DetailList, EntityDrawer } from "@/components/shared/Overlays";
 import { toast } from "@/components/ui/toast";
-import { formatDateTime } from "@/lib/utils";
+import { formatDateTime, safeExternalHref } from "@/lib/utils";
 
-export function DashboardApprovalQueueSection({ enabled }: { enabled: boolean }) {
+function ConflictAlert({ event }: { event: ClubEvent }) {
+  return (
+    <EventConflictAlert
+      startTime={event.startTime}
+      endTime={event.endTime}
+      location={event.location}
+      campusZone={event.campusZone}
+      excludeEventId={event.id}
+      clubId={event.clubId}
+    />
+  );
+}
+
+function DocumentLink({ url }: { url?: string | null }) {
+  const href = safeExternalHref(url);
+  if (!href) return <>—</>;
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary hover:underline">
+      Mở tài liệu
+    </a>
+  );
+}
+
+export function DashboardApprovalQueueSection() {
+  const canApprove = useCanApproveEvents();
   const qc = useQueryClient();
   const [revisionEventId, setRevisionEventId] = useState<string | null>(null);
   const [revisionNote, setRevisionNote] = useState("");
+  const [viewing, setViewing] = useState<ClubEvent | null>(null);
 
   const queueQuery = useQuery({
     queryKey: qk.eventApprovalQueue("dashboard"),
     queryFn: () => apiModel.eventApprovalQueue(0, 10),
-    enabled,
+    enabled: canApprove,
     staleTime: 20_000,
   });
 
@@ -57,7 +85,7 @@ export function DashboardApprovalQueueSection({ enabled }: { enabled: boolean })
     onError: (err) => toast.error(describeError(err)),
   });
 
-  if (!enabled) return null;
+  if (!canApprove) return null;
 
   const items = queueQuery.data?.items ?? [];
   const total = queueQuery.data?.total ?? 0;
@@ -88,6 +116,8 @@ export function DashboardApprovalQueueSection({ enabled }: { enabled: boolean })
       <div className="p-4">
         {queueQuery.isPending ? (
           <p className="text-xs text-muted-foreground">Đang tải hàng đợi phê duyệt…</p>
+        ) : queueQuery.isError ? (
+          <p role="alert" className="text-xs text-destructive">{describeError(queueQuery.error)}</p>
         ) : items.length === 0 ? (
           <p className="rounded-lg border border-dashed border-border bg-muted/20 px-3 py-4 text-center text-xs text-muted-foreground">
             Hiện không có kế hoạch sự kiện nào đang chờ Đoàn phê duyệt.
@@ -99,13 +129,14 @@ export function DashboardApprovalQueueSection({ enabled }: { enabled: boolean })
               return (
                 <div key={ev.id} className="space-y-2 py-3.5 first:pt-0 last:pb-0">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <Link
-                        href={`/management?tab=events&clubId=${ev.clubId}`}
-                        className="block truncate text-[13.5px] font-semibold tracking-tight text-slate-900 transition-colors hover:text-primary"
+                    <div className="min-w-0 flex-1 basis-full space-y-1 sm:basis-0">
+                      <button
+                        type="button"
+                        onClick={() => setViewing(ev)}
+                        className="block max-w-full truncate text-left text-[13.5px] font-semibold tracking-tight text-slate-900 transition-colors hover:text-primary"
                       >
                         {ev.title}
-                      </Link>
+                      </button>
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500">
                         <span className="font-semibold text-slate-700">{ev.clubCode || "CLB"}</span>
                         <span aria-hidden="true" className="text-slate-300">·</span>
@@ -157,6 +188,8 @@ export function DashboardApprovalQueueSection({ enabled }: { enabled: boolean })
                     </div>
                   </div>
 
+                  <ConflictAlert event={ev} />
+
                   {isRevising && (
                     <div className="flex flex-wrap items-center gap-2 rounded-lg border border-rose-200 bg-rose-50/50 p-2.5">
                       <Input
@@ -183,6 +216,36 @@ export function DashboardApprovalQueueSection({ enabled }: { enabled: boolean })
           </div>
         )}
       </div>
+
+      <EntityDrawer
+        open={Boolean(viewing)}
+        onClose={() => setViewing(null)}
+        title={viewing?.title ?? ""}
+        subtitle={viewing?.clubName || viewing?.clubCode || undefined}
+        icon={<Calendar />}
+      >
+        {viewing && (
+          <div className="space-y-4">
+            <ConflictAlert event={viewing} />
+            <DetailList
+              rows={[
+                ["Bắt đầu", viewing.startTime ? formatDateTime(viewing.startTime) : viewing.tentativeTimeLabel || "Chưa chốt lịch"],
+                ["Kết thúc", viewing.endTime ? formatDateTime(viewing.endTime) : "—"],
+                ["Hạn đăng ký", viewing.registrationDeadline ? formatDateTime(viewing.registrationDeadline) : "—"],
+                ["Địa điểm", viewing.location || "—"],
+                ["Ban phụ trách", viewing.departmentName || "Toàn câu lạc bộ"],
+                ["Giới hạn", viewing.maxParticipants ? `${viewing.maxParticipants} người` : "Không giới hạn"],
+                ["Định mức ĐRL", viewing.trainingPoints != null ? `+${viewing.trainingPoints} điểm` : "—"],
+                ["Kinh phí đề xuất", viewing.requestedBudgetVnd != null ? `${viewing.requestedBudgetVnd.toLocaleString("vi-VN")} đ` : "—"],
+                ["Kế hoạch", <DocumentLink key="plan" url={viewing.planDocumentUrl} />],
+                ["Dự trù kinh phí", <DocumentLink key="budget" url={viewing.budgetDocumentUrl} />],
+                ["Ghi chú CLB", viewing.approvalNote || viewing.planNotes || "—"],
+                ["Mô tả", <p key="d" className="whitespace-pre-line">{viewing.description || "—"}</p>],
+              ]}
+            />
+          </div>
+        )}
+      </EntityDrawer>
     </section>
   );
 }

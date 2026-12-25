@@ -286,6 +286,13 @@ entries:
   status: IMPLEMENTED
   authRequired: true
   permission: member.add
+- method: POST
+  path: /api/v1/clubs/{clubId}/memberships/import
+  module: membership
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: member.add
 - method: PATCH
   path: /api/v1/memberships/{membershipId}
   module: membership
@@ -895,6 +902,13 @@ entries:
   status: IMPLEMENTED
   authRequired: true
   permission: null
+- method: GET
+  path: /api/v1/events/conflicts
+  module: event
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: event.create | event.update
 - method: GET
   path: /api/v1/events/discover
   module: event
@@ -1524,7 +1538,7 @@ entries:
   backend: backend/springboot
   status: IMPLEMENTED
   authRequired: true
-  permission: certificate.view | certificate.issue | certificate.template | certificate.revoke | event.view
+  permission: certificate.view | certificate.issue | certificate.template | certificate.revoke
 - method: POST
   path: /api/v1/events/{eventId}/certificates/remind
   module: event
@@ -1573,7 +1587,7 @@ entries:
   backend: backend/springboot
   status: IMPLEMENTED
   authRequired: true
-  permission: certificate.view | certificate.issue | certificate.template | certificate.revoke | event.view | club.view
+  permission: certificate.view | certificate.issue | certificate.template | certificate.revoke
 - method: GET
   path: /api/v1/public/certificates/verify/{certificateCode}
   module: event
@@ -1875,6 +1889,20 @@ entries:
   status: IMPLEMENTED
   authRequired: true
   permission: finance.manage
+- method: POST
+  path: /api/v1/clubs/{clubId}/finance/receipts
+  module: finance
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: finance.manage
+- method: GET
+  path: /api/v1/clubs/{clubId}/finance/{txId}/receipt
+  module: finance
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: finance.view
 - method: DELETE
   path: /api/v1/clubs/{clubId}/finance/{txId}
   module: finance
@@ -2155,3 +2183,31 @@ entries:
   status: IMPLEMENTED
   authRequired: true
   permission: application.review
+- method: GET
+  path: /api/v1/union-members
+  module: union-member
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: report.training_points.view
+- method: POST
+  path: /api/v1/union-members/import
+  module: union-member
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: member.update
+- method: DELETE
+  path: /api/v1/union-members/{unionMemberId}
+  module: union-member
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: member.update
+- method: GET
+  path: /api/v1/users/me/union-member
+  module: union-member
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: null

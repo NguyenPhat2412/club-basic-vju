@@ -358,6 +358,7 @@ export function DirectivesTab({
         open={creating}
         clubs={allClubs}
         departments={departments}
+        canIssue={canManage}
         campaignEvents={clubEvents.filter((e) => !e.parentEventId && e.status !== "CANCELLED")}
         onClose={() => setCreating(false)}
         onSaved={(created) => {

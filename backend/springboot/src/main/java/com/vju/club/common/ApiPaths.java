@@ -77,6 +77,7 @@ public final class ApiPaths {
 
     // Memberships
     public static final String MEMBERSHIPS_BY_CLUB = "/clubs/{clubId}/memberships";
+    public static final String MEMBERSHIPS_IMPORT_BY_CLUB = "/clubs/{clubId}/memberships/import";
     public static final String MY_MEMBERSHIPS = "/users/me/memberships";
     public static final String MEMBERSHIP_BY_ID = "/memberships/{membershipId}";
 
@@ -163,6 +164,7 @@ public final class ApiPaths {
     // Events & Calendar
     public static final String PUBLIC_EVENTS = "/public/events";
     public static final String PUBLIC_EVENT_BOOTHS = "/public/events/{eventId}/booths";
+    public static final String EVENTS_CONFLICTS = "/events/conflicts";
     public static final String EVENTS_DISCOVER = "/events/discover";
     public static final String EVENTS_TIMELINE = "/events/timeline";
     public static final String EVENTS_ANNUAL_PLAN = "/events/annual-plan";
@@ -232,6 +234,12 @@ public final class ApiPaths {
     public static final String TASK_PROGRESS = "/tasks/{taskId}/progress";
     public static final String TASK_VERIFY = "/tasks/{taskId}/verify";
 
+    // Youth Union member book
+    public static final String UNION_MEMBERS = "/union-members";
+    public static final String UNION_MEMBERS_IMPORT = "/union-members/import";
+    public static final String UNION_MEMBER_BY_ID = "/union-members/{unionMemberId}";
+    public static final String MY_UNION_MEMBER = "/users/me/union-member";
+
     // Statistics
     public static final String SYSTEM_STATISTICS = "/statistics/system";
     public static final String CLUB_STATISTICS = "/clubs/{clubId}/statistics";
@@ -291,8 +299,10 @@ public final class ApiPaths {
     public static final String CLUB_POLL_STATUS = "/clubs/{clubId}/polls/{pollId}/status";
 
     public static final String CLUB_FINANCE = "/clubs/{clubId}/finance";
+    public static final String CLUB_FINANCE_RECEIPTS = "/clubs/{clubId}/finance/receipts";
     public static final String CLUB_FINANCE_TX_BY_ID = "/clubs/{clubId}/finance/{txId}";
     public static final String CLUB_FINANCE_TX_STATUS = "/clubs/{clubId}/finance/{txId}/status";
+    public static final String CLUB_FINANCE_TX_RECEIPT = "/clubs/{clubId}/finance/{txId}/receipt";
 
     // Support Channel & Bug Report Tickets
     public static final String SUPPORT_TICKETS = "/support/tickets";

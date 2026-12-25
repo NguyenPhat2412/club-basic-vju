@@ -70,6 +70,7 @@ export const API_ROUTES = {
     positions: (clubId: string) => `/clubs/${clubId}/positions`,
     positionItem: (clubId: string, assignmentId: string) => `/clubs/${clubId}/positions/${assignmentId}`,
     memberships: (clubId: string) => `/clubs/${clubId}/memberships`,
+    membershipsImport: (clubId: string) => `/clubs/${clubId}/memberships/import`,
     departments: (clubId: string) => `/clubs/${clubId}/departments`,
     activeApplicationForm: (clubId: string) => `/clubs/${clubId}/application-form`,
     applicationForms: (clubId: string) => `/clubs/${clubId}/application-forms`,
@@ -88,6 +89,8 @@ export const API_ROUTES = {
     duesCyclePayments: (clubId: string, cycleId: string) => `/clubs/${clubId}/dues-cycles/${cycleId}/payments`,
     duesPaymentMarkPaid: (clubId: string, cycleId: string, paymentId: string) => `/clubs/${clubId}/dues-cycles/${cycleId}/payments/${paymentId}/mark-paid`,
     duesCycleRemind: (clubId: string, cycleId: string) => `/clubs/${clubId}/dues-cycles/${cycleId}/remind-unpaid`,
+    financeReceipts: (clubId: string) => `/clubs/${clubId}/finance/receipts`,
+    financeTxReceipt: (clubId: string, txId: string) => `/clubs/${clubId}/finance/${txId}/receipt`,
     invitations: (clubId: string) => `/clubs/${clubId}/invitations`,
     invitationDetail: (clubId: string, invitationId: string) => `/clubs/${clubId}/invitations/${invitationId}`,
     invitationResend: (clubId: string, invitationId: string) => `/clubs/${clubId}/invitations/${invitationId}/resend`,
@@ -145,6 +148,7 @@ export const API_ROUTES = {
   },
   events: {
     discover: '/events/discover',
+    conflicts: '/events/conflicts',
     mySubmission: (eventId: string) => `/events/${eventId}/registrations/me/submission`,
     submissionDownload: (eventId: string, registrationId: string) =>
       `/events/${eventId}/registrations/${registrationId}/submission`,

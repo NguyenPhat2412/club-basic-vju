@@ -37,6 +37,10 @@ test("targetHrefForNotification deep-links CHAT, CLUB_APPLICATION_REVIEW, DOCUME
     label: "Duyệt đơn ứng tuyển",
   });
 
+  const event = { id: "n-ev", message: "", read: false, referenceType: "EVENT", referenceId: "ev-1", createdAt: "2026-11-16T08:00:00Z" };
+  assert.equal(targetHrefForNotification({ ...event, title: "Đề xuất sự kiện chờ duyệt: Workshop" })?.href, "/dashboard");
+  assert.equal(targetHrefForNotification({ ...event, title: "Đoàn đã phê duyệt sự kiện: Workshop" })?.href, "/events");
+
   const docLink = targetHrefForNotification({
     id: "n-3",
     title: "Tài liệu mới",
