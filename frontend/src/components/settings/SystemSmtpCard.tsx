@@ -118,7 +118,7 @@ export function SystemSmtpCard({
                 disabled={!canEdit}
                 value={draft.smtpUsername ?? ""}
                 onChange={(e) => onChange({ ...draft, smtpUsername: e.target.value })}
-                placeholder="masterrio2412@gmail.com"
+                placeholder="clubhub@gmail.com"
                 className="h-9"
               />
             </FormField>

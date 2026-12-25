@@ -417,7 +417,7 @@ export const HOME_MESSAGES: Record<SupportedLocale, HomeLocaleMessages> = {
       kicker: 'Không gian vận hành số VJU ClubHub',
       title: 'Nền tảng chung cho sinh viên và CLB.',
       lead: 'Thay vì điền nhiều biểu mẫu rời rạc hay thất lạc thông báo trong nhóm chat, sinh viên và các câu lạc bộ tại VJU thực hiện trọn vẹn quy trình tuyển thành viên, tổ chức sự kiện và lưu trữ tài liệu trên cùng một hệ thống.',
-      photoBadge: 'Mỹ Đình & Hòa Lạc · 12+ CLB',
+      photoBadge: 'Mỹ Đình & Hòa Lạc',
       photoCaption: 'Đồng hành cùng phong trào sinh viên, nghiên cứu học thuật và giao lưu quốc tế tại VJU',
       studentTitle: 'Dành cho Sinh viên & Cộng tác viên',
       studentPart1: 'Nộp đơn chọn ',
@@ -505,7 +505,7 @@ export const HOME_MESSAGES: Record<SupportedLocale, HomeLocaleMessages> = {
       galleryKicker: 'Thư viện hình ảnh câu lạc bộ',
       galleryTitle: 'Khoảnh khắc đáng nhớ tại các CLB VJU',
       galleryLead: 'Sắc màu thanh xuân thực tế từ lễ hội giao lưu văn hóa Việt - Nhật, các chuyến thiện nguyện, xưởng chế tác kỹ thuật đến sân đấu thể thao sinh viên tại Mỹ Đình và Hòa Lạc.',
-      galleryCta: 'Khám phá toàn bộ 12+ CLB',
+      galleryCta: 'Khám phá toàn bộ CLB',
       photos: [
         {
           src: '/images/clubs/neb/gallery-3.jpg',
@@ -593,7 +593,7 @@ export const HOME_MESSAGES: Record<SupportedLocale, HomeLocaleMessages> = {
       clubsCta: 'Xem danh sách câu lạc bộ',
     },
     footer: {
-      desc: 'Nền tảng kết nối 12+ câu lạc bộ sinh viên, tuyển thành viên theo nguyện vọng ban chuyên môn, điều phối Cộng tác viên sự kiện và lưu trữ tài liệu tập trung của Trường Đại học Việt Nhật (ĐHQGHN).',
+      desc: 'Nền tảng kết nối các câu lạc bộ sinh viên, tuyển thành viên theo nguyện vọng ban chuyên môn, điều phối Cộng tác viên sự kiện và lưu trữ tài liệu tập trung của Trường Đại học Việt Nhật (ĐHQGHN).',
       pillars: ['Học thuật · Monozukuri', 'Văn hóa Việt - Nhật', 'Thể thao & Tình nguyện'],
       studentColTitle: 'Dành cho Sinh viên',
       opsColTitle: 'Không gian & Tiện ích',
@@ -798,7 +798,7 @@ export const HOME_MESSAGES: Record<SupportedLocale, HomeLocaleMessages> = {
       kicker: 'VJU ClubHub Digital Workspace',
       title: 'One shared platform for students & clubs.',
       lead: 'Instead of scattered forms and lost chat threads, VJU students and Club Boards run member recruitment, event coordination, and document archiving in one unified workspace.',
-      photoBadge: 'My Dinh & Hoa Lac · 12+ Clubs',
+      photoBadge: 'My Dinh & Hoa Lac',
       photoCaption: 'Empowering student leadership, academic research, and cultural exchange across VJU',
       studentTitle: 'For Students & Event Volunteers',
       studentPart1: 'Submit applications with ',
@@ -886,7 +886,7 @@ export const HOME_MESSAGES: Record<SupportedLocale, HomeLocaleMessages> = {
       galleryKicker: 'Club photo archive',
       galleryTitle: 'Memorable moments across VJU clubs',
       galleryLead: 'Authentic student life from Vietnam–Japan cultural festivals, volunteer campaigns, Monozukuri engineering workshops, and campus tournaments across My Dinh and Hoa Lac.',
-      galleryCta: 'Explore all 12+ clubs',
+      galleryCta: 'Explore all clubs',
       photos: [
         {
           src: '/images/clubs/neb/gallery-3.jpg',
@@ -974,7 +974,7 @@ export const HOME_MESSAGES: Record<SupportedLocale, HomeLocaleMessages> = {
       clubsCta: 'Browse all clubs',
     },
     footer: {
-      desc: 'Unified portal connecting 12+ VJU student clubs, 1st/2nd-choice department recruitment, campus-wide volunteer coordination, and centralized document archiving at Vietnam Japan University (VNU Hanoi).',
+      desc: 'Unified portal connecting VJU student clubs, 1st/2nd-choice department recruitment, campus-wide volunteer coordination, and centralized document archiving at Vietnam Japan University (VNU Hanoi).',
       pillars: ['Academics · Monozukuri', 'Vietnam–Japan Culture', 'Sports & Volunteering'],
       studentColTitle: 'For Students',
       opsColTitle: 'Workspace & Guide',
@@ -1179,7 +1179,7 @@ export const HOME_MESSAGES: Record<SupportedLocale, HomeLocaleMessages> = {
       kicker: 'VJU ClubHub デジタル運営基盤',
       title: '学生とクラブ運営陣をつなぐ共通基盤。',
       lead: 'バラバラな応募フォームや流れてしまうチャット連絡をなくし、部員募集・イベント運営・資料保管を一つのシステムで完結できます。',
-      photoBadge: 'ミーディン & ホアラック · 12以上のクラブ',
+      photoBadge: 'ミーディン & ホアラック',
       photoCaption: '日越大学における学生自治、学術研究、国際文化交流を一体的にサポート',
       studentTitle: '学生・イベントサポーター（CTV）向け',
       studentPart1: '専門部署の ',
@@ -1267,7 +1267,7 @@ export const HOME_MESSAGES: Record<SupportedLocale, HomeLocaleMessages> = {
       galleryKicker: 'クラブ活動フォトギャラリー',
       galleryTitle: 'VJUクラブのかけがえのない瞬間',
       galleryLead: '日越文化交流祭、地域ボランティア、ものづくり工房、学生スポーツ大会まで、ミーディン・ホアラック両キャンパスのリアルな記録です。',
-      galleryCta: '12以上の全クラブを見る',
+      galleryCta: '全クラブを見る',
       photos: [
         {
           src: '/images/clubs/neb/gallery-3.jpg',
@@ -1355,7 +1355,7 @@ export const HOME_MESSAGES: Record<SupportedLocale, HomeLocaleMessages> = {
       clubsCta: 'クラブ一覧を見る',
     },
     footer: {
-      desc: '日越大学（VJU・VNU Hanoi）の12以上の学生クラブ検索、第1・第2希望部署への入部申請、イベントサポーター調整、3階層資料保管を統合した公式ポータル。',
+      desc: '日越大学（VJU・VNU Hanoi）の学生クラブ検索、第1・第2希望部署への入部申請、イベントサポーター調整、3階層資料保管を統合した公式ポータル。',
       pillars: ['学術研究 · ものづくり', '日越文化交流', 'スポーツ & ボランティア'],
       studentColTitle: '学生向けメニュー',
       opsColTitle: '運営機能・ガイド',

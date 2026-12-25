@@ -15,7 +15,7 @@ test('TC-UI-01: Landing page renders single-row bold stats bar and continuous ho
   const cssSrc = readSrc('src/styles/globals.css');
 
   assert.match(heroSrc, /data-ui="compact-stats-bar"/);
-  assert.match(heroSrc, /grid-cols-4\s+divide-x/);
+  assert.match(heroSrc, /grid-cols-2\s+divide-x/);
   assert.match(heroSrc, /data-ui="hero-scroll-mouse"/);
 
   assert.match(eventsSrc, /data-ui="event-marquee-viewport"/);

@@ -17,11 +17,8 @@ export const PHRASES_JA_CONTENT: Record<string, string> = {
   'Ngoài lớp học, còn cả một thế giới.': '教室の外には、広大な世界が広がっている。',
   'Từ giảng đường Hòa Lạc đến những lễ hội giao lưu văn hóa Việt - Nhật, hội thảo nghiên cứu và các giải đấu thể thao, mỗi câu lạc bộ là một mảnh ghép làm nên thanh xuân rực rỡ của sinh viên VJU.':
     'ホアラックの講義室から日越文化交流祭、学術セミナー、スポーツ大会まで、すべてのクラブがVJU学生の輝く青春を彩る大切なピースです。',
-  'KHÁM PHÁ 12+ CÂU LẠC BỘ': '12以上のクラブを探索',
   'XEM LỊCH SỰ KIỆN MỞ': '公開イベント日程を見る',
   'HOẠT ĐỘNG CÂU LẠC BỘ SINH VIÊN VJU': 'VJU 学生クラブ活動風景',
-  'Nơi hội tụ đam mê của 12+ câu lạc bộ tại Trường Đại học Việt Nhật':
-    '日越大学（VJU）の12以上の学生クラブの情熱が集まる場所',
   'Học thuật & Chế tạo CLB': '学術研究・ものづくり技術',
   'Nghiên cứu khoa học, lập trình & sáng tạo Monozukuri':
     '科学研究、プログラミング、ものづくり（Monozukuri）創作活動',
@@ -264,8 +261,8 @@ export const PHRASES_JA_CONTENT: Record<string, string> = {
   'Truyền thông, Sự kiện & Đời sống': 'メディア・イベント・ライフスタイル',
   'Không gian Tổng quan CLB': 'クラブ概要スペース',
   'Tùy biến trang Tổng quan': '概要ページをカスタマイズ',
-  'Địa điểm hoạt động:': '活動拠点・キャンパス:',
-  'Lịch sinh hoạt định kỳ:': '定例活動スケジュール:',
+  'Địa điểm hoạt động': '活動拠点・キャンパス',
+  'Lịch sinh hoạt định kỳ': '定例活動スケジュール',
   'Dấu ấn & Hoạt động đặc trưng': '代表的なプログラム・実績',
   'Nhân sự đang hoạt động': '活動中の部員数',
   'Ban chuyên môn mở': '稼働中の専門部',

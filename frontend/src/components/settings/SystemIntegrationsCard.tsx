@@ -78,22 +78,6 @@ export function SystemIntegrationsCard({
               </h4>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              {canEdit && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    onChange({
-                      ...draft,
-                      facebookGraphVersion: draft.facebookGraphVersion || "v22.0",
-                      facebookOauthRedirectUri: "http://localhost:8080/api/v1/integrations/facebook/oauth/callback",
-                      frontendBaseUrl: "http://localhost:3000",
-                    })
-                  }
-                  className="rounded-full border border-primary/25 bg-white px-2.5 py-0.5 text-[10.5px] font-bold text-primary transition-colors hover:bg-primary/5"
-                >
-                  Điền mẫu Localhost
-                </button>
-              )}
               <Badge tone={current.facebookOauthConfigured ? "success" : "neutral"}>
                 {current.facebookOauthConfigured ? "OAuth sẵn sàng" : "Chưa cấu hình OAuth"}
               </Badge>

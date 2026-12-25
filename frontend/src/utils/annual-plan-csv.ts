@@ -7,18 +7,7 @@ import type {
   ImportAnnualPlanItem,
 } from "@/types/event/event.types";
 
-const KNOWN_VJU_CLUB_CODES = new Set([
-  "DOANVJU", "ARC", "BIGHEART", "HASUKO", "MONOZUKURI", "NEB",
-  "OUVEVJU", "SUNPINKEY", "VAC", "VJUA", "VJUB", "VJUP", "VJUS",
-]);
-
-const CLUB_ALIAS_MAP: Record<string, string> = {
-  ĐTN: "DOANVJU", DTN: "DOANVJU", DOAN: "DOANVJU", DOANVJU: "DOANVJU",
-  "CLB ARC": "ARC", "CLB BIGHEART": "BIGHEART", "CLB HASUKO": "HASUKO",
-  "CLB MONOZUKURI": "MONOZUKURI", "CLB NEB": "NEB", "CLB OUVEVJU": "OUVEVJU",
-  "CLB SUNPINKEY": "SUNPINKEY", "CLB VAC": "VAC", "CLB VJUA": "VJUA",
-  "CLB VJUB": "VJUB", "CLB VJUP": "VJUP", "CLB VJUS": "VJUS",
-};
+const YOUTH_UNION_ALIASES = new Set(["ĐTN", "DTN", "DOAN"]);
 
 export const PLAN_CATEGORY_LABELS: Record<EventPlanCategory, string> = {
   GENERAL: "Hoạt động chung",
@@ -97,9 +86,8 @@ export function parseCsvMatrix(raw: string): string[][] {
 export function normalizeClubCodeAlias(raw: string): string {
   const upper = raw.trim().toUpperCase().replace(/\s+/g, " ");
   if (!upper) return "";
-  if (CLUB_ALIAS_MAP[upper]) return CLUB_ALIAS_MAP[upper];
-  const stripped = upper.replace(/^CLB\s+/, "");
-  return CLUB_ALIAS_MAP[stripped] ?? stripped;
+  const code = upper.replace(/^CLB\s+/, "");
+  return YOUTH_UNION_ALIASES.has(code) ? "DOANVJU" : code;
 }
 
 export function parseVndBudget(raw?: string): number | undefined {
@@ -171,7 +159,7 @@ function parseExactSingleDateIso(raw: string): { startTime?: string; endTime?: s
   };
 }
 
-function splitCoHosts(raw: string): { coHostClubCodes: string[]; externalCoHosts?: string } {
+function splitCoHosts(raw: string, clubCodes: ReadonlySet<string>): { coHostClubCodes: string[]; externalCoHosts?: string } {
   const trimmed = raw.trim();
   if (!trimmed) return { coHostClubCodes: [] };
   const parts = trimmed.split(/[,;&+]/).map((s) => s.trim()).filter(Boolean);
@@ -179,7 +167,7 @@ function splitCoHosts(raw: string): { coHostClubCodes: string[]; externalCoHosts
   const external: string[] = [];
   for (const part of parts) {
     const alias = normalizeClubCodeAlias(part);
-    if (KNOWN_VJU_CLUB_CODES.has(alias)) {
+    if (clubCodes.has(alias)) {
       internal.push(alias);
     } else {
       external.push(part);
@@ -197,9 +185,11 @@ function safeOptionalHttpUrl(raw?: string): string | undefined {
   return /^https?:\/\//i.test(v) || v.startsWith("/api/v1/documents/") ? v : undefined;
 }
 
+/** `clubCodes`: upper-case codes of the units in the system; any other co-host counts as an outside partner. */
 export function parseAnnualPlanCsv(
   rawText: string,
   planCategory: EventPlanCategory,
+  clubCodes: ReadonlySet<string>,
   fallbackClubCode?: string,
 ): ImportAnnualPlanItem[] {
   const matrix = parseCsvMatrix(rawText);
@@ -228,7 +218,7 @@ export function parseAnnualPlanCsv(
     if (planCategory === "GENERAL") {
       const title = (row[3] ?? "").trim();
       if (!title) continue;
-      const collab = splitCoHosts(row[2] ?? "");
+      const collab = splitCoHosts(row[2] ?? "", clubCodes);
       const timeRaw = (row[8] ?? "").trim();
       const exact = parseExactSingleDateIso(timeRaw);
       const planNoteParts = [

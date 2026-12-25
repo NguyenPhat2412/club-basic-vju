@@ -88,7 +88,6 @@ export const PHRASES_EN_ADMIN: Record<string, string> = {
   'ĐĂNG NHẬP VÀO CỘNG ĐỒNG': 'SIGN IN TO COMMUNITY',
   'Đăng nhập nhanh (Localhost Demo)': 'Quick Demo Sign-in (Localhost)',
   'Admin & Chủ nhiệm CLB': 'System Admin & Club President',
-  'Sinh viên (12 CLB)': 'Student (12 Clubs)',
   'Bạn chưa có tài khoản?': "Don't have an account yet?",
   'Hãy gia nhập cùng chúng mình →': 'Join our community →',
   'Đã là thành viên trên hệ thống?': 'Already have an account?',

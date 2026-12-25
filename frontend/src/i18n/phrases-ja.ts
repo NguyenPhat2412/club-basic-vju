@@ -44,8 +44,6 @@ export const PHRASES_JA_CORE: Record<string, string> = {
   '4 bước gia nhập Câu lạc bộ tại VJU': 'VJUクラブ入部までの4ステップ',
   'HÃY GIA NHẬP NGAY': '今すぐ参加する',
   'Khám phá Câu lạc bộ': 'クラブを探す',
-  'Tìm hiểu hoạt động thực tế, lĩnh vực chuyên môn và các ban trực thuộc của 12+ câu lạc bộ tại VJU.':
-    'VJUの12以上のクラブの活動実績、専門分野、所属部署について詳しく調べます。',
   'Hãy gia nhập hệ thống': 'システムに登録する',
   'Khởi tạo tài khoản chỉ trong 30 giây hoặc bấm 1 chạm bằng email sinh viên @st.vju.ac.vn ngay trên Popup.':
     '30秒でアカウントを作成するか、学生メール（@st.vju.ac.vn）でワンクリックログインします。',
@@ -169,9 +167,6 @@ export const PHRASES_JA_CORE: Record<string, string> = {
   'Hãy gia nhập cùng chúng mình!': '一緒に活動しましょう！',
   'Kết nối ngay với câu lạc bộ, lịch hoạt động, công việc và các ban chuyên môn của bạn tại Trường Đại học Việt Nhật.':
     '日越大学（VJU）の所属クラブ、活動スケジュール、担当タスク、専門部署にすぐアクセスできます。',
-  'Chỉ mất 30 giây để khởi tạo tài khoản, nộp đơn ứng tuyển vào 12+ câu lạc bộ và đăng ký tham gia các sự kiện sinh viên sôi động.':
-    'わずか30秒でアカウントを作成し、12以上の学生クラブへの応募やキャンパスイベントへの参加登録が可能です。',
-  'Khám phá 12+ CLB văn hóa, học thuật, nghệ thuật & thể thao': '12以上の文化・学術・芸術・スポーツ系クラブを探索',
   'Ứng tuyển thành viên & Cộng tác viên sự kiện trực tuyến': 'クラブ部員・イベントサポーター（CTV）にオンライン応募',
   'Nhận thông báo duyệt đơn, lịch họp và nhiệm vụ tức thời': '選考結果・ミーティング予定・タスク通知をリアルタイム受信',
   'Chào mừng trở lại': 'おかえりなさい',

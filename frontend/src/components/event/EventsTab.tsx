@@ -196,7 +196,7 @@ export function EventsTab({
         {viewMode === "gantt" ? (
           <div className="min-w-0 flex-1 py-0.5">
             <h3 className="text-xs font-bold text-foreground sm:text-sm">Lịch tổng hợp sự kiện toàn trường</h3>
-            <p className="text-[11px] text-muted-foreground">Theo dõi lịch trình Đoàn Thanh niên &amp; 12 CLB trực thuộc, phát hiện trùng khung giờ</p>
+            <p className="text-[11px] text-muted-foreground">Theo dõi lịch trình Đoàn Thanh niên &amp; các CLB trực thuộc, phát hiện trùng khung giờ</p>
           </div>
         ) : (
         <div className="flex w-full min-w-0 flex-wrap items-center gap-1.5 sm:w-auto sm:flex-1">

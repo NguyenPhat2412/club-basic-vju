@@ -19,7 +19,7 @@
 ### 2.1 Cấu hình tích hợp live trên `system_settings` + Fallback `.env` (`V41`)
 - `RuntimeIntegrationConfig` ưu tiên đọc bản ghi đè từ bảng đơn dòng `system_settings` và tự động fallback sang biến môi trường (`.env`) khi trường tương ứng để trống.
 - Mọi khoá bí mật (`facebook_app_secret`, `ai_api_key`, `club_facebook_pages.encrypted_access_token`) được mã hoá bằng **AES-256-GCM** (`TokenCryptoService`, prefix `enc:v1:`) trước khi ghi PostgreSQL; API trả về và `audit_logs` chỉ hiển thị cờ boolean `*Configured` chứ tuyệt đối không trả bản rõ.
-- Các bí mật tầng hạ tầng cốt lõi (`DB_PASSWORD`, `FACEBOOK_TOKEN_ENCRYPTION_KEY`) giữ cố định tại `.env` trên máy chủ.
+- Các bí mật tầng hạ tầng cốt lõi (`DB_PASSWORD`, `FACEBOOK_TOKEN_ENCRYPTION_KEY`) giữ cố định tại `.env` trên máy chủ. Khi profile `prod` chưa đặt `FACEBOOK_TOKEN_ENCRYPTION_KEY`, hệ thống vẫn đọc được bí mật đã lưu nhưng từ chối lưu bí mật mới (`409 ENCRYPTION_KEY_NOT_CONFIGURED`), vì khoá dự phòng nằm công khai trong mã nguồn. Đặt khoá riêng sau đó không làm mất bí mật cũ; lưu lại chúng một lần để mã hoá bằng khoá mới.
 
 ### 2.2 Hạ tầng Bất đồng bộ Tập trung & Graceful Shutdown
 - Mở rộng `SchedulingConfig` với `@EnableAsync` + `@EnableScheduling` và 3 thread pool riêng có `waitForTasksToCompleteOnShutdown = true` (`30s`):

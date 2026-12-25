@@ -1,9 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { CheckCircle2, FileSpreadsheet, Upload } from "lucide-react";
 import { apiModel } from "@/lib/api";
+import { qk } from "@/lib/api/query-keys";
 import { ModalShell } from "@/components/shared/Overlays";
 import { describeError } from "@/components/shared/ListPage";
 import { Badge } from "@/components/ui/badge";
@@ -36,9 +37,19 @@ export function AnnualPlanImportModal({
   const [rawText, setRawText] = useState("");
   const [preview, setPreview] = useState<ImportAnnualPlanResponse | null>(null);
 
+  const clubsQuery = useQuery({
+    queryKey: qk.publicClubs("annual-plan-import"),
+    queryFn: () => apiModel.publicClubs("", "", 0, 100),
+    enabled: open,
+    staleTime: 60_000,
+  });
+  const clubs = clubsQuery.data?.items;
   const parsedItems = useMemo(
-    () => parseAnnualPlanCsv(rawText, planCategory, fallbackClubCode),
-    [rawText, planCategory, fallbackClubCode],
+    () =>
+      clubs
+        ? parseAnnualPlanCsv(rawText, planCategory, new Set(clubs.map((c) => c.code.toUpperCase())), fallbackClubCode)
+        : [],
+    [rawText, planCategory, clubs, fallbackClubCode],
   );
   const yearMatch = /^(\d{4})-(\d{4})$/.exec(academicYear.trim());
   const yearInvalid = !yearMatch || Number(yearMatch[2]) !== Number(yearMatch[1]) + 1;
@@ -95,6 +106,12 @@ export function AnnualPlanImportModal({
       submitLoading={commitMutation.isPending}
       submitDisabled={yearInvalid || tooManyRows || parsedItems.length === 0 || dryRunMutation.isPending}
     >
+      {clubsQuery.isError && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+          Chưa tải được danh sách câu lạc bộ nên chưa thể nhập kế hoạch.
+          <Button size="sm" variant="outline" onClick={() => void clubsQuery.refetch()}>Thử lại</Button>
+        </div>
+      )}
       {tooManyRows && (
         <div role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
           Mỗi lần nhập hỗ trợ tối đa 500 dòng (hiện tại: {parsedItems.length} dòng). Vui lòng chia nhỏ tệp CSV.
@@ -134,7 +151,7 @@ export function AnnualPlanImportModal({
         <div className="space-y-0.5">
           <p className="font-semibold text-foreground">Tải tệp CSV xuất từ Google Sheets hoặc dán trực tiếp bên dưới</p>
           <p className="text-[11px] text-muted-foreground">
-            Tự động kế thừa cột ĐẠI DIỆN bị gộp ô, chuẩn hóa tên ĐTN/12 CLB, tách đối tác ngoài VJU và chống trùng lặp.
+            Tự động kế thừa cột ĐẠI DIỆN bị gộp ô, chuẩn hóa tên ĐTN/CLB, tách đối tác ngoài VJU và chống trùng lặp.
           </p>
         </div>
         <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground hover:bg-secondary">
