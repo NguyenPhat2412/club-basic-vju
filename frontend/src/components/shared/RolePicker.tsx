@@ -5,7 +5,8 @@ import { X } from "lucide-react";
 import { getPresentationLocale } from "@/i18n/config";
 import { translateKey, translateUiText } from "@/i18n/translator";
 import { apiModel, Club, Role, Scope } from "@/lib/api";
-import { FormField, Select } from "@/components/ui/input";
+import { FormField, Input, Select } from "@/components/ui/input";
+import { toDayInput } from "@/utils/access/role-term";
 import { EMPTY_ROLE_DRAFT, RoleDraft, toAssignment } from "@/utils/access/user-access-draft";
 
 export { EMPTY_ROLE_DRAFT, type RoleDraft, toAssignment };
@@ -76,6 +77,11 @@ export function RolePicker({ value, onChange, roles, clubs, onRemove }: {
             <option value="">{value.clubId ? "Toàn CLB (không giới hạn ban)" : "Chọn CLB trước"}</option>
             {(departments.data?.items ?? []).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
           </Select>
+        </FormField>
+      )}
+      {role && role.code !== "SYSTEM_ADMIN" && (
+        <FormField label="Hết hạn vào cuối ngày" optional>
+          <Input type="date" min={toDayInput(new Date())} value={value.lastDay ?? ""} onChange={(e) => onChange({ ...value, lastDay: e.target.value })} />
         </FormField>
       )}
       {onRemove && (

@@ -50,7 +50,7 @@ export function EventsTab({
   onError: (msg: string) => void;
 }) {
   const session = useSession();
-  const canOpenDirectly = useCanApproveEvents();
+  const canOpenDirectly = useCanApproveEvents().canOpenDirectly(clubId);
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [deptFilter, setDeptFilter] = useState("");
