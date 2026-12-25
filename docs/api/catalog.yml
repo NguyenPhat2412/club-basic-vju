@@ -1951,21 +1951,21 @@ entries:
   backend: backend/springboot
   status: IMPLEMENTED
   authRequired: true
-  permission: event.update | event.create | club.update
+  permission: event.approve
 - method: POST
   path: /api/v1/events/{eventId}/approve
   module: event
   backend: backend/springboot
   status: IMPLEMENTED
   authRequired: true
-  permission: event.update | event.create | club.update
+  permission: event.approve
 - method: POST
   path: /api/v1/events/{eventId}/request-revision
   module: event
   backend: backend/springboot
   status: IMPLEMENTED
   authRequired: true
-  permission: event.update | event.create | club.update
+  permission: event.approve
 - method: POST
   path: /api/v1/events/{eventId}/attendances/import
   module: event
@@ -2211,3 +2211,17 @@ entries:
   status: IMPLEMENTED
   authRequired: true
   permission: null
+- method: GET
+  path: /api/v1/roles/assignments
+  module: role-management
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: permission.view
+- method: PATCH
+  path: /api/v1/users/{userId}/roles/{assignmentId}
+  module: role-management
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: permission.assign

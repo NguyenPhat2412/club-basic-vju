@@ -44,11 +44,9 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class EventApprovalServiceImpl {
     private static final String DOAN_VJU_CODE = "DOANVJU";
-    private static final List<String> APPROVER_PERMISSIONS = List.of(
+    private static final List<String> OWN_EVENT_PERMISSIONS = List.of(
             EventConstants.PERMISSION_UPDATE,
-            EventConstants.PERMISSION_CREATE,
-            "club.update",
-            EventConstants.PERMISSION_APPROVE);
+            EventConstants.PERMISSION_CREATE);
 
     private final EventRepository eventRepository;
     private final ClubRepository clubRepository;
@@ -158,6 +156,12 @@ public class EventApprovalServiceImpl {
         if (event.getStatus() != EventStatus.PENDING_APPROVAL) {
             throw new ApiException(HttpStatus.CONFLICT, "INVALID_EVENT_STATUS_TRANSITION",
                     "Sự kiện không ở trạng thái Chờ Đoàn duyệt");
+        }
+        if (runsClub(actor, event.getClub().getId())
+                || (actor.id().equals(event.getSubmittedForApprovalBy())
+                && !authorizationService.hasGlobalPermission(actor, EventConstants.PERMISSION_APPROVE))) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "SELF_APPROVAL_NOT_ALLOWED",
+                    "Bạn đang điều hành CLB này nên không thể tự duyệt sự kiện. Cần một cán bộ Đoàn khác duyệt");
         }
 
         OffsetDateTime now = OffsetDateTime.now(clock);
@@ -273,22 +277,30 @@ public class EventApprovalServiceImpl {
         }
     }
 
-    /** Youth Union officers and global event/club managers may open events and set training points directly. */
+    /** Holders of event.approve for the whole Youth Union, or globally. */
     public boolean isApprover(Actor actor) {
         if (actor == null) {
             return false;
         }
-        boolean isGlobal = authorizationService.hasGlobalPermission(actor, EventConstants.PERMISSION_UPDATE)
-                || authorizationService.hasGlobalPermission(actor, EventConstants.PERMISSION_APPROVE)
-                || authorizationService.hasGlobalPermission(actor, "club.update")
-                || authorizationService.hasGlobalPermission(actor, "user.view");
-        if (isGlobal) {
-            return true;
-        }
-        return clubRepository.findByCodeIgnoreCase(DOAN_VJU_CODE)
-                .map(dtn -> APPROVER_PERMISSIONS.stream()
-                        .anyMatch(key -> authorizationService.hasPermission(actor, key, dtn.getId(), null)))
+        return authorizationService.hasGlobalPermission(actor, EventConstants.PERMISSION_APPROVE)
+                || clubRepository.findByCodeIgnoreCase(DOAN_VJU_CODE)
+                .map(dtn -> authorizationService.hasPermission(actor, EventConstants.PERMISSION_APPROVE, dtn.getId(), null))
                 .orElse(false);
+    }
+
+    /** Whether the actor may open this club's events, or change approved training points, without someone else approving. */
+    public boolean canOpenDirectly(Actor actor, Club club) {
+        if (DOAN_VJU_CODE.equalsIgnoreCase(club.getCode())) {
+            return isApprover(actor) || OWN_EVENT_PERMISSIONS.stream()
+                    .anyMatch(key -> authorizationService.hasPermission(actor, key, club.getId(), null));
+        }
+        return isApprover(actor) && !runsClub(actor, club.getId());
+    }
+
+    /** Holds event rights in the club itself. Global approvers are exempt so that approval can never get stuck. */
+    private boolean runsClub(Actor actor, UUID clubId) {
+        return !authorizationService.hasGlobalPermission(actor, EventConstants.PERMISSION_APPROVE)
+                && authorizationService.holdsWithinClub(actor, OWN_EVENT_PERMISSIONS, clubId);
     }
 
     public void notifyYouthUnionApprovers(Event event) {
@@ -297,7 +309,7 @@ public class EventApprovalServiceImpl {
             return;
         }
         List<UUID> recipientIds = membershipRepository.findActiveUserIdsWithClubPermission(
-                dtn.getId(), APPROVER_PERMISSIONS);
+                dtn.getId(), List.of(EventConstants.PERMISSION_APPROVE));
         for (UUID uid : recipientIds) {
             if (uid.equals(event.getSubmittedForApprovalBy())) {
                 continue;

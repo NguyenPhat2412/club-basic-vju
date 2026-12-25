@@ -71,6 +71,7 @@ public class AnnualPlanServiceImpl {
     );
 
     private final EventRepository eventRepository;
+    private final EventApprovalServiceImpl approvalService;
     private final ClubRepository clubRepository;
     private final PermissionAuthorizationService authorizationService;
     private final YouthUnionAuthorizationSupport youthUnionAuth;
@@ -239,6 +240,7 @@ public class AnnualPlanServiceImpl {
         }
 
         OffsetDateTime now = OffsetDateTime.now(clock);
+        Map<UUID, Boolean> opensDirectly = new HashMap<>();
         int createdCount = 0;
         int skippedCount = 0;
         int failedCount = 0;
@@ -269,7 +271,8 @@ public class AnnualPlanServiceImpl {
                 tentative = "Chưa chốt thời gian (" + normalizedYear + ")";
             }
 
-            EventStatus targetStatus = resolveImportedStatus(item, approver);
+            EventStatus targetStatus = resolveImportedStatus(item,
+                    opensDirectly.computeIfAbsent(club.getId(), id -> approvalService.canOpenDirectly(actor, club)));
             OffsetDateTime start = item.startTime();
             OffsetDateTime end = item.endTime();
             OffsetDateTime deadline = item.registrationDeadline();

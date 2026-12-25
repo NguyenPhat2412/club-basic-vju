@@ -10,5 +10,6 @@ public record ClubPositionHolderResponse(
         String email,
         String studentCode,
         String avatarUrl,
-        OffsetDateTime grantedAt
+        OffsetDateTime grantedAt,
+        OffsetDateTime expiresAt
 ) { }

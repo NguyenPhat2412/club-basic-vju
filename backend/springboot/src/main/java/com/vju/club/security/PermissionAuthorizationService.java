@@ -63,6 +63,13 @@ public class PermissionAuthorizationService {
         return map;
     }
 
+    /** Any of the keys granted on the club itself or one of its departments; global grants do not count. */
+    public boolean holdsWithinClub(Actor actor, java.util.Collection<String> permissionKeys, UUID clubId) {
+        return actor != null && userPermissionRepository.findEffective(actor.id()).stream()
+                .anyMatch(row -> !"GLOBAL".equals(row.getScope()) && clubId.equals(row.getClubId())
+                        && permissionKeys.contains(row.getPermissionKey()));
+    }
+
     public void require(Actor actor, String permissionKey, UUID clubId, UUID departmentId) {
         if (!hasPermission(actor, permissionKey, clubId, departmentId)) {
             throw forbidden();

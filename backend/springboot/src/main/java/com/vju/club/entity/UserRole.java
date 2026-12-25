@@ -53,6 +53,11 @@ public class UserRole extends BaseEntity {
     @Setter
     private OffsetDateTime grantedAt;
 
+    /** End of the term; null means no end date. RoleTermServiceImpl revokes the assignment after it. */
+    @Column(name = "expires_at")
+    @Setter
+    private OffsetDateTime expiresAt;
+
     @Column(name = "revoked_at")
     private OffsetDateTime revokedAt;
 
