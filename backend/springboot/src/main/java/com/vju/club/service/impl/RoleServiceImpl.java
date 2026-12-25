@@ -68,6 +68,10 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class RoleServiceImpl implements RoleService {
+    private static final String YOUTH_UNION_CLUB_CODE = "DOANVJU";
+    private static final String ROLE_YOUTH_UNION_LEADER = "YOUTH_UNION_LEADER";
+    private static final String ROLE_YOUTH_UNION_OFFICER = "YOUTH_UNION_OFFICER";
+
     private final RoleRepository roleRepository;
     private final UserRoleRepository userRoleRepository;
     private final PermissionRepository permissionRepository;
@@ -403,37 +407,39 @@ public class RoleServiceImpl implements RoleService {
     @Transactional(readOnly = true)
     @RequirePermission(value = DepartmentConstants.PERMISSION_VIEW, clubId = "clubId")
     public ClubStructureResponse getClubStructure(Actor actor, UUID clubId) {
-        if (!clubRepository.existsById(clubId)) {
-            throw notFound("CLUB_NOT_FOUND", "Club not found");
-        }
+        Club club = clubRepository.findById(clubId).orElseThrow(() -> notFound("CLUB_NOT_FOUND", "Club not found"));
+        boolean isYouthUnion = YOUTH_UNION_CLUB_CODE.equalsIgnoreCase(club.getCode());
         List<Role> positions = roleRepository.findActiveLeadershipPositions();
         List<Department> departments = departmentRepository.findByClub_IdOrderByNameAscIdAsc(clubId);
         List<UserRole> activeAssignments = userRoleRepository.findActiveLeadershipInClub(clubId);
 
         List<ClubPositionSlotResponse> clubPositions = new ArrayList<>();
-        for (Role role : positions) {
-            if (role.getScope() != PermissionScope.CLUB) continue;
-            List<ClubPositionHolderResponse> holders = activeAssignments.stream()
-                    .filter(ur -> ur.getScope() == PermissionScope.CLUB && ur.getRole().getId().equals(role.getId()))
-                    .map(this::toHolderResponse)
-                    .toList();
-            clubPositions.add(new ClubPositionSlotResponse(
-                    role.getId(),
-                    role.getCode(),
-                    role.getName(),
-                    role.getScope().name(),
-                    null,
-                    null,
-                    null,
-                    role.getMaxHolders(),
-                    holders
-            ));
+        if (!isYouthUnion) {
+            for (Role role : positions) {
+                if (role.getScope() != PermissionScope.CLUB) continue;
+                List<ClubPositionHolderResponse> holders = activeAssignments.stream()
+                        .filter(ur -> ur.getScope() == PermissionScope.CLUB && ur.getRole().getId().equals(role.getId()))
+                        .map(this::toHolderResponse)
+                        .toList();
+                clubPositions.add(new ClubPositionSlotResponse(
+                        role.getId(),
+                        role.getCode(),
+                        role.getName(),
+                        role.getScope().name(),
+                        null,
+                        null,
+                        null,
+                        role.getMaxHolders(),
+                        holders
+                ));
+            }
         }
 
         List<ClubPositionSlotResponse> departmentPositions = new ArrayList<>();
         for (Department department : departments) {
             for (Role role : positions) {
                 if (role.getScope() != PermissionScope.DEPARTMENT) continue;
+                if (isYouthUnion && !Integer.valueOf(1).equals(role.getMaxHolders())) continue;
                 List<ClubPositionHolderResponse> holders = activeAssignments.stream()
                         .filter(ur -> ur.getScope() == PermissionScope.DEPARTMENT
                                 && ur.getDepartment() != null
@@ -478,6 +484,17 @@ public class RoleServiceImpl implements RoleService {
         if (role.getMaxHolders() == null || role.getMaxHolders() <= 0) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "NOT_ORGANIZATIONAL_POSITION",
                     "Selected role is not an organizational leadership position");
+        }
+        boolean isYouthUnion = YOUTH_UNION_CLUB_CODE.equalsIgnoreCase(club.getCode());
+        if (isYouthUnion) {
+            if (role.getScope() == PermissionScope.CLUB) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "YOUTH_UNION_POSITION_NOT_APPLICABLE",
+                        "Đoàn Thanh niên theo cơ cấu mới không có chức danh Chủ nhiệm / Phó chủ nhiệm; vui lòng bổ nhiệm Trưởng ban chuyên môn.");
+            }
+            if (role.getScope() == PermissionScope.DEPARTMENT && !Integer.valueOf(1).equals(role.getMaxHolders())) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "YOUTH_UNION_POSITION_NOT_APPLICABLE",
+                        "Các ban chuyên môn thuộc Đoàn Thanh niên chỉ áp dụng chức danh Trưởng ban.");
+            }
         }
         if (!membershipRepository.existsByUser_IdAndClub_IdAndStatus(target.getId(), clubId, MembershipStatus.ACTIVE)) {
             throw new ApiException(HttpStatus.CONFLICT, "MEMBERSHIP_REQUIRED_FOR_POSITION",
@@ -561,6 +578,10 @@ public class RoleServiceImpl implements RoleService {
         audit(actorUser, saved, PermissionAuditAction.GRANT, request.reason());
         auditService.record(actorUser.getId(), AuditAction.ROLE_ASSIGNED, saved.getId(), clubId, null,
                 assignmentValues(saved, request.reason()));
+        if (isYouthUnion && targetScope == PermissionScope.DEPARTMENT
+                && Integer.valueOf(1).equals(role.getMaxHolders())) {
+            ensureYouthUnionOfficerForDepartmentHead(actorUser, club, target, request.reason());
+        }
         if (notificationService != null && !target.getId().equals(actor.id())) {
             String unit = department != null ? department.getName() + " · " + club.getName() : club.getName();
             notificationService.create(
@@ -593,6 +614,38 @@ public class RoleServiceImpl implements RoleService {
         audit(actorUser, assignment, PermissionAuditAction.REVOKE, null);
         auditService.record(actorUser.getId(), AuditAction.ROLE_REVOKED, assignment.getId(), clubId,
                 assignmentValues(assignment, null), null);
+    }
+
+    private void ensureYouthUnionOfficerForDepartmentHead(User actorUser, Club club, User target, String reason) {
+        Role officerRole = roleRepository.findByCode(ROLE_YOUTH_UNION_OFFICER).orElse(null);
+        if (officerRole == null || !officerRole.isActive()) {
+            return;
+        }
+        boolean alreadyOfficer = userRoleRepository.existsActive(
+                target.getId(), officerRole.getId(), PermissionScope.CLUB, club.getId(), null);
+        if (alreadyOfficer) {
+            return;
+        }
+        Role leaderRole = roleRepository.findByCode(ROLE_YOUTH_UNION_LEADER).orElse(null);
+        if (leaderRole != null && userRoleRepository.existsActive(
+                target.getId(), leaderRole.getId(), PermissionScope.CLUB, club.getId(), null)) {
+            return;
+        }
+        UserRole officerAssignment = new UserRole();
+        officerAssignment.setUser(target);
+        officerAssignment.setRole(officerRole);
+        officerAssignment.setScope(PermissionScope.CLUB);
+        officerAssignment.setClub(club);
+        officerAssignment.setDepartment(null);
+        officerAssignment.setGrantedBy(actorUser);
+        officerAssignment.setGrantedAt(OffsetDateTime.now(clock));
+        UserRole savedOfficer = userRoleRepository.saveAndFlush(officerAssignment);
+        String officerReason = (reason == null || reason.isBlank())
+                ? "Auto-granted YOUTH_UNION_OFFICER for Youth Union department head"
+                : "Auto-granted for Youth Union department head: " + reason;
+        audit(actorUser, savedOfficer, PermissionAuditAction.GRANT, officerReason);
+        auditService.record(actorUser.getId(), AuditAction.ROLE_ASSIGNED, savedOfficer.getId(), club.getId(), null,
+                assignmentValues(savedOfficer, officerReason));
     }
 
     private ClubPositionHolderResponse toHolderResponse(UserRole ur) {

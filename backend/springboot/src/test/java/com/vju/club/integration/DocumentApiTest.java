@@ -141,7 +141,7 @@ class DocumentApiTest extends ApiIntegrationTest {
         problem(uploadTo(clubA, "CON.pdf", PDF_V1), adminToken, null, 400, "INVALID_DOCUMENT_NAME");
         problem(uploadTo(clubA, "noextension", PDF_V1), adminToken, null, 400, "INVALID_DOCUMENT_NAME");
         problem(uploadTo(clubA, "invoice.exe.pdf", PDF_V1), adminToken, null, 400, "SUSPICIOUS_DOCUMENT_NAME");
-        problem(uploadTo(clubA, "invoice‮fdp.pdf", PDF_V1), adminToken, null, 400, "SUSPICIOUS_DOCUMENT_NAME");
+        problem(uploadTo(clubA, "invoice\u202Efdp.pdf", PDF_V1), adminToken, null, 400, "SUSPICIOUS_DOCUMENT_NAME");
         problem(uploadTo(clubA, "setup.exe", EXE), adminToken, null, 415, "UNSUPPORTED_DOCUMENT_TYPE");
         problem(uploadTo(clubA, "report.pdf", EXE), adminToken, null, 400, "DOCUMENT_CONTENT_MISMATCH");
         problem(uploadTo(clubA, "empty.pdf", new byte[0]), adminToken, null, 400, "EMPTY_DOCUMENT");

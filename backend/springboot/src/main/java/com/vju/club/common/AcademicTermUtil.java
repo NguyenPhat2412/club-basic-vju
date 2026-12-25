@@ -11,8 +11,37 @@ import java.util.regex.Pattern;
 public final class AcademicTermUtil {
     public static final ZoneId VJU_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
     private static final Pattern TERM_PATTERN = Pattern.compile("^\\d{4}-[123]$");
+    private static final Pattern YEAR_PATTERN = Pattern.compile("^(\\d{4})-(\\d{4})$");
 
     private AcademicTermUtil() {
+    }
+
+    public static String normalizeAndValidateAcademicYear(String academicYear) {
+        if (academicYear == null || academicYear.isBlank()) {
+            return null;
+        }
+        String stripped = academicYear.strip();
+        var m = YEAR_PATTERN.matcher(stripped);
+        if (!m.matches() || Integer.parseInt(m.group(2)) != Integer.parseInt(m.group(1)) + 1) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_ACADEMIC_YEAR",
+                    "Năm học phải theo định dạng YYYY-YYYY liền kề (ví dụ: 2026-2027)");
+        }
+        return stripped;
+    }
+
+    public static String deriveAcademicYear(String requestedYear, String academicTerm, OffsetDateTime startTime) {
+        String normalized = normalizeAndValidateAcademicYear(requestedYear);
+        if (normalized != null) {
+            return normalized;
+        }
+        String term = academicTerm != null && TERM_PATTERN.matcher(academicTerm.strip()).matches()
+                ? academicTerm.strip()
+                : deriveFromStartTime(startTime);
+        if (term != null) {
+            int y = Integer.parseInt(term.substring(0, 4));
+            return y + "-" + (y + 1);
+        }
+        return null;
     }
 
     public static String deriveFromStartTime(OffsetDateTime startTime) {

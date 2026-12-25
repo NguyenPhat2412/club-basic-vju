@@ -101,9 +101,15 @@ public class EventServiceImpl implements EventService {
             EventStatus.COMPLETED,
             EventStatus.CANCELLED);
     private static final Map<EventStatus, Set<EventStatus>> ALLOWED_TRANSITIONS = Map.of(
-            EventStatus.DRAFT, Set.of(EventStatus.OPEN_REGISTRATION, EventStatus.CANCELLED),
+            EventStatus.DRAFT, Set.of(EventStatus.PENDING_APPROVAL, EventStatus.PLAN_APPROVED, EventStatus.OPEN_REGISTRATION, EventStatus.CANCELLED),
+            EventStatus.PENDING_APPROVAL, Set.of(EventStatus.DRAFT, EventStatus.PLAN_APPROVED, EventStatus.OPEN_REGISTRATION, EventStatus.REVISION_REQUESTED, EventStatus.CANCELLED),
+            EventStatus.REVISION_REQUESTED, Set.of(EventStatus.DRAFT, EventStatus.PENDING_APPROVAL, EventStatus.PLAN_APPROVED, EventStatus.OPEN_REGISTRATION, EventStatus.CANCELLED),
+            EventStatus.PLAN_APPROVED, Set.of(EventStatus.DRAFT, EventStatus.OPEN_REGISTRATION, EventStatus.COMPLETED, EventStatus.CANCELLED),
             EventStatus.OPEN_REGISTRATION, Set.of(EventStatus.CLOSED_REGISTRATION, EventStatus.COMPLETED, EventStatus.CANCELLED),
             EventStatus.CLOSED_REGISTRATION, Set.of(EventStatus.OPEN_REGISTRATION, EventStatus.COMPLETED, EventStatus.CANCELLED));
+    /** Statuses before Youth Union approval: leaving them for OPEN_REGISTRATION needs an approver. */
+    private static final Set<EventStatus> AWAITING_APPROVAL_STATUSES = Set.of(
+            EventStatus.DRAFT, EventStatus.PENDING_APPROVAL, EventStatus.REVISION_REQUESTED);
     private static final Set<TaskStatus> OPEN_TASK_STATUSES = Set.of(TaskStatus.TODO, TaskStatus.IN_PROGRESS);
     private static final Duration MAX_CALENDAR_RANGE = Duration.ofDays(366);
     private static final String COVER_KEY_PREFIX = "event-covers/";
@@ -133,6 +139,14 @@ public class EventServiceImpl implements EventService {
     private final PermissionAuthorizationService authorizationService;
     private final NotificationService notificationService;
     private final SystemSettingsService systemSettingsService;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.vju.club.security.YouthUnionAuthorizationSupport youthUnionAuth;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.vju.club.service.DirectiveService directiveService;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.vju.club.repository.YouthUnionDirectiveRepository directiveRepository;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.vju.club.repository.DirectiveClubAssignmentRepository directiveAssignmentRepository;
     private final AuditService auditService;
     private final DocumentStorage documentStorage;
     private final Clock clock;
@@ -149,6 +163,9 @@ public class EventServiceImpl implements EventService {
 
     @Autowired(required = false)
     private com.vju.club.repository.EventCertificateRepository eventCertificateRepository;
+
+    @Autowired(required = false)
+    private EventApprovalServiceImpl approvalService;
 
     @Value("${app.public-api-base-url:http://localhost:${server.port:8080}}")
     private String publicApiBaseUrl = "http://localhost:8080";
@@ -226,12 +243,31 @@ public class EventServiceImpl implements EventService {
                     "Mỗi câu lạc bộ chỉ được mở tối đa " + maxActiveEvents + " sự kiện đang hoạt động cùng lúc.");
         }
 
-        validateTimes(request.startTime(), request.endTime(), request.registrationDeadline());
         OffsetDateTime createdAt = OffsetDateTime.now(clock);
-        if (!request.startTime().isAfter(createdAt) || !request.registrationDeadline().isAfter(createdAt)) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_EVENT_TIME",
-                    "A new event must start, and close registration, in the future");
+        boolean approver = isEventApprover(actor);
+        boolean unscheduled = request.startTime() == null && request.endTime() == null && request.registrationDeadline() == null;
+        EventStatus initialStatus = request.status() != null ? request.status()
+                : (unscheduled ? EventStatus.DRAFT : (approver ? EventStatus.OPEN_REGISTRATION : EventStatus.PENDING_APPROVAL));
+        if ((initialStatus == EventStatus.OPEN_REGISTRATION || initialStatus == EventStatus.PLAN_APPROVED) && !approver) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "EVENT_APPROVAL_REQUIRED",
+                    "Sự kiện CLB phải được Đoàn Thanh niên phê duyệt trước khi mở đăng ký hoặc duyệt kế hoạch");
         }
+        if (initialStatus != EventStatus.DRAFT
+                && initialStatus != EventStatus.PENDING_APPROVAL
+                && initialStatus != EventStatus.PLAN_APPROVED
+                && initialStatus != EventStatus.OPEN_REGISTRATION) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_EVENT_STATUS",
+                    "New events must start in DRAFT, PENDING_APPROVAL, PLAN_APPROVED, or OPEN_REGISTRATION status");
+        }
+        EventPlanningSupport.validateTimestampsForStatus(
+                request.startTime(),
+                request.endTime(),
+                request.registrationDeadline(),
+                request.tentativeTimeLabel(),
+                initialStatus,
+                !unscheduled,
+                createdAt
+        );
 
         Event event = new Event();
         event.setClub(club);
@@ -248,27 +284,62 @@ public class EventServiceImpl implements EventService {
         event.setAllowPublicAttendees(Boolean.TRUE.equals(request.allowPublicAttendees()));
         event.setRequiresSubmission(Boolean.TRUE.equals(request.requiresSubmission()));
         event.setMaxParticipants(request.maxParticipants());
+        EventPlanningSupport.applyPlanningFieldsOnCreate(event, request);
+        event.setTrainingPoints(request.trainingPoints());
+        if (request.sourceType() != null) {
+            event.setSourceType(request.sourceType());
+        } else if (youthUnionAuth != null && youthUnionAuth.isYouthUnionClub(club)) {
+            event.setSourceType(com.vju.club.enums.EventSourceType.VJU_ANNUAL);
+        }
+        if (request.directiveId() != null && directiveRepository != null) {
+            com.vju.club.entity.YouthUnionDirective directive = directiveRepository.findById(request.directiveId())
+                    .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "DIRECTIVE_NOT_FOUND", "Directive not found"));
+            event.setDirective(directive);
+            event.setSourceType(directive.getSourceType());
+            if (event.getParentEvent() == null && directive.getCampaignEvent() != null) {
+                event.setParentEvent(directive.getCampaignEvent());
+            }
+        }
         if (request.coverImageUrl() != null) {
             event.setCoverImageUrl(normalizeCoverImageUrl(request.coverImageUrl()));
         }
         if (festivalSupport != null) {
             festivalSupport.applyOnCreate(event, request);
         }
-        EventStatus initialStatus = request.status() == null ? EventStatus.OPEN_REGISTRATION : request.status();
-        if (initialStatus != EventStatus.DRAFT && initialStatus != EventStatus.OPEN_REGISTRATION) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_EVENT_STATUS",
-                    "New events must start in DRAFT or OPEN_REGISTRATION status");
-        }
         event.setStatus(initialStatus);
+        if (initialStatus == EventStatus.PENDING_APPROVAL) {
+            event.setSubmittedForApprovalAt(createdAt);
+            event.setSubmittedForApprovalBy(actor.id());
+        } else if (initialStatus == EventStatus.PLAN_APPROVED) {
+            event.setApprovedAt(createdAt);
+            event.setApprovedBy(actor.id());
+        }
 
         Event saved = eventRepository.save(event);
+        if (saved.getDirective() != null && directiveAssignmentRepository != null) {
+            directiveAssignmentRepository.findByDirective_IdAndClub_Id(saved.getDirective().getId(), saved.getClub().getId())
+                    .ifPresent(a -> {
+                        a.setLinkedEvent(saved);
+                        if (a.getStatus() == com.vju.club.enums.DirectiveAssignmentStatus.ASSIGNED
+                                || a.getStatus() == com.vju.club.enums.DirectiveAssignmentStatus.ACCEPTED) {
+                            a.setStatus(com.vju.club.enums.DirectiveAssignmentStatus.IN_PROGRESS);
+                        }
+                        directiveAssignmentRepository.save(a);
+                    });
+        }
         if (saved.getStatus() == EventStatus.OPEN_REGISTRATION) {
             notifyClubMembers(club, department, saved);
+        } else if (saved.getStatus() == EventStatus.PENDING_APPROVAL && approvalService != null) {
+            approvalService.notifyYouthUnionApprovers(saved);
         }
 
         auditService.record(actor.id(), AuditAction.EVENT_CREATED, saved.getId(), club.getId(), null, snapshot(saved));
         warmTranslateEvent(saved);
         return eventMapper.toResponse(saved);
+    }
+
+    private boolean isEventApprover(Actor actor) {
+        return approvalService == null || approvalService.isApprover(actor);
     }
 
     @Override
@@ -311,10 +382,15 @@ public class EventServiceImpl implements EventService {
         if (request.location() != null) {
             event.setLocation(request.location().strip());
         }
-        OffsetDateTime startTime = request.startTime() != null ? request.startTime() : event.getStartTime();
-        OffsetDateTime endTime = request.endTime() != null ? request.endTime() : event.getEndTime();
-        OffsetDateTime deadline = request.registrationDeadline() != null ? request.registrationDeadline() : event.getRegistrationDeadline();
-        validateTimes(startTime, endTime, deadline);
+        boolean clearTimes = Boolean.TRUE.equals(request.clearConcreteTimes());
+        OffsetDateTime startTime = clearTimes ? null : (request.startTime() != null ? request.startTime() : event.getStartTime());
+        OffsetDateTime endTime = clearTimes ? null : (request.endTime() != null ? request.endTime() : event.getEndTime());
+        OffsetDateTime deadline = clearTimes ? null : (request.registrationDeadline() != null ? request.registrationDeadline() : event.getRegistrationDeadline());
+        EventStatus targetStatus = request.status() != null ? request.status() : previousStatus;
+        String nextTentative = request.tentativeTimeLabel() != null
+                ? EventPlanningSupport.cleanText(request.tentativeTimeLabel())
+                : event.getTentativeTimeLabel();
+        EventPlanningSupport.validateTimestampsForStatus(startTime, endTime, deadline, nextTentative, targetStatus, false, now);
         String nextAcademicTerm = request.academicTerm() != null
                 ? AcademicTermUtil.resolveOrDerive(request.academicTerm(), startTime)
                 : (event.getAcademicTerm() == null || event.getAcademicTerm().isBlank()
@@ -322,10 +398,10 @@ public class EventServiceImpl implements EventService {
                         : event.getAcademicTerm());
         if (event.getAttendanceLockedAt() != null) {
             boolean cancelling = request.status() == EventStatus.CANCELLED && previousStatus != EventStatus.CANCELLED;
-            boolean changingStartTime = request.startTime() != null
-                    && !request.startTime().toInstant().equals(event.getStartTime().toInstant());
-            boolean changingEndTime = request.endTime() != null
-                    && !request.endTime().toInstant().equals(event.getEndTime().toInstant());
+            boolean changingStartTime = clearTimes || (request.startTime() != null
+                    && (event.getStartTime() == null || !request.startTime().toInstant().equals(event.getStartTime().toInstant())));
+            boolean changingEndTime = clearTimes || (request.endTime() != null
+                    && (event.getEndTime() == null || !request.endTime().toInstant().equals(event.getEndTime().toInstant())));
             boolean changingTerm = request.academicTerm() != null
                     && !Objects.equals(nextAcademicTerm, event.getAcademicTerm());
             if (cancelling || changingStartTime || changingEndTime || changingTerm) {
@@ -337,6 +413,7 @@ public class EventServiceImpl implements EventService {
         event.setEndTime(endTime);
         event.setRegistrationDeadline(deadline);
         event.setAcademicTerm(nextAcademicTerm);
+        EventPlanningSupport.applyPlanningFieldsOnUpdate(event, request);
 
         if (request.allowCtv() != null) {
             event.setAllowCtv(request.allowCtv());
@@ -346,6 +423,14 @@ public class EventServiceImpl implements EventService {
         }
         if (request.requiresSubmission() != null) {
             event.setRequiresSubmission(request.requiresSubmission());
+        }
+        if (request.trainingPoints() != null
+                && (event.getTrainingPoints() == null || request.trainingPoints().compareTo(event.getTrainingPoints()) != 0)) {
+            if (!AWAITING_APPROVAL_STATUSES.contains(previousStatus) && !isEventApprover(actor)) {
+                throw new ApiException(HttpStatus.FORBIDDEN, "TRAINING_POINTS_LOCKED",
+                        "Điểm rèn luyện đã được Đoàn Thanh niên duyệt, CLB không thể tự thay đổi");
+            }
+            event.setTrainingPoints(request.trainingPoints());
         }
         if (request.coverImageUrl() != null) {
             event.setCoverImageUrl(normalizeCoverImageUrl(request.coverImageUrl()));
@@ -366,6 +451,16 @@ public class EventServiceImpl implements EventService {
                 throw new ApiException(HttpStatus.CONFLICT, "INVALID_EVENT_STATUS_TRANSITION",
                         "An event cannot move from " + previousStatus + " to " + request.status());
             }
+            if ((request.status() == EventStatus.OPEN_REGISTRATION || request.status() == EventStatus.PLAN_APPROVED)
+                    && AWAITING_APPROVAL_STATUSES.contains(previousStatus)
+                    && !isEventApprover(actor)) {
+                throw new ApiException(HttpStatus.FORBIDDEN, "EVENT_APPROVAL_REQUIRED",
+                        "Sự kiện CLB phải được Đoàn Thanh niên phê duyệt trước khi mở đăng ký");
+            }
+            if (request.status() == EventStatus.PENDING_APPROVAL) {
+                event.setSubmittedForApprovalAt(now);
+                event.setSubmittedForApprovalBy(actor.id());
+            }
             event.setStatus(request.status());
             if (request.status() == EventStatus.COMPLETED) {
                 event.setCompletedAt(now);
@@ -373,8 +468,22 @@ public class EventServiceImpl implements EventService {
         }
 
         Event saved = eventRepository.save(event);
-        if (previousStatus == EventStatus.DRAFT && saved.getStatus() == EventStatus.OPEN_REGISTRATION) {
+        if (saved.getDirective() != null && directiveAssignmentRepository != null) {
+            directiveAssignmentRepository.findByDirective_IdAndClub_Id(saved.getDirective().getId(), saved.getClub().getId())
+                    .ifPresent(a -> {
+                        a.setLinkedEvent(saved);
+                        if (a.getStatus() == com.vju.club.enums.DirectiveAssignmentStatus.ASSIGNED
+                                || a.getStatus() == com.vju.club.enums.DirectiveAssignmentStatus.ACCEPTED) {
+                            a.setStatus(com.vju.club.enums.DirectiveAssignmentStatus.IN_PROGRESS);
+                        }
+                        directiveAssignmentRepository.save(a);
+                    });
+        }
+        if (AWAITING_APPROVAL_STATUSES.contains(previousStatus) && saved.getStatus() == EventStatus.OPEN_REGISTRATION) {
             notifyClubMembers(saved.getClub(), saved.getDepartment(), saved);
+        } else if (previousStatus != EventStatus.PENDING_APPROVAL && saved.getStatus() == EventStatus.PENDING_APPROVAL
+                && approvalService != null) {
+            approvalService.notifyYouthUnionApprovers(saved);
         }
         if (previousStatus != EventStatus.CANCELLED && saved.getStatus() == EventStatus.CANCELLED) {
             for (UUID userId : registrationRepository.findRegisteredUserIds(saved.getId())) {
@@ -386,6 +495,9 @@ public class EventServiceImpl implements EventService {
                         "EVENT_CANCELLED:" + saved.getId());
             }
             cancelOpenTasksForCancelledEvent(saved, actor.id());
+            if (directiveService != null) {
+                directiveService.handleLinkedEventCancelledOrDeleted(saved.getId());
+            }
         }
         auditService.recordChange(actor.id(), AuditAction.EVENT_UPDATED, saved.getId(), clubId, before, snapshot(saved));
         warmTranslateEvent(saved);
@@ -419,6 +531,9 @@ public class EventServiceImpl implements EventService {
         String coverUrl = event.getCoverImageUrl();
         eventRepository.delete(event);
         eventRepository.flush();
+        if (directiveService != null) {
+            directiveService.handleLinkedEventCancelledOrDeleted(eventId);
+        }
         if (documentStorage != null) {
             deletePreviousCoverQuietly(eventId, coverUrl);
         }
@@ -859,7 +974,12 @@ public class EventServiceImpl implements EventService {
         UUID deptId = event.getDepartment() == null ? null : event.getDepartment().getId();
         boolean allowed = authorizationService.hasPermission(actor, EventConstants.PERMISSION_VIEW, clubId, deptId)
                 || authorizationService.hasPermission(actor, EventConstants.PERMISSION_ATTENDANCE, clubId, deptId)
-                || authorizationService.hasPermission(actor, EventConstants.PERMISSION_ATTENDANCE_EDIT, clubId, deptId);
+                || authorizationService.hasPermission(actor, EventConstants.PERMISSION_ATTENDANCE_EDIT, clubId, deptId)
+                || (youthUnionAuth != null && (
+                        youthUnionAuth.hasAcceptedCoHostPermission(actor, eventId, EventConstants.PERMISSION_VIEW)
+                        || youthUnionAuth.hasAcceptedCoHostPermission(actor, eventId, EventConstants.PERMISSION_ATTENDANCE)
+                        || youthUnionAuth.hasAcceptedCoHostPermission(actor, eventId, EventConstants.PERMISSION_COHOST)
+                ));
         if (!allowed) {
             throw new ApiException(HttpStatus.FORBIDDEN, "PERMISSION_DENIED", "Permission denied");
         }
@@ -876,8 +996,10 @@ public class EventServiceImpl implements EventService {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "EVENT_NOT_FOUND", "Event not found"));
         UUID clubId = event.getClub().getId();
         UUID deptId = event.getDepartment() == null ? null : event.getDepartment().getId();
-        boolean hasBaseAttendance = authorizationService.hasPermission(actor, EventConstants.PERMISSION_ATTENDANCE, clubId, deptId);
-        boolean hasAttendanceEdit = authorizationService.hasPermission(actor, EventConstants.PERMISSION_ATTENDANCE_EDIT, clubId, deptId);
+        boolean hasBaseAttendance = authorizationService.hasPermission(actor, EventConstants.PERMISSION_ATTENDANCE, clubId, deptId)
+                || (youthUnionAuth != null && youthUnionAuth.hasAcceptedCoHostPermission(actor, eventId, EventConstants.PERMISSION_ATTENDANCE));
+        boolean hasAttendanceEdit = authorizationService.hasPermission(actor, EventConstants.PERMISSION_ATTENDANCE_EDIT, clubId, deptId)
+                || (youthUnionAuth != null && youthUnionAuth.hasAcceptedCoHostPermission(actor, eventId, EventConstants.PERMISSION_ATTENDANCE_EDIT));
         if (!hasBaseAttendance && !hasAttendanceEdit) {
             throw new ApiException(HttpStatus.FORBIDDEN, "PERMISSION_DENIED", "Permission denied");
         }
@@ -885,8 +1007,10 @@ public class EventServiceImpl implements EventService {
         User checker = userRepository.findById(actor.id())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found"));
         OffsetDateTime now = OffsetDateTime.now(clock);
-        if (event.getStatus() == EventStatus.DRAFT || event.getStatus() == EventStatus.CANCELLED) {
-            throw new ApiException(HttpStatus.CONFLICT, "EVENT_NOT_HELD", "Attendance cannot be recorded for a draft or cancelled event");
+        if (event.getStatus() == EventStatus.DRAFT || event.getStatus() == EventStatus.PENDING_APPROVAL
+                || event.getStatus() == EventStatus.REVISION_REQUESTED || event.getStatus() == EventStatus.PLAN_APPROVED
+                || event.getStatus() == EventStatus.CANCELLED || event.getStartTime() == null) {
+            throw new ApiException(HttpStatus.CONFLICT, "EVENT_NOT_HELD", "Attendance cannot be recorded for a draft, pending, unscheduled, or cancelled event");
         }
         if (event.getAttendanceLockedAt() != null) {
             throw new ApiException(HttpStatus.CONFLICT, "ATTENDANCE_LOCKED",
@@ -999,7 +1123,12 @@ public class EventServiceImpl implements EventService {
         UUID deptId = event.getDepartment() == null ? null : event.getDepartment().getId();
         boolean allowed = authorizationService.hasPermission(actor, EventConstants.PERMISSION_ATTENDANCE, clubId, deptId)
                 || authorizationService.hasPermission(actor, EventConstants.PERMISSION_ATTENDANCE_EDIT, clubId, deptId)
-                || authorizationService.hasPermission(actor, EventConstants.PERMISSION_VIEW, clubId, deptId);
+                || authorizationService.hasPermission(actor, EventConstants.PERMISSION_VIEW, clubId, deptId)
+                || (youthUnionAuth != null && (
+                        youthUnionAuth.hasAcceptedCoHostPermission(actor, eventId, EventConstants.PERMISSION_ATTENDANCE)
+                        || youthUnionAuth.hasAcceptedCoHostPermission(actor, eventId, EventConstants.PERMISSION_VIEW)
+                        || youthUnionAuth.hasAcceptedCoHostPermission(actor, eventId, EventConstants.PERMISSION_COHOST)
+                ));
         if (!allowed) {
             throw new ApiException(HttpStatus.FORBIDDEN, "PERMISSION_DENIED", "Permission denied");
         }
@@ -1293,7 +1422,7 @@ public class EventServiceImpl implements EventService {
         event.setEventType(code);
     }
 
-    private static Map<String, Object> attendanceSnapshot(EventAttendance attendance) {
+    static Map<String, Object> attendanceSnapshot(EventAttendance attendance) {
         Map<String, Object> values = new LinkedHashMap<>();
         values.put("userId", attendance.getUser().getId());
         values.put("status", attendance.getStatus());

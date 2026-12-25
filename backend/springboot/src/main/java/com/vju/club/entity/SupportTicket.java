@@ -58,6 +58,15 @@ public class SupportTicket {
     @Column(name = "user_agent", length = 300)
     private String userAgent;
 
+    @Column(name = "screenshot_storage_key", length = 500)
+    private String screenshotStorageKey;
+
+    @Column(name = "screenshot_file_name", length = 255)
+    private String screenshotFileName;
+
+    @Column(name = "screenshot_content_type", length = 100)
+    private String screenshotContentType;
+
     @Column(name = "admin_note", columnDefinition = "TEXT")
     private String adminNote;
 

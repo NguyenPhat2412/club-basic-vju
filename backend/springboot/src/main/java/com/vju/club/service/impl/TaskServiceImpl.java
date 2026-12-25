@@ -45,7 +45,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -70,6 +72,8 @@ public class TaskServiceImpl implements TaskService {
     private final NotificationService notificationService;
     private final AuditService auditService;
     private final Clock clock;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.vju.club.repository.EventCoHostRepository eventCoHostRepository;
     private final TaskMapper taskMapper;
     // optional so hand-built unit tests keep working; absent means the built-in defaults
     @org.springframework.beans.factory.annotation.Autowired(required = false)
@@ -143,9 +147,17 @@ public class TaskServiceImpl implements TaskService {
 
         Event event = null;
         if (request.eventId() != null) {
-            event = eventRepository.findById(request.eventId())
-                    .filter(e -> e.getClub().getId().equals(clubId))
+            Event candidate = eventRepository.findById(request.eventId())
                     .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "EVENT_NOT_FOUND", "Event not found in club"));
+            boolean isHost = candidate.getClub().getId().equals(clubId);
+            boolean isAcceptedCoHost = eventCoHostRepository != null
+                    && eventCoHostRepository.existsByEventIdAndClubIdAndStatus(
+                    candidate.getId(), clubId, com.vju.club.enums.CoHostStatus.ACCEPTED);
+            if (!isHost && !isAcceptedCoHost) {
+                throw new ApiException(HttpStatus.FORBIDDEN, "COHOST_NOT_ACCEPTED",
+                        "Sự kiện không thuộc CLB này hoặc CLB chưa xác nhận đồng tổ chức");
+            }
+            event = candidate;
             if (parentTask != null && parentTask.getEvent() != null && !parentTask.getEvent().getId().equals(event.getId())) {
                 throw new ApiException(HttpStatus.BAD_REQUEST, "TASK_EVENT_MISMATCH",
                         "Subtask event must match parent task event");
@@ -175,6 +187,13 @@ public class TaskServiceImpl implements TaskService {
         task.setDeadline(request.deadline());
         task.setAssignee(assignee);
         task.setAssigner(assigner);
+        if (request.assignedClubId() != null) {
+            Club assignedClub = clubRepository.findById(request.assignedClubId())
+                    .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "CLUB_NOT_FOUND", "Assigned club not found"));
+            task.setAssignedClub(assignedClub);
+        } else {
+            task.setAssignedClub(club);
+        }
 
         Task saved = taskRepository.save(task);
         notificationService.create(assignee.getId(),
@@ -259,23 +278,31 @@ public class TaskServiceImpl implements TaskService {
         if (request.priority() != null) {
             task.setPriority(request.priority());
         }
-        if (request.deadline() != null) {
-            if (!request.deadline().isAfter(now)) {
-                throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_TASK_DEADLINE", "Task deadline must be in the future");
+        boolean cancelling = request.status() == TaskStatus.CANCELLED;
+        if (request.deadline() != null && !cancelling) {
+            Instant requestedInstant = request.deadline().toInstant();
+            Instant existingInstant = task.getDeadline() == null ? null : task.getDeadline().toInstant();
+            boolean deadlineUnchanged = existingInstant != null
+                    && (requestedInstant.equals(existingInstant)
+                        || requestedInstant.equals(existingInstant.truncatedTo(ChronoUnit.MINUTES)));
+            if (!deadlineUnchanged) {
+                if (!request.deadline().isAfter(now)) {
+                    throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_TASK_DEADLINE", "Task deadline must be in the future");
+                }
+                if (task.getParentTask() != null && request.deadline().isAfter(task.getParentTask().getDeadline())) {
+                    throw new ApiException(HttpStatus.BAD_REQUEST, "SUBTASK_DEADLINE_EXCEEDS_PARENT",
+                            "Subtask deadline must not exceed parent task deadline");
+                }
+                if (taskRepository.existsByParentTask_IdAndDeadlineAfter(task.getId(), request.deadline())) {
+                    throw new ApiException(HttpStatus.BAD_REQUEST, "PARENT_DEADLINE_BEFORE_SUBTASK",
+                            "Parent task deadline cannot be earlier than its subtask deadlines");
+                }
+                validateEventDeadlineAndState(task.getEvent(), request.deadline());
+                task.setDeadline(request.deadline());
+                task.setOverdueNotifiedAt(null);
             }
-            if (task.getParentTask() != null && request.deadline().isAfter(task.getParentTask().getDeadline())) {
-                throw new ApiException(HttpStatus.BAD_REQUEST, "SUBTASK_DEADLINE_EXCEEDS_PARENT",
-                        "Subtask deadline must not exceed parent task deadline");
-            }
-            if (taskRepository.existsByParentTask_IdAndDeadlineAfter(task.getId(), request.deadline())) {
-                throw new ApiException(HttpStatus.BAD_REQUEST, "PARENT_DEADLINE_BEFORE_SUBTASK",
-                        "Parent task deadline cannot be earlier than its subtask deadlines");
-            }
-            validateEventDeadlineAndState(task.getEvent(), request.deadline());
-            task.setDeadline(request.deadline());
-            task.setOverdueNotifiedAt(null);
         }
-        if (request.assigneeId() != null && !request.assigneeId().equals(previousAssigneeId)) {
+        if (request.assigneeId() != null && !cancelling && !request.assigneeId().equals(previousAssigneeId)) {
             User newAssignee = userRepository.findById(request.assigneeId())
                     .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "Assignee not found"));
             validateAssigneeEligibility(task.getClub(), task.getDepartment(), task.getEvent(), newAssignee, hasClubScope);
@@ -574,7 +601,7 @@ public class TaskServiceImpl implements TaskService {
                     "Cannot create or reschedule tasks on a completed or cancelled event");
         }
         int graceDays = settingsService != null ? settingsService.current().eventTaskGraceDays() : 7;
-        if (deadline.isAfter(event.getEndTime().plusDays(graceDays))) {
+        if (event.getEndTime() != null && deadline.isAfter(event.getEndTime().plusDays(graceDays))) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "TASK_DEADLINE_OUTSIDE_EVENT_WINDOW",
                     "Event task deadline cannot be more than " + graceDays + " days after the event endTime");
         }

@@ -169,6 +169,7 @@ class SystemSettingsServiceTest {
         values.put("supportChannelLabel", null);
         values.put("supportContactEmail", null);
         values.put("homeEventsMarqueeSecondsPerCard", 9);
+        values.put("chatEnabled", false);
         return values;
     }
 
@@ -256,5 +257,27 @@ class SystemSettingsServiceTest {
         SystemSettingsResponse saved = service.update(actor, req);
         assertThat(saved.homeEventsMarqueeSecondsPerCard()).isEqualTo(14);
         assertThat(service.publicStatus().homeEventsMarqueeSecondsPerCard()).isEqualTo(14);
+    }
+
+    @Test
+    void chatEnabledDefaultsFalseAndTogglesInPublicStatus() {
+        SystemSettings row = singleton(3, 7, 2);
+        when(repository.findSingleton()).thenReturn(Optional.of(row));
+        when(repository.saveAndFlush(any(SystemSettings.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        assertThat(service.publicStatus().chatEnabled()).isFalse();
+
+        UpdateSystemSettingsRequest enableChatReq = new UpdateSystemSettingsRequest(
+                3, 7, 2, 48, true, 120, 7, 10, 4000, 20, 20, 10, 5, 500, 20, 30, 20, 50, 200, 5, 2, true, 60,
+                5, 5, 60, 5, null, 587, null, null, false, null, "VJU ClubHub", true,
+                null, null, false, null, null, null, null, null, false, null, null, null, null,
+                false, null, false, null, null, true, 5, true, true, true, true, true, 180,
+                false, null, false, null, "info", null, false,
+                null, null, null, 9,
+                null, null, null, null, null, null, true);
+
+        SystemSettingsResponse saved = service.update(actor, enableChatReq);
+        assertThat(saved.chatEnabled()).isTrue();
+        assertThat(service.publicStatus().chatEnabled()).isTrue();
     }
 }

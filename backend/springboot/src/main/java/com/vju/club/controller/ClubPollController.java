@@ -28,13 +28,13 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping(ApiPaths.API_V1 + "/clubs/{clubId}/polls")
+@RequestMapping(ApiPaths.API_V1)
 @RequiredArgsConstructor
 @Tag(name = "Club Polls", description = "Biểu quyết và lấy ý kiến nội bộ câu lạc bộ")
 public class ClubPollController {
     private final ClubPollService pollService;
 
-    @GetMapping
+    @GetMapping(ApiPaths.CLUB_POLLS)
     @Operation(summary = "Danh sách biểu quyết nội bộ của câu lạc bộ")
     public List<ClubPollResponse> list(
             Actor actor,
@@ -45,7 +45,7 @@ public class ClubPollController {
         return pollService.list(actor, clubId, status, departmentId);
     }
 
-    @PostMapping
+    @PostMapping(ApiPaths.CLUB_POLLS)
     @Operation(summary = "Tạo biểu quyết nội bộ mới")
     public ResponseEntity<ClubPollResponse> create(
             Actor actor,
@@ -56,7 +56,7 @@ public class ClubPollController {
                 .body(pollService.create(actor, clubId, request));
     }
 
-    @PostMapping("/{pollId}/vote")
+    @PostMapping(ApiPaths.CLUB_POLL_VOTE)
     @Operation(summary = "Gửi hoặc cập nhật bình chọn cho biểu quyết")
     public ClubPollResponse vote(
             Actor actor,
@@ -67,7 +67,7 @@ public class ClubPollController {
         return pollService.vote(actor, clubId, pollId, request);
     }
 
-    @PatchMapping("/{pollId}/status")
+    @PatchMapping(ApiPaths.CLUB_POLL_STATUS)
     @Operation(summary = "Đóng hoặc mở lại biểu quyết")
     public ClubPollResponse updateStatus(
             Actor actor,
@@ -78,7 +78,7 @@ public class ClubPollController {
         return pollService.updateStatus(actor, clubId, pollId, request);
     }
 
-    @DeleteMapping("/{pollId}")
+    @DeleteMapping(ApiPaths.CLUB_POLL_BY_ID)
     @Operation(summary = "Xoá biểu quyết nội bộ")
     public ResponseEntity<Void> delete(
             Actor actor,

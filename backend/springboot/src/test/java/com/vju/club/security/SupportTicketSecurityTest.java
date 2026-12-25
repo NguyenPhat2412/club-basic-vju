@@ -15,11 +15,15 @@ import com.vju.club.repository.UserRepository;
 import com.vju.club.service.AuditService;
 import com.vju.club.service.impl.SupportTicketServiceImpl;
 import com.vju.club.service.impl.SystemSettingsServiceImpl;
+import com.vju.club.storage.DocumentStorage;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.HttpStatus;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.util.ReflectionTestUtils;
 
+import java.io.ByteArrayInputStream;
 import java.lang.reflect.Method;
 import java.time.Clock;
 import java.time.Instant;
@@ -202,5 +206,59 @@ class SupportTicketSecurityTest {
         assertThat(viewPerm.value()).isEqualTo(SupportConstants.PERMISSION_TICKET_VIEW);
         assertThat(managePerm).isNotNull();
         assertThat(managePerm.value()).isEqualTo(SupportConstants.PERMISSION_TICKET_MANAGE);
+    }
+
+    @Test
+    void screenshotUploadValidatesMagicBytesAndDownloadEnforcesOwnershipOrRbac() {
+        SupportTicketRepository ticketRepo = mock(SupportTicketRepository.class);
+        UserRepository userRepo = mock(UserRepository.class);
+        AuditService audit = mock(AuditService.class);
+        DocumentStorage storage = mock(DocumentStorage.class);
+        PermissionAuthorizationService authz = mock(PermissionAuthorizationService.class);
+        Clock fixed = Clock.fixed(Instant.parse("2026-12-21T00:00:00Z"), ZoneOffset.UTC);
+        SupportTicketServiceImpl service = new SupportTicketServiceImpl(ticketRepo, userRepo, audit, fixed);
+        ReflectionTestUtils.setField(service, "documentStorage", storage);
+        ReflectionTestUtils.setField(service, "authorizationService", authz);
+
+        UUID reporterId = UUID.randomUUID();
+        UUID strangerId = UUID.randomUUID();
+        UUID adminId = UUID.randomUUID();
+
+        byte[] pngMagic = new byte[]{(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00};
+        var uploaded = service.uploadScreenshot(
+                new Actor(reporterId),
+                new MockMultipartFile("file", "capture.png", "image/png", pngMagic));
+        assertThat(uploaded.screenshotStorageKey()).startsWith("support/" + reporterId + "/").endsWith(".png");
+        assertThat(uploaded.contentType()).isEqualTo("image/png");
+        verify(storage).put(eq(uploaded.screenshotStorageKey()), any(), eq((long) pngMagic.length), eq("image/png"));
+
+        MockMultipartFile fakeSvg = new MockMultipartFile("file", "evil.png", "image/png", "<svg onload=alert(1)>".getBytes());
+        assertThatThrownBy(() -> service.uploadScreenshot(new Actor(reporterId), fakeSvg))
+                .isInstanceOf(ApiException.class)
+                .satisfies(ex -> assertThat(((ApiException) ex).getStatus()).isEqualTo(HttpStatus.UNSUPPORTED_MEDIA_TYPE));
+
+        assertThatThrownBy(() -> SupportTicketServiceImpl.sanitizeScreenshotStorageKey(strangerId, uploaded.screenshotStorageKey()))
+                .isInstanceOf(ApiException.class)
+                .satisfies(ex -> assertThat(((ApiException) ex).getCode()).isEqualTo("INVALID_SCREENSHOT_KEY"));
+
+        User reporter = new User();
+        reporter.setId(reporterId);
+        SupportTicket ticket = new SupportTicket();
+        ticket.setId(UUID.randomUUID());
+        ticket.setReporter(reporter);
+        ticket.setScreenshotStorageKey(uploaded.screenshotStorageKey());
+        ticket.setScreenshotFileName("capture.png");
+        ticket.setScreenshotContentType("image/png");
+        when(ticketRepo.findById(ticket.getId())).thenReturn(Optional.of(ticket));
+        when(storage.open(uploaded.screenshotStorageKey()))
+                .thenReturn(new DocumentStorage.StoredObject(new ByteArrayInputStream(pngMagic), pngMagic.length));
+        when(authz.hasPermission(new Actor(strangerId), SupportConstants.PERMISSION_TICKET_VIEW, null, null)).thenReturn(false);
+        when(authz.hasPermission(new Actor(adminId), SupportConstants.PERMISSION_TICKET_VIEW, null, null)).thenReturn(true);
+
+        assertThat(service.openScreenshot(new Actor(reporterId), ticket.getId()).fileName()).isEqualTo("capture.png");
+        assertThat(service.openScreenshot(new Actor(adminId), ticket.getId()).contentType()).isEqualTo("image/png");
+        assertThatThrownBy(() -> service.openScreenshot(new Actor(strangerId), ticket.getId()))
+                .isInstanceOf(ApiException.class)
+                .satisfies(ex -> assertThat(((ApiException) ex).getStatus()).isEqualTo(HttpStatus.FORBIDDEN));
     }
 }

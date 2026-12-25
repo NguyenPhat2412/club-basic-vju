@@ -2,6 +2,15 @@ package com.vju.club.controller;
 
 import com.vju.club.annotation.PublicEndpoint;
 import com.vju.club.common.ApiPaths;
+import com.vju.club.dto.AnnualPlanDtos.AnnualPlanResponse;
+import com.vju.club.dto.AnnualPlanDtos.ImportAnnualPlanRequest;
+import com.vju.club.dto.AnnualPlanDtos.ImportAnnualPlanResponse;
+import com.vju.club.dto.AttendanceImportDtos.ImportAttendanceRequest;
+import com.vju.club.dto.AttendanceImportDtos.ImportAttendanceResponse;
+import com.vju.club.dto.EventApprovalDtos.ApproveEventRequest;
+import com.vju.club.dto.EventApprovalDtos.RequestRevisionRequest;
+import com.vju.club.dto.EventApprovalDtos.SubmitApprovalRequest;
+import com.vju.club.dto.EventConflictDtos.EventConflictCheckResponse;
 import com.vju.club.dto.record.ClubMediaContent;
 import com.vju.club.dto.record.UploadedFile;
 import com.vju.club.dto.request.CreateEventFeedbackRequest;
@@ -21,14 +30,22 @@ import com.vju.club.dto.response.EventRegistrationResponse;
 import com.vju.club.dto.response.EventResponse;
 import com.vju.club.dto.response.MyEventParticipationResponse;
 import com.vju.club.dto.response.PageResponse;
+import com.vju.club.enums.CampusZone;
+import com.vju.club.enums.EventActivityTier;
 import com.vju.club.enums.EventParticipantType;
+import com.vju.club.enums.EventPlanCategory;
 import com.vju.club.enums.EventRegistrationStatus;
+import com.vju.club.enums.EventScale;
 import com.vju.club.enums.EventStatus;
 import com.vju.club.security.Actor;
+import com.vju.club.service.EventAttendanceLockService;
 import com.vju.club.service.EventAttendanceQrService;
+import com.vju.club.service.EventFeedbackService;
 import com.vju.club.service.EventService;
-import com.vju.club.service.impl.EventAttendanceLockServiceImpl;
-import com.vju.club.service.impl.EventFeedbackServiceImpl;
+import com.vju.club.service.impl.AnnualPlanServiceImpl;
+import com.vju.club.service.impl.EventApprovalServiceImpl;
+import com.vju.club.service.impl.EventAttendanceCsvImportServiceImpl;
+import com.vju.club.service.impl.EventConflictServiceImpl;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -68,8 +85,12 @@ import java.util.UUID;
 public class EventController {
     private final EventService eventService;
     private final EventAttendanceQrService eventAttendanceQrService;
-    private final EventAttendanceLockServiceImpl eventAttendanceLockService;
-    private final EventFeedbackServiceImpl eventFeedbackService;
+    private final EventAttendanceLockService eventAttendanceLockService;
+    private final EventApprovalServiceImpl eventApprovalService;
+    private final EventAttendanceCsvImportServiceImpl eventAttendanceCsvImportService;
+    private final EventFeedbackService eventFeedbackService;
+    private final AnnualPlanServiceImpl annualPlanService;
+    private final EventConflictServiceImpl eventConflictService;
 
     @PublicEndpoint(reason = "Public events discovery on landing page")
     @GetMapping(ApiPaths.PUBLIC_EVENTS)
@@ -85,6 +106,19 @@ public class EventController {
     @Operation(summary = "Danh sách gian hàng / hoạt động CLB con thuộc một sự kiện lễ hội lớn")
     public List<EventResponse> listPublicBooths(@PathVariable UUID eventId) {
         return eventService.listPublicBooths(eventId);
+    }
+
+    @GetMapping(ApiPaths.EVENTS_CONFLICTS)
+    @Operation(summary = "Kiểm tra cảnh báo trùng lịch và trùng địa điểm/hội trường sự kiện")
+    public EventConflictCheckResponse checkConflicts(
+            Actor actor,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime startTime,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime endTime,
+            @RequestParam(required = false) @Size(max = 255) String location,
+            @RequestParam(required = false) CampusZone campusZone,
+            @RequestParam(required = false) UUID excludeEventId,
+            @RequestParam(required = false) UUID clubId) {
+        return eventConflictService.checkConflicts(actor, startTime, endTime, location, campusZone, excludeEventId, clubId);
     }
 
     @GetMapping(ApiPaths.EVENTS_DISCOVER)
@@ -280,6 +314,79 @@ public class EventController {
                 .body(eventAttendanceQrService.checkInWithQr(actor, eventId, request));
     }
 
+    @PostMapping(ApiPaths.CLUB_EVENT_SUBMIT_APPROVAL)
+    @Operation(summary = "CLB gửi kế hoạch sự kiện lên Hàng đợi phê duyệt của Đoàn Thanh niên")
+    public EventResponse submitForApproval(
+            Actor actor,
+            @PathVariable UUID clubId,
+            @PathVariable UUID eventId,
+            @Valid @RequestBody(required = false) SubmitApprovalRequest request) {
+        return eventApprovalService.submitForApproval(actor, clubId, eventId, request);
+    }
+
+    @GetMapping(ApiPaths.EVENTS_APPROVAL_QUEUE)
+    @Operation(summary = "Hàng đợi sự kiện đang chờ Đoàn Thanh niên phê duyệt toàn hệ thống")
+    public PageResponse<EventResponse> listApprovalQueue(
+            Actor actor,
+            @RequestParam(defaultValue = "0") @Min(0) int offset,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int limit) {
+        return eventApprovalService.listApprovalQueue(actor, offset, limit);
+    }
+
+    @PostMapping(ApiPaths.EVENT_APPROVE)
+    @Operation(summary = "Đoàn Thanh niên / Quản trị hệ thống phê duyệt sự kiện và mở đăng ký")
+    public EventResponse approveEvent(
+            Actor actor,
+            @PathVariable UUID eventId,
+            @Valid @RequestBody(required = false) ApproveEventRequest request) {
+        return eventApprovalService.approve(actor, eventId, request);
+    }
+
+    @PostMapping(ApiPaths.EVENT_REQUEST_REVISION)
+    @Operation(summary = "Đoàn Thanh niên yêu cầu CLB chỉnh sửa kế hoạch sự kiện kèm ghi chú")
+    public EventResponse requestRevision(
+            Actor actor,
+            @PathVariable UUID eventId,
+            @Valid @RequestBody RequestRevisionRequest request) {
+        return eventApprovalService.requestRevision(actor, eventId, request);
+    }
+
+    @PostMapping(ApiPaths.CLUB_EVENT_OPEN_REGISTRATION)
+    @Operation(summary = "Chốt lịch & mở đăng ký cho kế hoạch sự kiện đã được Đoàn phê duyệt (PLAN_APPROVED -> OPEN_REGISTRATION)")
+    public EventResponse openRegistrationFromApprovedPlan(
+            Actor actor,
+            @PathVariable UUID clubId,
+            @PathVariable UUID eventId) {
+        return eventApprovalService.openRegistrationFromApprovedPlan(actor, clubId, eventId);
+    }
+
+    @GetMapping(ApiPaths.EVENTS_ANNUAL_PLAN)
+    @Operation(summary = "Bảng Kế hoạch năm học tổng hợp (Hoạt động chung & Hoạt động thường kỳ nội bộ + tổng kinh phí đề xuất)")
+    public AnnualPlanResponse listAnnualPlan(
+            Actor actor,
+            @RequestParam(required = false) @Size(max = 16) String academicYear,
+            @RequestParam(required = false) EventPlanCategory planCategory,
+            @RequestParam(required = false) UUID clubId,
+            @RequestParam(required = false) EventActivityTier activityTier,
+            @RequestParam(required = false) EventScale eventScale,
+            @RequestParam(required = false) CampusZone campusZone,
+            @RequestParam(required = false) EventStatus status,
+            @RequestParam(required = false) @Size(max = 200) String search,
+            @RequestParam(defaultValue = "0") @Min(0) int offset,
+            @RequestParam(defaultValue = "50") @Min(1) @Max(200) int limit) {
+        return annualPlanService.listAnnualPlan(
+                actor, academicYear, planCategory, clubId, activityTier,
+                eventScale, campusZone, status, search, offset, limit);
+    }
+
+    @PostMapping(ApiPaths.EVENTS_ANNUAL_PLAN_IMPORT)
+    @Operation(summary = "Nhập hàng loạt Kế hoạch năm học từ bảng tính/CSV (hỗ trợ xem trước dryRun, tự tách co-host nội bộ & đối tác ngoài VJU)")
+    public ImportAnnualPlanResponse importAnnualPlan(
+            Actor actor,
+            @Valid @RequestBody ImportAnnualPlanRequest request) {
+        return annualPlanService.importAnnualPlan(actor, request);
+    }
+
     @PostMapping(ApiPaths.EVENT_ATTENDANCES_LOCK)
     @Operation(summary = "Chốt & ký xác nhận điện tử SHA-256 bảng điểm danh sự kiện")
     public EventResponse lockAttendance(
@@ -287,6 +394,15 @@ public class EventController {
             @PathVariable UUID eventId,
             @Valid @RequestBody(required = false) LockEventAttendanceRequest request) {
         return eventAttendanceLockService.lockAttendance(actor, eventId, request);
+    }
+
+    @PostMapping(ApiPaths.EVENT_ATTENDANCES_IMPORT)
+    @Operation(summary = "Nhập hàng loạt danh sách điểm danh từ file CSV (Google Forms / ngoài hệ thống)")
+    public ImportAttendanceResponse importAttendance(
+            Actor actor,
+            @PathVariable UUID eventId,
+            @Valid @RequestBody ImportAttendanceRequest request) {
+        return eventAttendanceCsvImportService.importAttendance(actor, eventId, request);
     }
 
     @PostMapping(ApiPaths.EVENT_FEEDBACKS)

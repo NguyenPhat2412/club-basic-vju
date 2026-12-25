@@ -3,7 +3,7 @@ package com.vju.club.controller;
 import com.vju.club.common.ApiPaths;
 import com.vju.club.dto.response.EventsTimelineResponse;
 import com.vju.club.security.Actor;
-import com.vju.club.service.impl.EventsTimelineServiceImpl;
+import com.vju.club.service.EventsTimelineService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Size;
@@ -24,7 +24,7 @@ import java.util.UUID;
 @Validated
 @Tag(name = "Events", description = "Lịch tổng hợp và biểu đồ GANTT sự kiện đa đơn vị")
 public class EventsTimelineController {
-    private final EventsTimelineServiceImpl eventsTimelineService;
+    private final EventsTimelineService eventsTimelineService;
 
     @GetMapping(ApiPaths.EVENTS_TIMELINE)
     @Operation(summary = "Lấy dòng thời gian sự kiện theo 13 đơn vị / CLB")

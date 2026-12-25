@@ -31,6 +31,7 @@ import com.vju.club.enums.EventParticipantType;
 import com.vju.club.enums.EventRegistrationStatus;
 import com.vju.club.enums.MembershipStatus;
 import com.vju.club.error.ApiException;
+import com.vju.club.repository.ClubRepository;
 import com.vju.club.repository.EventAttendanceRepository;
 import com.vju.club.repository.EventCertificateRepository;
 import com.vju.club.repository.EventRegistrationRepository;
@@ -44,6 +45,7 @@ import com.vju.club.service.NotificationService;
 import com.vju.club.service.OtpMailService;
 import com.vju.club.storage.DocumentStorage;
 import com.vju.club.storage.ImageUploads;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.http.HttpStatus;
@@ -80,6 +82,12 @@ public class EventCertificateServiceImpl implements EventCertificateService {
     private static final Pattern TEMPLATE_FILE_NAME = Pattern.compile(
             "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}-[0-9a-f]{32}\\.(png|jpg|gif|webp)$");
 
+    private static final List<String> CERTIFICATE_PERMISSIONS = List.of(
+            CertificateConstants.PERMISSION_VIEW,
+            CertificateConstants.PERMISSION_ISSUE,
+            CertificateConstants.PERMISSION_TEMPLATE,
+            CertificateConstants.PERMISSION_REVOKE);
+
     private final EventRepository eventRepository;
     private final EventAttendanceRepository attendanceRepository;
     private final EventRegistrationRepository registrationRepository;
@@ -92,6 +100,9 @@ public class EventCertificateServiceImpl implements EventCertificateService {
     private final OtpMailService otpMailService;
     private final Clock clock;
     private final String publicApiBaseUrl;
+
+    @Autowired(required = false)
+    private ClubRepository clubRepository;
 
     public EventCertificateServiceImpl(
             EventRepository eventRepository,
@@ -158,7 +169,8 @@ public class EventCertificateServiceImpl implements EventCertificateService {
 
         List<EventAttendance> attendances = attendanceRepository.findByEvent_IdOrderByCheckedAtAsc(eventId);
         OffsetDateTime now = OffsetDateTime.now(clock);
-        int eventYear = event.getStartTime().atZoneSameInstant(VJU_ZONE).getYear();
+        OffsetDateTime certStartRef = event.getStartTime() != null ? event.getStartTime() : now;
+        int eventYear = certStartRef.atZoneSameInstant(VJU_ZONE).getYear();
         String sanitizedClubCode = sanitizeClubCode(club.getCode());
 
         List<EventCertificate> newlyCreated = new ArrayList<>();
@@ -262,12 +274,7 @@ public class EventCertificateServiceImpl implements EventCertificateService {
         UUID clubId = event.getClub().getId();
         UUID deptId = event.getDepartment() == null ? null : event.getDepartment().getId();
 
-        boolean allowed = authorizationService.hasPermission(actor, CertificateConstants.PERMISSION_VIEW, clubId, deptId)
-                || authorizationService.hasPermission(actor, CertificateConstants.PERMISSION_ISSUE, clubId, deptId)
-                || authorizationService.hasPermission(actor, CertificateConstants.PERMISSION_TEMPLATE, clubId, deptId)
-                || authorizationService.hasPermission(actor, CertificateConstants.PERMISSION_REVOKE, clubId, deptId)
-                || authorizationService.hasPermission(actor, EventConstants.PERMISSION_VIEW, clubId, deptId);
-        if (!allowed) {
+        if (!hasCertificatePermission(actor, clubId, deptId)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "PERMISSION_DENIED", "Permission denied");
         }
 
@@ -551,25 +558,38 @@ public class EventCertificateServiceImpl implements EventCertificateService {
                 || authorizationService.hasGlobalPermission(actor, CertificateConstants.PERMISSION_REVOKE)
                 || authorizationService.hasGlobalPermission(actor, ClubConstants.PERMISSION_VIEW)
                 || authorizationService.hasGlobalPermission(actor, EventConstants.PERMISSION_VIEW);
+        boolean isDoanVjuOfficer = !hasGlobal && clubRepository != null
+                && clubRepository.findByCodeIgnoreCase("DOANVJU")
+                .map(dtn -> hasCertificatePermission(actor, dtn.getId(), null)
+                        || authorizationService.hasPermission(actor, EventConstants.PERMISSION_UPDATE, dtn.getId(), null)
+                        || authorizationService.hasPermission(actor, EventConstants.PERMISSION_CREATE, dtn.getId(), null)
+                        || authorizationService.hasPermission(actor, "club.update", dtn.getId(), null))
+                .orElse(false);
+        boolean hasCrossUnitAccess = hasGlobal || isDoanVjuOfficer;
+        // Set only for department officers: they see certificates of their own department's events.
+        Set<UUID> departmentIds = null;
 
         if (clubId != null) {
-            boolean allowed = hasGlobal
-                    || authorizationService.hasPermission(actor, CertificateConstants.PERMISSION_VIEW, clubId, null)
-                    || authorizationService.hasPermission(actor, CertificateConstants.PERMISSION_ISSUE, clubId, null)
-                    || authorizationService.hasPermission(actor, CertificateConstants.PERMISSION_TEMPLATE, clubId, null)
-                    || authorizationService.hasPermission(actor, CertificateConstants.PERMISSION_REVOKE, clubId, null)
-                    || authorizationService.hasPermission(actor, EventConstants.PERMISSION_VIEW, clubId, null)
-                    || authorizationService.hasPermission(actor, ClubConstants.PERMISSION_VIEW, clubId, null);
-            if (!allowed) {
-                throw new ApiException(HttpStatus.FORBIDDEN, "PERMISSION_DENIED", "Permission denied");
+            if (!hasCrossUnitAccess && !hasCertificatePermission(actor, clubId, null)) {
+                departmentIds = certificateDepartmentIds(actor, clubId);
+                if (departmentIds.isEmpty()) {
+                    throw new ApiException(HttpStatus.FORBIDDEN, "PERMISSION_DENIED", "Permission denied");
+                }
             }
-        } else if (!hasGlobal) {
+        } else if (!hasCrossUnitAccess) {
             throw new ApiException(HttpStatus.FORBIDDEN, "PERMISSION_DENIED", "Permission denied");
         }
 
         List<EventCertificate> base = clubId != null
                 ? certificateRepository.findByClub_IdOrderByIssuedAtDesc(clubId)
                 : certificateRepository.findAllByOrderByIssuedAtDesc();
+        if (departmentIds != null) {
+            Set<UUID> ownDepartments = departmentIds;
+            base = base.stream()
+                    .filter(c -> c.getEvent().getDepartment() != null
+                            && ownDepartments.contains(c.getEvent().getDepartment().getId()))
+                    .toList();
+        }
 
         String termFilter = (academicTerm == null || academicTerm.isBlank()) ? null : academicTerm.strip();
         if (termFilter != null) {
@@ -599,6 +619,24 @@ public class EventCertificateServiceImpl implements EventCertificateService {
                 .map(EventCertificateServiceImpl::toResponse)
                 .toList();
         return new CertificateManagementResponse(summary, pageItems, total);
+    }
+
+    /** Seeing recipients needs a certificate permission; event.view and club.view belong to every member. */
+    private boolean hasCertificatePermission(Actor actor, UUID clubId, UUID departmentId) {
+        return CERTIFICATE_PERMISSIONS.stream()
+                .anyMatch(key -> authorizationService.hasPermission(actor, key, clubId, departmentId));
+    }
+
+    private Set<UUID> certificateDepartmentIds(Actor actor, UUID clubId) {
+        Set<UUID> ids = new HashSet<>();
+        for (String key : CERTIFICATE_PERMISSIONS) {
+            authorizationService.getPermittedDepartments(actor, key).forEach((departmentId, ownerClubId) -> {
+                if (clubId.equals(ownerClubId)) {
+                    ids.add(departmentId);
+                }
+            });
+        }
+        return ids;
     }
 
     private void requireCertificatePermission(Actor actor, UUID clubId, UUID deptId, String permissionKey) {

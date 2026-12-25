@@ -42,14 +42,27 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.vju.club.dto.MembershipImportDtos.ImportMemberError;
+import com.vju.club.dto.MembershipImportDtos.ImportMembersRequest;
+import com.vju.club.dto.MembershipImportDtos.ImportMembersResponse;
+import com.vju.club.dto.MembershipImportDtos.MemberImportRow;
+import com.vju.club.entity.Department;
+import com.vju.club.entity.DepartmentMember;
+import com.vju.club.enums.DepartmentStatus;
+import com.vju.club.repository.DepartmentRepository;
 import com.vju.club.repository.UserPermissionRepository;
 import com.vju.club.repository.UserRoleRepository;
 import java.time.Clock;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -71,6 +84,9 @@ public class MembershipServiceImpl implements MembershipService {
 
     @Autowired(required = false)
     private NotificationService notificationService;
+
+    @Autowired(required = false)
+    private DepartmentRepository departmentRepository;
 
     @Override
     @Transactional(readOnly = true)
@@ -282,6 +298,134 @@ public class MembershipServiceImpl implements MembershipService {
     private static boolean isValidTransition(MembershipStatus previous, MembershipStatus target) {
         return (previous == MembershipStatus.ACTIVE && (target == MembershipStatus.SUSPENDED || target == MembershipStatus.LEFT))
                 || (previous == MembershipStatus.SUSPENDED && (target == MembershipStatus.ACTIVE || target == MembershipStatus.LEFT));
+    }
+
+    @Override
+    @Transactional
+    @RequirePermission(value = MembershipConstants.PERMISSION_ADD, clubId = "clubId")
+    public ImportMembersResponse importMembers(Actor actor, UUID clubId, ImportMembersRequest request) {
+        Club club = clubRepository.findById(clubId).orElseThrow(() -> notFound("CLUB_NOT_FOUND", "Club not found"));
+        if (club.getStatus() != ClubStatus.ACTIVE) {
+            throw new ApiException(HttpStatus.CONFLICT, "CLUB_INACTIVE", "Câu lạc bộ đang ngừng hoạt động.");
+        }
+        SystemSettingsResponse settings = settingsService != null ? settingsService.current() : null;
+        int maxClubs = settings != null ? settings.maxActiveClubs() : 0;
+        boolean assignDept = request.assignDepartmentIfMatched() == null || request.assignDepartmentIfMatched();
+
+        Map<String, Department> activeDeptsByName = new HashMap<>();
+        if (assignDept && departmentRepository != null) {
+            for (Department d : departmentRepository.findByClub_IdOrderByNameAscIdAsc(clubId)) {
+                if (d.getStatus() == DepartmentStatus.ACTIVE && d.getName() != null) {
+                    activeDeptsByName.put(d.getName().strip().toLowerCase(Locale.ROOT), d);
+                }
+            }
+        }
+
+        List<MemberImportRow> rows = request.rows();
+        int importedCount = 0;
+        int skippedCount = 0;
+        int departmentAssignedCount = 0;
+        List<ImportMemberError> errors = new ArrayList<>();
+        Set<UUID> seenUsers = new HashSet<>();
+        OffsetDateTime joinedAt = now();
+
+        for (int i = 0; i < rows.size(); i++) {
+            int rowNumber = i + 1;
+            MemberImportRow row = rows.get(i);
+            String email = row.email() == null ? "" : row.email().strip();
+            String studentCode = row.studentCode() == null ? "" : row.studentCode().strip();
+            String identifier = !email.isEmpty() ? email : studentCode;
+            if (identifier.isEmpty()) {
+                errors.add(new ImportMemberError(rowNumber, "", "MISSING_IDENTIFIER",
+                        "Thiếu cả email và mã sinh viên."));
+                continue;
+            }
+            Optional<User> resolved = Optional.empty();
+            if (!email.isEmpty()) {
+                resolved = userRepository.findByEmailIgnoreCase(email);
+            }
+            if (resolved.isEmpty() && !studentCode.isEmpty()) {
+                resolved = userRepository.findByStudentCodeIgnoreCase(studentCode);
+            }
+            if (resolved.isEmpty()) {
+                errors.add(new ImportMemberError(rowNumber, identifier, "USER_NOT_FOUND",
+                        "Không tìm thấy tài khoản cho \"" + identifier + "\"."));
+                continue;
+            }
+            User user = resolved.get();
+            if (user.getStatus() != UserStatus.ACTIVE) {
+                errors.add(new ImportMemberError(rowNumber, identifier, "USER_INACTIVE",
+                        "Tài khoản đang bị khoá hoặc ngừng hoạt động."));
+                continue;
+            }
+            if (!seenUsers.add(user.getId())) {
+                skippedCount++;
+                continue;
+            }
+
+            Optional<Membership> existingOpt = membershipRepository
+                    .findFirstByUser_IdAndClub_IdAndStatusNot(user.getId(), clubId, MembershipStatus.LEFT);
+            Membership membership;
+            if (existingOpt.isPresent()) {
+                membership = existingOpt.get();
+                skippedCount++;
+            } else {
+                if (maxClubs > 0
+                        && membershipRepository.countByUser_IdAndStatusNot(user.getId(), MembershipStatus.LEFT) >= maxClubs) {
+                    errors.add(new ImportMemberError(rowNumber, identifier, "MEMBERSHIP_LIMIT_REACHED",
+                            "Sinh viên đã đạt giới hạn tối đa " + maxClubs + " CLB."));
+                    continue;
+                }
+                Optional<ClubApplication> pendingApp = applicationRepository != null
+                        ? applicationRepository.findForUpdatePending(user.getId(), clubId)
+                        : Optional.empty();
+                membership = new Membership();
+                membership.setUser(user);
+                membership.setClub(club);
+                membership.setStatus(MembershipStatus.ACTIVE);
+                membership.setJoinedAt(joinedAt);
+                membership = membershipRepository.saveAndFlush(membership);
+                userRoleRepository.grantJoinRoles(user.getId(), clubId, actor.id());
+                if (pendingApp.isPresent()) {
+                    ClubApplication app = pendingApp.get();
+                    app.setStatus(ClubApplicationStatus.APPROVED);
+                    app.setReviewedBy(userRepository.findById(actor.id()).orElse(null));
+                    app.setReviewedAt(joinedAt);
+                    app.setReviewNote("Tự động duyệt khi nhập danh sách thành viên CLB");
+                    applicationRepository.saveAndFlush(app);
+                }
+                importedCount++;
+            }
+
+            if (assignDept && membership.getStatus() == MembershipStatus.ACTIVE
+                    && row.departmentName() != null && !row.departmentName().isBlank()) {
+                Department matchedDept = activeDeptsByName.get(row.departmentName().strip().toLowerCase(Locale.ROOT));
+                if (matchedDept == null) {
+                    errors.add(new ImportMemberError(rowNumber, identifier, "DEPARTMENT_NOT_FOUND",
+                            "Không tìm thấy ban \"" + row.departmentName().strip()
+                                    + "\" đang hoạt động, nên chưa xếp ban cho thành viên này."));
+                } else if (departmentMemberRepository.findByDepartment_IdAndMembership_Id(matchedDept.getId(), membership.getId()).isEmpty()) {
+                    DepartmentMember dm = new DepartmentMember();
+                    dm.setDepartment(matchedDept);
+                    dm.setMembership(membership);
+                    dm.setClubId(clubId);
+                    dm.setJoinedAt(joinedAt);
+                    departmentMemberRepository.saveAndFlush(dm);
+                    departmentAssignedCount++;
+                }
+            }
+        }
+
+        if (importedCount > 0 || departmentAssignedCount > 0) {
+            Map<String, Object> summary = new LinkedHashMap<>();
+            summary.put("totalRows", rows.size());
+            summary.put("importedCount", importedCount);
+            summary.put("skippedCount", skippedCount);
+            summary.put("departmentAssignedCount", departmentAssignedCount);
+            summary.put("errorCount", errors.size());
+            auditService.record(actor.id(), AuditAction.MEMBER_ADDED, clubId, clubId, null, summary);
+        }
+        return new ImportMembersResponse(rows.size(), importedCount, skippedCount, departmentAssignedCount, errors);
     }
 
     private User resolveTargetUser(CreateMembershipRequest request) {

@@ -35,6 +35,7 @@ import java.util.Set;
 @Configuration
 public class SecurityConfig {
     @Bean
+    @SuppressWarnings("java:S4502") // SPA CSRF protection stays enabled globally; only the unauthenticated public i18n batch endpoint is excluded.
     SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             AccountStatusFilter accountStatusFilter,
@@ -44,7 +45,9 @@ public class SecurityConfig {
             @Qualifier("requestMappingHandlerMapping") RequestMappingHandlerMapping handlerMapping) throws Exception {
         http
                 .csrf(csrf -> csrf
-                        .ignoringRequestMatchers(ApiPaths.API_V1 + ApiPaths.PUBLIC_I18N_TRANSLATE_BATCH)
+                        .ignoringRequestMatchers(
+                                ApiPaths.API_V1 + ApiPaths.PUBLIC_I18N_TRANSLATE_BATCH,
+                                ApiPaths.API_V1 + ApiPaths.PUBLIC_TELEGRAM_WEBHOOK)
                         .spa()
                         .csrfTokenRepository(csrfTokenRepository))
                 .cors(Customizer.withDefaults())

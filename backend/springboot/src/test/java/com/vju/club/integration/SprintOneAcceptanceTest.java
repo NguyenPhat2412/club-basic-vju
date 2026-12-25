@@ -177,7 +177,7 @@ class SprintOneAcceptanceTest extends ApiIntegrationTest {
                     .filter(f -> !f.toString().replace('\\', '/').contains("/bootstrap/")).filter(f -> {
                 try {
                     String code = Files.readString(f);
-                    code = code.replace("ALREADY_CLUB_MEMBER", "");
+                    code = code.replace("ALREADY_CLUB_MEMBER", "").replace("CLUB_MEMBER_INVITATION", "");
                     return code.contains("PRESIDENT") || code.contains("DEPARTMENT_HEAD") || code.contains("CLUB_MEMBER");
                 } catch (IOException e) {
                     throw new RuntimeException(e);

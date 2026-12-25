@@ -86,6 +86,9 @@ public class GoogleDriveTokenProvider {
             return new CachedToken(token, Instant.now().plusSeconds(Math.max(1, expiresIn)));
         } catch (DocumentStorageException e) {
             throw e;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new DocumentStorageException("Interrupted while obtaining Google Drive access token", e);
         } catch (Exception e) {
             throw new DocumentStorageException("Could not obtain Google Drive access token", e);
         }

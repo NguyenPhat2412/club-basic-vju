@@ -25,9 +25,10 @@ class MailCenterEngineTest {
 
     @Test
     void catalogHasDistinctSystemAndClubScopes() {
-        assertThat(MailTemplateCatalog.all()).hasSize(14);
+        assertThat(MailTemplateCatalog.all()).hasSize(15);
         assertThat(MailTemplateCatalog.byScope(EmailTemplate.SCOPE_SYSTEM)).hasSize(5);
-        assertThat(MailTemplateCatalog.byScope(EmailTemplate.SCOPE_CLUB)).hasSize(9);
+        assertThat(MailTemplateCatalog.byScope(EmailTemplate.SCOPE_CLUB)).hasSize(10);
+        assertThat(MailTemplateCatalog.find(MailTemplateCatalog.CLUB_MEMBER_INVITATION)).isPresent();
         assertThat(MailTemplateCatalog.find(MailTemplateCatalog.AUTH_PASSWORD_RESET_OTP))
                 .get().extracting(MailTemplateCatalog.TemplateDefinition::sensitive).isEqualTo(true);
         assertThat(MailTemplateCatalog.find(MailTemplateCatalog.CLUB_INTERVIEW_INVITE))

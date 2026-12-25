@@ -111,4 +111,28 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
             + "WHERE e.activityType.id IN :activityTypeIds "
             + "GROUP BY e.activityType.id")
     List<Object[]> countByActivityTypeIds(@Param("activityTypeIds") Collection<UUID> activityTypeIds);
+
+    @EntityGraph(attributePaths = {"club", "department", "parentEvent", "coHosts", "activityType"})
+    @Query("SELECT e FROM Event e WHERE e.status = :status ORDER BY e.submittedForApprovalAt DESC, e.createdAt DESC")
+    Page<Event> findByStatusOrderByApprovalQueue(@Param("status") EventStatus status, Pageable pageable);
+
+    @EntityGraph(attributePaths = {"club", "department", "coHosts", "activityType"})
+    @Query("SELECT e FROM Event e WHERE e.club.status = com.vju.club.enums.ClubStatus.ACTIVE "
+            + "AND (:academicYear IS NULL OR e.academicYear = :academicYear) "
+            + "AND (:clubId IS NULL OR e.club.id = :clubId) "
+            + "AND (:clubIds IS NULL OR e.club.id IN :clubIds)")
+    List<Event> findAllForAnnualPlan(@Param("academicYear") String academicYear,
+                                     @Param("clubId") UUID clubId,
+                                     @Param("clubIds") Collection<UUID> clubIds);
+
+    @EntityGraph(attributePaths = {"club", "parentEvent"})
+    @Query("SELECT e FROM Event e WHERE e.club.status = com.vju.club.enums.ClubStatus.ACTIVE "
+            + "AND e.status <> com.vju.club.enums.EventStatus.CANCELLED "
+            + "AND e.startTime IS NOT NULL AND e.endTime IS NOT NULL "
+            + "AND e.startTime < :endTime AND e.endTime > :startTime "
+            + "AND (:excludeEventId IS NULL OR e.id <> :excludeEventId) "
+            + "ORDER BY e.startTime ASC, e.id ASC")
+    List<Event> findOverlappingActiveEvents(@Param("startTime") OffsetDateTime startTime,
+                                            @Param("endTime") OffsetDateTime endTime,
+                                            @Param("excludeEventId") UUID excludeEventId);
 }

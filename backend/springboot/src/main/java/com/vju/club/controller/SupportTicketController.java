@@ -4,6 +4,7 @@ import com.vju.club.common.ApiPaths;
 import com.vju.club.dto.SupportTicketDtos.AdminSupportTicketsPageResponse;
 import com.vju.club.dto.SupportTicketDtos.CreateSupportTicketRequest;
 import com.vju.club.dto.SupportTicketDtos.SupportTicketResponse;
+import com.vju.club.dto.SupportTicketDtos.SupportTicketScreenshotResponse;
 import com.vju.club.dto.SupportTicketDtos.UpdateSupportTicketRequest;
 import com.vju.club.dto.response.PageResponse;
 import com.vju.club.security.Actor;
@@ -13,7 +14,13 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,7 +31,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
 @RestController
@@ -40,6 +49,34 @@ public class SupportTicketController {
             @Valid @RequestBody CreateSupportTicketRequest request,
             @RequestHeader(value = "User-Agent", required = false) String userAgent) {
         return supportTicketService.createMyTicket(actor, request, userAgent);
+    }
+
+    @PostMapping(value = ApiPaths.SUPPORT_TICKET_SCREENSHOTS, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    public SupportTicketScreenshotResponse uploadScreenshot(
+            Actor actor,
+            @RequestParam("file") MultipartFile file) {
+        return supportTicketService.uploadScreenshot(actor, file);
+    }
+
+    @GetMapping(ApiPaths.SUPPORT_TICKET_SCREENSHOT)
+    public ResponseEntity<Resource> downloadScreenshot(
+            Actor actor,
+            @PathVariable UUID ticketId) {
+        SupportTicketService.StoredScreenshot screenshot = supportTicketService.openScreenshot(actor, ticketId);
+        ContentDisposition disposition = ContentDisposition.inline()
+                .filename(screenshot.fileName(), StandardCharsets.UTF_8)
+                .build();
+        ResponseEntity.BodyBuilder builder = ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(screenshot.contentType()))
+                .header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString())
+                .header(HttpHeaders.CACHE_CONTROL, "private, max-age=3600")
+                .header("X-Content-Type-Options", "nosniff")
+                .header("Content-Security-Policy", "default-src 'none'");
+        if (screenshot.stored().size() > 0) {
+            builder.contentLength(screenshot.stored().size());
+        }
+        return builder.body(new InputStreamResource(screenshot.stored().content()));
     }
 
     @GetMapping(ApiPaths.MY_SUPPORT_TICKETS)

@@ -58,7 +58,8 @@ class RoleApiTest extends ApiIntegrationTest {
         JsonNode roles = call(get("/api/v1/roles"), adminToken, null, 200);
         List<String> codes = new ArrayList<>();
         roles.forEach(r -> codes.add(r.path("code").asText()));
-        assertThat(codes).containsExactlyInAnyOrder("SYSTEM_ADMIN", "CLUB_PRESIDENT", "CLUB_VICE_PRESIDENT",
+        assertThat(codes).containsExactlyInAnyOrder("SYSTEM_ADMIN", "YOUTH_UNION_LEADER", "YOUTH_UNION_OFFICER",
+                "CLUB_PRESIDENT", "CLUB_VICE_PRESIDENT",
                 "DEPARTMENT_HEAD", "DEPARTMENT_DEPUTY", "CLUB_SECRETARY", "CLUB_TREASURER", "CLUB_COLLABORATOR",
                 "CLUB_MEMBER");
 
@@ -68,6 +69,25 @@ class RoleApiTest extends ApiIntegrationTest {
         assertThat(head.path("scope").asText()).isEqualTo("DEPARTMENT");
         assertThat(head.path("system").asBoolean()).isTrue();
         assertThat(head.path("permissionKeys").toString()).contains("department.update").doesNotContain("club.update");
+
+        // V79 strict separation: Youth Union-only permissions live exclusively on YOUTH_UNION_* and SYSTEM_ADMIN
+        JsonNode yuLeader = call(get("/api/v1/roles/" + role("YOUTH_UNION_LEADER")), adminToken, null, 200);
+        assertThat(yuLeader.path("permissionKeys").toString())
+                .contains("directive.create", "directive.manage", "directive.evaluate", "event.approve");
+        JsonNode yuOfficer = call(get("/api/v1/roles/" + role("YOUTH_UNION_OFFICER")), adminToken, null, 200);
+        assertThat(yuOfficer.path("permissionKeys").toString())
+                .contains("directive.view", "directive.create", "directive.evaluate")
+                .doesNotContain("directive.manage", "event.approve");
+        for (String clubRoleCode : List.of("CLUB_PRESIDENT", "CLUB_VICE_PRESIDENT", "CLUB_SECRETARY", "DEPARTMENT_HEAD", "DEPARTMENT_DEPUTY")) {
+            JsonNode clubRole = call(get("/api/v1/roles/" + role(clubRoleCode)), adminToken, null, 200);
+            assertThat(clubRole.path("permissionKeys").toString())
+                    .as("Club role %s must not carry Youth Union-only permissions", clubRoleCode)
+                    .doesNotContain("directive.create", "directive.manage", "directive.evaluate", "event.approve");
+        }
+        JsonNode president = call(get("/api/v1/roles/" + role("CLUB_PRESIDENT")), adminToken, null, 200);
+        assertThat(president.path("permissionKeys").toString())
+                .contains("directive.view", "directive.respond", "event.cohost");
+
         problem(get("/api/v1/roles/" + UUID.randomUUID()), adminToken, null, 404, "ROLE_NOT_FOUND");
     }
 
@@ -248,20 +268,21 @@ class RoleApiTest extends ApiIntegrationTest {
         assign(member, "CLUB_MEMBER", "CLUB", clubA, null);
 
         JsonNode effective = call(get("/api/v1/users/me/effective-permissions"), memberToken, null, 200);
-        assertThat(effective.size()).isEqualTo(6);
         List<String> rows = new ArrayList<>();
         effective.forEach(e -> rows.add(e.path("permissionKey").asText() + "|" + e.path("source").asText() + "|"
                 + e.path("roleCode").asText("")));
         assertThat(rows).containsExactlyInAnyOrder("user.view|DIRECT|", "club.view|ROLE|CLUB_MEMBER",
                 "club.facebook.view|ROLE|CLUB_MEMBER",
                 "department.view|ROLE|CLUB_MEMBER", "member.view|ROLE|CLUB_MEMBER",
-                "document.view|ROLE|CLUB_MEMBER");
+                "document.view|ROLE|CLUB_MEMBER", "finance.view|ROLE|CLUB_MEMBER",
+                "poll.view|ROLE|CLUB_MEMBER", "poll.vote|ROLE|CLUB_MEMBER");
+        assertThat(effective.size()).isEqualTo(9);
 
         db.update("UPDATE permissions SET active = false WHERE permission_key = 'member.view'");
-        assertThat(call(get("/api/v1/users/me/effective-permissions"), memberToken, null, 200).size()).isEqualTo(5);
+        assertThat(call(get("/api/v1/users/me/effective-permissions"), memberToken, null, 200).size()).isEqualTo(8);
 
         problem(get("/api/v1/users/" + admin + "/effective-permissions"), memberToken, null, 403, "PERMISSION_DENIED");
-        assertThat(call(get("/api/v1/users/" + member + "/effective-permissions"), adminToken, null, 200).size()).isEqualTo(5);
+        assertThat(call(get("/api/v1/users/" + member + "/effective-permissions"), adminToken, null, 200).size()).isEqualTo(8);
         problem(get("/api/v1/users/" + UUID.randomUUID() + "/effective-permissions"), adminToken, null, 404, "USER_NOT_FOUND");
     }
 

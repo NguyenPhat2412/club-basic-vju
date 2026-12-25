@@ -29,9 +29,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Pattern;
 
 @Service
@@ -53,14 +55,16 @@ public class AiTranslationServiceImpl implements AiTranslationService {
     private final HttpClient httpClient;
     private final ExecutorService backgroundExecutor;
 
+    private static final long ROUTER_COOLDOWN_MS = 5 * 60_000L;
     private final Map<String, Map<String, String>> memoryCatalog = new ConcurrentHashMap<>();
     private final Set<String> hydratedLocales = ConcurrentHashMap.newKeySet();
+    private final AtomicLong routerCooldownUntilMs = new AtomicLong(0L);
 
     public AiTranslationServiceImpl(I18nTranslationRepository repository, AiProperties aiProperties) {
         this.repository = repository;
         this.aiProperties = aiProperties;
         this.httpClient = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(8))
+                .connectTimeout(Duration.ofSeconds(4))
                 .build();
         this.backgroundExecutor = Executors.newSingleThreadExecutor(r -> {
             Thread t = new Thread(r, "9router-i18n-warmer");
@@ -143,7 +147,7 @@ public class AiTranslationServiceImpl implements AiTranslationService {
         Map<String, String> newlyTranslated = new LinkedHashMap<>();
         String modelLabel = !effectiveAi().model().isBlank() ? effectiveAi().model() : "9router";
 
-        if (is9RouterConfigured()) {
+        if (is9RouterConfigured() && System.currentTimeMillis() >= routerCooldownUntilMs.get()) {
             try {
                 List<String> aiOutputs = call9RouterBatch(locale, missing);
                 if (aiOutputs != null && aiOutputs.size() == missing.size()) {
@@ -156,17 +160,27 @@ public class AiTranslationServiceImpl implements AiTranslationService {
                     }
                 }
             } catch (Exception ex) {
-                log.warn("9router batch translation failed for locale {}, falling back: {}", locale, ex.getMessage());
+                routerCooldownUntilMs.set(System.currentTimeMillis() + ROUTER_COOLDOWN_MS);
+                log.warn("9router batch translation failed for locale {}, cooling down 5m and falling back: {}", locale, ex.getMessage());
             }
         }
 
-        // Fallback for any item not resolved by 9router
-        for (String src : missing) {
-            if (!newlyTranslated.containsKey(src)) {
-                String fallback = callFallbackGtx(locale, src);
-                if (fallback != null && !fallback.isBlank() && !fallback.equals(src)) {
+        // Parallel fallback for any item not resolved by 9router
+        List<String> unresolved = missing.stream().filter(src -> !newlyTranslated.containsKey(src)).toList();
+        if (!unresolved.isEmpty()) {
+            List<CompletableFuture<Map.Entry<String, String>>> futures = unresolved.stream()
+                    .map(src -> CompletableFuture.supplyAsync(() -> {
+                        String fb = callFallbackGtx(locale, src);
+                        return Map.entry(src, fb == null ? "" : fb);
+                    }))
+                    .toList();
+            for (CompletableFuture<Map.Entry<String, String>> fut : futures) {
+                Map.Entry<String, String> pair = fut.join();
+                String src = pair.getKey();
+                String fallback = pair.getValue();
+                if (!fallback.isBlank() && !fallback.equals(src)) {
                     newlyTranslated.put(src, fallback);
-                    if (providerUsed.equals("9router") && newlyTranslated.size() == 1) {
+                    if (providerUsed.equals("9router")) {
                         providerUsed = "gtx-fallback";
                         modelLabel = "gtx-fallback";
                     }
@@ -285,7 +299,7 @@ public class AiTranslationServiceImpl implements AiTranslationService {
         String endpoint = ai.baseUrl().replaceAll("/+$", "") + "/chat/completions";
         HttpRequest req = HttpRequest.newBuilder()
                 .uri(URI.create(endpoint))
-                .timeout(Duration.ofSeconds(30))
+                .timeout(Duration.ofSeconds(6))
                 .header("Content-Type", "application/json")
                 .header("Authorization", "Bearer " + ai.apiKey().strip())
                 .POST(HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(payload)))
@@ -354,6 +368,9 @@ public class AiTranslationServiceImpl implements AiTranslationService {
                 }
             }
             return sb.toString().strip();
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            return null;
         } catch (Exception ex) {
             return null;
         }

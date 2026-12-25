@@ -54,6 +54,15 @@ public class ClubFinanceTransaction extends TimestampedEntity {
     @Column(name = "receipt_url", length = 500)
     private String receiptUrl;
 
+    @Column(name = "receipt_storage_key", length = 512)
+    private String receiptStorageKey;
+
+    @Column(name = "receipt_file_name", length = 255)
+    private String receiptFileName;
+
+    @Column(name = "receipt_content_type", length = 100)
+    private String receiptContentType;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "recorded_by", nullable = false)
     private User recordedBy;
@@ -61,4 +70,7 @@ public class ClubFinanceTransaction extends TimestampedEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "approved_by")
     private User approvedBy;
+
+    @Column(name = "is_campaign_contribution", nullable = false)
+    private boolean campaignContribution;
 }

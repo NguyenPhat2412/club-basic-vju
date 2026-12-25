@@ -144,6 +144,7 @@ public class ChatMediaService {
         String storageKey = "chat/" + channel.getClub().getId() + "/" + channelId + "/" + attachmentId + "." + ext;
         Path tempFile = null;
         try {
+            // The JDK already creates it owner-only on POSIX; an explicit attribute makes Windows throw.
             tempFile = Files.createTempFile("chat-att-", "." + ext);
             byte[] head = new byte[32];
             int headLen = 0;

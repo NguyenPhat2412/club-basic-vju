@@ -12,6 +12,7 @@ import com.vju.club.entity.Club;
 import com.vju.club.enums.ClubStatus;
 import com.vju.club.repository.ClubRepository;
 import com.vju.club.dto.request.CreateClubApplicationRequest;
+import com.vju.club.dto.request.EvaluateInterviewRequest;
 import com.vju.club.dto.request.FormFieldDefinition;
 import com.vju.club.dto.request.ReviewClubApplicationRequest;
 import com.vju.club.dto.request.ScheduleInterviewRequest;
@@ -71,8 +72,10 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -308,7 +311,8 @@ public class ClubApplicationServiceImpl implements ClubApplicationService {
         if (form != null) {
             application.setForm(form);
             if (!createdByManager) {
-                validateRequiredCustomFields(form, request.customAnswers());
+                validateRequiredCustomFields(form, request.customAnswers(),
+                        request.preferredDepartmentId(), request.secondaryDepartmentId());
             }
         }
         applyDetailedFields(
@@ -411,7 +415,13 @@ public class ClubApplicationServiceImpl implements ClubApplicationService {
             application.setMessage(request.message().trim());
         }
         if (application.getForm() != null && request.customAnswers() != null) {
-            validateRequiredCustomFields(application.getForm(), request.customAnswers());
+            UUID prefId = request.preferredDepartmentId() != null
+                    ? request.preferredDepartmentId()
+                    : (application.getPreferredDepartment() != null ? application.getPreferredDepartment().getId() : null);
+            UUID secId = request.secondaryDepartmentId() != null
+                    ? request.secondaryDepartmentId()
+                    : (application.getSecondaryDepartment() != null ? application.getSecondaryDepartment().getId() : null);
+            validateRequiredCustomFields(application.getForm(), request.customAnswers(), prefId, secId);
         }
         applyDetailedFields(
                 application,
@@ -799,6 +809,11 @@ public class ClubApplicationServiceImpl implements ClubApplicationService {
         application.setInterviewNote(normalizedNote);
         if (timeChanged || locationChanged) {
             application.setInterviewReminderSentAt(null);
+            application.setInterviewRsvpStatus(com.vju.club.enums.InterviewRsvpStatus.PENDING);
+            application.setInterviewRsvpNote(null);
+            application.setInterviewRsvpAt(null);
+        } else if (application.getInterviewRsvpStatus() == null) {
+            application.setInterviewRsvpStatus(com.vju.club.enums.InterviewRsvpStatus.PENDING);
         }
 
         ClubApplication saved = applicationRepository.saveAndFlush(application);
@@ -830,6 +845,110 @@ public class ClubApplicationServiceImpl implements ClubApplicationService {
             );
         }
         return clubApplicationMapper.toResponse(saved, null, filesForApplication(saved.getId()));
+    }
+
+    @Override
+    @Transactional
+    public com.vju.club.dto.response.BatchScheduleInterviewResponse batchScheduleInterviews(
+            Actor actor,
+            UUID clubId,
+            com.vju.club.dto.request.BatchScheduleInterviewRequest request) {
+        requireAnyPermission(actor, clubId, "application.review");
+        int interval = request.intervalMinutes() == null ? 0 : request.intervalMinutes();
+        List<ClubApplicationResponse> scheduled = new java.util.ArrayList<>();
+        List<com.vju.club.dto.response.BatchScheduleInterviewResponse.SkippedInterviewItem> skipped = new java.util.ArrayList<>();
+        Set<UUID> seen = new java.util.LinkedHashSet<>();
+        int slotIndex = 0;
+
+        for (UUID appId : request.applicationIds()) {
+            if (appId == null || !seen.add(appId)) {
+                continue;
+            }
+            java.util.Optional<ClubApplication> opt = applicationRepository.findForReview(appId, clubId);
+            if (opt.isEmpty()) {
+                skipped.add(new com.vju.club.dto.response.BatchScheduleInterviewResponse.SkippedInterviewItem(
+                        appId, "NOT_FOUND"));
+                continue;
+            }
+            ClubApplication app = opt.get();
+            if (app.getStatus() == ClubApplicationStatus.REJECTED || app.getStatus() == ClubApplicationStatus.CANCELLED) {
+                skipped.add(new com.vju.club.dto.response.BatchScheduleInterviewResponse.SkippedInterviewItem(
+                        appId, "STATUS_" + app.getStatus().name()));
+                continue;
+            }
+            OffsetDateTime slotAt = request.firstInterviewAt().plusMinutes((long) slotIndex * interval);
+            slotIndex++;
+            ScheduleInterviewRequest single = new ScheduleInterviewRequest(
+                    slotAt, request.interviewLocation(), request.interviewNote());
+            scheduled.add(scheduleInterview(actor, clubId, appId, single));
+        }
+        return new com.vju.club.dto.response.BatchScheduleInterviewResponse(scheduled, skipped);
+    }
+
+    @Override
+    @Transactional
+    public ClubApplicationResponse respondInterviewRsvp(
+            Actor actor,
+            UUID applicationId,
+            com.vju.club.dto.request.RespondInterviewRsvpRequest request) {
+        ClubApplication application = applicationRepository.findByIdAndApplicant_Id(applicationId, actor.id())
+                .orElseThrow(() -> notFound("CLUB_APPLICATION_NOT_FOUND", "Club application not found"));
+        ensureInterviewAllowedStatus(application);
+        if (application.getInterviewAt() == null) {
+            throw conflict("INTERVIEW_NOT_SCHEDULED", "Interview schedule has not been set for this application");
+        }
+        com.vju.club.enums.InterviewRsvpStatus nextRsvp;
+        try {
+            nextRsvp = com.vju.club.enums.InterviewRsvpStatus.valueOf(
+                    request.rsvpStatus().trim().toUpperCase(Locale.ROOT));
+        } catch (Exception ex) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_INTERVIEW_RSVP",
+                    "rsvpStatus must be CONFIRMED or RESCHEDULE_REQUESTED");
+        }
+        if (nextRsvp == com.vju.club.enums.InterviewRsvpStatus.PENDING) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_INTERVIEW_RSVP",
+                    "rsvpStatus must be CONFIRMED or RESCHEDULE_REQUESTED");
+        }
+        String note = blankToNull(request.note());
+        if (nextRsvp == com.vju.club.enums.InterviewRsvpStatus.RESCHEDULE_REQUESTED && note == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "RESCHEDULE_NOTE_REQUIRED",
+                    "Vui lòng ghi rõ lý do hoặc khung giờ mong muốn khi xin đổi lịch phỏng vấn.");
+        }
+
+        Map<String, Object> before = interviewAuditValues(application);
+        application.setInterviewRsvpStatus(nextRsvp);
+        application.setInterviewRsvpNote(note);
+        application.setInterviewRsvpAt(now());
+        ClubApplication saved = applicationRepository.saveAndFlush(application);
+
+        auditService.record(actor.id(), AuditAction.CLUB_APPLICATION_UPDATED, saved.getId(), saved.getClub().getId(),
+                before, Map.of("interviewRsvpStatus", nextRsvp.name(), "interviewRsvpNote", note == null ? "" : note));
+
+        if (notificationService != null && userRoleRepository != null) {
+            UUID clubId = saved.getClub().getId();
+            Set<UUID> leaderIds = new java.util.LinkedHashSet<>();
+            for (var ur : userRoleRepository.findActiveLeadershipInClub(clubId)) {
+                if (ur.getDepartment() == null
+                        || (saved.getPreferredDepartment() != null && ur.getDepartment().getId().equals(saved.getPreferredDepartment().getId()))
+                        || (saved.getSecondaryDepartment() != null && ur.getDepartment().getId().equals(saved.getSecondaryDepartment().getId()))) {
+                    leaderIds.add(ur.getUser().getId());
+                }
+            }
+            leaderIds.remove(actor.id());
+            String applicantName = saved.getApplicant().getFullName();
+            String formattedTime = formatInterviewTime(saved.getInterviewAt());
+            String title = nextRsvp == com.vju.club.enums.InterviewRsvpStatus.CONFIRMED
+                    ? "Ứng viên xác nhận lịch phỏng vấn - " + saved.getClub().getName()
+                    : "Ứng viên xin đổi lịch phỏng vấn - " + saved.getClub().getName();
+            String msg = nextRsvp == com.vju.club.enums.InterviewRsvpStatus.CONFIRMED
+                    ? applicantName + " đã xác nhận tham gia phỏng vấn lúc " + formattedTime + "."
+                    : applicantName + " xin đổi lịch phỏng vấn (" + formattedTime + "). Ghi chú: " + note;
+            String eventKey = "app-interview-rsvp:" + saved.getId() + ":" + nextRsvp.name() + ":" + now().toEpochSecond();
+            for (UUID leaderId : leaderIds) {
+                notificationService.create(leaderId, title, msg, "CLUB_APPLICATION_REVIEW", clubId, eventKey);
+            }
+        }
+        return clubApplicationMapper.toApplicantResponse(saved, null, filesForApplication(saved.getId()));
     }
 
     @Override
@@ -878,6 +997,32 @@ public class ClubApplicationServiceImpl implements ClubApplicationService {
                     eventKey
             );
         }
+        return clubApplicationMapper.toResponse(saved, null, filesForApplication(saved.getId()));
+    }
+
+    @Override
+    @Transactional
+    public ClubApplicationResponse evaluateInterview(
+            Actor actor,
+            UUID clubId,
+            UUID applicationId,
+            EvaluateInterviewRequest request) {
+        requireAnyPermission(actor, clubId, "application.review");
+        ClubApplication application = applicationRepository.findForReview(applicationId, clubId)
+                .orElseThrow(() -> notFound("CLUB_APPLICATION_NOT_FOUND", "Club application not found"));
+        ensureInterviewAllowedStatus(application);
+
+        Map<String, Object> before = interviewEvaluationAuditValues(application);
+        application.setInterviewScoreMotivation(request.scoreMotivation().shortValue());
+        application.setInterviewScoreSkills(request.scoreSkills().shortValue());
+        application.setInterviewScoreFit(request.scoreFit().shortValue());
+        application.setInterviewEvaluationNote(blankToNull(request.evaluationNote()));
+        application.setInterviewEvaluatedAt(now());
+        application.setInterviewEvaluatedBy(actor.id());
+
+        ClubApplication saved = applicationRepository.saveAndFlush(application);
+        auditService.record(actor.id(), AuditAction.CLUB_APPLICATION_UPDATED, saved.getId(), clubId,
+                before, interviewEvaluationAuditValues(saved));
         return clubApplicationMapper.toResponse(saved, null, filesForApplication(saved.getId()));
     }
 
@@ -1024,10 +1169,24 @@ public class ClubApplicationServiceImpl implements ClubApplicationService {
         return form;
     }
 
-    private void validateRequiredCustomFields(ClubApplicationForm form, Map<String, Object> customAnswers) {
+    private void validateRequiredCustomFields(ClubApplicationForm form, Map<String, Object> customAnswers,
+                                              UUID preferredDepartmentId, UUID secondaryDepartmentId) {
         List<FormFieldDefinition> fields = parseFields(form.getFieldsConfig());
         Map<String, Object> answers = customAnswers != null ? customAnswers : Collections.emptyMap();
+        Set<String> selectedDeptIds = new HashSet<>();
+        if (preferredDepartmentId != null) selectedDeptIds.add(preferredDepartmentId.toString());
+        if (secondaryDepartmentId != null) selectedDeptIds.add(secondaryDepartmentId.toString());
+        Object rawSelected = answers.get("selectedDepartmentIds");
+        if (rawSelected instanceof Collection<?> col) {
+            for (Object item : col) {
+                if (item != null && !item.toString().isBlank()) selectedDeptIds.add(item.toString().trim());
+            }
+        }
         for (FormFieldDefinition field : fields) {
+            if (field.departmentId() != null && !field.departmentId().isBlank()
+                    && !selectedDeptIds.contains(field.departmentId().trim())) {
+                continue;
+            }
             if (field.required() && field.key() != null && !field.key().isBlank()) {
                 Object val = answers.get(field.key());
                 if (val == null || val.toString().isBlank()) {
@@ -1396,6 +1555,29 @@ public class ClubApplicationServiceImpl implements ClubApplicationService {
         if (application.getInterviewNote() != null) values.put("interviewNote", application.getInterviewNote());
         if (application.getInterviewReminderSentAt() != null) {
             values.put("interviewReminderSentAt", application.getInterviewReminderSentAt());
+        }
+        return values;
+    }
+
+    private static Map<String, Object> interviewEvaluationAuditValues(ClubApplication application) {
+        Map<String, Object> values = new LinkedHashMap<>();
+        values.put("status", application.getStatus());
+        values.put("applicantId", application.getApplicant().getId());
+        values.put("clubId", application.getClub().getId());
+        if (application.getInterviewScoreMotivation() != null) {
+            values.put("interviewScoreMotivation", application.getInterviewScoreMotivation());
+        }
+        if (application.getInterviewScoreSkills() != null) {
+            values.put("interviewScoreSkills", application.getInterviewScoreSkills());
+        }
+        if (application.getInterviewScoreFit() != null) {
+            values.put("interviewScoreFit", application.getInterviewScoreFit());
+        }
+        if (application.getInterviewEvaluationNote() != null) {
+            values.put("interviewEvaluationNote", application.getInterviewEvaluationNote());
+        }
+        if (application.getInterviewEvaluatedAt() != null) {
+            values.put("interviewEvaluatedAt", application.getInterviewEvaluatedAt());
         }
         return values;
     }

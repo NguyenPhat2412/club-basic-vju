@@ -8,6 +8,7 @@ import com.vju.club.repository.AuditLogRepository;
 import com.vju.club.security.RequestMetadataExtractor;
 import com.vju.club.service.AuditService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.LinkedHashMap;
@@ -22,12 +23,18 @@ public class AuditServiceImpl implements AuditService {
 
     private final AuditLogRepository auditLogRepository;
 
+    @Autowired(required = false)
+    private TelegramAuditLogBatcher telegramAuditLogBatcher;
+
     @Override
     public void record(UUID actorUserId, AuditAction action, UUID resourceId, UUID clubId,
                        Map<String, ?> before, Map<String, ?> after) {
         RequestMetadataExtractor.Metadata metadata = RequestMetadataExtractor.extractCurrent();
         auditLogRepository.save(new AuditLog(actorUserId, action.name(), action.resourceType().name(), resourceId,
                 clubId, toJson(before), toJson(after), metadata.ipAddress(), metadata.userAgent()));
+        if (telegramAuditLogBatcher != null) {
+            telegramAuditLogBatcher.enqueue(actorUserId, action, metadata.ipAddress());
+        }
     }
 
     @Override

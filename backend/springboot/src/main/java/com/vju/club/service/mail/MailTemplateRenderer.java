@@ -91,14 +91,29 @@ public final class MailTemplateRenderer {
                         </table>
                         """.formatted(accent.softBg(), accent.border(), ctxHtml, accent.primary(), escapeHtml(otp));
             }
-            case INTERVIEW -> buildKeyValueCardHtml(
-                    "Thông tin lịch phỏng vấn",
-                    new String[][]{
-                            {"Thời gian", vars.get("interviewTime")},
-                            {"Địa điểm / Link", vars.get("interviewLocation")},
-                            {"Lưu ý", vars.get("interviewNote")}
-                    },
-                    accent);
+            case INTERVIEW -> {
+                String card = buildKeyValueCardHtml(
+                        "Thông tin lịch phỏng vấn",
+                        new String[][]{
+                                {"Thời gian", vars.get("interviewTime")},
+                                {"Địa điểm / Link", vars.get("interviewLocation")},
+                                {"Lưu ý", vars.get("interviewNote")}
+                        },
+                        accent);
+                String calUrl = sanitizeHttpUrl(vars.get("calendarUrl"));
+                if (calUrl == null) yield card;
+                yield card + """
+                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 14px 0;">
+                          <tr>
+                            <td>
+                              <a href="%s" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:8px 14px;font-size:12px;font-weight:700;color:%s;background-color:%s;border:1px solid %s;border-radius:8px;text-decoration:none;">
+                                + Thêm vào Google Calendar
+                              </a>
+                            </td>
+                          </tr>
+                        </table>
+                        """.formatted(escapeHtml(calUrl), accent.primary(), accent.softBg(), accent.border());
+            }
             case EVENT -> buildKeyValueCardHtml(
                     "Chi tiết sự kiện",
                     new String[][]{
@@ -185,7 +200,8 @@ public final class MailTemplateRenderer {
             case INTERVIEW -> joinNonBlankLines(
                     prefixIfPresent("Thoi gian: ", vars.get("interviewTime")),
                     prefixIfPresent("Dia diem / Link: ", vars.get("interviewLocation")),
-                    prefixIfPresent("Luu y: ", vars.get("interviewNote")));
+                    prefixIfPresent("Luu y: ", vars.get("interviewNote")),
+                    prefixIfPresent("Google Calendar: ", sanitizeHttpUrl(vars.get("calendarUrl"))));
             case EVENT -> joinNonBlankLines(
                     prefixIfPresent("Su kien: ", vars.get("eventTitle")),
                     prefixIfPresent("Thoi gian: ", vars.get("eventTime")),

@@ -7,12 +7,36 @@ import org.springframework.http.HttpStatus;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Arrays;
+import java.util.Objects;
 
 /** Reads an uploaded image and trusts only its magic bytes (PNG, JPEG, GIF, WEBP), never the client's name or type. */
 public final class ImageUploads {
     private ImageUploads() { }
 
-    public record ValidatedImage(byte[] bytes, String contentType, String extension) { }
+    public record ValidatedImage(byte[] bytes, String contentType, String extension) {
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) return true;
+            if (!(o instanceof ValidatedImage other)) return false;
+            return Arrays.equals(bytes, other.bytes)
+                    && Objects.equals(contentType, other.contentType)
+                    && Objects.equals(extension, other.extension);
+        }
+
+        @Override
+        public int hashCode() {
+            int result = Objects.hash(contentType, extension);
+            result = 31 * result + Arrays.hashCode(bytes);
+            return result;
+        }
+
+        @Override
+        public String toString() {
+            return "ValidatedImage[bytes=" + (bytes == null ? 0 : bytes.length)
+                    + "B, contentType=" + contentType + ", extension=" + extension + "]";
+        }
+    }
 
     public static ValidatedImage read(UploadedFile file, long maxBytes) {
         if (file == null || file.originalName() == null || file.originalName().isBlank() || file.content() == null) {

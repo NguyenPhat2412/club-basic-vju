@@ -71,6 +71,7 @@ class EventAttendanceLockAndFeedbackApiTest extends ApiIntegrationTest {
         problem(post("/api/v1/events/" + eventId + "/attendances/lock"), student1Token, Map.of(), 403, "PERMISSION_DENIED");
 
         // Admin without 2FA enabled locks cleanly without OTP
+        markEventStarted(eventId);
         JsonNode locked = call(post("/api/v1/events/" + eventId + "/attendances/lock"), adminToken, Map.of(), 200);
         assertThat(locked.path("attendanceLockedAt").asText()).isNotBlank();
         assertThat(locked.path("attendanceLockedBy").asText()).isEqualTo(admin.toString());
@@ -120,6 +121,7 @@ class EventAttendanceLockAndFeedbackApiTest extends ApiIntegrationTest {
                 "status", "OPEN_REGISTRATION"
         ), 201);
         UUID event2Id = id(event2);
+        markEventStarted(event2Id);
         db.update("UPDATE users SET two_factor_enabled = TRUE WHERE id = ?", admin);
 
         problem(post("/api/v1/events/" + event2Id + "/attendances/lock"), adminToken, Map.of(), 403, "TWO_FACTOR_REQUIRED");
@@ -380,6 +382,7 @@ class EventAttendanceLockAndFeedbackApiTest extends ApiIntegrationTest {
         ), 200);
         call(post("/api/v1/events/" + eventId + "/feedbacks"), feedbackToken,
                 Map.of("rating", 5, "comment", "Tuyệt vời"), 201);
+        markEventStarted(eventId);
         call(post("/api/v1/events/" + eventId + "/attendances/lock"), lockerToken, Map.of(), 200);
 
         // Directly verify UserAccountPurgeSupport detects isolated attendance_locked_by and event_feedbacks references

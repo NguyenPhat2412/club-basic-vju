@@ -286,6 +286,13 @@ entries:
   status: IMPLEMENTED
   authRequired: true
   permission: member.add
+- method: POST
+  path: /api/v1/clubs/{clubId}/memberships/import
+  module: membership
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: member.add
 - method: PATCH
   path: /api/v1/memberships/{membershipId}
   module: membership
@@ -491,6 +498,34 @@ entries:
   permission: setting.update
 - method: PUT
   path: /api/v1/system-settings/telegram-test
+  module: setting
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: setting.update
+- method: POST
+  path: /api/v1/public/telegram/webhook
+  module: setting
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: false
+  permission: PUBLIC
+- method: GET
+  path: /api/v1/system-settings/telegram/webhook
+  module: setting
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: setting.view
+- method: PUT
+  path: /api/v1/system-settings/telegram/webhook
+  module: setting
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: setting.update
+- method: DELETE
+  path: /api/v1/system-settings/telegram/webhook
   module: setting
   backend: backend/springboot
   status: IMPLEMENTED
@@ -867,6 +902,13 @@ entries:
   status: IMPLEMENTED
   authRequired: true
   permission: null
+- method: GET
+  path: /api/v1/events/conflicts
+  module: event
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: event.create | event.update
 - method: GET
   path: /api/v1/events/discover
   module: event
@@ -1496,7 +1538,7 @@ entries:
   backend: backend/springboot
   status: IMPLEMENTED
   authRequired: true
-  permission: certificate.view | certificate.issue | certificate.template | certificate.revoke | event.view
+  permission: certificate.view | certificate.issue | certificate.template | certificate.revoke
 - method: POST
   path: /api/v1/events/{eventId}/certificates/remind
   module: event
@@ -1545,7 +1587,7 @@ entries:
   backend: backend/springboot
   status: IMPLEMENTED
   authRequired: true
-  permission: certificate.view | certificate.issue | certificate.template | certificate.revoke | event.view | club.view
+  permission: certificate.view | certificate.issue | certificate.template | certificate.revoke
 - method: GET
   path: /api/v1/public/certificates/verify/{certificateCode}
   module: event
@@ -1639,6 +1681,20 @@ entries:
   permission: null
 - method: POST
   path: /api/v1/support/tickets
+  module: support
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: null
+- method: POST
+  path: /api/v1/support/tickets/screenshots
+  module: support
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: null
+- method: GET
+  path: /api/v1/support/tickets/{ticketId}/screenshot
   module: support
   backend: backend/springboot
   status: IMPLEMENTED
@@ -1784,3 +1840,374 @@ entries:
   status: IMPLEMENTED
   authRequired: true
   permission: club.email.manage
+- method: GET
+  path: /api/v1/clubs/{clubId}/polls
+  module: poll
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: poll.view
+- method: POST
+  path: /api/v1/clubs/{clubId}/polls
+  module: poll
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: poll.create
+- method: DELETE
+  path: /api/v1/clubs/{clubId}/polls/{pollId}
+  module: poll
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: poll.create
+- method: POST
+  path: /api/v1/clubs/{clubId}/polls/{pollId}/vote
+  module: poll
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: poll.vote
+- method: PATCH
+  path: /api/v1/clubs/{clubId}/polls/{pollId}/status
+  module: poll
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: poll.create
+- method: GET
+  path: /api/v1/clubs/{clubId}/finance
+  module: finance
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: finance.view
+- method: POST
+  path: /api/v1/clubs/{clubId}/finance
+  module: finance
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: finance.manage
+- method: POST
+  path: /api/v1/clubs/{clubId}/finance/receipts
+  module: finance
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: finance.manage
+- method: GET
+  path: /api/v1/clubs/{clubId}/finance/{txId}/receipt
+  module: finance
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: finance.view
+- method: DELETE
+  path: /api/v1/clubs/{clubId}/finance/{txId}
+  module: finance
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: finance.manage
+- method: PATCH
+  path: /api/v1/clubs/{clubId}/finance/{txId}/status
+  module: finance
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: finance.manage
+- method: POST
+  path: /api/v1/clubs/{clubId}/events/{eventId}/submit-approval
+  module: event
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: event.update | event.create
+- method: POST
+  path: /api/v1/clubs/{clubId}/events/{eventId}/open-registration
+  module: event
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: event.update
+- method: GET
+  path: /api/v1/events/annual-plan
+  module: event
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: event.view | event.create | event.update
+- method: POST
+  path: /api/v1/events/annual-plan/import
+  module: event
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: event.create
+- method: GET
+  path: /api/v1/events/approval-queue
+  module: event
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: event.update | event.create | club.update
+- method: POST
+  path: /api/v1/events/{eventId}/approve
+  module: event
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: event.update | event.create | club.update
+- method: POST
+  path: /api/v1/events/{eventId}/request-revision
+  module: event
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: event.update | event.create | club.update
+- method: POST
+  path: /api/v1/events/{eventId}/attendances/import
+  module: event
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: event.attendance | event.attendance_edit
+- method: POST
+  path: /api/v1/directives
+  module: directive
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: directive.create
+- method: GET
+  path: /api/v1/directives
+  module: directive
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: directive.view
+- method: GET
+  path: /api/v1/directives/{directiveId}
+  module: directive
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: directive.view
+- method: PUT
+  path: /api/v1/directives/{directiveId}
+  module: directive
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: directive.manage
+- method: POST
+  path: /api/v1/directives/{directiveId}/issue
+  module: directive
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: directive.manage
+- method: POST
+  path: /api/v1/directives/{directiveId}/cancel
+  module: directive
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: directive.manage
+- method: POST
+  path: /api/v1/directives/{directiveId}/remind
+  module: directive
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: directive.manage
+- method: POST
+  path: /api/v1/directives/{directiveId}/assignments/{clubId}/respond
+  module: directive
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: directive.respond
+- method: POST
+  path: /api/v1/directives/{directiveId}/assignments/{clubId}/submit-report
+  module: directive
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: directive.respond
+- method: POST
+  path: /api/v1/directives/{directiveId}/assignments/{clubId}/evaluate
+  module: directive
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: directive.evaluate
+- method: GET
+  path: /api/v1/reports/directives-summary
+  module: directive
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: directive.view
+- method: GET
+  path: /api/v1/events/{eventId}/co-hosts
+  module: event
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: event.view | event.cohost
+- method: GET
+  path: /api/v1/clubs/{clubId}/co-host-invitations
+  module: event
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: event.view | event.cohost
+- method: POST
+  path: /api/v1/clubs/{clubId}/events/{eventId}/co-hosts
+  module: event
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: event.cohost | event.update
+- method: POST
+  path: /api/v1/events/{eventId}/co-hosts/{coHostClubId}/respond
+  module: event
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: event.cohost | event.update
+- method: GET
+  path: /api/v1/events/{parentEventId}/campaign-summary
+  module: event
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: event.view
+- method: GET
+  path: /api/v1/clubs/{clubId}/invitations
+  module: membership
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: member.add
+- method: POST
+  path: /api/v1/clubs/{clubId}/invitations
+  module: membership
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: member.add
+- method: POST
+  path: /api/v1/clubs/{clubId}/invitations/{invitationId}/resend
+  module: membership
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: member.add
+- method: DELETE
+  path: /api/v1/clubs/{clubId}/invitations/{invitationId}
+  module: membership
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: member.add
+- method: GET
+  path: /api/v1/invitations/{token}
+  module: membership
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: false
+  permission: null
+- method: POST
+  path: /api/v1/invitations/{token}/accept
+  module: membership
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: null
+- method: POST
+  path: /api/v1/clubs/{clubId}/applications/interviews/batch
+  module: application
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: application.review
+- method: PATCH
+  path: /api/v1/users/me/applications/{applicationId}/interview-rsvp
+  module: application
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: null
+- method: GET
+  path: /api/v1/clubs/{clubId}/dues-cycles
+  module: finance
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: finance.view
+- method: POST
+  path: /api/v1/clubs/{clubId}/dues-cycles
+  module: finance
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: finance.manage
+- method: GET
+  path: /api/v1/clubs/{clubId}/dues-cycles/{cycleId}/payments
+  module: finance
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: finance.view
+- method: POST
+  path: /api/v1/clubs/{clubId}/dues-cycles/{cycleId}/payments/{paymentId}/mark-paid
+  module: finance
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: finance.manage
+- method: POST
+  path: /api/v1/clubs/{clubId}/dues-cycles/{cycleId}/remind-unpaid
+  module: finance
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: finance.manage
+- method: PATCH
+  path: /api/v1/clubs/{clubId}/applications/{applicationId}/interview/evaluate
+  module: application
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: application.review
+- method: GET
+  path: /api/v1/union-members
+  module: union-member
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: report.training_points.view
+- method: POST
+  path: /api/v1/union-members/import
+  module: union-member
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: member.update
+- method: DELETE
+  path: /api/v1/union-members/{unionMemberId}
+  module: union-member
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: member.update
+- method: GET
+  path: /api/v1/users/me/union-member
+  module: union-member
+  backend: backend/springboot
+  status: IMPLEMENTED
+  authRequired: true
+  permission: null

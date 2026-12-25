@@ -16,7 +16,8 @@ public record CreateTaskRequest(
         TaskPriority priority,
         @NotNull OffsetDateTime deadline,
         @NotNull UUID assigneeId,
-        UUID parentTaskId
+        UUID parentTaskId,
+        UUID assignedClubId
 ) {
     public CreateTaskRequest(
             UUID departmentId,
@@ -26,6 +27,18 @@ public record CreateTaskRequest(
             TaskPriority priority,
             OffsetDateTime deadline,
             UUID assigneeId) {
-        this(departmentId, eventId, title, description, priority, deadline, assigneeId, null);
+        this(departmentId, eventId, title, description, priority, deadline, assigneeId, null, null);
+    }
+
+    public CreateTaskRequest(
+            UUID departmentId,
+            UUID eventId,
+            String title,
+            String description,
+            TaskPriority priority,
+            OffsetDateTime deadline,
+            UUID assigneeId,
+            UUID parentTaskId) {
+        this(departmentId, eventId, title, description, priority, deadline, assigneeId, parentTaskId, null);
     }
 }

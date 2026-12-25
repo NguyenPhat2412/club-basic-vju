@@ -49,7 +49,7 @@ public class PostgresApiTest {
     @BeforeEach
     void setup() {
         mvc = TestSessions.mockMvc(context);
-        db.execute("TRUNCATE users, clubs, spring_session CASCADE");
+        db.execute("TRUNCATE users, clubs, spring_session, audit_logs, permission_audit_logs CASCADE");
         db.update("UPDATE permissions SET active=true");
         admin = user("admin@test.local"); member = user("member@test.local");
         for (UUID permission : db.queryForList("SELECT id FROM permissions", UUID.class)) {

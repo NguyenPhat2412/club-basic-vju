@@ -126,11 +126,12 @@ class DatabaseConstraintsTest extends ApiIntegrationTest {
     }
 
     @Test
-    void clubWithAuditHistoryCannotBeDeleted() throws Exception {
+    void clubDeletionKeepsItsAuditHistory() throws Exception {
+        // V65 dropped the audit FKs on purpose: a club can be deleted while its audit trail survives.
         UUID lonely = club("LONELY");
         call(post("/api/v1/users/" + member + "/permissions"), adminToken, assignment("club.view", "CLUB", lonely, null), 201);
         call(delete("/api/v1/users/" + member + "/permissions/" + permission("club.view")), adminToken, null, 204);
-        rejects("permission_audit_logs_club_id_fkey", "DELETE FROM clubs WHERE id = ?", lonely);
+        db.update("DELETE FROM clubs WHERE id = ?", lonely);
         assertThat(count("SELECT count(*) FROM permission_audit_logs WHERE club_id = ?", lonely)).isEqualTo(2);
     }
 

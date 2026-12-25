@@ -9,8 +9,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /**
  * Resolves live integration configuration (Facebook OAuth, AI Gateway, Google Sign-In)
@@ -105,13 +107,44 @@ public class RuntimeIntegrationConfig {
             boolean alertOnSettingsChange,
             boolean alertOnServerError,
             boolean alertOnBroadcast,
+            boolean alertOnAuditLog,
+            boolean alertOnSupportTicket,
+            boolean alertOnEventApproval,
+            boolean alertOnServiceHealth,
+            boolean botInteractiveEnabled,
+            String webhookSecret,
+            Set<Long> adminUserIds,
+            String envLabel,
             int cooldownSeconds) {
+        public EffectiveTelegram(
+                boolean enabled,
+                String botToken,
+                String chatId,
+                String threadId,
+                String apiBaseUrl,
+                boolean alertOnFailedLogin,
+                int failedLoginThreshold,
+                boolean alertOnRateLimit,
+                boolean alertOnAdminLogin,
+                boolean alertOnSettingsChange,
+                boolean alertOnServerError,
+                boolean alertOnBroadcast,
+                int cooldownSeconds) {
+            this(enabled, botToken, chatId, threadId, apiBaseUrl, alertOnFailedLogin, failedLoginThreshold,
+                    alertOnRateLimit, alertOnAdminLogin, alertOnSettingsChange, alertOnServerError,
+                    alertOnBroadcast, true, true, true, true, false, "", Set.of(), "VJU", cooldownSeconds);
+        }
+
         public boolean isConfigured() {
             return hasText(botToken) && hasText(chatId);
         }
 
         public boolean isActive() {
             return enabled && isConfigured();
+        }
+
+        public boolean isInteractiveActive() {
+            return botInteractiveEnabled && isConfigured() && hasText(webhookSecret);
         }
     }
 
@@ -136,6 +169,16 @@ public class RuntimeIntegrationConfig {
         boolean alertOnSettingsChange = s == null || s.isTelegramAlertOnSettingsChange();
         boolean alertOnServerError = s == null || s.isTelegramAlertOnServerError();
         boolean alertOnBroadcast = s == null || s.isTelegramAlertOnBroadcast();
+        boolean alertOnAuditLog = s == null || s.isTelegramAlertOnAuditLog();
+        boolean alertOnSupportTicket = s == null || s.isTelegramAlertOnSupportTicket();
+        boolean alertOnEventApproval = s == null || s.isTelegramAlertOnEventApproval();
+        boolean alertOnServiceHealth = s == null || s.isTelegramAlertOnServiceHealth();
+        boolean botInteractiveEnabled = s != null && s.isTelegramBotInteractiveEnabled();
+        String webhookSecret = decryptOrNull(s == null ? null : s.getTelegramWebhookSecret());
+        Set<Long> adminUserIds = parseNumericIds(s == null ? null : s.getTelegramAdminUserIds());
+        String frontendBase = firstText(s == null ? null : s.getFrontendBaseUrl(),
+                facebookProperties == null ? null : facebookProperties.getFrontendBaseUrl(), "");
+        String envLabel = resolveEnvLabel(frontendBase);
         int cooldownSeconds = s == null ? 180 : Math.max(10, s.getTelegramCooldownSeconds());
         return new EffectiveTelegram(
                 enabled,
@@ -150,7 +193,37 @@ public class RuntimeIntegrationConfig {
                 alertOnSettingsChange,
                 alertOnServerError,
                 alertOnBroadcast,
+                alertOnAuditLog,
+                alertOnSupportTicket,
+                alertOnEventApproval,
+                alertOnServiceHealth,
+                botInteractiveEnabled,
+                webhookSecret == null ? "" : webhookSecret,
+                adminUserIds,
+                envLabel,
                 cooldownSeconds);
+    }
+
+    private static Set<Long> parseNumericIds(String raw) {
+        if (!hasText(raw)) return Set.of();
+        Set<Long> ids = new LinkedHashSet<>();
+        for (String part : raw.split("[,;\\s]+")) {
+            String trimmed = part.trim();
+            if (trimmed.isEmpty()) continue;
+            try {
+                ids.add(Long.parseLong(trimmed));
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return Set.copyOf(ids);
+    }
+
+    private static String resolveEnvLabel(String frontendBase) {
+        String lower = frontendBase == null ? "" : frontendBase.toLowerCase(Locale.ROOT);
+        if (lower.contains("staging") || lower.contains("stagging")) return "STAGING";
+        if (lower.contains("localhost") || lower.contains("127.0.0.1")) return "LOCAL";
+        if (!lower.isBlank()) return "PROD";
+        return "VJU";
     }
 
     private SystemSettings loadSettings() {

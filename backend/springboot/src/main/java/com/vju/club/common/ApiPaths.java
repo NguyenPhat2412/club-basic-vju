@@ -77,8 +77,22 @@ public final class ApiPaths {
 
     // Memberships
     public static final String MEMBERSHIPS_BY_CLUB = "/clubs/{clubId}/memberships";
+    public static final String MEMBERSHIPS_IMPORT_BY_CLUB = "/clubs/{clubId}/memberships/import";
     public static final String MY_MEMBERSHIPS = "/users/me/memberships";
     public static final String MEMBERSHIP_BY_ID = "/memberships/{membershipId}";
+
+    // Club Invitations
+    public static final String CLUB_INVITATIONS = "/clubs/{clubId}/invitations";
+    public static final String CLUB_INVITATION_BY_ID = "/clubs/{clubId}/invitations/{invitationId}";
+    public static final String CLUB_INVITATION_RESEND = "/clubs/{clubId}/invitations/{invitationId}/resend";
+    public static final String PUBLIC_INVITATION_BY_TOKEN = "/invitations/{token}";
+    public static final String ACCEPT_INVITATION_BY_TOKEN = "/invitations/{token}/accept";
+
+    // Club Periodic Dues
+    public static final String CLUB_DUES_CYCLES = "/clubs/{clubId}/dues-cycles";
+    public static final String CLUB_DUES_CYCLE_PAYMENTS = "/clubs/{clubId}/dues-cycles/{cycleId}/payments";
+    public static final String CLUB_DUES_PAYMENT_MARK_PAID = "/clubs/{clubId}/dues-cycles/{cycleId}/payments/{paymentId}/mark-paid";
+    public static final String CLUB_DUES_CYCLE_REMIND = "/clubs/{clubId}/dues-cycles/{cycleId}/remind-unpaid";
 
     // Permissions
     public static final String PERMISSIONS = "/permissions";
@@ -111,10 +125,13 @@ public final class ApiPaths {
     public static final String CLUB_APPLICATION_REJECT = "/clubs/{clubId}/applications/{applicationId}/reject";
     public static final String CLUB_APPLICATION_INTERVIEW = "/clubs/{clubId}/applications/{applicationId}/interview";
     public static final String CLUB_APPLICATION_INTERVIEW_REMIND = "/clubs/{clubId}/applications/{applicationId}/interview/remind";
+    public static final String CLUB_APPLICATION_INTERVIEW_EVALUATE = "/clubs/{clubId}/applications/{applicationId}/interview/evaluate";
+    public static final String CLUB_APPLICATIONS_INTERVIEW_BATCH = "/clubs/{clubId}/applications/interviews/batch";
     public static final String MY_APPLICATIONS = "/users/me/applications";
     public static final String APPLICATION_REVIEW_SUMMARY = "/applications/review-summary";
     public static final String MY_APPLICATION_BY_ID = "/users/me/applications/{applicationId}";
     public static final String MY_APPLICATION_CANCEL = "/users/me/applications/{applicationId}/cancel";
+    public static final String MY_APPLICATION_INTERVIEW_RSVP = "/users/me/applications/{applicationId}/interview-rsvp";
     public static final String APPLICATION_FILES = "/applications/{applicationId}/files";
     public static final String APPLICATION_FILE_BY_ID = "/applications/{applicationId}/files/{fileId}";
     public static final String APPLICATION_FILE_DOWNLOAD = "/application-files/{fileId}/download";
@@ -147,8 +164,32 @@ public final class ApiPaths {
     // Events & Calendar
     public static final String PUBLIC_EVENTS = "/public/events";
     public static final String PUBLIC_EVENT_BOOTHS = "/public/events/{eventId}/booths";
+    public static final String EVENTS_CONFLICTS = "/events/conflicts";
     public static final String EVENTS_DISCOVER = "/events/discover";
     public static final String EVENTS_TIMELINE = "/events/timeline";
+    public static final String EVENTS_ANNUAL_PLAN = "/events/annual-plan";
+    public static final String EVENTS_ANNUAL_PLAN_IMPORT = "/events/annual-plan/import";
+    public static final String EVENTS_APPROVAL_QUEUE = "/events/approval-queue";
+    public static final String CLUB_EVENT_SUBMIT_APPROVAL = "/clubs/{clubId}/events/{eventId}/submit-approval";
+    public static final String CLUB_EVENT_OPEN_REGISTRATION = "/clubs/{clubId}/events/{eventId}/open-registration";
+    public static final String EVENT_APPROVE = "/events/{eventId}/approve";
+    public static final String EVENT_REQUEST_REVISION = "/events/{eventId}/request-revision";
+    public static final String CLUB_EVENT_COHOSTS = "/clubs/{clubId}/events/{eventId}/co-hosts";
+    public static final String EVENT_COHOSTS = "/events/{eventId}/co-hosts";
+    public static final String EVENT_COHOST_RESPOND = "/events/{eventId}/co-hosts/{coHostClubId}/respond";
+    public static final String CLUB_COHOST_INVITATIONS = "/clubs/{clubId}/co-host-invitations";
+    public static final String EVENT_CAMPAIGN_SUMMARY = "/events/{parentEventId}/campaign-summary";
+
+    // Youth Union Directives (Top-Down Kế hoạch chỉ đạo)
+    public static final String DIRECTIVES = "/directives";
+    public static final String DIRECTIVE_BY_ID = "/directives/{directiveId}";
+    public static final String DIRECTIVE_ISSUE = "/directives/{directiveId}/issue";
+    public static final String DIRECTIVE_CANCEL = "/directives/{directiveId}/cancel";
+    public static final String DIRECTIVE_REMIND = "/directives/{directiveId}/remind";
+    public static final String DIRECTIVE_ASSIGNMENT_RESPOND = "/directives/{directiveId}/assignments/{clubId}/respond";
+    public static final String DIRECTIVE_ASSIGNMENT_SUBMIT = "/directives/{directiveId}/assignments/{clubId}/submit-report";
+    public static final String DIRECTIVE_ASSIGNMENT_EVALUATE = "/directives/{directiveId}/assignments/{clubId}/evaluate";
+    public static final String REPORTS_DIRECTIVES_SUMMARY = "/reports/directives-summary";
     public static final String PUBLIC_I18N_TRANSLATIONS = "/public/i18n/translations";
     public static final String PUBLIC_I18N_TRANSLATE_BATCH = "/public/i18n/translate-batch";
     public static final String CLUB_EVENTS = "/clubs/{clubId}/events";
@@ -168,6 +209,7 @@ public final class ApiPaths {
     public static final String EVENT_ATTENDANCE_QR_TOKEN = EVENT_ATTENDANCES + "/qr-token";
     public static final String EVENT_ATTENDANCE_QR_CHECK_IN = EVENT_ATTENDANCES + "/qr-check-in";
     public static final String EVENT_ATTENDANCES_LOCK = EVENT_ATTENDANCES + "/lock";
+    public static final String EVENT_ATTENDANCES_IMPORT = EVENT_ATTENDANCES + "/import";
     public static final String EVENT_FEEDBACKS = "/events/{eventId}/feedbacks";
     public static final String EVENT_CERTIFICATES = "/events/{eventId}/certificates";
     public static final String EVENT_CERTIFICATES_ISSUE = "/events/{eventId}/certificates/issue";
@@ -191,6 +233,12 @@ public final class ApiPaths {
     public static final String TASK_BY_ID = "/tasks/{taskId}";
     public static final String TASK_PROGRESS = "/tasks/{taskId}/progress";
     public static final String TASK_VERIFY = "/tasks/{taskId}/verify";
+
+    // Youth Union member book
+    public static final String UNION_MEMBERS = "/union-members";
+    public static final String UNION_MEMBERS_IMPORT = "/union-members/import";
+    public static final String UNION_MEMBER_BY_ID = "/union-members/{unionMemberId}";
+    public static final String MY_UNION_MEMBER = "/users/me/union-member";
 
     // Statistics
     public static final String SYSTEM_STATISTICS = "/statistics/system";
@@ -216,9 +264,11 @@ public final class ApiPaths {
 
     // System Settings & Audit Logs
     public static final String PUBLIC_SYSTEM_STATUS = "/public/system-status";
+    public static final String PUBLIC_TELEGRAM_WEBHOOK = "/public/telegram/webhook";
     public static final String SYSTEM_SETTINGS = "/system-settings";
     public static final String SYSTEM_SETTINGS_SMTP_TEST = "/system-settings/smtp-test";
     public static final String SYSTEM_SETTINGS_TELEGRAM_TEST = "/system-settings/telegram-test";
+    public static final String SYSTEM_SETTINGS_TELEGRAM_WEBHOOK = "/system-settings/telegram/webhook";
     public static final String SYSTEM_SETTINGS_SECURITY_OVERVIEW = "/system-settings/security-overview";
     public static final String SYSTEM_SETTINGS_DISCONNECT_USER = "/system-settings/online-users/{userId}/sessions";
     public static final String SYSTEM_SETTINGS_INFRA_HEALTH = "/system-settings/infra-health";
@@ -243,8 +293,21 @@ public final class ApiPaths {
     public static final String CLUB_MAIL_LOGS = "/clubs/{clubId}/mail/logs";
     public static final String CLUB_MAIL_LOG_RETRY = "/clubs/{clubId}/mail/logs/{logId}/retry";
 
+    public static final String CLUB_POLLS = "/clubs/{clubId}/polls";
+    public static final String CLUB_POLL_BY_ID = "/clubs/{clubId}/polls/{pollId}";
+    public static final String CLUB_POLL_VOTE = "/clubs/{clubId}/polls/{pollId}/vote";
+    public static final String CLUB_POLL_STATUS = "/clubs/{clubId}/polls/{pollId}/status";
+
+    public static final String CLUB_FINANCE = "/clubs/{clubId}/finance";
+    public static final String CLUB_FINANCE_RECEIPTS = "/clubs/{clubId}/finance/receipts";
+    public static final String CLUB_FINANCE_TX_BY_ID = "/clubs/{clubId}/finance/{txId}";
+    public static final String CLUB_FINANCE_TX_STATUS = "/clubs/{clubId}/finance/{txId}/status";
+    public static final String CLUB_FINANCE_TX_RECEIPT = "/clubs/{clubId}/finance/{txId}/receipt";
+
     // Support Channel & Bug Report Tickets
     public static final String SUPPORT_TICKETS = "/support/tickets";
+    public static final String SUPPORT_TICKET_SCREENSHOTS = "/support/tickets/screenshots";
+    public static final String SUPPORT_TICKET_SCREENSHOT = "/support/tickets/{ticketId}/screenshot";
     public static final String MY_SUPPORT_TICKETS = "/support/tickets/me";
     public static final String ADMIN_SUPPORT_TICKETS = "/admin/support/tickets";
     public static final String ADMIN_SUPPORT_TICKET_BY_ID = "/admin/support/tickets/{ticketId}";

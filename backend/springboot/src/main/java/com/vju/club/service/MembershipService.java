@@ -1,5 +1,7 @@
 package com.vju.club.service;
 
+import com.vju.club.dto.MembershipImportDtos.ImportMembersRequest;
+import com.vju.club.dto.MembershipImportDtos.ImportMembersResponse;
 import com.vju.club.dto.response.PageResponse;
 import com.vju.club.dto.request.CreateMembershipRequest;
 import com.vju.club.dto.request.UpdateMembershipRequest;
@@ -20,6 +22,8 @@ public interface MembershipService {
     MembershipResponse get(Actor actor, UUID membershipId);
 
     MembershipResponse create(Actor actor, UUID clubId, CreateMembershipRequest request);
+
+    ImportMembersResponse importMembers(Actor actor, UUID clubId, ImportMembersRequest request);
 
     MembershipResponse update(Actor actor, UUID membershipId, UpdateMembershipRequest request);
 
