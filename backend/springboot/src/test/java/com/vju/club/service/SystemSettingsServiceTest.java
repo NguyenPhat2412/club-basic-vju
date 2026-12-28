@@ -187,7 +187,8 @@ class SystemSettingsServiceTest {
     void updateEncryptsIntegrationSecretsAndSupportsClearing() {
         SystemSettingsServiceImpl impl = new SystemSettingsServiceImpl(repository, auditService, new SystemSettingsMapperImpl());
         com.vju.club.config.FacebookProperties fbProps = new com.vju.club.config.FacebookProperties();
-        com.vju.club.security.TokenCryptoService crypto = new com.vju.club.security.TokenCryptoService(fbProps);
+        com.vju.club.security.TokenCryptoService crypto = new com.vju.club.security.TokenCryptoService(
+                fbProps, new org.springframework.mock.env.MockEnvironment());
         org.springframework.test.util.ReflectionTestUtils.setField(impl, "tokenCryptoService", crypto);
         SystemSettingsService securedService = withPermissionChecks(impl, authorization);
 

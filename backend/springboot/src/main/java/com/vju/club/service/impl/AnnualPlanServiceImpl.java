@@ -1,6 +1,7 @@
 package com.vju.club.service.impl;
 
 import com.vju.club.common.AcademicTermUtil;
+import com.vju.club.common.DirectiveConstants;
 import com.vju.club.common.EventConstants;
 import com.vju.club.config.CacheConfig;
 import com.vju.club.dto.AnnualPlanDtos.AnnualPlanResponse;
@@ -51,24 +52,7 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class AnnualPlanServiceImpl {
-    private static final Map<String, String> CLUB_CODE_ALIASES = Map.ofEntries(
-            Map.entry("ĐTN", "DOANVJU"),
-            Map.entry("DTN", "DOANVJU"),
-            Map.entry("DOAN", "DOANVJU"),
-            Map.entry("DOANVJU", "DOANVJU"),
-            Map.entry("CLB ARC", "ARC"),
-            Map.entry("CLB BIGHEART", "BIGHEART"),
-            Map.entry("CLB HASUKO", "HASUKO"),
-            Map.entry("CLB MONOZUKURI", "MONOZUKURI"),
-            Map.entry("CLB NEB", "NEB"),
-            Map.entry("CLB OUVEVJU", "OUVEVJU"),
-            Map.entry("CLB SUNPINKEY", "SUNPINKEY"),
-            Map.entry("CLB VAC", "VAC"),
-            Map.entry("CLB VJUA", "VJUA"),
-            Map.entry("CLB VJUB", "VJUB"),
-            Map.entry("CLB VJUP", "VJUP"),
-            Map.entry("CLB VJUS", "VJUS")
-    );
+    private static final Set<String> YOUTH_UNION_ALIASES = Set.of("ĐTN", "DTN", "DOAN");
 
     private final EventRepository eventRepository;
     private final EventApprovalServiceImpl approvalService;
@@ -413,9 +397,8 @@ public class AnnualPlanServiceImpl {
         if (rawCode == null || rawCode.isBlank()) {
             return null;
         }
-        String key = rawCode.strip().toUpperCase(Locale.ROOT);
-        String canonical = CLUB_CODE_ALIASES.getOrDefault(key, key.replaceFirst("^CLB\\s+", ""));
-        return clubsByUpperCode.get(canonical);
+        String code = rawCode.strip().toUpperCase(Locale.ROOT).replaceFirst("^CLB\\s+", "");
+        return clubsByUpperCode.get(YOUTH_UNION_ALIASES.contains(code) ? DirectiveConstants.DOAN_VJU_CODE : code);
     }
 
     private static EventStatus resolveImportedStatus(ImportAnnualPlanItem item, boolean approver) {
