@@ -97,7 +97,7 @@ export function EventsPortalToolbar({
               onChange={(e) => onClubFilterChange(e.target.value)}
               className="h-8 w-full text-xs sm:w-40"
             >
-              <option value="">Tất cả 13 đơn vị</option>
+              <option value="">Tất cả đơn vị</option>
               {unitOptions.map((unit) => (
                 <option key={unit.id} value={unit.id}>
                   {unit.code?.toUpperCase() === "DOANVJU"

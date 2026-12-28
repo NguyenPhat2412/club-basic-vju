@@ -62,11 +62,6 @@ export function ClubPortfolioView({ clubId }: { clubId: string }) {
     queryFn: () => apiModel.publicClubFacebookPosts(clubId, 4),
     enabled: Boolean(clubId),
   });
-  const followSummary = useQuery({
-    queryKey: qk.publicClubFollowStatus(clubId, session.user?.id ?? (session.user ? "auth" : "anon")),
-    queryFn: () => apiModel.publicClubFollowStatus(clubId),
-    enabled: Boolean(clubId) && session.settled,
-  });
 
   if (clubQuery.isPending) {
     return (
@@ -87,7 +82,7 @@ export function ClubPortfolioView({ clubId }: { clubId: string }) {
           />
           <div className="mt-4 flex justify-center gap-2">
             <Link href={session.user ? "/dashboard" : "/clubs"} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 text-xs font-semibold text-foreground hover:bg-muted">
-              <ArrowLeft size={14} /> Quay lại Bảng điều khiển
+              <ArrowLeft size={14} /> {session.user ? "Quay lại Bảng điều khiển" : "Danh sách CLB"}
             </Link>
           </div>
         </div>
@@ -96,7 +91,6 @@ export function ClubPortfolioView({ clubId }: { clubId: string }) {
   }
 
   const club = clubQuery.data;
-  const liveFollowersCount = followSummary.data?.followersCount ?? club.followersCount ?? 0;
   const isDtn = isYouthUnion(club);
   const applyCta = unitApplyCtaLabel(club.code);
   const media = mediaCatalog.data?.clubs[clubSlugFromCode(club.code)];
@@ -132,9 +126,11 @@ export function ClubPortfolioView({ clubId }: { clubId: string }) {
     <div className="mx-auto w-full max-w-6xl space-y-5 px-4 py-5 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-2">
-          <Link href={session.user ? "/dashboard" : "/clubs"} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted">
-            <ArrowLeft size={14} /> Quay lại Bảng điều khiển
-          </Link>
+          {session.user && (
+            <Link href="/dashboard" className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted">
+              <ArrowLeft size={14} /> Quay lại Bảng điều khiển
+            </Link>
+          )}
           <Link href="/clubs" className="inline-flex h-9 items-center rounded-lg border border-border/70 bg-background px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground">
             Danh sách CLB
           </Link>
@@ -150,9 +146,6 @@ export function ClubPortfolioView({ clubId }: { clubId: string }) {
               <Settings2 size={14} /> {isDtn ? "Quản trị đơn vị" : "Quản lý CLB"}
             </Link>
           )}
-          <Link href={`/clubs/${club.id}/apply`} className="group relative inline-flex h-9 items-center gap-1.5 overflow-hidden rounded-lg border border-primary-on-dark/30 bg-primary px-4 text-xs font-bold text-primary-foreground shadow-xs ring-1 ring-inset ring-white/15 transition-colors hover:bg-primary-hover">
-            <VjuButtonOrnament variant="pill" tone="onPrimary" /><span className="relative z-10 inline-flex items-center gap-1.5"><Send size={14} /> {applyCta}</span>
-          </Link>
         </div>
       </div>
 
@@ -165,15 +158,16 @@ export function ClubPortfolioView({ clubId }: { clubId: string }) {
           className="h-44 w-full sm:h-52"
         >
           <div className="absolute right-3.5 top-3.5 flex flex-wrap items-center justify-end gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full bg-card/95 px-3 py-0.5 text-[11px] font-bold text-foreground shadow-xs tabular-nums">
-              <Users size={11} className="text-primary" /> {liveFollowersCount} người theo dõi
-            </span>
             {club.activityField && (
               <span className="rounded-full bg-card/95 px-3 py-0.5 text-[11px] font-bold text-primary shadow-xs">
                 {club.activityField}
               </span>
             )}
-            <StatusBadge status={club.status} />
+            {club.status !== "ACTIVE" && (
+              <span className="rounded-full bg-card/95 px-3 py-0.5 shadow-xs">
+                <StatusBadge status={club.status} />
+              </span>
+            )}
           </div>
         </ClubCoverBanner>
 
@@ -283,7 +277,7 @@ export function ClubPortfolioView({ clubId }: { clubId: string }) {
                   </Section>
                 )}
               </section>
-              <ClubOverviewShowcase club={club} variant="workspace" />
+              <ClubOverviewShowcase club={club} />
             </>
           ) : (
             <div className="space-y-4">

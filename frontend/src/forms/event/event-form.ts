@@ -6,6 +6,7 @@ import type {
   EventPlanCategory,
   EventScale,
 } from '@/types/event/event.types';
+import { currentAcademicYear } from '@/utils/export/training-points-report';
 
 export interface EventFormValues {
   departmentId: string;
@@ -104,7 +105,7 @@ export const EMPTY_EVENT_FORM: EventFormValues = {
   coHostClubIds: [],
   trainingPoints: '',
   tentativeMode: false,
-  academicYear: '2026-2027',
+  academicYear: currentAcademicYear(),
   planCategory: 'GENERAL',
   activityTier: '',
   eventScale: 'CAMPUS',
@@ -168,7 +169,7 @@ export function toEventFormValues(ev: ClubEvent): EventFormValues {
     coHostClubIds: (ev.coHosts ?? []).map((c) => c.clubId),
     trainingPoints: ev.trainingPoints != null ? String(ev.trainingPoints) : '',
     tentativeMode: !ev.startTime,
-    academicYear: ev.academicYear ?? '2026-2027',
+    academicYear: ev.academicYear ?? '',
     planCategory: ev.planCategory ?? 'GENERAL',
     activityTier: ev.activityTier ?? '',
     eventScale: ev.eventScale ?? 'CAMPUS',

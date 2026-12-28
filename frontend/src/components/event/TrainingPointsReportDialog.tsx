@@ -167,7 +167,7 @@ export function TrainingPointsReportDialog({
           >
             {(canCrossUnit || permittedClubs.length > 1) && (
               <option value="">
-                {canCrossUnit ? "Tất cả 13 đơn vị / CLB" : "Tất cả CLB được phân quyền"}
+                {canCrossUnit ? "Tất cả đơn vị / CLB" : "Tất cả CLB được phân quyền"}
               </option>
             )}
             {permittedClubs.map((c) => (

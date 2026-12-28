@@ -17,11 +17,8 @@ export const PHRASES_EN_CONTENT: Record<string, string> = {
   'Ngoài lớp học, còn cả một thế giới.': 'Beyond the classroom lies a whole world.',
   'Từ giảng đường Hòa Lạc đến những lễ hội giao lưu văn hóa Việt - Nhật, hội thảo nghiên cứu và các giải đấu thể thao, mỗi câu lạc bộ là một mảnh ghép làm nên thanh xuân rực rỡ của sinh viên VJU.':
     'From Hoa Lac lecture halls to Vietnam–Japan cultural festivals, research seminars, and sports tournaments, every club shapes an unforgettable youth for VJU students.',
-  'KHÁM PHÁ 12+ CÂU LẠC BỘ': 'EXPLORE 12+ CLUBS',
   'XEM LỊCH SỰ KIỆN MỞ': 'VIEW OPEN EVENTS',
   'HOẠT ĐỘNG CÂU LẠC BỘ SINH VIÊN VJU': 'VJU STUDENT CLUB ACTIVITIES',
-  'Nơi hội tụ đam mê của 12+ câu lạc bộ tại Trường Đại học Việt Nhật':
-    'Where passions converge across 12+ student clubs at Vietnam Japan University',
   'Học thuật & Chế tạo CLB': 'Academics & Monozukuri Engineering',
   'Nghiên cứu khoa học, lập trình & sáng tạo Monozukuri':
     'Scientific research, programming & Monozukuri engineering innovation',
@@ -264,8 +261,8 @@ export const PHRASES_EN_CONTENT: Record<string, string> = {
   'Truyền thông, Sự kiện & Đời sống': 'Media, Events & Lifestyle',
   'Không gian Tổng quan CLB': 'Club Overview Space',
   'Tùy biến trang Tổng quan': 'Customize Overview',
-  'Địa điểm hoạt động:': 'Campus & Venue:',
-  'Lịch sinh hoạt định kỳ:': 'Regular Schedule:',
+  'Địa điểm hoạt động': 'Campus & Venue',
+  'Lịch sinh hoạt định kỳ': 'Regular Schedule',
   'Dấu ấn & Hoạt động đặc trưng': 'Signature Programs & Highlights',
   'Nhân sự đang hoạt động': 'Active Club Members',
   'Ban chuyên môn mở': 'Active Departments',

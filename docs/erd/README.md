@@ -1,4 +1,4 @@
-# Sơ đồ Thực thể Liên kết (ERD) — PostgreSQL 16 (`Flyway V1..V86`)
+# Sơ đồ Thực thể Liên kết (ERD) — PostgreSQL 16 (`Flyway V1..V87`)
 
 Tài liệu này mô hình hóa cấu trúc quan hệ giữa các bảng cốt lõi trong cơ sở dữ liệu PostgreSQL 16 của hệ thống `CLUB-BASIC-VJU` (quản lý qua **86 phiên bản migration Flyway** từ `V1` đến `V86`). Danh mục chi tiết từng bản migration và các ràng buộc `CHECK` / `TRIGGER` xem tại [docs/database/README.md](../database/README.md).
 

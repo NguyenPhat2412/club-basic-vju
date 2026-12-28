@@ -20,7 +20,7 @@ const QUICK_ACTIONS_COPY = {
   vi: {
     sectionAria: "Lối tắt thao tác nhanh",
     clubsTitle: "Ứng tuyển CLB",
-    clubsDesc: "Khám phá 12+ CLB & chọn nguyện vọng ban",
+    clubsDesc: "Khám phá các CLB & chọn nguyện vọng ban",
     clubsTag: (n?: number) => (n !== undefined ? `${n} CLB` : "CLB"),
     eventsTitle: "Sự kiện & CTV",
     eventsDesc: "Đăng ký tham dự, CTV và điểm danh QR",
@@ -42,7 +42,7 @@ const QUICK_ACTIONS_COPY = {
   en: {
     sectionAria: "Quick actions",
     clubsTitle: "Join a Club",
-    clubsDesc: "Browse 12+ clubs & apply by department",
+    clubsDesc: "Browse clubs & apply by department",
     clubsTag: (n?: number) => (n !== undefined ? `${n} clubs` : "Clubs"),
     eventsTitle: "Events & CTV",
     eventsDesc: "Register, volunteer & check in via QR",
@@ -64,7 +64,7 @@ const QUICK_ACTIONS_COPY = {
   ja: {
     sectionAria: "クイックアクション",
     clubsTitle: "クラブに応募",
-    clubsDesc: "12以上のクラブ・希望部署を探す",
+    clubsDesc: "クラブ・希望部署を探す",
     clubsTag: (n?: number) => (n !== undefined ? `${n}団体` : "クラブ"),
     eventsTitle: "イベント・CTV",
     eventsDesc: "参加登録・CTV応募・QR出席確認",
@@ -96,7 +96,7 @@ interface HomeQuickActionsBarProps {
 export function HomeQuickActionsBar({
   user,
   totalClubs,
-  totalEvents = 0,
+  totalEvents,
   openEventsCount,
   openAuthModal,
 }: HomeQuickActionsBarProps) {
@@ -125,7 +125,7 @@ export function HomeQuickActionsBar({
   };
 
   const eventsTag =
-    openEventsCount > 0 ? c.eventsOpenTag(openEventsCount) : c.eventsTotalTag(totalEvents);
+    openEventsCount > 0 ? c.eventsOpenTag(openEventsCount) : totalEvents !== undefined ? c.eventsTotalTag(totalEvents) : null;
 
   return (
     <section
@@ -164,7 +164,7 @@ export function HomeQuickActionsBar({
               <span className="grid size-9 place-items-center rounded-xl bg-accent text-primary">
                 <CalendarDays size={17} />
               </span>
-              <span
+              {eventsTag && <span
                 className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold tabular-nums ${
                   openEventsCount > 0
                     ? "bg-accent text-primary"
@@ -172,7 +172,7 @@ export function HomeQuickActionsBar({
                 }`}
               >
                 {eventsTag}
-              </span>
+              </span>}
             </div>
             <p className="flex items-center justify-between gap-1 text-sm font-bold text-foreground group-hover:text-primary">
               <span>{c.eventsTitle}</span>

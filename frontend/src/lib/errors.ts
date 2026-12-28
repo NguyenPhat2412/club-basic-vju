@@ -62,6 +62,7 @@ const MESSAGES: Record<string, string> = {
   FACEBOOK_PERMISSION_MISSING: "Token thiếu quyền đọc dữ liệu Fanpage (cần pages_show_list và pages_read_engagement).",
   FACEBOOK_API_ERROR: "Facebook Graph API trả về lỗi. Vui lòng kiểm tra lại kết nối Fanpage.",
   FACEBOOK_GRAPH_UNREACHABLE: "Không thể kết nối tới Facebook Graph API. Vui lòng thử lại sau.",
+  ENCRYPTION_KEY_NOT_CONFIGURED: "Máy chủ chưa đặt khoá mã hoá riêng nên chưa thể lưu khoá bí mật. Hãy nhờ người quản trị máy chủ đặt FACEBOOK_TOKEN_ENCRYPTION_KEY.",
   FACEBOOK_OAUTH_NOT_CONFIGURED: "Tính năng Đăng nhập Facebook chưa được quản trị viên kích hoạt. Bạn có thể kết nối bằng Page Access Token.",
   FACEBOOK_OAUTH_FAILED: "Không thể hoàn tất xác thực với Facebook. Vui lòng thử lại.",
   FACEBOOK_NOT_CONNECTED: "Câu lạc bộ chưa kết nối Fanpage Facebook.",

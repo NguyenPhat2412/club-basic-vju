@@ -66,8 +66,8 @@ export const PHRASES_EN_SPRINT4: Record<string, string> = {
   'Tác vụ CLB': 'Club Actions',
   'Không gian Tổng quan CLB': 'Club Overview Workspace',
   'Dấu ấn & Hoạt động đặc trưng': 'Signature Highlights & Programs',
-  'Địa điểm hoạt động:': 'Campus Location:',
-  'Lịch sinh hoạt định kỳ:': 'Regular Schedule:',
+  'Địa điểm hoạt động': 'Campus Location',
+  'Lịch sinh hoạt định kỳ': 'Regular Schedule',
   'Thể thao & Giải đấu': 'Sports & Tournaments',
   'Tập luyện sân bãi, đội hình thi đấu & giải giao hữu':
     'Field training, competitive rosters & friendly tournaments',

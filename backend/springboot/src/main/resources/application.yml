@@ -141,7 +141,7 @@ app:
     app-secret: ${FACEBOOK_APP_SECRET:}
     graph-version: ${FACEBOOK_GRAPH_VERSION:v22.0}
     graph-base-url: ${FACEBOOK_GRAPH_BASE_URL:https://graph.facebook.com}
-    token-encryption-key: ${FACEBOOK_TOKEN_ENCRYPTION_KEY:vju-clubhub-local-fb-aes256-key-2026}
+    token-encryption-key: ${FACEBOOK_TOKEN_ENCRYPTION_KEY:}
     oauth-redirect-uri: ${FACEBOOK_OAUTH_REDIRECT_URI:http://localhost:8080/api/v1/integrations/facebook/oauth/callback}
     frontend-base-url: ${FRONTEND_BASE_URL:http://localhost:3000}
     auto-sync-poll-ms: ${FACEBOOK_AUTO_SYNC_POLL_MS:300000}
