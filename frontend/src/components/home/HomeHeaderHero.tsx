@@ -19,7 +19,7 @@ const STREAMLINED_HERO = {
     titlePrefix: "Tìm nơi ",
     titleHighlight: "bạn thuộc về.",
     subtitle:
-      "Khám phá 12+ câu lạc bộ và Đoàn Thanh niên VJU, đăng ký sự kiện nổi bật và ứng tuyển trực tuyến theo ban chuyên môn.",
+      "Khám phá các câu lạc bộ và Đoàn Thanh niên VJU, đăng ký sự kiện nổi bật và ứng tuyển trực tuyến theo ban chuyên môn.",
     applyCta: "Khám phá sự kiện",
     clubsCta: "Tìm câu lạc bộ",
     scheduleCta: "Công việc & Lịch cá nhân",
@@ -27,20 +27,16 @@ const STREAMLINED_HERO = {
     scrollAria: "Cuộn xuống khám phá sự kiện và câu lạc bộ",
     spotlightLabel: "Sự kiện tâm điểm",
     spotlightAction: "Xem nhanh",
-    statClubsLabel: "CLB & Đoàn Thanh niên",
+    statClubsLabel: "Câu lạc bộ",
     statEventsLabel: "Sự kiện đang mở",
     statPastEventsLabel: "Hoạt động đã tổ chức",
     statCtvTag: (n: number) => `${n} tuyển CTV`,
-    statDeptsVal: "2 NV",
-    statDeptsLabel: "Nguyện vọng ban trực tuyến",
-    statOpsVal: "100%",
-    statOpsLabel: "Vận hành số tập trung",
   },
   en: {
     titlePrefix: "Find where ",
     titleHighlight: "you belong.",
     subtitle:
-      "Explore 12+ VJU student clubs and Youth Union units, register for featured events, and apply online by department.",
+      "Explore VJU student clubs and Youth Union units, register for featured events, and apply online by department.",
     applyCta: "Explore Events",
     clubsCta: "Browse Clubs",
     scheduleCta: "Tasks & Personal Schedule",
@@ -48,20 +44,16 @@ const STREAMLINED_HERO = {
     scrollAria: "Scroll down to explore events and clubs",
     spotlightLabel: "Featured Event",
     spotlightAction: "Quick view",
-    statClubsLabel: "Clubs & Youth Union",
+    statClubsLabel: "Student clubs",
     statEventsLabel: "Open Events",
     statPastEventsLabel: "Campus Activities",
     statCtvTag: (n: number) => `${n} CTV open`,
-    statDeptsVal: "2 Picks",
-    statDeptsLabel: "Online Dept. Choices",
-    statOpsVal: "100%",
-    statOpsLabel: "Digital Operations",
   },
   ja: {
     titlePrefix: "自分の居場所を",
     titleHighlight: "見つけよう。",
     subtitle:
-      "VJUの12以上の学生クラブ・青年団を探索し、注目イベントへの参加登録や希望部署へのオンライン応募ができます。",
+      "VJUの学生クラブ・青年団を探索し、注目イベントへの参加登録や希望部署へのオンライン応募ができます。",
     applyCta: "イベントを見る",
     clubsCta: "クラブを探す",
     scheduleCta: "タスク・個人スケジュール",
@@ -69,14 +61,10 @@ const STREAMLINED_HERO = {
     scrollAria: "下にスクロールしてイベントとクラブを見る",
     spotlightLabel: "注目イベント",
     spotlightAction: "クイック表示",
-    statClubsLabel: "クラブ・青年団",
+    statClubsLabel: "学生クラブ",
     statEventsLabel: "開催中イベント",
     statPastEventsLabel: "開催実績イベント",
     statCtvTag: (n: number) => `CTV募集 ${n}件`,
-    statDeptsVal: "第2志望",
-    statDeptsLabel: "オンライン部署応募",
-    statOpsVal: "100%",
-    statOpsLabel: "デジタル一元運営",
   },
 } as const;
 
@@ -325,7 +313,7 @@ export function HomeHeaderHero({
         data-ui="compact-stats-bar"
         className="border-b border-border bg-card"
       >
-        <div className="mx-auto grid max-w-[1380px] grid-cols-4 divide-x divide-border/70 px-2 sm:px-8 lg:px-12">
+        <div className="mx-auto grid max-w-[1380px] grid-cols-2 divide-x divide-border/70 px-2 sm:px-8 lg:px-12">
           <a
             href="#cau-lac-bo"
             className="group flex min-w-0 flex-col items-center justify-center px-2 py-3 text-center transition-colors hover:bg-accent/45 sm:px-4 sm:py-3.5"
@@ -345,7 +333,7 @@ export function HomeHeaderHero({
           >
             <div className="flex items-center justify-center gap-1.5">
               <p className="font-serif text-2xl font-bold leading-none tracking-tight text-primary tabular-nums sm:text-[28px]">
-                {openEventsCount > 0 ? openEventsCount : (totalEvents ?? 0)}
+                {openEventsCount > 0 ? openEventsCount : (totalEvents ?? "—")}
               </p>
               {openEventsCount > 0 && ctvEventsCount > 0 && (
                 <span className="hidden rounded-full bg-accent px-2 py-0.5 text-[10.5px] font-bold text-primary tabular-nums sm:inline-flex">
@@ -355,30 +343,6 @@ export function HomeHeaderHero({
             </div>
             <p className="mt-1.5 w-full truncate text-[11px] font-medium text-muted-foreground group-hover:text-foreground sm:text-xs">
               {openEventsCount > 0 ? heroCopy.statEventsLabel : heroCopy.statPastEventsLabel}
-            </p>
-          </a>
-
-          <Link
-            href="/applications"
-            className="group flex min-w-0 flex-col items-center justify-center px-2 py-3 text-center transition-colors hover:bg-accent/45 sm:px-4 sm:py-3.5"
-          >
-            <p className="font-serif text-2xl font-bold leading-none tracking-tight text-foreground sm:text-[28px]">
-              {heroCopy.statDeptsVal}
-            </p>
-            <p className="mt-1.5 w-full truncate text-[11px] font-medium text-muted-foreground group-hover:text-foreground sm:text-xs">
-              {heroCopy.statDeptsLabel}
-            </p>
-          </Link>
-
-          <a
-            href="#khong-gian-so"
-            className="group flex min-w-0 flex-col items-center justify-center px-2 py-3 text-center transition-colors hover:bg-accent/45 sm:px-4 sm:py-3.5"
-          >
-            <p className="font-serif text-2xl font-bold leading-none tracking-tight text-foreground tabular-nums sm:text-[28px]">
-              {heroCopy.statOpsVal}
-            </p>
-            <p className="mt-1.5 w-full truncate text-[11px] font-medium text-muted-foreground group-hover:text-foreground sm:text-xs">
-              {heroCopy.statOpsLabel}
             </p>
           </a>
         </div>

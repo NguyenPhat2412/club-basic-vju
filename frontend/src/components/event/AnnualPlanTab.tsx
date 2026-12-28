@@ -23,6 +23,7 @@ import { AnnualPlanImportModal } from "@/components/event/AnnualPlanImportModal"
 import { AnnualPlanTable } from "@/components/event/AnnualPlanTable";
 import { buildAnnualPlanCsv } from "@/utils/annual-plan-csv";
 import { isYouthUnionCode } from "@/lib/club/youth-union";
+import { currentAcademicYear } from "@/utils/export/training-points-report";
 import type {
   EventActivityTier,
   EventPlanCategory,
@@ -52,7 +53,11 @@ export function AnnualPlanTab({
     isYouthUnionCode(clubCode) &&
     (canApprove || session.canInClub("event.view", clubId) || session.canInClub("event.create", clubId));
 
-  const [academicYear, setAcademicYear] = useState("2026-2027");
+  const [academicYear, setAcademicYear] = useState(() => currentAcademicYear());
+  const yearOptions = [0, -1, 1].map((shift) => {
+    const start = Number(currentAcademicYear().slice(0, 4)) + shift;
+    return `${start}-${start + 1}`;
+  });
   const [planCategory, setPlanCategory] = useState<EventPlanCategory>("GENERAL");
   const [unitFilter, setUnitFilter] = useState<string>("");
   const [scaleFilter, setScaleFilter] = useState<EventScale | "">("");
@@ -192,7 +197,7 @@ export function AnnualPlanTab({
       ...EMPTY_EVENT_FORM,
       departmentId: defaultDeptId,
       tentativeMode: true,
-      academicYear: academicYear || "2026-2027",
+      academicYear: academicYear || currentAcademicYear(),
       planCategory,
       eventScale: planCategory === "RECURRING_INTERNAL" ? "INTERNAL" : "CAMPUS",
       activityTier: planCategory === "RECURRING_INTERNAL" ? "RECURRING" : "MAJOR",
@@ -262,14 +267,12 @@ export function AnnualPlanTab({
           <Input value={search} onChange={(e) => { setSearch(e.target.value); setOffset(0); }} placeholder="Tìm hoạt động, đơn vị, đối tác, thời gian…" className="h-9 pl-8 text-xs" />
         </div>
         <Select value={academicYear} onChange={(e) => { setAcademicYear(e.target.value); setOffset(0); }} className="h-9 w-36 text-xs" aria-label="Năm học">
-          <option value="2026-2027">Năm 2026-2027</option>
-          <option value="2025-2026">Năm 2025-2026</option>
-          <option value="2027-2028">Năm 2027-2028</option>
+          {yearOptions.map((y) => <option key={y} value={y}>Năm {y}</option>)}
           <option value="">Tất cả năm học</option>
         </Select>
         {isCrossUnit && (
           <Select value={unitFilter} onChange={(e) => { setUnitFilter(e.target.value); setOffset(0); }} className="h-9 w-44 text-xs" aria-label="Đơn vị">
-            <option value="">Tất cả 13 đơn vị</option>
+            <option value="">Tất cả đơn vị</option>
             {(data?.byUnit ?? []).map((u) => <option key={u.clubId} value={u.clubId}>{u.clubCode} ({u.totalActivities})</option>)}
           </Select>
         )}
@@ -360,7 +363,7 @@ export function AnnualPlanTab({
 
       <AnnualPlanImportModal
         open={importOpen}
-        defaultAcademicYear={academicYear || "2026-2027"}
+        defaultAcademicYear={academicYear || currentAcademicYear()}
         defaultCategory={planCategory}
         fallbackClubCode={clubCode}
         onClose={() => setImportOpen(false)}

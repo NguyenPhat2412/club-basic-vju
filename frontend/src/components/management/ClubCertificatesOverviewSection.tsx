@@ -292,7 +292,7 @@ export function ClubCertificatesOverviewSection({
                 {clubCode || "CLB hiện tại"}
               </button>
               <button type="button" onClick={() => { setScopeAll(true); setOffset(0); }} className={cn("h-full rounded-md px-2.5 text-xs font-semibold transition-colors", scopeAll ? "bg-white text-primary shadow-2xs" : "text-muted-foreground hover:text-foreground")}>
-                Toàn trường (13 đơn vị)
+                Toàn trường
               </button>
             </div>
           )}

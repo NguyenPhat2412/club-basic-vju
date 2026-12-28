@@ -12,6 +12,7 @@ import {
   collectReportSignatures,
   computeGanttBarGeometry,
   computeGanttWindow,
+  currentAcademicYear,
   deriveAcademicTerm,
   shiftGanttAnchor,
 } from "@/utils/export/training-points-report";
@@ -303,4 +304,11 @@ test("computeGanttBarGeometry guarantees 0 <= leftPct, widthPct >= 6, and leftPc
   const spanning = computeGanttBarGeometry(winStart, winEnd, winStart.getTime() - 86_400_000, winEnd.getTime() + 86_400_000);
   assert.equal(spanning.leftPct, 0);
   assert.equal(spanning.widthPct, 100);
+});
+
+test("the default school year follows the calendar in Hanoi", () => {
+  assert.equal(currentAcademicYear(new Date("2026-12-26T03:00:00Z")), "2026-2027");
+  assert.equal(currentAcademicYear(new Date("2027-08-31T16:59:00Z")), "2026-2027");
+  assert.equal(currentAcademicYear(new Date("2027-08-31T17:00:00Z")), "2027-2028");
+  assert.equal(deriveAcademicTerm(new Date("2026-12-31T17:00:00Z")), "2026-2");
 });

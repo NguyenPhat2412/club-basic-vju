@@ -47,8 +47,8 @@ export const PHRASES_EN_PHASE5: Record<string, string> = {
   'Lịch tổng hợp': 'Combined Schedule',
   'Lịch tổng hợp sự kiện': 'Combined Event Schedule',
   'Lịch tổng hợp sự kiện toàn trường': 'Campus-wide Combined Event Schedule',
-  'Theo dõi lịch trình Đoàn Thanh niên & 12 CLB trực thuộc, phát hiện trùng khung giờ':
-    'Track Youth Union & 12 affiliated clubs schedules and detect overlapping time slots',
+  'Theo dõi lịch trình Đoàn Thanh niên & các CLB trực thuộc, phát hiện trùng khung giờ':
+    'Track Youth Union & affiliated club schedules and detect overlapping time slots',
   'Chỉ hiện đơn vị có lịch': 'Only units with events',
   'Tất cả đơn vị (Đoàn & CLB)': 'All units (Youth Union & Clubs)',
   'Đoàn TN / Câu lạc bộ': 'Youth Union / Clubs',

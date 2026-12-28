@@ -28,6 +28,12 @@ export function deriveAcademicTerm(now = new Date()): string {
   return `${year - 1}-3`;
 }
 
+/** School year ("2026-2027") that contains the given moment; it starts in September like the terms above. */
+export function currentAcademicYear(now = new Date()): string {
+  const start = Number(deriveAcademicTerm(now).slice(0, 4));
+  return `${start}-${start + 1}`;
+}
+
 export function buildAcademicTermOptions(now = new Date()): string[] {
   const { year, month } = hanoiYearMonth(now);
   const currentStartYear = month >= 9 ? year : year - 1;

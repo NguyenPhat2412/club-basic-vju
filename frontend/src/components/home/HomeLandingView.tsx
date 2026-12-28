@@ -185,7 +185,7 @@ function HomeLandingContent({ initialAuthMode }: { initialAuthMode?: AuthModalMo
         <HomeQuickActionsBar
           user={session.user}
           totalClubs={totalClubs}
-          totalEvents={eventsQuery.data?.total ?? featuredEvents.length}
+          totalEvents={eventsQuery.data?.total}
           openEventsCount={openEvents.length}
           openAuthModal={openAuthModal}
         />
