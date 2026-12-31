@@ -118,6 +118,10 @@ export const ACTION_LABELS: Record<string, string> = {
   EVENT_SUBMITTED_FOR_APPROVAL: "Gửi duyệt sự kiện",
   EVENT_APPROVED: "Phê duyệt sự kiện",
   EVENT_REVISION_REQUESTED: "Yêu cầu sửa sự kiện",
+  DOCUMENT_APPROVAL_SUBMITTED: "Trình ký văn bản",
+  DOCUMENT_APPROVED: "Phê duyệt văn bản",
+  DOCUMENT_REVISION_REQUESTED: "Yêu cầu sửa văn bản",
+  DOCUMENT_ARCHIVE_EXPORTED: "Xuất bộ hồ sơ tài liệu (.ZIP)",
 };
 
 const SCOPE_LABELS: Record<string, string> = {

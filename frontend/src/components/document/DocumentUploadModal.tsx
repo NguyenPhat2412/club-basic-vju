@@ -3,6 +3,7 @@
 import { Lock, Upload } from "lucide-react";
 import type { Department, DocumentVisibility } from "@/lib/api";
 import { CLUB_CATEGORY_PRESETS, SYSTEM_CATEGORY_PRESETS } from "@/forms/document/document-filter-meta";
+import { ACADEMIC_TERM_PRESETS, DOCUMENT_FOLDER_PRESETS } from "@/components/document/DocumentFolderBar";
 import { ModalShell } from "@/components/shared/Overlays";
 import { FormField, Input, Select } from "@/components/ui/input";
 import { cn, formatSize, validateVaultFile, VAULT_ACCEPT } from "@/lib/utils";
@@ -27,6 +28,12 @@ export function DocumentUploadModal({
   onUploadName,
   appKey,
   onAppKey,
+  folderPath,
+  onFolderPath,
+  academicTerm,
+  onAcademicTerm,
+  documentNumber,
+  onDocumentNumber,
   onClose,
   onSubmit,
 }: {
@@ -47,6 +54,12 @@ export function DocumentUploadModal({
   onUploadName: (v: string) => void;
   appKey: string;
   onAppKey: (v: string) => void;
+  folderPath: string;
+  onFolderPath: (v: string) => void;
+  academicTerm: string;
+  onAcademicTerm: (v: string) => void;
+  documentNumber: string;
+  onDocumentNumber: (v: string) => void;
   onClose: () => void;
   onSubmit: () => void;
 }) {
@@ -131,6 +144,44 @@ export function DocumentUploadModal({
       <FormField label="Tên hiển thị" hint="Bỏ trống để giữ tên gốc của file">
         <Input value={uploadName} maxLength={200} onChange={(e) => onUploadName(e.target.value)} />
       </FormField>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <FormField label="Thư mục lưu trữ">
+          <Input
+            list="vju-doc-folder-presets"
+            value={folderPath}
+            maxLength={255}
+            placeholder="/Ke-hoach"
+            onChange={(e) => onFolderPath(e.target.value)}
+          />
+          <datalist id="vju-doc-folder-presets">
+            {DOCUMENT_FOLDER_PRESETS.map((f) => (
+              <option key={f.path} value={f.path}>{f.label}</option>
+            ))}
+          </datalist>
+        </FormField>
+        <FormField label="Học kỳ">
+          <Input
+            list="vju-doc-term-presets"
+            value={academicTerm}
+            maxLength={16}
+            placeholder="2026-2027-HK1"
+            onChange={(e) => onAcademicTerm(e.target.value)}
+          />
+          <datalist id="vju-doc-term-presets">
+            {ACADEMIC_TERM_PRESETS.map((term) => (
+              <option key={term} value={term} />
+            ))}
+          </datalist>
+        </FormField>
+        <FormField label="Số hiệu văn bản">
+          <Input
+            value={documentNumber}
+            maxLength={64}
+            placeholder="01/KH-ĐTN"
+            onChange={(e) => onDocumentNumber(e.target.value)}
+          />
+        </FormField>
+      </div>
       <FormField
         label="Nhãn phân loại (appDetailKey)"
         hint="Chọn nhanh bên dưới hoặc nhập mã phân loại (ví dụ: finance.fund, club.rules)"

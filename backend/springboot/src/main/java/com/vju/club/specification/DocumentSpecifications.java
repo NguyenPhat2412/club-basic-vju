@@ -1,6 +1,7 @@
 package com.vju.club.specification;
 
 import com.vju.club.entity.Document;
+import com.vju.club.enums.DocumentApprovalStatus;
 import com.vju.club.enums.DocumentScope;
 import com.vju.club.enums.DocumentVisibility;
 import jakarta.persistence.criteria.Predicate;
@@ -71,5 +72,27 @@ public final class DocumentSpecifications {
 
     public static Specification<Document> appDetailKey(String key) {
         return (root, query, cb) -> key == null ? null : cb.equal(root.get("appDetailKey"), key);
+    }
+
+    public static Specification<Document> withAcademicTerm(String academicTerm) {
+        return (root, query, cb) -> (academicTerm == null || academicTerm.isBlank())
+                ? null : cb.equal(root.get("academicTerm"), academicTerm.strip());
+    }
+
+    public static Specification<Document> inFolderPrefix(String folderPath) {
+        return (root, query, cb) -> {
+            if (folderPath == null || folderPath.isBlank()) return null;
+            String normalized = folderPath.strip();
+            String escaped = normalized.toLowerCase(Locale.ROOT)
+                    .replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+            return cb.or(
+                    cb.equal(cb.lower(root.get("folderPath")), normalized.toLowerCase(Locale.ROOT)),
+                    cb.like(cb.lower(root.get("folderPath")), escaped + "/%", '\\')
+            );
+        };
+    }
+
+    public static Specification<Document> withApprovalStatus(DocumentApprovalStatus status) {
+        return (root, query, cb) -> status == null ? null : cb.equal(root.get("approvalStatus"), status);
     }
 }

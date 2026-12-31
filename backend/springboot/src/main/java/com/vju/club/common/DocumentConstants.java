@@ -19,6 +19,12 @@ public final class DocumentConstants {
 
     public static final int MAX_NAME_LENGTH = 255;
     public static final int MAX_APP_DETAIL_KEY_LENGTH = 100;
+    public static final int MAX_ACADEMIC_TERM_LENGTH = 16;
+    public static final int MAX_FOLDER_PATH_LENGTH = 255;
+    public static final int MAX_DOCUMENT_NUMBER_LENGTH = 64;
+    public static final int MAX_REVIEW_NOTE_LENGTH = 1000;
+    public static final int MAX_ZIP_DOCUMENTS = 50;
+    public static final long MAX_ZIP_TOTAL_BYTES = 100L * 1024 * 1024;
     public static final String APP_DETAIL_KEY_PATTERN = "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$";
 
     public static final int SIGNATURE_BYTES = 8192;

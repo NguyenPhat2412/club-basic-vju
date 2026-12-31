@@ -2,6 +2,7 @@ import { api, apiBlob, apiForm, cleanParams } from '@/lib/api/client';
 import { API_ROUTES } from '@/lib/api/routes';
 import type { Page } from '@/types/common.types';
 import type {
+  DocumentApprovalStatus,
   DocumentItem,
   DocumentVersion,
   DocumentVisibility,
@@ -13,6 +14,9 @@ export const documentsApi = {
       name?: string;
       appDetailKey?: string;
       visibility?: DocumentVisibility;
+      academicTerm?: string;
+      folderPath?: string;
+      approvalStatus?: DocumentApprovalStatus;
       deleted?: boolean;
       offset?: number;
       limit?: number;
@@ -23,20 +27,53 @@ export const documentsApi = {
         name: q.name,
         appDetailKey: q.appDetailKey,
         visibility: q.visibility,
+        academicTerm: q.academicTerm,
+        folderPath: q.folderPath,
+        approvalStatus: q.approvalStatus,
         deleted: !!q.deleted,
         offset: q.offset ?? 0,
         limit: q.limit ?? 20,
       })}`
     ),
+  exportSystemDocumentsZip: (
+    q: {
+      name?: string;
+      appDetailKey?: string;
+      visibility?: DocumentVisibility;
+      academicTerm?: string;
+      folderPath?: string;
+      approvalStatus?: DocumentApprovalStatus;
+    } = {}
+  ) =>
+    apiBlob(
+      `${API_ROUTES.documents.systemExportZip}?${cleanParams({
+        name: q.name,
+        appDetailKey: q.appDetailKey,
+        visibility: q.visibility,
+        academicTerm: q.academicTerm,
+        folderPath: q.folderPath,
+        approvalStatus: q.approvalStatus,
+      })}`
+    ),
   uploadSystemDocument: (
     file: File,
-    opts: { name?: string; appDetailKey?: string; visibility?: DocumentVisibility } = {}
+    opts: {
+      name?: string;
+      appDetailKey?: string;
+      visibility?: DocumentVisibility;
+      academicTerm?: string;
+      folderPath?: string;
+      documentNumber?: string;
+    } = {}
   ) => {
     const form = new FormData();
     form.append('file', file);
     if (opts.name) form.append('name', opts.name);
     if (opts.appDetailKey) form.append('appDetailKey', opts.appDetailKey);
     if (opts.visibility) form.append('visibility', opts.visibility);
+    if (opts.academicTerm) form.append('academicTerm', opts.academicTerm);
+    if (opts.folderPath) form.append('folderPath', opts.folderPath);
+    if (opts.documentNumber) form.append('documentNumber', opts.documentNumber);
     return apiForm<DocumentItem>(API_ROUTES.documents.systemList, form);
   },
   documents: (
@@ -46,6 +83,9 @@ export const documentsApi = {
       visibility?: DocumentVisibility;
       name?: string;
       appDetailKey?: string;
+      academicTerm?: string;
+      folderPath?: string;
+      approvalStatus?: DocumentApprovalStatus;
       deleted?: boolean;
       offset?: number;
       limit?: number;
@@ -57,9 +97,35 @@ export const documentsApi = {
         visibility: q.visibility,
         name: q.name,
         appDetailKey: q.appDetailKey,
+        academicTerm: q.academicTerm,
+        folderPath: q.folderPath,
+        approvalStatus: q.approvalStatus,
         deleted: !!q.deleted,
         offset: q.offset ?? 0,
         limit: q.limit ?? 20,
+      })}`
+    ),
+  exportClubDocumentsZip: (
+    clubId: string,
+    q: {
+      departmentId?: string;
+      visibility?: DocumentVisibility;
+      name?: string;
+      appDetailKey?: string;
+      academicTerm?: string;
+      folderPath?: string;
+      approvalStatus?: DocumentApprovalStatus;
+    } = {}
+  ) =>
+    apiBlob(
+      `${API_ROUTES.clubs.documentExportZip(clubId)}?${cleanParams({
+        departmentId: q.departmentId,
+        visibility: q.visibility,
+        name: q.name,
+        appDetailKey: q.appDetailKey,
+        academicTerm: q.academicTerm,
+        folderPath: q.folderPath,
+        approvalStatus: q.approvalStatus,
       })}`
     ),
   documentCount: (clubId: string, deleted = false) =>
@@ -75,7 +141,13 @@ export const documentsApi = {
     file: File,
     name?: string,
     appDetailKey?: string,
-    opts: { departmentId?: string; visibility?: DocumentVisibility } = {}
+    opts: {
+      departmentId?: string;
+      visibility?: DocumentVisibility;
+      academicTerm?: string;
+      folderPath?: string;
+      documentNumber?: string;
+    } = {}
   ) => {
     const form = new FormData();
     form.append('file', file);
@@ -83,6 +155,9 @@ export const documentsApi = {
     if (appDetailKey) form.append('appDetailKey', appDetailKey);
     if (opts.departmentId) form.append('departmentId', opts.departmentId);
     if (opts.visibility) form.append('visibility', opts.visibility);
+    if (opts.academicTerm) form.append('academicTerm', opts.academicTerm);
+    if (opts.folderPath) form.append('folderPath', opts.folderPath);
+    if (opts.documentNumber) form.append('documentNumber', opts.documentNumber);
     return apiForm<DocumentItem>(API_ROUTES.clubs.documents(clubId), form);
   },
   uploadDocumentVersion: (id: string, file: File, expectedVersion?: number) => {
@@ -95,8 +170,21 @@ export const documentsApi = {
   documentVersions: (id: string) => api<DocumentVersion[]>(API_ROUTES.documents.versions(id)),
   updateDocument: (
     id: string,
-    body: { name?: string; appDetailKey?: string; visibility?: DocumentVisibility }
+    body: {
+      name?: string;
+      appDetailKey?: string;
+      visibility?: DocumentVisibility;
+      academicTerm?: string;
+      folderPath?: string;
+      documentNumber?: string;
+    }
   ) => api<DocumentItem>(API_ROUTES.documents.detail(id), { method: 'PATCH', body: JSON.stringify(body) }),
+  submitDocumentApproval: (id: string) =>
+    api<DocumentItem>(API_ROUTES.documents.submitApproval(id), { method: 'POST' }),
+  reviewDocument: (
+    id: string,
+    body: { approved: boolean; documentNumber?: string; reviewNote?: string }
+  ) => api<DocumentItem>(API_ROUTES.documents.review(id), { method: 'POST', body: JSON.stringify(body) }),
   deleteDocument: (id: string) => api<void>(API_ROUTES.documents.detail(id), { method: 'DELETE' }),
   restoreDocument: (id: string) =>
     api<DocumentItem>(API_ROUTES.documents.restore(id), { method: 'POST' }),

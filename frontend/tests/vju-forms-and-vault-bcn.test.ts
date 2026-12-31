@@ -13,6 +13,10 @@ import {
   VJU_ADMIN_FORM_TEMPLATES,
   type VjuAdminFormInput,
 } from "@/utils/export/vju-admin-forms";
+import {
+  buildVjuAdminFormDocxBytes,
+  buildVjuAdminFormDocxFileName,
+} from "@/utils/export/vju-admin-forms-docx";
 
 const SAMPLE_INPUT: VjuAdminFormInput = {
   clubName: "Câu lạc bộ Công nghệ Thông tin VJU",
@@ -118,6 +122,9 @@ test("all PB-77 and PB-78 files stay strictly < 400 lines and respect the 60/30/
     "src/components/document/DocumentFilterBar.tsx",
     "src/components/document/DocumentTable.tsx",
     "src/components/document/DocumentDetailDrawer.tsx",
+    "src/components/document/DocumentFolderBar.tsx",
+    "src/components/document/DocumentApprovalSection.tsx",
+    "src/utils/export/vju-admin-forms-docx.ts",
     "src/forms/document/document-filter-meta.ts",
   ];
   const offPaletteRe =
@@ -130,5 +137,26 @@ test("all PB-77 and PB-78 files stay strictly < 400 lines and respect the 60/30/
     assert.ok(lineCount < 400, `${rel} has ${lineCount} lines (must be < 400)`);
     assert.equal(offPaletteRe.test(content), false, `${rel} contains off-palette Tailwind color class`);
     assert.equal(hexRe.test(content), false, `${rel} contains hardcoded hex color`);
+  }
+});
+
+test("V88 DOCX generator builds valid ZIP/OOXML bytes with XML-escaped Vietnamese fields for all 3 templates", () => {
+  const decoder = new TextDecoder();
+  for (const tpl of VJU_ADMIN_FORM_TEMPLATES) {
+    const bytes = buildVjuAdminFormDocxBytes(tpl.key, {
+      ...SAMPLE_INPUT,
+      eventTitle: "Sự kiện <A & B>",
+    });
+    assert.equal(bytes[0], 0x50);
+    assert.equal(bytes[1], 0x4b);
+    assert.equal(bytes[2], 0x03);
+    assert.equal(bytes[3], 0x04);
+    const raw = decoder.decode(bytes);
+    assert.ok(raw.includes("word/document.xml"));
+    assert.ok(raw.includes(tpl.code));
+    assert.ok(raw.includes("Sự kiện &lt;A &amp; B&gt;"));
+    assert.equal(raw.includes("Sự kiện <A & B>"), false);
+    const fname = buildVjuAdminFormDocxFileName(tpl.key, SAMPLE_INPUT.eventTitle);
+    assert.ok(fname.startsWith(`${tpl.code}_`) && fname.endsWith(".docx"));
   }
 });

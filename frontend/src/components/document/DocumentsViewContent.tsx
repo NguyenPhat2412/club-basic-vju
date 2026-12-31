@@ -5,18 +5,16 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BookOpen, FileText, Trash2 } from "lucide-react";
-import { apiModel, Club, DocumentItem, DocumentVisibility } from "@/lib/api";
+import { apiModel, Club, DocumentApprovalStatus, DocumentItem, DocumentVisibility } from "@/lib/api";
 import { qk } from "@/lib/api/query-keys";
 import { useSession } from "@/hooks/useSession";
 import { useActiveUnit } from "@/hooks/useActiveUnit";
 import {
-  collectDocumentCategoryOptions,
-  type DocumentFormatFilter,
-  type DocumentSortOption,
-  filterAndSortDocuments,
+  collectDocumentCategoryOptions, type DocumentFormatFilter, type DocumentSortOption, filterAndSortDocuments,
 } from "@/forms/document/document-filter-meta";
 import { DocumentDetailDrawer } from "@/components/document/DocumentDetailDrawer";
 import { DocumentFilterBar } from "@/components/document/DocumentFilterBar";
+import { DocumentFolderBar } from "@/components/document/DocumentFolderBar";
 import { DocumentPreviewModal, PreviewTarget } from "@/components/document/DocumentPreviewModal";
 import { DocumentTable } from "@/components/document/DocumentTable";
 import { DocumentUploadModal } from "@/components/document/DocumentUploadModal";
@@ -31,16 +29,7 @@ import { fileExtension, saveBlob, validateVaultFile } from "@/lib/utils";
 
 const LIMIT = 20;
 
-export function DocumentsViewContent({
-  isEmbedded,
-  effectiveTier,
-  isSystemTier,
-  clubsPending,
-  allClubs,
-  allowed,
-  club,
-  activeClubId,
-}: {
+interface DocumentsViewContentProps {
   isEmbedded: boolean;
   effectiveTier: "club" | "system";
   isSystemTier: boolean;
@@ -49,7 +38,11 @@ export function DocumentsViewContent({
   allowed: Club[];
   club?: Club;
   activeClubId: string;
-}) {
+}
+
+export function DocumentsViewContent({
+  isEmbedded, effectiveTier, isSystemTier, clubsPending, allClubs, allowed, club, activeClubId,
+}: DocumentsViewContentProps) {
   const session = useSession();
   const unitCtx = useActiveUnit();
   const queryClient = useQueryClient();
@@ -60,6 +53,9 @@ export function DocumentsViewContent({
   const [filterVisibility, setFilterVisibility] = useState<string>("");
   const [formatFilter, setFormatFilter] = useState<DocumentFormatFilter>("");
   const [categoryFilter, setCategoryFilter] = useState("");
+  const [folderFilter, setFolderFilter] = useState("");
+  const [termFilter, setTermFilter] = useState("");
+  const [approvalFilter, setApprovalFilter] = useState<DocumentApprovalStatus | "">("");
   const [sortBy, setSortBy] = useState<DocumentSortOption>("newest");
   const [trash, setTrash] = useState(false);
   const [search, setSearch] = useState("");
@@ -68,17 +64,17 @@ export function DocumentsViewContent({
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [exportingZip, setExportingZip] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [file, setFile] = useState<File | null>(null);
-  const [uploadName, setUploadName] = useState("");
-  const [appKey, setAppKey] = useState("");
-  const [uploadDeptId, setUploadDeptId] = useState("");
-  const [uploadVis, setUploadVis] = useState<DocumentVisibility>("MEMBERS");
+  const [uploadDraft, setUploadDraft] = useState({
+    name: "", key: "", folder: "", term: "", docNumber: "", deptId: "", vis: "MEMBERS" as DocumentVisibility,
+  });
   const [detailId, setDetailId] = useState<string | null>(null);
   const [confirmDeleteDoc, setConfirmDeleteDoc] = useState<DocumentItem | null>(null);
-  const [editName, setEditName] = useState("");
-  const [editKey, setEditKey] = useState("");
-  const [editVis, setEditVis] = useState<DocumentVisibility>("MEMBERS");
+  const [editDraft, setEditDraft] = useState({
+    name: "", key: "", folder: "", term: "", docNumber: "", vis: "MEMBERS" as DocumentVisibility,
+  });
   const [versionFile, setVersionFile] = useState<File | null>(null);
   const [versionInput, setVersionInput] = useState(0);
   const [previewTarget, setPreviewTarget] = useState<PreviewTarget | null>(null);
@@ -99,6 +95,8 @@ export function DocumentsViewContent({
   const canUpload = isSystemTier ? hasGlobal("document.upload") : canUploadClubWide || uploadableDepts.length > 0;
   const canRestore = isSystemTier ? hasGlobal("document.restore") : session.canInClub("document.restore", activeClubId);
   const canUpdate = isSystemTier ? hasGlobal("document.update") : session.canInClub("document.update", activeClubId);
+  const canReviewDocs = isSystemTier ? hasGlobal("document.update") : session.canClubWide("document.update", activeClubId);
+  const isSystemAdmin = hasGlobal("role.manage");
   const canDelete = isSystemTier ? hasGlobal("document.delete") : session.canInClub("document.delete", activeClubId);
   const isClubOfficer = hasGlobal("document.view") || canDelete || canRestore;
   const officerScope = session.clubsWith(["event.create", "event.update", "document.delete", "document.restore", "club.update"]);
@@ -113,25 +111,22 @@ export function DocumentsViewContent({
   const queryLimit = hasClientRefine ? 100 : pageLimit;
 
   const documents = useQuery({
-    queryKey: qk.documents(effectiveTier, activeClubId, serverDeptId ?? "", filterVisibility, categoryFilter, search, effectiveTrash, queryOffset, queryLimit),
+    queryKey: qk.documents(effectiveTier, activeClubId, serverDeptId ?? "", filterVisibility, categoryFilter, folderFilter, termFilter, approvalFilter, search, effectiveTrash, queryOffset, queryLimit),
     queryFn: () =>
       isSystemTier
         ? apiModel.systemDocuments({
-            name: search || undefined,
-            appDetailKey: categoryFilter || undefined,
+            name: search || undefined, appDetailKey: categoryFilter || undefined,
             visibility: (filterVisibility || undefined) as DocumentVisibility | undefined,
-            deleted: effectiveTrash,
-            offset: queryOffset,
-            limit: queryLimit,
+            academicTerm: termFilter || undefined, folderPath: folderFilter || undefined,
+            approvalStatus: (approvalFilter || undefined) as DocumentApprovalStatus | undefined,
+            deleted: effectiveTrash, offset: queryOffset, limit: queryLimit,
           })
         : apiModel.documents(activeClubId, {
-            departmentId: serverDeptId,
-            visibility: (filterVisibility || undefined) as DocumentVisibility | undefined,
-            name: search || undefined,
-            appDetailKey: categoryFilter || undefined,
-            deleted: effectiveTrash,
-            offset: queryOffset,
-            limit: queryLimit,
+            departmentId: serverDeptId, visibility: (filterVisibility || undefined) as DocumentVisibility | undefined,
+            name: search || undefined, appDetailKey: categoryFilter || undefined,
+            academicTerm: termFilter || undefined, folderPath: folderFilter || undefined,
+            approvalStatus: (approvalFilter || undefined) as DocumentApprovalStatus | undefined,
+            deleted: effectiveTrash, offset: queryOffset, limit: queryLimit,
           }),
     enabled: session.ready && (isSystemTier || !!activeClubId),
     placeholderData: keepPreviousData,
@@ -150,26 +145,18 @@ export function DocumentsViewContent({
   const versions = useQuery({ queryKey: qk.document(detailId, "versions"), queryFn: () => apiModel.documentVersions(detailId!), enabled: !!detailId && !detail.data?.deleted });
 
   const rawItems = useMemo(() => documents.data?.items ?? [], [documents.data?.items]);
-  const categoryOptions = useMemo(
-    () => collectDocumentCategoryOptions(rawItems, categoryFilter, isSystemTier),
-    [rawItems, categoryFilter, isSystemTier]
-  );
-  const refinedItems = useMemo(
-    () => filterAndSortDocuments(rawItems, { scopeFilter: effectiveScopeFilter, formatFilter, sortBy }),
-    [rawItems, effectiveScopeFilter, formatFilter, sortBy]
-  );
+  const categoryOptions = useMemo(() => collectDocumentCategoryOptions(rawItems, categoryFilter, isSystemTier), [rawItems, categoryFilter, isSystemTier]);
+  const refinedItems = useMemo(() => filterAndSortDocuments(rawItems, { scopeFilter: effectiveScopeFilter, formatFilter, sortBy }), [rawItems, effectiveScopeFilter, formatFilter, sortBy]);
   const visibleRows = hasClientRefine ? refinedItems.slice(offset, offset + pageLimit) : refinedItems;
   const effectiveTotal = hasClientRefine ? refinedItems.length : (documents.data?.total ?? 0);
 
   const resetFiltersOnly = () => {
     setSearch(""); setScopeFilter(""); setFilterVisibility("");
-    setFormatFilter(""); setCategoryFilter(""); setSortBy("newest"); setOffset(0);
+    setFormatFilter(""); setCategoryFilter(""); setFolderFilter(""); setTermFilter(""); setApprovalFilter(""); setSortBy("newest"); setOffset(0);
   };
-
   const resetScopeOverlays = () => {
     resetFiltersOnly();
-    setTrash(false); setDetailId(null); setPreviewTarget(null);
-    setConfirmDeleteDoc(null); setNotice(""); setError("");
+    setTrash(false); setDetailId(null); setPreviewTarget(null); setConfirmDeleteDoc(null); setNotice(""); setError("");
   };
 
   const run = async (action: () => Promise<unknown>, success: string) => {
@@ -191,10 +178,12 @@ export function DocumentsViewContent({
   };
 
   const openUploadModal = () => {
-    setFile(null); setUploadName(""); setAppKey("");
-    const defaultDept = !isSystemTier && !canUploadClubWide && uploadableDepts[0] ? uploadableDepts[0].id : "";
-    setUploadDeptId(defaultDept);
-    setUploadVis(isSystemTier ? "PUBLIC_INTERNAL" : defaultDept ? "DEPARTMENT_ONLY" : "MEMBERS");
+    setFile(null);
+    const deptId = !isSystemTier && !canUploadClubWide && uploadableDepts[0] ? uploadableDepts[0].id : "";
+    setUploadDraft({
+      name: "", key: "", folder: folderFilter, term: termFilter, docNumber: "", deptId,
+      vis: isSystemTier ? "PUBLIC_INTERNAL" : deptId ? "DEPARTMENT_ONLY" : "MEMBERS",
+    });
     setUploading(true);
   };
 
@@ -202,20 +191,29 @@ export function DocumentsViewContent({
     if (!file) return;
     const validationErr = validateVaultFile(file);
     if (validationErr) { setError(validationErr); return; }
+    const d = uploadDraft;
     const ok = await run(
       () => isSystemTier
-        ? apiModel.uploadSystemDocument(file, { name: uploadName.trim() || undefined, appDetailKey: appKey.trim() || undefined, visibility: uploadVis })
-        : apiModel.uploadDocument(activeClubId, file, uploadName.trim(), appKey.trim(), { departmentId: uploadDeptId || undefined, visibility: uploadDeptId ? "DEPARTMENT_ONLY" : uploadVis }),
-      `Đã lưu "${uploadName.trim() || file.name}" vào Kho lưu trữ tập trung.`
+        ? apiModel.uploadSystemDocument(file, {
+            name: d.name.trim() || undefined, appDetailKey: d.key.trim() || undefined, visibility: d.vis,
+            academicTerm: d.term.trim() || undefined, folderPath: d.folder.trim() || undefined, documentNumber: d.docNumber.trim() || undefined,
+          })
+        : apiModel.uploadDocument(activeClubId, file, d.name.trim(), d.key.trim(), {
+            departmentId: d.deptId || undefined, visibility: d.deptId ? "DEPARTMENT_ONLY" : d.vis,
+            academicTerm: d.term.trim() || undefined, folderPath: d.folder.trim() || undefined, documentNumber: d.docNumber.trim() || undefined,
+          }),
+      `Đã lưu "${d.name.trim() || file.name}" vào Kho lưu trữ tập trung.`
     );
     if (ok) setUploading(false);
   };
 
   const openDetail = (doc: DocumentItem) => {
     setDetailId(doc.id);
-    setEditName(doc.name);
-    setEditKey(doc.appDetailKey ?? "");
-    setEditVis(doc.visibility ?? (doc.scope === "SYSTEM" ? "PUBLIC_INTERNAL" : "MEMBERS"));
+    setEditDraft({
+      name: doc.name, key: doc.appDetailKey ?? "", folder: doc.folderPath ?? "",
+      term: doc.academicTerm ?? "", docNumber: doc.documentNumber ?? "",
+      vis: doc.visibility ?? (doc.scope === "SYSTEM" ? "PUBLIC_INTERNAL" : "MEMBERS"),
+    });
     setVersionFile(null);
   };
 
@@ -225,29 +223,36 @@ export function DocumentsViewContent({
   const confirmSoftDelete = async () => {
     if (!confirmDeleteDoc) return;
     const target = confirmDeleteDoc;
-    const ok = await run(() => apiModel.deleteDocument(target.id), `Đã chuyển "${target.name}" vào thùng rác.`);
-    if (ok) {
+    if (await run(() => apiModel.deleteDocument(target.id), `Đã chuyển "${target.name}" vào thùng rác.`)) {
       setConfirmDeleteDoc(null);
       if (detailId === target.id) setDetailId(null);
     }
   };
-
-  const restore = (doc: DocumentItem) =>
-    run(() => apiModel.restoreDocument(doc.id), `Đã khôi phục "${doc.name}".`).then((ok) => ok && setDetailId(null));
-
-  const saveEdit = (doc: DocumentItem) =>
-    run(
-      () => apiModel.updateDocument(doc.id, { name: editName.trim(), appDetailKey: editKey.trim(), visibility: doc.scope === "DEPARTMENT" || !canUpdate ? undefined : editVis }),
-      "Đã lưu thay đổi tài liệu."
-    );
-
+  const restore = (doc: DocumentItem) => run(() => apiModel.restoreDocument(doc.id), `Đã khôi phục "${doc.name}".`).then((ok) => ok && setDetailId(null));
+  const saveEdit = (doc: DocumentItem) => run(() => apiModel.updateDocument(doc.id, {
+    name: editDraft.name.trim(), appDetailKey: editDraft.key.trim(), folderPath: editDraft.folder.trim(),
+    academicTerm: editDraft.term.trim(), documentNumber: editDraft.docNumber.trim(),
+    visibility: doc.scope === "DEPARTMENT" || !canUpdate ? undefined : editDraft.vis,
+  }), "Đã lưu thay đổi tài liệu.");
+  const submitApproval = (doc: DocumentItem) => run(() => apiModel.submitDocumentApproval(doc.id), `Đã trình ký "${doc.name}".`);
+  const reviewDoc = (doc: DocumentItem, payload: { approved: boolean; documentNumber?: string; reviewNote?: string }) =>
+    run(() => apiModel.reviewDocument(doc.id, payload), payload.approved ? `Đã phê duyệt "${doc.name}".` : `Đã gửi yêu cầu chỉnh sửa "${doc.name}".`);
+  const exportZip = async () => {
+    if (exportingZip) return;
+    setExportingZip(true); setError(""); setNotice("");
+    try {
+      const q = { name: search || undefined, appDetailKey: categoryFilter || undefined, visibility: (filterVisibility || undefined) as DocumentVisibility | undefined, academicTerm: termFilter || undefined, folderPath: folderFilter || undefined, approvalStatus: (approvalFilter || undefined) as DocumentApprovalStatus | undefined };
+      const blob = isSystemTier ? await apiModel.exportSystemDocumentsZip(q) : await apiModel.exportClubDocumentsZip(activeClubId, { ...q, departmentId: serverDeptId });
+      saveBlob(blob, isSystemTier ? "vju-system-documents.zip" : `vju-docs-${(club?.code ?? "club").toLowerCase()}.zip`);
+      setNotice("Đã tải bộ hồ sơ (.ZIP) theo bộ lọc hiện tại.");
+    } catch (e) { setError(describeError(e)); } finally { setExportingZip(false); }
+  };
   const uploadVersion = async (doc: DocumentItem) => {
     if (!versionFile) return;
     const err = validateVaultFile(versionFile, fileExtension(doc.name, doc.contentType));
     if (err) { setError(err); return; }
     if (await run(() => apiModel.uploadDocumentVersion(doc.id, versionFile, doc.version), `Đã thêm phiên bản v${doc.version + 1}.`)) {
-      setVersionFile(null);
-      setVersionInput((k) => k + 1);
+      setVersionFile(null); setVersionInput((k) => k + 1);
     }
   };
 
@@ -286,6 +291,15 @@ export function DocumentsViewContent({
         }
       />
 
+      {!effectiveTrash && (
+        <DocumentFolderBar
+          docs={rawItems} folderFilter={folderFilter} onChangeFolder={(v) => { setFolderFilter(v); setOffset(0); }}
+          termFilter={termFilter} onChangeTerm={(v) => { setTermFilter(v); setOffset(0); }}
+          approvalFilter={approvalFilter} onChangeApproval={(v) => { setApprovalFilter(v); setOffset(0); }}
+          canExportZip={rawItems.length > 0} exportingZip={exportingZip} onExportZip={exportZip}
+        />
+      )}
+
       {!isSystemTier && activeClubId && <ClubUsageQuotaCard clubId={activeClubId} compact />}
 
       {(isSystemTier || (isEmbedded && canManageAnyClub)) && (
@@ -322,8 +336,13 @@ export function DocumentsViewContent({
       <DocumentUploadModal
         open={uploading} submitting={busy} isSystemTier={isSystemTier} isClubOfficer={isClubOfficer} clubCode={club?.code}
         canUploadClubWide={canUploadClubWide} uploadableDepts={uploadableDepts} file={file} onFile={setFile}
-        uploadDeptId={uploadDeptId} onUploadDeptId={setUploadDeptId} uploadVis={uploadVis} onUploadVis={setUploadVis}
-        uploadName={uploadName} onUploadName={setUploadName} appKey={appKey} onAppKey={setAppKey}
+        uploadDeptId={uploadDraft.deptId} onUploadDeptId={(deptId) => setUploadDraft((p) => ({ ...p, deptId }))}
+        uploadVis={uploadDraft.vis} onUploadVis={(vis) => setUploadDraft((p) => ({ ...p, vis }))}
+        uploadName={uploadDraft.name} onUploadName={(name) => setUploadDraft((p) => ({ ...p, name }))}
+        appKey={uploadDraft.key} onAppKey={(key) => setUploadDraft((p) => ({ ...p, key }))}
+        folderPath={uploadDraft.folder} onFolderPath={(folder) => setUploadDraft((p) => ({ ...p, folder }))}
+        academicTerm={uploadDraft.term} onAcademicTerm={(term) => setUploadDraft((p) => ({ ...p, term }))}
+        documentNumber={uploadDraft.docNumber} onDocumentNumber={(docNumber) => setUploadDraft((p) => ({ ...p, docNumber }))}
         onClose={() => setUploading(false)} onSubmit={submitUpload}
       />
 
@@ -332,10 +351,17 @@ export function DocumentsViewContent({
         loading={detail.isPending} doc={detail.data} versions={versions.data ?? []}
         canUpdate={canUpdate || detail.data?.ownerId === session.user?.id} canChangeVisibility={canUpdate}
         canUploadVersion={canUpload} canDelete={canDelete || detail.data?.ownerId === session.user?.id} canRestore={canRestore}
-        editName={editName} onEditName={setEditName} editKey={editKey} onEditKey={setEditKey}
-        editVisibility={editVis} onEditVisibility={setEditVis} versionFile={versionFile} versionInputKey={versionInput}
+        canReview={canReviewDocs} isSelfOwner={detail.data?.ownerId === session.user?.id} isSystemAdmin={isSystemAdmin}
+        editName={editDraft.name} onEditName={(name) => setEditDraft((p) => ({ ...p, name }))}
+        editKey={editDraft.key} onEditKey={(key) => setEditDraft((p) => ({ ...p, key }))}
+        editFolder={editDraft.folder} onEditFolder={(folder) => setEditDraft((p) => ({ ...p, folder }))}
+        editTerm={editDraft.term} onEditTerm={(term) => setEditDraft((p) => ({ ...p, term }))}
+        editDocNumber={editDraft.docNumber} onEditDocNumber={(docNumber) => setEditDraft((p) => ({ ...p, docNumber }))}
+        editVisibility={editDraft.vis} onEditVisibility={(vis) => setEditDraft((p) => ({ ...p, vis }))}
+        versionFile={versionFile} versionInputKey={versionInput}
         onVersionFile={setVersionFile} onClose={() => setDetailId(null)} onPreview={setPreviewTarget} onDownload={download}
         onSoftDelete={setConfirmDeleteDoc} onRestore={restore} onSaveEdit={saveEdit} onUploadVersion={uploadVersion}
+        onSubmitApproval={submitApproval} onReview={reviewDoc}
       />
 
       <ModalShell

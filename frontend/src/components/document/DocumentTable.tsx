@@ -3,6 +3,7 @@
 import { Download, Eye, FileText, Pencil, RotateCcw, Trash2 } from "lucide-react";
 import type { DocumentItem } from "@/lib/api";
 import { formatDocumentCategoryLabel } from "@/forms/document/document-filter-meta";
+import { DocumentApprovalBadge } from "@/components/document/DocumentApprovalSection";
 import { DocumentVisibilityBadge, visibilityMeta } from "@/components/document/DocumentDetailDrawer";
 import type { PreviewTarget } from "@/components/document/DocumentPreviewModal";
 import { DataTable } from "@/components/shared/DataTable";
@@ -64,9 +65,16 @@ export function DocumentTable({
                 <p className="truncate font-semibold text-foreground" title={x.name}>
                   {x.name}
                 </p>
-                {x.departmentName && (
+                {(x.folderPath || x.academicTerm || x.documentNumber || x.departmentName) && (
                   <p className="truncate text-[11px] text-muted-foreground">
-                    Ban: {x.departmentName}
+                    {[
+                      x.documentNumber ? `[${x.documentNumber}]` : "",
+                      x.folderPath ?? "",
+                      x.academicTerm ?? "",
+                      x.departmentName ? `Ban: ${x.departmentName}` : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </p>
                 )}
               </div>
@@ -111,6 +119,13 @@ export function DocumentTable({
           className: "whitespace-nowrap",
           sortValue: (x) => visibilityMeta(x).label,
           render: (x) => <DocumentVisibilityBadge doc={x} />,
+        },
+        {
+          key: "approval",
+          header: "Trình ký",
+          className: "whitespace-nowrap",
+          sortValue: (x) => x.approvalStatus ?? "DRAFT",
+          render: (x) => <DocumentApprovalBadge status={x.approvalStatus} />,
         },
         {
           key: "size",

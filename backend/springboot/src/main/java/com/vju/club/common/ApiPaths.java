@@ -152,11 +152,15 @@ public final class ApiPaths {
 
     // Documents
     public static final String SYSTEM_DOCUMENTS = "/system/documents";
+    public static final String SYSTEM_DOCUMENTS_EXPORT_ZIP = "/system/documents/export-zip";
     public static final String CLUB_DOCUMENTS = "/clubs/{clubId}/documents";
+    public static final String CLUB_DOCUMENTS_EXPORT_ZIP = "/clubs/{clubId}/documents/export-zip";
     public static final String CLUB_DOCUMENTS_COUNT = "/clubs/{clubId}/documents/count";
     public static final String CLUB_DOCUMENTS_NAMES = "/clubs/{clubId}/documents/names";
     public static final String DOCUMENT_BY_ID = "/documents/{documentId}";
     public static final String DOCUMENT_RESTORE = "/documents/{documentId}/restore";
+    public static final String DOCUMENT_SUBMIT_APPROVAL = "/documents/{documentId}/submit-approval";
+    public static final String DOCUMENT_REVIEW = "/documents/{documentId}/review";
     public static final String DOCUMENT_VERSIONS = "/documents/{documentId}/versions";
     public static final String DOCUMENT_DOWNLOAD = "/documents/{documentId}/download";
     public static final String DOCUMENT_PREVIEW = "/documents/{documentId}/preview";

@@ -5,15 +5,18 @@ import com.vju.club.common.DocumentConstants;
 import com.vju.club.dto.record.DocumentContent;
 import com.vju.club.dto.record.UploadedFile;
 import com.vju.club.dto.request.DocumentPatchRequest;
+import com.vju.club.dto.request.DocumentReviewRequest;
 import com.vju.club.dto.response.DocumentCountResponse;
 import com.vju.club.dto.response.DocumentDownloadUrlResponse;
 import com.vju.club.dto.response.DocumentNamesResponse;
 import com.vju.club.dto.response.DocumentResponse;
 import com.vju.club.dto.response.DocumentVersionResponse;
 import com.vju.club.dto.response.PageResponse;
+import com.vju.club.enums.DocumentApprovalStatus;
 import com.vju.club.enums.DocumentVisibility;
 import com.vju.club.security.Actor;
 import com.vju.club.service.DocumentService;
+import com.vju.club.service.impl.DocumentArchiveService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -40,6 +43,7 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -51,6 +55,7 @@ import java.util.UUID;
 @Tag(name = "Documents", description = "Kho lưu trữ tập trung (Google Drive Vault / Cloudflare R2 / Local) phân quyền 3 tầng: Hệ thống, CLB, Ban chuyên môn.")
 public class DocumentController {
     private final DocumentService documentService;
+    private final DocumentArchiveService archiveService;
 
     @GetMapping(ApiPaths.SYSTEM_DOCUMENTS)
     @Operation(summary = "Danh sách văn bản & biểu mẫu chung cấp Hệ thống")
@@ -59,10 +64,27 @@ public class DocumentController {
             @RequestParam(required = false) @Size(max = DocumentConstants.MAX_NAME_LENGTH) String name,
             @RequestParam(required = false) @Size(max = DocumentConstants.MAX_APP_DETAIL_KEY_LENGTH) String appDetailKey,
             @RequestParam(required = false) DocumentVisibility visibility,
+            @RequestParam(required = false) @Size(max = DocumentConstants.MAX_ACADEMIC_TERM_LENGTH) String academicTerm,
+            @RequestParam(required = false) @Size(max = DocumentConstants.MAX_FOLDER_PATH_LENGTH) String folderPath,
+            @RequestParam(required = false) DocumentApprovalStatus approvalStatus,
             @RequestParam(defaultValue = "false") boolean deleted,
             @RequestParam(defaultValue = "0") @Min(0) int offset,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int limit) {
-        return documentService.listSystem(actor, name, appDetailKey, visibility, deleted, offset, limit);
+        return documentService.listSystem(actor, name, appDetailKey, visibility, academicTerm, folderPath, approvalStatus, deleted, offset, limit);
+    }
+
+    @GetMapping(ApiPaths.SYSTEM_DOCUMENTS_EXPORT_ZIP)
+    @Operation(summary = "Tải gộp bộ hồ sơ văn bản cấp Hệ thống (.ZIP)")
+    public ResponseEntity<StreamingResponseBody> exportSystemZip(
+            Actor actor,
+            @RequestParam(required = false) @Size(max = DocumentConstants.MAX_NAME_LENGTH) String name,
+            @RequestParam(required = false) @Size(max = DocumentConstants.MAX_APP_DETAIL_KEY_LENGTH) String appDetailKey,
+            @RequestParam(required = false) DocumentVisibility visibility,
+            @RequestParam(required = false) @Size(max = DocumentConstants.MAX_ACADEMIC_TERM_LENGTH) String academicTerm,
+            @RequestParam(required = false) @Size(max = DocumentConstants.MAX_FOLDER_PATH_LENGTH) String folderPath,
+            @RequestParam(required = false) DocumentApprovalStatus approvalStatus) {
+        var plan = archiveService.prepareSystemZip(actor, name, appDetailKey, visibility, academicTerm, folderPath, approvalStatus);
+        return zipResponse(plan);
     }
 
     @PostMapping(value = ApiPaths.SYSTEM_DOCUMENTS, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -72,9 +94,12 @@ public class DocumentController {
             @RequestPart("file") MultipartFile file,
             @RequestParam(required = false) @Size(max = DocumentConstants.MAX_NAME_LENGTH) String name,
             @RequestParam(required = false) @Size(max = DocumentConstants.MAX_APP_DETAIL_KEY_LENGTH) String appDetailKey,
-            @RequestParam(required = false) DocumentVisibility visibility) {
+            @RequestParam(required = false) DocumentVisibility visibility,
+            @RequestParam(required = false) @Size(max = DocumentConstants.MAX_ACADEMIC_TERM_LENGTH) String academicTerm,
+            @RequestParam(required = false) @Size(max = DocumentConstants.MAX_FOLDER_PATH_LENGTH) String folderPath,
+            @RequestParam(required = false) @Size(max = DocumentConstants.MAX_DOCUMENT_NUMBER_LENGTH) String documentNumber) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(documentService.uploadSystem(actor, name, appDetailKey, visibility, uploaded(file)));
+                .body(documentService.uploadSystem(actor, name, appDetailKey, visibility, academicTerm, folderPath, documentNumber, uploaded(file)));
     }
 
     @GetMapping(ApiPaths.CLUB_DOCUMENTS)
@@ -86,10 +111,29 @@ public class DocumentController {
             @RequestParam(required = false) DocumentVisibility visibility,
             @RequestParam(required = false) @Size(max = DocumentConstants.MAX_NAME_LENGTH) String name,
             @RequestParam(required = false) @Size(max = DocumentConstants.MAX_APP_DETAIL_KEY_LENGTH) String appDetailKey,
+            @RequestParam(required = false) @Size(max = DocumentConstants.MAX_ACADEMIC_TERM_LENGTH) String academicTerm,
+            @RequestParam(required = false) @Size(max = DocumentConstants.MAX_FOLDER_PATH_LENGTH) String folderPath,
+            @RequestParam(required = false) DocumentApprovalStatus approvalStatus,
             @RequestParam(defaultValue = "false") boolean deleted,
             @RequestParam(defaultValue = "0") @Min(0) int offset,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int limit) {
-        return documentService.list(actor, clubId, departmentId, visibility, name, appDetailKey, deleted, offset, limit);
+        return documentService.list(actor, clubId, departmentId, visibility, name, appDetailKey, academicTerm, folderPath, approvalStatus, deleted, offset, limit);
+    }
+
+    @GetMapping(ApiPaths.CLUB_DOCUMENTS_EXPORT_ZIP)
+    @Operation(summary = "Tải gộp bộ hồ sơ tài liệu CLB / Ban chuyên môn (.ZIP)")
+    public ResponseEntity<StreamingResponseBody> exportClubZip(
+            Actor actor,
+            @PathVariable UUID clubId,
+            @RequestParam(required = false) UUID departmentId,
+            @RequestParam(required = false) DocumentVisibility visibility,
+            @RequestParam(required = false) @Size(max = DocumentConstants.MAX_NAME_LENGTH) String name,
+            @RequestParam(required = false) @Size(max = DocumentConstants.MAX_APP_DETAIL_KEY_LENGTH) String appDetailKey,
+            @RequestParam(required = false) @Size(max = DocumentConstants.MAX_ACADEMIC_TERM_LENGTH) String academicTerm,
+            @RequestParam(required = false) @Size(max = DocumentConstants.MAX_FOLDER_PATH_LENGTH) String folderPath,
+            @RequestParam(required = false) DocumentApprovalStatus approvalStatus) {
+        var plan = archiveService.prepareClubZip(actor, clubId, departmentId, visibility, name, appDetailKey, academicTerm, folderPath, approvalStatus);
+        return zipResponse(plan);
     }
 
     @GetMapping(ApiPaths.CLUB_DOCUMENTS_COUNT)
@@ -120,9 +164,12 @@ public class DocumentController {
             @RequestParam(required = false) UUID departmentId,
             @RequestParam(required = false) DocumentVisibility visibility,
             @RequestParam(required = false) @Size(max = DocumentConstants.MAX_NAME_LENGTH) String name,
-            @RequestParam(required = false) @Size(max = DocumentConstants.MAX_APP_DETAIL_KEY_LENGTH) String appDetailKey) {
+            @RequestParam(required = false) @Size(max = DocumentConstants.MAX_APP_DETAIL_KEY_LENGTH) String appDetailKey,
+            @RequestParam(required = false) @Size(max = DocumentConstants.MAX_ACADEMIC_TERM_LENGTH) String academicTerm,
+            @RequestParam(required = false) @Size(max = DocumentConstants.MAX_FOLDER_PATH_LENGTH) String folderPath,
+            @RequestParam(required = false) @Size(max = DocumentConstants.MAX_DOCUMENT_NUMBER_LENGTH) String documentNumber) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(documentService.upload(actor, clubId, departmentId, visibility, name, appDetailKey, uploaded(file)));
+                .body(documentService.upload(actor, clubId, departmentId, visibility, name, appDetailKey, academicTerm, folderPath, documentNumber, uploaded(file)));
     }
 
     @GetMapping(ApiPaths.DOCUMENT_BY_ID)
@@ -149,6 +196,19 @@ public class DocumentController {
     @Operation(summary = "Khôi phục tài liệu từ thùng rác")
     public DocumentResponse restore(Actor actor, @PathVariable UUID documentId) {
         return documentService.restore(actor, documentId);
+    }
+
+    @PostMapping(ApiPaths.DOCUMENT_SUBMIT_APPROVAL)
+    @Operation(summary = "Trình ký / gửi duyệt văn bản")
+    public DocumentResponse submitApproval(Actor actor, @PathVariable UUID documentId) {
+        return archiveService.submitForApproval(actor, documentId);
+    }
+
+    @PostMapping(ApiPaths.DOCUMENT_REVIEW)
+    @Operation(summary = "Phê duyệt hoặc yêu cầu chỉnh sửa văn bản (không cho phép tự duyệt)")
+    public DocumentResponse review(Actor actor, @PathVariable UUID documentId,
+                                   @Valid @RequestBody DocumentReviewRequest request) {
+        return archiveService.review(actor, documentId, request);
     }
 
     @GetMapping(ApiPaths.DOCUMENT_VERSIONS)
@@ -235,6 +295,17 @@ public class DocumentController {
                 .eTag("\"" + content.checksumSha256() + "\"")
                 .header("X-Document-Version", String.valueOf(content.version()))
                 .body(new InputStreamResource(content.content()));
+    }
+
+    private ResponseEntity<StreamingResponseBody> zipResponse(DocumentArchiveService.ZipPlan plan) {
+        StreamingResponseBody body = out -> archiveService.writeZip(plan, out);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType("application/zip"))
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment().filename(plan.archiveFileName(), StandardCharsets.UTF_8).build().toString())
+                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .header("X-Content-Type-Options", "nosniff")
+                .body(body);
     }
 
     private static UploadedFile uploaded(MultipartFile file) {

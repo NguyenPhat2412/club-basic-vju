@@ -7,6 +7,8 @@ import {
   formatDocumentCategoryLabel,
   SYSTEM_CATEGORY_PRESETS,
 } from "@/forms/document/document-filter-meta";
+import { DocumentApprovalSection } from "@/components/document/DocumentApprovalSection";
+import { ACADEMIC_TERM_PRESETS, DOCUMENT_FOLDER_PRESETS } from "@/components/document/DocumentFolderBar";
 import type { PreviewTarget } from "@/components/document/DocumentPreviewModal";
 import { DetailList, EntityDrawer, Section } from "@/components/shared/Overlays";
 import { LoadingRows } from "@/components/shared/States";
@@ -68,8 +70,19 @@ export function DocumentDetailDrawer({
   onEditName,
   editKey,
   onEditKey,
+  editFolder,
+  onEditFolder,
+  editTerm,
+  onEditTerm,
+  editDocNumber,
+  onEditDocNumber,
   editVisibility,
   onEditVisibility,
+  canReview = false,
+  isSelfOwner = false,
+  isSystemAdmin = false,
+  onSubmitApproval,
+  onReview,
   versionFile,
   versionInputKey,
   onVersionFile,
@@ -96,8 +109,19 @@ export function DocumentDetailDrawer({
   onEditName: (v: string) => void;
   editKey: string;
   onEditKey: (v: string) => void;
+  editFolder: string;
+  onEditFolder: (v: string) => void;
+  editTerm: string;
+  onEditTerm: (v: string) => void;
+  editDocNumber: string;
+  onEditDocNumber: (v: string) => void;
   editVisibility: DocumentVisibility;
   onEditVisibility: (v: DocumentVisibility) => void;
+  canReview?: boolean;
+  isSelfOwner?: boolean;
+  isSystemAdmin?: boolean;
+  onSubmitApproval?: (doc: DocumentItem) => void;
+  onReview?: (doc: DocumentItem, payload: { approved: boolean; documentNumber?: string; reviewNote?: string }) => void;
   versionFile: File | null;
   versionInputKey: number;
   onVersionFile: (f: File | null) => void;
@@ -192,6 +216,8 @@ export function DocumentDetailDrawer({
                   </span>,
                 ],
                 ["Phân loại", doc.appDetailKey ? formatDocumentCategoryLabel(doc.appDetailKey) : "—"],
+                ["Thư mục / Học kỳ", [doc.folderPath, doc.academicTerm].filter(Boolean).join(" · ") || "—"],
+                ["Số hiệu văn bản", doc.documentNumber || "—"],
                 [
                   "Mã kiểm tra toàn vẹn tệp",
                   <span key="h" className="break-all font-mono text-[11px]">
@@ -204,11 +230,41 @@ export function DocumentDetailDrawer({
             />
             {!doc.deleted && (
               <>
+                {onSubmitApproval && onReview && (
+                  <DocumentApprovalSection
+                    key={`${doc.id}-${doc.approvalStatus ?? "DRAFT"}-${doc.documentNumber ?? ""}`}
+                    doc={doc}
+                    busy={busy}
+                    canSubmit={canUpdate}
+                    canReview={canReview}
+                    isSelfOwner={isSelfOwner}
+                    isSystemAdmin={isSystemAdmin}
+                    onSubmitApproval={onSubmitApproval}
+                    onReview={onReview}
+                  />
+                )}
                 {canUpdate && (
                   <Section title="Sửa thông tin & Phân quyền hiển thị" icon={<Pencil />}>
                     <FormField label="Tên tài liệu" required>
                       <Input value={editName} maxLength={200} onChange={(e) => onEditName(e.target.value)} />
                     </FormField>
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                      <FormField label="Thư mục">
+                        <Input list="vju-doc-folder-edit" value={editFolder} maxLength={255} onChange={(e) => onEditFolder(e.target.value)} placeholder="/Ke-hoach" />
+                        <datalist id="vju-doc-folder-edit">
+                          {DOCUMENT_FOLDER_PRESETS.map((f) => <option key={f.path} value={f.path}>{f.label}</option>)}
+                        </datalist>
+                      </FormField>
+                      <FormField label="Học kỳ">
+                        <Input list="vju-doc-term-edit" value={editTerm} maxLength={16} onChange={(e) => onEditTerm(e.target.value)} placeholder="2026-2027-HK1" />
+                        <datalist id="vju-doc-term-edit">
+                          {ACADEMIC_TERM_PRESETS.map((t) => <option key={t} value={t} />)}
+                        </datalist>
+                      </FormField>
+                      <FormField label="Số hiệu">
+                        <Input value={editDocNumber} maxLength={64} onChange={(e) => onEditDocNumber(e.target.value)} placeholder="01/KH-ĐTN" />
+                      </FormField>
+                    </div>
                     <FormField label="Phân loại tài liệu (appDetailKey)" hint="Bỏ trống để xoá" error={editKeyError ?? undefined}>
                       <Input
                         list="vju-doc-category-keys-edit"

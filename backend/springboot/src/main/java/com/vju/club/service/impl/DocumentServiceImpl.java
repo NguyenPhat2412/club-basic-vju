@@ -8,36 +8,20 @@ import com.vju.club.config.StorageProperties;
 import com.vju.club.dto.record.DocumentContent;
 import com.vju.club.dto.record.UploadedFile;
 import com.vju.club.dto.request.DocumentPatchRequest;
-import com.vju.club.dto.response.DocumentCountResponse;
-import com.vju.club.dto.response.DocumentDownloadUrlResponse;
-import com.vju.club.dto.response.DocumentNamesResponse;
-import com.vju.club.dto.response.DocumentResponse;
-import com.vju.club.dto.response.DocumentVersionResponse;
-import com.vju.club.dto.response.PageResponse;
+import com.vju.club.dto.response.*;
 import com.vju.club.entity.Club;
 import com.vju.club.entity.Department;
 import com.vju.club.entity.Document;
 import com.vju.club.entity.DocumentVersion;
 import com.vju.club.enums.AuditAction;
 import com.vju.club.enums.ClubStatus;
+import com.vju.club.enums.DocumentApprovalStatus;
 import com.vju.club.enums.DocumentScope;
 import com.vju.club.enums.DocumentVisibility;
 import com.vju.club.error.ApiException;
-import com.vju.club.exception.DocumentDeletedException;
-import com.vju.club.exception.DocumentNameAlreadyExistsException;
-import com.vju.club.exception.DocumentNotDeletedException;
-import com.vju.club.exception.DocumentNotFoundException;
-import com.vju.club.exception.DocumentTypeChangedException;
-import com.vju.club.exception.DocumentVersionConflictException;
-import com.vju.club.exception.DocumentVersionNotFoundException;
-import com.vju.club.exception.DocumentVersionUnchangedException;
-import com.vju.club.exception.InvalidDocumentVersionException;
+import com.vju.club.exception.*;
 import com.vju.club.mapper.DocumentMapper;
-import com.vju.club.repository.ClubRepository;
-import com.vju.club.repository.DepartmentRepository;
-import com.vju.club.repository.DocumentRepository;
-import com.vju.club.repository.DocumentVersionRepository;
-import com.vju.club.repository.UserRepository;
+import com.vju.club.repository.*;
 import com.vju.club.security.Actor;
 import com.vju.club.security.PermissionAuthorizationService;
 import com.vju.club.service.AuditService;
@@ -60,15 +44,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-import static com.vju.club.specification.DocumentSpecifications.appDetailKey;
-import static com.vju.club.specification.DocumentSpecifications.deleted;
-import static com.vju.club.specification.DocumentSpecifications.inClub;
-import static com.vju.club.specification.DocumentSpecifications.inDepartment;
-import static com.vju.club.specification.DocumentSpecifications.inSystem;
-import static com.vju.club.specification.DocumentSpecifications.nameContains;
-import static com.vju.club.specification.DocumentSpecifications.visibleInClub;
-import static com.vju.club.specification.DocumentSpecifications.visibleInSystem;
-import static com.vju.club.specification.DocumentSpecifications.withVisibility;
+import static com.vju.club.specification.DocumentSpecifications.*;
 
 @Service
 @RequiredArgsConstructor
@@ -94,12 +70,16 @@ public class DocumentServiceImpl implements DocumentService {
     @Override
     @Transactional(readOnly = true)
     public PageResponse<DocumentResponse> listSystem(Actor actor, String name, String appDetailKey,
-                                                     DocumentVisibility visibility, boolean deleted, int offset, int limit) {
+                                                     DocumentVisibility visibility, String academicTerm, String folderPath,
+                                                     DocumentApprovalStatus approvalStatus, boolean deleted, int offset, int limit) {
         if (deleted) authorizationService.require(actor, DocumentConstants.PERMISSION_RESTORE, null, null);
         Specification<Document> filter = Specification.allOf(
                 inSystem(), deleted(deleted), nameContains(name),
                 appDetailKey(inspector.checkAppDetailKey(appDetailKey)),
                 withVisibility(visibility),
+                withAcademicTerm(DocumentArchiveService.normalizeAcademicTerm(academicTerm)),
+                inFolderPrefix(DocumentArchiveService.normalizeFolderPath(folderPath)),
+                withApprovalStatus(approvalStatus),
                 visibleInSystem(accessPolicy.canSeeSystemOfficerDocs(actor)));
         var page = documentRepository.findAll(filter, new OffsetLimitRequest(offset, limit, sortOrder(deleted)));
         return new PageResponse<>(page.map(documentMapper::toResponse).getContent(), page.getTotalElements(), offset, limit);
@@ -109,7 +89,8 @@ public class DocumentServiceImpl implements DocumentService {
     @Transactional
     @RequirePermission(value = DocumentConstants.PERMISSION_UPLOAD)
     public DocumentResponse uploadSystem(Actor actor, String name, String appDetailKey,
-                                         DocumentVisibility visibility, UploadedFile file) {
+                                         DocumentVisibility visibility, String academicTerm, String folderPath,
+                                         String documentNumber, UploadedFile file) {
         String key = inspector.checkAppDetailKey(appDetailKey);
         DocumentVisibility resolvedVisibility = accessPolicy.validateVisibility(DocumentScope.SYSTEM, visibility);
         InspectedFile inspected = inspector.inspect(name == null || name.isBlank() ? file.originalName() : name, file.content());
@@ -121,6 +102,9 @@ public class DocumentServiceImpl implements DocumentService {
         document.setOwner(userRepository.getReferenceById(actor.id()));
         document.setName(inspected.name());
         document.setAppDetailKey(key);
+        document.setAcademicTerm(DocumentArchiveService.normalizeAcademicTerm(academicTerm));
+        document.setFolderPath(DocumentArchiveService.normalizeFolderPath(folderPath));
+        document.setDocumentNumber(DocumentArchiveService.normalizeDocumentNumber(documentNumber));
         vaultWriter.point(document, 1, path, inspected);
         Document saved = documentRepository.saveAndFlush(document);
         versionRepository.saveAndFlush(vaultWriter.buildVersion(saved, inspected, file.originalName(), actor));
@@ -132,7 +116,8 @@ public class DocumentServiceImpl implements DocumentService {
     @Transactional(readOnly = true)
     @RequirePermission(value = DocumentConstants.PERMISSION_VIEW, clubId = "clubId", departmentId = "departmentId")
     public PageResponse<DocumentResponse> list(Actor actor, UUID clubId, UUID departmentId, DocumentVisibility visibility,
-                                               String name, String appDetailKey, boolean deleted, int offset, int limit) {
+                                               String name, String appDetailKey, String academicTerm, String folderPath,
+                                               DocumentApprovalStatus approvalStatus, boolean deleted, int offset, int limit) {
         requireClubListing(actor, clubId, deleted);
         boolean officer = accessPolicy.isClubOfficer(actor, clubId);
         Set<UUID> allowedDepts = officer ? Set.of() : accessPolicy.allowedDepartmentIds(actor, clubId);
@@ -145,7 +130,10 @@ public class DocumentServiceImpl implements DocumentService {
         Specification<Document> filter = Specification.allOf(
                 inClub(clubId), inDepartment(departmentId), withVisibility(visibility),
                 visibleInClub(officer, allowedDepts), deleted(deleted),
-                nameContains(name), appDetailKey(inspector.checkAppDetailKey(appDetailKey)));
+                nameContains(name), appDetailKey(inspector.checkAppDetailKey(appDetailKey)),
+                withAcademicTerm(DocumentArchiveService.normalizeAcademicTerm(academicTerm)),
+                inFolderPrefix(DocumentArchiveService.normalizeFolderPath(folderPath)),
+                withApprovalStatus(approvalStatus));
         var page = documentRepository.findAll(filter, new OffsetLimitRequest(offset, limit, sortOrder(deleted)));
         return new PageResponse<>(page.map(documentMapper::toResponse).getContent(), page.getTotalElements(), offset, limit);
     }
@@ -231,7 +219,8 @@ public class DocumentServiceImpl implements DocumentService {
     @Transactional
     @RequirePermission(value = DocumentConstants.PERMISSION_UPLOAD, clubId = "clubId", departmentId = "departmentId")
     public DocumentResponse upload(Actor actor, UUID clubId, UUID departmentId, DocumentVisibility visibility,
-                                   String name, String appDetailKey, UploadedFile file) {
+                                   String name, String appDetailKey, String academicTerm, String folderPath,
+                                   String documentNumber, UploadedFile file) {
         Club club = clubRepository.findById(clubId).orElseThrow(() -> notFound("CLUB_NOT_FOUND", "Club not found"));
         if (club.getStatus() != ClubStatus.ACTIVE) throw new ApiException(HttpStatus.CONFLICT, "CLUB_INACTIVE", "Club is inactive");
         Department department = departmentId != null ? requireDepartmentInClub(clubId, departmentId) : null;
@@ -250,6 +239,9 @@ public class DocumentServiceImpl implements DocumentService {
         document.setOwner(userRepository.getReferenceById(actor.id()));
         document.setName(inspected.name());
         document.setAppDetailKey(key);
+        document.setAcademicTerm(DocumentArchiveService.normalizeAcademicTerm(academicTerm));
+        document.setFolderPath(DocumentArchiveService.normalizeFolderPath(folderPath));
+        document.setDocumentNumber(DocumentArchiveService.normalizeDocumentNumber(documentNumber));
         vaultWriter.point(document, 1, path, inspected);
         Document saved = documentRepository.saveAndFlush(document);
         versionRepository.saveAndFlush(vaultWriter.buildVersion(saved, inspected, file.originalName(), actor));
@@ -306,6 +298,9 @@ public class DocumentServiceImpl implements DocumentService {
             document.setName(name);
         }
         if (request.appDetailKey() != null) document.setAppDetailKey(inspector.checkAppDetailKey(request.appDetailKey()));
+        if (request.academicTerm() != null) document.setAcademicTerm(DocumentArchiveService.normalizeAcademicTerm(request.academicTerm()));
+        if (request.folderPath() != null) document.setFolderPath(DocumentArchiveService.normalizeFolderPath(request.folderPath()));
+        if (request.documentNumber() != null) document.setDocumentNumber(DocumentArchiveService.normalizeDocumentNumber(request.documentNumber()));
         if (request.visibility() != null) {
             if (request.visibility() != document.getVisibility()) accessPolicy.requireVisibilityChange(actor, document);
             document.setVisibility(accessPolicy.validateAndAuthorizeVisibility(actor, document.getScope(), clubIdOf(document), request.visibility()));

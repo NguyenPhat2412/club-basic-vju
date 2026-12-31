@@ -100,6 +100,10 @@ public class DocumentVaultWriter {
         values.put("path", document.getPath());
         values.put("sizeBytes", document.getSizeBytes());
         values.put("appDetailKey", document.getAppDetailKey());
+        values.put("academicTerm", document.getAcademicTerm());
+        values.put("folderPath", document.getFolderPath());
+        values.put("approvalStatus", document.getApprovalStatus());
+        values.put("documentNumber", document.getDocumentNumber());
         values.put("deleted", document.isDeleted());
         return values;
     }

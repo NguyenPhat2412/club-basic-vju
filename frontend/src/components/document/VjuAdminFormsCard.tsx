@@ -1,23 +1,44 @@
 "use client";
 
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { Lock, Printer } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { FileDown, FolderUp, Lock, Printer } from "lucide-react";
 import { apiModel, type Club } from "@/lib/api";
 import { qk } from "@/lib/api/query-keys";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
+import { saveBlob } from "@/lib/utils";
 import {
   openPrintableVjuAdminForm,
   VJU_ADMIN_FORM_TEMPLATES,
+  type VjuAdminFormInput,
   type VjuAdminFormTemplateKey,
 } from "@/utils/export/vju-admin-forms";
+import {
+  buildVjuAdminFormDocxBytes,
+  buildVjuAdminFormDocxFile,
+  buildVjuAdminFormDocxFileName,
+} from "@/utils/export/vju-admin-forms-docx";
 
 export interface VjuAdminFormRequester {
   fullName?: string;
   studentCode?: string;
   email?: string;
+}
+
+function buildUniqueDocxName(code: string, eventTitle: string): string {
+  const stamp = String(Date.now()).slice(-4);
+  return `${code}_${eventTitle.slice(0, 40)}_${stamp}.docx`;
+}
+
+function inferAcademicTerm(dateStr?: string | null): string {
+  const d = dateStr ? new Date(dateStr) : new Date();
+  const valid = Number.isNaN(d.getTime()) ? new Date() : d;
+  const year = valid.getFullYear();
+  const month = valid.getMonth() + 1;
+  if (month >= 8) return `${year}-${year + 1}-HK1`;
+  return `${year - 1}-${year}-HK2`;
 }
 
 export function VjuAdminFormsCard({
@@ -31,9 +52,11 @@ export function VjuAdminFormsCard({
   canManageAnyClub: boolean;
   requester?: VjuAdminFormRequester;
 }) {
+  const queryClient = useQueryClient();
   const [selectedClubId, setSelectedClubId] = useState(defaultClubId ?? "");
   const [selectedEventId, setSelectedEventId] = useState("");
   const [templateKey, setTemplateKey] = useState<VjuAdminFormTemplateKey>("ROOM_FACILITY_REQUEST");
+  const [savingToVault, setSavingToVault] = useState(false);
 
   const activeClubs = clubs.filter((c) => c.status === "ACTIVE");
   const activeClub = activeClubs.find((c) => c.id === selectedClubId) ?? activeClubs.find((c) => c.id === defaultClubId) ?? activeClubs[0];
@@ -46,9 +69,9 @@ export function VjuAdminFormsCard({
   const events = eventsQuery.data?.items ?? [];
   const activeEvent = events.find((ev) => ev.id === selectedEventId) ?? events[0];
 
-  const handleExport = () => {
-    if (!canManageAnyClub || !activeClub || !activeEvent) return;
-    const opened = openPrintableVjuAdminForm(templateKey, {
+  const buildInput = (): VjuAdminFormInput | null => {
+    if (!activeClub || !activeEvent) return null;
+    return {
       clubName: activeClub.name,
       clubCode: activeClub.code,
       eventTitle: activeEvent.title,
@@ -61,9 +84,52 @@ export function VjuAdminFormsCard({
       requesterName: requester?.fullName,
       requesterStudentCode: requester?.studentCode,
       requesterEmail: requester?.email,
-    });
+    };
+  };
+
+  const handleExport = () => {
+    const input = buildInput();
+    if (!canManageAnyClub || !input || !activeEvent) return;
+    const opened = openPrintableVjuAdminForm(templateKey, input);
     if (opened) toast.success(`Đã mở bản in A4 điền sẵn cho sự kiện "${activeEvent.title}".`);
     else toast.error("Trình duyệt đang chặn cửa sổ bật lên (popup). Hãy cho phép popup để in biểu mẫu.");
+  };
+
+  const handleDownloadDocx = () => {
+    const input = buildInput();
+    if (!canManageAnyClub || !input || !activeEvent) return;
+    const bytes = buildVjuAdminFormDocxBytes(templateKey, input);
+    const copy = new Uint8Array(bytes.byteLength);
+    copy.set(bytes);
+    const blob = new Blob([copy.buffer], {
+      type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    });
+    const fileName = buildVjuAdminFormDocxFileName(templateKey, activeEvent.title);
+    saveBlob(blob, fileName);
+    toast.success(`Đã tải file Word "${fileName}".`);
+  };
+
+  const handleSaveToVault = async () => {
+    const input = buildInput();
+    if (!canManageAnyClub || !input || !activeClub || !activeEvent || savingToVault) return;
+    setSavingToVault(true);
+    try {
+      const tpl = VJU_ADMIN_FORM_TEMPLATES.find((t) => t.key === templateKey) ?? VJU_ADMIN_FORM_TEMPLATES[0];
+      const file = buildVjuAdminFormDocxFile(templateKey, input);
+      const uniqueName = buildUniqueDocxName(tpl.code, activeEvent.title);
+      await apiModel.uploadDocument(activeClub.id, file, uniqueName, "system.template", {
+        visibility: "OFFICERS",
+        folderPath: "/Bieu-mau-VJU",
+        academicTerm: inferAcademicTerm(activeEvent.startTime),
+        documentNumber: tpl.code,
+      });
+      await queryClient.invalidateQueries({ queryKey: qk.documents() });
+      toast.success(`Đã lưu "${tpl.code}" vào thư mục /Bieu-mau-VJU của ${activeClub.name}.`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Không thể lưu biểu mẫu vào Kho tài liệu.");
+    } finally {
+      setSavingToVault(false);
+    }
   };
 
   return (
@@ -134,9 +200,17 @@ export function VjuAdminFormsCard({
               {VJU_ADMIN_FORM_TEMPLATES.map((tpl) => <option key={tpl.key} value={tpl.key}>{tpl.code} · {tpl.title}</option>)}
             </Select>
           </label>
-          <Button type="button" size="sm" className="h-8 shrink-0 whitespace-nowrap" disabled={!activeClub || !activeEvent} onClick={handleExport}>
-            <Printer size={13} /> Xuất &amp; In biểu mẫu
-          </Button>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Button type="button" size="sm" className="h-8 shrink-0 whitespace-nowrap" disabled={!activeClub || !activeEvent} onClick={handleExport}>
+              <Printer size={13} /> In A4
+            </Button>
+            <Button type="button" variant="outline" size="sm" className="h-8 shrink-0 whitespace-nowrap" disabled={!activeClub || !activeEvent} onClick={handleDownloadDocx}>
+              <FileDown size={13} /> Tải .docx
+            </Button>
+            <Button type="button" variant="outline" size="sm" className="h-8 shrink-0 whitespace-nowrap" disabled={!activeClub || !activeEvent || savingToVault} onClick={handleSaveToVault}>
+              <FolderUp size={13} /> {savingToVault ? "Đang lưu…" : "Lưu vào Kho"}
+            </Button>
+          </div>
         </div>
       ) : (
         <div className="mt-3 flex items-center gap-2 rounded-xl border border-border/80 bg-card px-3 py-2 text-xs text-muted-foreground">

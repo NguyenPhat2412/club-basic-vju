@@ -4918,6 +4918,109 @@ paths:
         '409':
           $ref: '#/components/responses/Conflict'
       description: 'Khôi phục tài liệu đã xoá mềm; tên đã bị dùng trả 409.'
+  /documents/{documentId}/submit-approval:
+    post:
+      operationId: document.submit_approval
+      summary: Submit a document for officer/Youth Union approval
+      tags:
+      - Document
+      x-permission: document.update
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: documentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Document submitted for approval
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /documents/{documentId}/review:
+    post:
+      operationId: document.review
+      summary: Approve or request revision for a pending document (no self-approval)
+      tags:
+      - Document
+      x-permission: document.update
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: documentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentReviewRequest'
+      responses:
+        '200':
+          description: Document reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /clubs/{clubId}/documents/export-zip:
+    get:
+      operationId: document.export_club_zip
+      summary: Export authorized club/department documents as a ZIP archive
+      tags:
+      - Document
+      x-permission: document.view
+      x-implementation-status: IMPLEMENTED
+      parameters:
+      - name: clubId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: ZIP archive stream
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+            application/zip:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /documents/{documentId}/versions:
     get:
       operationId: document.versions
@@ -5098,6 +5201,34 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+  /system/documents/export-zip:
+    get:
+      operationId: document.export_system_zip
+      summary: Export authorized system-level documents as a ZIP archive
+      tags:
+      - Document
+      x-permission: null
+      x-implementation-status: IMPLEMENTED
+      responses:
+        '200':
+          description: ZIP archive stream
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+            application/zip:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /documents/{documentId}/download-url:
     get:
       operationId: document.download_url
@@ -12339,6 +12470,13 @@ components:
         sizeBytes: {type: integer, format: int64}
         checksumSha256: {type: string}
         appDetailKey: {type: [string, 'null']}
+        academicTerm: {type: [string, 'null']}
+        folderPath: {type: [string, 'null']}
+        approvalStatus: {type: string, enum: [DRAFT, PENDING_APPROVAL, APPROVED, REVISION_REQUESTED]}
+        documentNumber: {type: [string, 'null']}
+        approvedBy: {type: [string, 'null'], format: uuid}
+        approvedAt: {type: [string, 'null'], format: date-time}
+        reviewNote: {type: [string, 'null']}
         deleted: {type: boolean}
         deletedAt: {type: [string, 'null'], format: date-time}
         deletedBy: {type: [string, 'null'], format: uuid}
@@ -12392,6 +12530,16 @@ components:
       properties:
         name: {type: string, maxLength: 255}
         appDetailKey: {type: string, maxLength: 100}
+        academicTerm: {type: [string, 'null'], maxLength: 16}
+        folderPath: {type: [string, 'null'], maxLength: 255}
+        documentNumber: {type: [string, 'null'], maxLength: 64}
+    DocumentReviewRequest:
+      type: object
+      required: [approved]
+      properties:
+        approved: {type: boolean}
+        documentNumber: {type: [string, 'null'], maxLength: 64}
+        reviewNote: {type: [string, 'null'], maxLength: 1000}
     DocumentUploadRequest:
       type: object
       required: [file]

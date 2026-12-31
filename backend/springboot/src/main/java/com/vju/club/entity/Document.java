@@ -1,5 +1,6 @@
 package com.vju.club.entity;
 
+import com.vju.club.enums.DocumentApprovalStatus;
 import com.vju.club.enums.DocumentScope;
 import com.vju.club.enums.DocumentVisibility;
 import jakarta.persistence.Column;
@@ -61,6 +62,28 @@ public class Document extends TimestampedEntity {
 
     @Column(name = "app_detail_key", length = 100)
     private String appDetailKey;
+
+    @Column(name = "academic_term", length = 16)
+    private String academicTerm;
+
+    @Column(name = "folder_path", length = 255)
+    private String folderPath;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "approval_status", nullable = false, length = 24)
+    private DocumentApprovalStatus approvalStatus = DocumentApprovalStatus.DRAFT;
+
+    @Column(name = "document_number", length = 64)
+    private String documentNumber;
+
+    @Column(name = "approved_by")
+    private UUID approvedBy;
+
+    @Column(name = "approved_at")
+    private OffsetDateTime approvedAt;
+
+    @Column(name = "review_note", columnDefinition = "TEXT")
+    private String reviewNote;
 
     @Column(nullable = false)
     private boolean deleted;

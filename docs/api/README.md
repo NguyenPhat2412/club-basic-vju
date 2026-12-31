@@ -1,4 +1,4 @@
-# VJU Club Management System — Swagger / OpenAPI Inventory (318 Endpoints)
+# VJU Club Management System — Swagger / OpenAPI Inventory (322 Endpoints)
 
 The backend assigned to this system is `backend/springboot` (Spring Boot 4.1.1 / Java 21 / PostgreSQL 16).
 
@@ -12,7 +12,7 @@ The backend assigned to this system is `backend/springboot` (Spring Boot 4.1.1 /
 
 - **Source catalog:** [`docs/api/catalog.yml`](catalog.yml) (synced with `backend/springboot/src/main/resources/api/catalog.yml`)
 - **Source OpenAPI contract:** [`docs/api/openapi.yaml`](openapi.yaml) (synced with `backend/springboot/src/main/resources/api/phase1-openapi.yaml`)
-- **All 318 endpoints** across **30 modules** are marked `IMPLEMENTED` and verified by automated PostgreSQL integration tests and static OpenAPI 3.1 contract checks (`16/16 Pass`).
+- **All 322 endpoints** across **30 modules** are marked `IMPLEMENTED` and verified by automated PostgreSQL integration tests and static OpenAPI 3.1 contract checks (`16/16 Pass`).
 
 ## Authentication, Realtime WebSocket & Conventions
 
@@ -27,7 +27,7 @@ The backend assigned to this system is `backend/springboot` (Spring Boot 4.1.1 /
 
 ---
 
-## Complete Swagger API Endpoint List (318 Endpoints)
+## Complete Swagger API Endpoint List (322 Endpoints)
 
 | # | Module | Operation ID | Method | Path | Permission / Auth | Summary | Status |
 |---:|---|---|---|---|---|---|---|
@@ -349,6 +349,10 @@ The backend assigned to this system is `backend/springboot` (Spring Boot 4.1.1 /
 | 316 | `union-member` | `unionMember.mine` | **GET** | `/api/v1/users/me/union-member` | `AUTHENTICATED` | Get my own Youth Union member record | `IMPLEMENTED` |
 | 317 | `role-management` | `role.listAssignments` | **GET** | `/api/v1/roles/assignments` | `permission.view` | Review who holds which role across the whole system | `IMPLEMENTED` |
 | 318 | `role-management` | `role.changeTerm` | **PATCH** | `/api/v1/users/{userId}/roles/{assignmentId}` | `permission.assign` | Change or remove the end date of a role assignment | `IMPLEMENTED` |
+| 319 | `document-vault` | `document.submit_approval` | **POST** | `/api/v1/documents/{documentId}/submit-approval` | `document.update` | Submit a document for officer/Youth Union approval | `IMPLEMENTED` |
+| 320 | `document-vault` | `document.review` | **POST** | `/api/v1/documents/{documentId}/review` | `document.update` | Approve or request revision for a pending document | `IMPLEMENTED` |
+| 321 | `document-vault` | `document.export_club_zip` | **GET** | `/api/v1/clubs/{clubId}/documents/export-zip` | `document.view` | Export authorized club/department documents as a ZIP archive | `IMPLEMENTED` |
+| 322 | `document-vault` | `document.export_system_zip` | **GET** | `/api/v1/system/documents/export-zip` | `AUTHENTICATED` | Export authorized system-level documents as a ZIP archive | `IMPLEMENTED` |
 
 ---
 

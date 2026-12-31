@@ -15,6 +15,7 @@ public interface DocumentMapper {
     @Mapping(target = "departmentName", source = "department.name")
     @Mapping(target = "scope", expression = "java(document.getScope() != null ? document.getScope().name() : \"CLUB\")")
     @Mapping(target = "visibility", expression = "java(document.getVisibility() != null ? document.getVisibility().name() : \"MEMBERS\")")
+    @Mapping(target = "approvalStatus", expression = "java(document.getApprovalStatus() != null ? document.getApprovalStatus().name() : \"DRAFT\")")
     @Mapping(target = "ownerId", source = "owner.id")
     @Mapping(target = "previewable", expression = "java(isPreviewable(document.getContentType()))")
     DocumentResponse toResponse(Document document);

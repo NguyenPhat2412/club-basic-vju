@@ -9,6 +9,7 @@ import com.vju.club.dto.response.DocumentNamesResponse;
 import com.vju.club.dto.response.DocumentResponse;
 import com.vju.club.dto.response.DocumentVersionResponse;
 import com.vju.club.dto.response.PageResponse;
+import com.vju.club.enums.DocumentApprovalStatus;
 import com.vju.club.enums.DocumentVisibility;
 import com.vju.club.security.Actor;
 
@@ -18,19 +19,37 @@ import java.util.UUID;
 public interface DocumentService {
     record DocumentMeta(String fileName, String contentType, long sizeBytes, String checksumSha256, int version, String path) { }
 
+    default PageResponse<DocumentResponse> listSystem(Actor actor, String name, String appDetailKey,
+                                                      DocumentVisibility visibility, boolean deleted, int offset, int limit) {
+        return listSystem(actor, name, appDetailKey, visibility, null, null, null, deleted, offset, limit);
+    }
+
     PageResponse<DocumentResponse> listSystem(Actor actor, String name, String appDetailKey,
-                                              DocumentVisibility visibility, boolean deleted, int offset, int limit);
+                                              DocumentVisibility visibility, String academicTerm, String folderPath,
+                                              DocumentApprovalStatus approvalStatus, boolean deleted, int offset, int limit);
+
+    default DocumentResponse uploadSystem(Actor actor, String name, String appDetailKey,
+                                          DocumentVisibility visibility, UploadedFile file) {
+        return uploadSystem(actor, name, appDetailKey, visibility, null, null, null, file);
+    }
 
     DocumentResponse uploadSystem(Actor actor, String name, String appDetailKey,
-                                  DocumentVisibility visibility, UploadedFile file);
+                                  DocumentVisibility visibility, String academicTerm, String folderPath,
+                                  String documentNumber, UploadedFile file);
 
     default PageResponse<DocumentResponse> list(Actor actor, UUID clubId, String name, String appDetailKey,
                                                 boolean deleted, int offset, int limit) {
-        return list(actor, clubId, null, null, name, appDetailKey, deleted, offset, limit);
+        return list(actor, clubId, null, null, name, appDetailKey, null, null, null, deleted, offset, limit);
+    }
+
+    default PageResponse<DocumentResponse> list(Actor actor, UUID clubId, UUID departmentId, DocumentVisibility visibility,
+                                                String name, String appDetailKey, boolean deleted, int offset, int limit) {
+        return list(actor, clubId, departmentId, visibility, name, appDetailKey, null, null, null, deleted, offset, limit);
     }
 
     PageResponse<DocumentResponse> list(Actor actor, UUID clubId, UUID departmentId, DocumentVisibility visibility,
-                                        String name, String appDetailKey, boolean deleted, int offset, int limit);
+                                        String name, String appDetailKey, String academicTerm, String folderPath,
+                                        DocumentApprovalStatus approvalStatus, boolean deleted, int offset, int limit);
 
     DocumentCountResponse getDocCount(Actor actor, UUID clubId, String appDetailKey, boolean deleted);
 
@@ -41,11 +60,17 @@ public interface DocumentService {
     List<DocumentVersionResponse> listVersions(Actor actor, UUID documentId);
 
     default DocumentResponse upload(Actor actor, UUID clubId, String name, String appDetailKey, UploadedFile file) {
-        return upload(actor, clubId, null, null, name, appDetailKey, file);
+        return upload(actor, clubId, null, null, name, appDetailKey, null, null, null, file);
+    }
+
+    default DocumentResponse upload(Actor actor, UUID clubId, UUID departmentId, DocumentVisibility visibility,
+                                    String name, String appDetailKey, UploadedFile file) {
+        return upload(actor, clubId, departmentId, visibility, name, appDetailKey, null, null, null, file);
     }
 
     DocumentResponse upload(Actor actor, UUID clubId, UUID departmentId, DocumentVisibility visibility,
-                            String name, String appDetailKey, UploadedFile file);
+                            String name, String appDetailKey, String academicTerm, String folderPath,
+                            String documentNumber, UploadedFile file);
 
     DocumentResponse uploadVersion(Actor actor, UUID documentId, Integer expectedVersion, UploadedFile file);
 
